@@ -1,0 +1,36 @@
+Dancing Script — font NỘI DUNG họ «script» của chữ lên hình Fast Cut (TAY-A24, 26/09/2026).
+Chỉ chữ lên hình (caption/lớp chữ); typography giao diện giữ nguyên (Inter).
+
+Nguồn chính thức : https://github.com/google/fonts  (ofl/dancingscript)
+Commit ghim      : 23e54b51ddffbc7713c583748e3bd86f62b1fa4a  (main, lấy bằng `git ls-remote` 26/09/2026)
+Tải về           : https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/dancingscript/DancingScript%5Bwght%5D.ttf
+                   https://raw.githubusercontent.com/google/fonts/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/dancingscript/OFL.txt
+Nguồn thượng lưu : https://github.com/googlefonts/DancingScript @ 291f87c05206179b6bfd53735a5638b5cc84e3b3 (METADATA.pb)
+Giấy phép        : SIL Open Font License 1.1 — DancingScript-OFL.txt (đi kèm font, không sửa). Reserved Font Name
+                   «Dancing Script»: file giữ nguyên byte, không đổi tên font; tên họ trong CSS «SKY Dancing Script»
+                   chỉ là nhãn @font-face, không phải bản sửa đổi.
+Trục biến thiên  : wght 400–700 (một file).
+
+sha256
+  DancingScript.ttf     21808625578fe8d8cd10cb684be546dca077b27cd03a53a2f1ec11dc743c924c  (133 636 B, đổi tên từ DancingScript[wght].ttf)
+  DancingScript-OFL.txt 6f090277c00af96651ce6dbcc38ff1591047a3bffef486e80b6a32e8276a8201
+
+Phủ glyph (đo fontTools 4.63 trên chính file này): 146/146 chữ Việt dựng sẵn — 12 nguyên âm a ă â e ê i o ô ơ u ư y
+× 6 thanh, hoa + thường, và đ Đ. Gate: `npm run check:cut:fontscript` (cmap + xuất thật «Phương», đối chứng
+font máy Snell Roundhand có khe ở ư/ơ).
+
+── Mặt ĐẬM tĩnh (F3, 26/09/2026) — DancingScript-Bold.ttf ────────────────────────────────────────────────
+Vì sao      : libass (phụ đề đốt) không chọn instance 700 của file biến thiên mà bôi đậm GIẢ mặt thường; khung xem
+              vẽ 700 thật ⇒ cùng chữ, khác nét. Nay CẢ HAI đọc file Bold tĩnh này: `index.css` (@font-face 700) và
+              mục [Fonts] của `.ass` (`FONT_NHUNG_ASS`, services/phuDeService.ts).
+Nguồn       : thượng lưu chính thức https://github.com/googlefonts/DancingScript — ĐÚNG commit mà METADATA.pb của
+              google/fonts ghim ở trên (291f87c05206179b6bfd53735a5638b5cc84e3b3), bản tĩnh do dự án phát hành.
+Tải về      : https://raw.githubusercontent.com/googlefonts/DancingScript/291f87c05206179b6bfd53735a5638b5cc84e3b3/fonts/ttf/DancingScript-Bold.ttf
+Giấy phép   : cùng SIL OFL 1.1 — OFL.txt của commit ấy trùng byte DancingScript-OFL.txt (sha256 6f090277…). Reserved
+              Font Name «Dancing Script»: file giữ NGUYÊN byte, không sửa, không đổi tên (bảng name: họ «Dancing
+              Script», kiểu «Bold», usWeightClass 700) — không phải bản sửa đổi.
+sha256
+  DancingScript-Bold.ttf ea80fedd89e84c4b572f0d780416956e84b0354d0df2d7985fe1883956677dc4  (114 240 B, tên gốc thượng lưu)
+Phủ glyph   : 146/146 chữ Việt dựng sẵn (đo fontTools 4.63 + bộ đọc cmap của gate). Đường nét so instance wght=700
+              của file biến thiên: diện tích glyph lệch ≤ 0,2 % (cùng nguồn thiết kế, dựng tĩnh riêng).
+Gate        : `npm run check:cut:fontscript` khối A (băm, tên, @font-face) + E (libass chọn mặt 700 thật).

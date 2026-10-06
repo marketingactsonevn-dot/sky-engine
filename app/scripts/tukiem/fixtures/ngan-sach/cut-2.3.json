@@ -1,0 +1,1391 @@
+{
+  "buoc": {
+    "mount": true,
+    "nap": {
+      "ketQuaNap": "ok",
+      "coNguon": true,
+      "ms": 374,
+      "nguon": 5,
+      "clip": 6,
+      "lop": 2
+    },
+    "moiTruong": {
+      "dpr": 2,
+      "win": [
+        1728,
+        1048
+      ],
+      "video": [
+        2160,
+        3840
+      ],
+      "canvas": [
+        {
+          "w": 220,
+          "h": 394,
+          "css": [
+            220,
+            394
+          ],
+          "lopPhu": true
+        }
+      ],
+      "dauDocTong": 397.7,
+      "lop": [
+        {
+          "id": "ov_f2f51122-bc5",
+          "type": "video",
+          "start": 336.4,
+          "dur": 8,
+          "lut": "film-luts/negative_new/kodak_portra_400"
+        },
+        {
+          "id": "ov_c11565d3-3eb",
+          "type": "video",
+          "start": 347.9,
+          "dur": 8,
+          "lut": null
+        }
+      ],
+      "moiNoi": [
+        0,
+        154.7,
+        215.6,
+        343.1,
+        355.4,
+        389.7
+      ],
+      "rvfc": true
+    },
+    "A_tuaDoiChung": {
+      "tu": 20,
+      "den": 26,
+      "giay": 2,
+      "hz": 120,
+      "soInput": 240,
+      "khungKhiKeo": 118,
+      "khungMoiGiayKhiKeo": 59,
+      "khoangKhungTrungVi": 18,
+      "khoangKhungP95": 50,
+      "doTreChotMs": 5,
+      "mtCuoi": 25.967,
+      "sourceTimeCuoi": 26,
+      "kheMax": 34,
+      "nhip": 201,
+      "khe50": 0,
+      "longTask": [],
+      "nhip50": 17,
+      "kheKhoang": [
+        [
+          4479,
+          4510
+        ],
+        [
+          5313,
+          5347
+        ],
+        [
+          5746,
+          5780
+        ],
+        [
+          6380,
+          6412
+        ],
+        [
+          7080,
+          7112
+        ]
+      ],
+      "dem": {
+        "ganCtActive": 240,
+        "ganCtActiveKhiSeeking": 81,
+        "ganCtBroll": 0,
+        "play": 0,
+        "texVideo": 0,
+        "texVideoMs": 0,
+        "drawVideo": 19,
+        "drawCanvas": 0,
+        "ctxWebgl2": 0,
+        "ctxLost": 0,
+        "storeCurrentTime": 240,
+        "measureText": 0,
+        "filterBlur": 0
+      }
+    },
+    "B_tuaBroll": {
+      "tu": 336.098345,
+      "den": 342.098345,
+      "giay": 2,
+      "hz": 120,
+      "soInput": 240,
+      "khungKhiKeo": 112,
+      "khungMoiGiayKhiKeo": 56,
+      "khoangKhungTrungVi": 18,
+      "khoangKhungP95": 47,
+      "doTreChotMs": 11,
+      "mtCuoi": 187.367,
+      "sourceTimeCuoi": 187.407,
+      "kheMax": 38,
+      "nhip": 208,
+      "khe50": 0,
+      "longTask": [],
+      "nhip50": 17,
+      "kheKhoang": [
+        [
+          7479,
+          7517
+        ],
+        [
+          9763,
+          9799
+        ]
+      ],
+      "dem": {
+        "ganCtActive": 241,
+        "ganCtActiveKhiSeeking": 69,
+        "ganCtBroll": 159,
+        "play": 0,
+        "texVideo": 1,
+        "texVideoMs": 4,
+        "drawVideo": 187,
+        "drawCanvas": 335,
+        "ctxWebgl2": 1,
+        "ctxLost": 0,
+        "storeCurrentTime": 240,
+        "measureText": 0,
+        "filterBlur": 0
+      }
+    },
+    "C_tuaMoiNoi": {
+      "tu": 340.098345,
+      "den": 346.098345,
+      "giay": 2,
+      "hz": 120,
+      "soInput": 240,
+      "khungKhiKeo": 138,
+      "khungMoiGiayKhiKeo": 69,
+      "khoangKhungTrungVi": 17,
+      "khoangKhungP95": 34,
+      "doTreChotMs": 15,
+      "mtCuoi": 3,
+      "sourceTimeCuoi": 3,
+      "kheMax": 29,
+      "nhip": 199,
+      "khe50": 0,
+      "longTask": [],
+      "nhip50": 17,
+      "kheKhoang": [],
+      "dem": {
+        "ganCtActive": 240,
+        "ganCtActiveKhiSeeking": 9,
+        "ganCtBroll": 122,
+        "play": 0,
+        "texVideo": 51,
+        "texVideoMs": 23,
+        "drawVideo": 126,
+        "drawCanvas": 252,
+        "ctxWebgl2": 1,
+        "ctxLost": 0,
+        "storeCurrentTime": 240,
+        "measureText": 688,
+        "filterBlur": 0
+      }
+    },
+    "E1_phat": {
+      "tu": 339.098345,
+      "giay": 8,
+      "kheMaxTai": {
+        "luc": 4047,
+        "ms": 182,
+        "ph": 343.098,
+        "phSau": 343.098,
+        "moc": "noi@343.098(+0)",
+        "el": "2→2",
+        "mt": "0→0.033",
+        "rafChong": 99,
+        "suKien": [
+          "4038:pause@active#3(188.4)",
+          "4146:play@active#2(0)",
+          "4146:playing@active#2(0)"
+        ],
+        "elTruoc": 2,
+        "elSau": 2,
+        "mtTruoc": 0,
+        "mtSau": 0.03333333333333333
+      },
+      "kheLon": [
+        {
+          "luc": 4047,
+          "ms": 182,
+          "ph": 343.098,
+          "phSau": 343.098,
+          "moc": "noi@343.098(+0)",
+          "el": "2→2",
+          "mt": "0→0.033",
+          "rafChong": 99,
+          "suKien": [
+            "4038:pause@active#3(188.4)",
+            "4146:play@active#2(0)",
+            "4146:playing@active#2(0)"
+          ]
+        },
+        {
+          "luc": 4229,
+          "ms": 100,
+          "ph": 343.098,
+          "phSau": 343.162,
+          "moc": "noi@343.098(+0)",
+          "el": "2→2",
+          "mt": "0.033→0.067",
+          "rafChong": 0,
+          "suKien": [
+            "4038:pause@active#3(188.4)",
+            "4146:play@active#2(0)",
+            "4146:playing@active#2(0)"
+          ]
+        }
+      ],
+      "soKheLon": 2,
+      "mocs": [
+        {
+          "ten": "phat",
+          "t": 339.098
+        },
+        {
+          "ten": "noi",
+          "t": 343.098
+        },
+        {
+          "ten": "video:f2f511-",
+          "t": 344.391
+        }
+      ],
+      "khungDauVao": {
+        "luc": 4047,
+        "mt": 0,
+        "ph": 343.098,
+        "el": 2,
+        "kheTruocMs": 19,
+        "diemVao": 0,
+        "boDau": 0
+      },
+      "khungKheRoi": 0,
+      "suKien": [
+        {
+          "t": -792,
+          "ev": "seeking",
+          "el": 3,
+          "vai": "active",
+          "ct": 184.407
+        },
+        {
+          "t": -792,
+          "ev": "seeking",
+          "el": 2,
+          "vai": "standby",
+          "ct": 0
+        },
+        {
+          "t": -787,
+          "ev": "seeked",
+          "el": 2,
+          "vai": "standby",
+          "ct": 0
+        },
+        {
+          "t": -644,
+          "ev": "seeking",
+          "el": 4,
+          "vai": "audio",
+          "ct": 184.407
+        },
+        {
+          "t": -644,
+          "ev": "seeked",
+          "el": 4,
+          "vai": "audio",
+          "ct": 184.407
+        },
+        {
+          "t": -540,
+          "ev": "seeked",
+          "el": 3,
+          "vai": "active",
+          "ct": 184.407
+        },
+        {
+          "t": 2,
+          "ev": "play",
+          "el": 3,
+          "vai": "active",
+          "ct": 184.407
+        },
+        {
+          "t": 2,
+          "ev": "playing",
+          "el": 3,
+          "vai": "active",
+          "ct": 184.407
+        },
+        {
+          "t": 30,
+          "ev": "play",
+          "el": 4,
+          "vai": "audio",
+          "ct": 184.407
+        },
+        {
+          "t": 30,
+          "ev": "playing",
+          "el": 4,
+          "vai": "audio",
+          "ct": 184.407
+        },
+        {
+          "t": 4038,
+          "ev": "pause",
+          "el": 3,
+          "vai": "active",
+          "ct": 188.4
+        },
+        {
+          "t": 4146,
+          "ev": "pause",
+          "el": 4,
+          "vai": "audio",
+          "ct": 188.131
+        },
+        {
+          "t": 4146,
+          "ev": "play",
+          "el": 2,
+          "vai": "active",
+          "ct": 0
+        },
+        {
+          "t": 4146,
+          "ev": "playing",
+          "el": 2,
+          "vai": "active",
+          "ct": 0
+        }
+      ],
+      "tg": {
+        "jsonStringify": 2,
+        "jsonStringify#": 249,
+        "set.volume#": 2,
+        "media.play": 114,
+        "media.play#": 116,
+        "gl.texImage2D": 127,
+        "gl.texImage2D#": 553,
+        "gl.useProgram": 1,
+        "gl.useProgram#": 2954,
+        "gl.drawArrays": 12,
+        "gl.drawArrays#": 2954,
+        "getContext": 1,
+        "getContext#": 328,
+        "drawImage": 92,
+        "drawImage#": 978,
+        "media.pause#": 6,
+        "jsonParse#": 1,
+        "set.muted#": 4,
+        "putImageData#": 1,
+        "media.load#": 1
+      },
+      "khungTrinh": 232,
+      "fpsTrinh": 29,
+      "callbackDu": 0,
+      "soThe": 2,
+      "theDangPhat": 1,
+      "khoangKhungTrungVi": 33,
+      "khoangKhungP95": 50,
+      "khoangKhungMax": 182,
+      "dauDocSau": 346.93,
+      "kheMax": 99,
+      "nhip": 476,
+      "khe50": 1,
+      "longTask": [],
+      "nhip50": 17,
+      "kheKhoang": [
+        [
+          18864,
+          18963
+        ]
+      ],
+      "moiGiay": {
+        "texVideo": 69,
+        "storeCurrentTime": 14,
+        "play": 14,
+        "drawVideo": 1,
+        "drawCanvas": 122,
+        "measureText": 227,
+        "filterBlur": 0,
+        "ganCtActive": 0
+      },
+      "texVideoMsTrungBinh": 0.23,
+      "dem": {
+        "ganCtActive": 0,
+        "ganCtActiveKhiSeeking": 0,
+        "ganCtBroll": 1,
+        "play": 111,
+        "texVideo": 553,
+        "texVideoMs": 126,
+        "drawVideo": 4,
+        "drawCanvas": 974,
+        "ctxWebgl2": 0,
+        "ctxLost": 0,
+        "storeCurrentTime": 110,
+        "measureText": 1814,
+        "filterBlur": 0
+      }
+    },
+    "lopSauKhiThem": {
+      "canvas": 2,
+      "lopHieuChinh": 1
+    },
+    "B2_tuaBrollCoLop": {
+      "tu": 336.098345,
+      "den": 342.098345,
+      "giay": 2,
+      "hz": 120,
+      "soInput": 240,
+      "khungKhiKeo": 136,
+      "khungMoiGiayKhiKeo": 68,
+      "khoangKhungTrungVi": 17,
+      "khoangKhungP95": 34,
+      "doTreChotMs": 4,
+      "mtCuoi": 187.367,
+      "sourceTimeCuoi": 187.407,
+      "kheMax": 19,
+      "nhip": 197,
+      "khe50": 0,
+      "longTask": [],
+      "nhip50": 17,
+      "kheKhoang": [],
+      "dem": {
+        "ganCtActive": 239,
+        "ganCtActiveKhiSeeking": 16,
+        "ganCtBroll": 164,
+        "play": 0,
+        "texVideo": 94,
+        "texVideoMs": 38,
+        "drawVideo": 164,
+        "drawCanvas": 334,
+        "ctxWebgl2": 0,
+        "ctxLost": 0,
+        "storeCurrentTime": 240,
+        "measureText": 0,
+        "filterBlur": 0
+      }
+    },
+    "C2_tuaMoiNoiCoLop": {
+      "tu": 340.098345,
+      "den": 346.098345,
+      "giay": 2,
+      "hz": 120,
+      "soInput": 240,
+      "khungKhiKeo": 141,
+      "khungMoiGiayKhiKeo": 70.5,
+      "khoangKhungTrungVi": 17,
+      "khoangKhungP95": 35,
+      "doTreChotMs": 6,
+      "mtCuoi": 2.967,
+      "sourceTimeCuoi": 3,
+      "kheMax": 19,
+      "nhip": 197,
+      "khe50": 0,
+      "longTask": [],
+      "nhip50": 17,
+      "kheKhoang": [],
+      "dem": {
+        "ganCtActive": 240,
+        "ganCtActiveKhiSeeking": 5,
+        "ganCtBroll": 121,
+        "play": 0,
+        "texVideo": 104,
+        "texVideoMs": 40,
+        "drawVideo": 124,
+        "drawCanvas": 248,
+        "ctxWebgl2": 0,
+        "ctxLost": 0,
+        "storeCurrentTime": 240,
+        "measureText": 672,
+        "filterBlur": 0
+      }
+    },
+    "E2_phatCoLop": {
+      "tu": 339.098345,
+      "giay": 8,
+      "kheMaxTai": {
+        "luc": 4127,
+        "ms": 147,
+        "ph": 343.098,
+        "phSau": 343.098,
+        "moc": "noi@343.098(+0)",
+        "el": "2→2",
+        "mt": "0→0.033",
+        "rafChong": 68,
+        "suKien": [
+          "4118:pause@active#3(188.4)",
+          "4194:play@active#2(0)",
+          "4194:playing@active#2(0)"
+        ],
+        "elTruoc": 2,
+        "elSau": 2,
+        "mtTruoc": 0,
+        "mtSau": 0.03333333333333333
+      },
+      "kheLon": [
+        {
+          "luc": 4127,
+          "ms": 147,
+          "ph": 343.098,
+          "phSau": 343.098,
+          "moc": "noi@343.098(+0)",
+          "el": "2→2",
+          "mt": "0→0.033",
+          "rafChong": 68,
+          "suKien": [
+            "4118:pause@active#3(188.4)",
+            "4194:play@active#2(0)",
+            "4194:playing@active#2(0)"
+          ]
+        },
+        {
+          "luc": 4274,
+          "ms": 100,
+          "ph": 343.098,
+          "phSau": 343.155,
+          "moc": "noi@343.098(+0)",
+          "el": "2→2",
+          "mt": "0.033→0.067",
+          "rafChong": 0,
+          "suKien": [
+            "4118:pause@active#3(188.4)",
+            "4194:play@active#2(0)",
+            "4194:playing@active#2(0)"
+          ]
+        }
+      ],
+      "soKheLon": 2,
+      "mocs": [
+        {
+          "ten": "phat",
+          "t": 339.098
+        },
+        {
+          "ten": "noi",
+          "t": 343.098
+        },
+        {
+          "ten": "video:f2f511-",
+          "t": 344.391
+        }
+      ],
+      "khungDauVao": {
+        "luc": 4127,
+        "mt": 0,
+        "ph": 343.098,
+        "el": 2,
+        "kheTruocMs": 19,
+        "diemVao": 0,
+        "boDau": 0
+      },
+      "khungKheRoi": 0,
+      "suKien": [
+        {
+          "t": -795,
+          "ev": "seeking",
+          "el": 3,
+          "vai": "active",
+          "ct": 184.407
+        },
+        {
+          "t": -794,
+          "ev": "seeking",
+          "el": 2,
+          "vai": "standby",
+          "ct": 0
+        },
+        {
+          "t": -790,
+          "ev": "seeked",
+          "el": 2,
+          "vai": "standby",
+          "ct": 0
+        },
+        {
+          "t": -647,
+          "ev": "seeking",
+          "el": 4,
+          "vai": "audio",
+          "ct": 184.546
+        },
+        {
+          "t": -647,
+          "ev": "seeked",
+          "el": 4,
+          "vai": "audio",
+          "ct": 184.546
+        },
+        {
+          "t": -547,
+          "ev": "seeked",
+          "el": 3,
+          "vai": "active",
+          "ct": 184.407
+        },
+        {
+          "t": 99,
+          "ev": "play",
+          "el": 3,
+          "vai": "active",
+          "ct": 184.407
+        },
+        {
+          "t": 99,
+          "ev": "playing",
+          "el": 3,
+          "vai": "active",
+          "ct": 184.407
+        },
+        {
+          "t": 104,
+          "ev": "play",
+          "el": 4,
+          "vai": "audio",
+          "ct": 184.546
+        },
+        {
+          "t": 104,
+          "ev": "playing",
+          "el": 4,
+          "vai": "audio",
+          "ct": 184.546
+        },
+        {
+          "t": 4118,
+          "ev": "pause",
+          "el": 3,
+          "vai": "active",
+          "ct": 188.4
+        },
+        {
+          "t": 4194,
+          "ev": "pause",
+          "el": 4,
+          "vai": "audio",
+          "ct": 188.203
+        },
+        {
+          "t": 4194,
+          "ev": "play",
+          "el": 2,
+          "vai": "active",
+          "ct": 0
+        },
+        {
+          "t": 4194,
+          "ev": "playing",
+          "el": 2,
+          "vai": "active",
+          "ct": 0
+        }
+      ],
+      "tg": {
+        "jsonStringify": 3,
+        "jsonStringify#": 255,
+        "set.volume#": 1,
+        "media.play": 170,
+        "media.play#": 116,
+        "gl.texImage2D": 239,
+        "gl.texImage2D#": 790,
+        "gl.useProgram": 1,
+        "gl.useProgram#": 5033,
+        "gl.drawArrays": 11,
+        "gl.drawArrays#": 5033,
+        "getContext": 2,
+        "getContext#": 330,
+        "drawImage": 129,
+        "drawImage#": 984,
+        "media.pause": 1,
+        "media.pause#": 4,
+        "jsonParse": 1,
+        "jsonParse#": 1,
+        "set.muted#": 4,
+        "putImageData#": 1
+      },
+      "khungTrinh": 230,
+      "fpsTrinh": 28.8,
+      "callbackDu": 0,
+      "soThe": 2,
+      "theDangPhat": 1,
+      "khoangKhungTrungVi": 33,
+      "khoangKhungP95": 50,
+      "khoangKhungMax": 147,
+      "dauDocSau": 346.86,
+      "kheMax": 68,
+      "nhip": 473,
+      "khe50": 1,
+      "longTask": [],
+      "nhip50": 17,
+      "kheKhoang": [
+        [
+          35815,
+          35883
+        ]
+      ],
+      "moiGiay": {
+        "texVideo": 99,
+        "storeCurrentTime": 14,
+        "play": 14,
+        "drawVideo": 1,
+        "drawCanvas": 122,
+        "measureText": 228,
+        "filterBlur": 0,
+        "ganCtActive": 0
+      },
+      "texVideoMsTrungBinh": 0.29,
+      "dem": {
+        "ganCtActive": 0,
+        "ganCtActiveKhiSeeking": 0,
+        "ganCtBroll": 2,
+        "play": 111,
+        "texVideo": 790,
+        "texVideoMs": 229,
+        "drawVideo": 5,
+        "drawCanvas": 979,
+        "ctxWebgl2": 0,
+        "ctxLost": 0,
+        "storeCurrentTime": 110,
+        "measureText": 1820,
+        "filterBlur": 0
+      }
+    },
+    "D_keoNumLop": {
+      "giay": 2.885,
+      "kheMax": 20,
+      "nhip": 174,
+      "khe50": 0,
+      "longTask": [],
+      "nhip50": 17,
+      "kheKhoang": [],
+      "dem": {
+        "ganCtActive": 0,
+        "ganCtActiveKhiSeeking": 0,
+        "ganCtBroll": 0,
+        "play": 0,
+        "texVideo": 323,
+        "texVideoMs": 64,
+        "drawVideo": 0,
+        "drawCanvas": 522,
+        "ctxWebgl2": 0,
+        "ctxLost": 0,
+        "storeCurrentTime": 0,
+        "measureText": 0,
+        "filterBlur": 0
+      },
+      "khungTrinh": 0
+    },
+    "F_quayLai": [
+      {
+        "dauDoc": 342.098345,
+        "tMountMs": 34,
+        "tMetaMs": 135,
+        "tKhungDauMs": 298,
+        "tBrollMs": 298,
+        "ctxWebgl2Moi": 0,
+        "ctxLostTrongLuot": 0,
+        "khe": {
+          "kheMax": 52,
+          "nhip": 41,
+          "khe50": 1,
+          "longTask": [],
+          "nhip50": 17,
+          "kheKhoang": [
+            [
+              45219,
+              45271
+            ],
+            [
+              45271,
+              45315
+            ],
+            [
+              45345,
+              45381
+            ],
+            [
+              45381,
+              45416
+            ]
+          ]
+        },
+        "tg": {
+          "jsonStringify#": 71,
+          "set.volume#": 2,
+          "gl.texImage2D": 7,
+          "gl.texImage2D#": 11,
+          "gl.useProgram#": 25,
+          "gl.drawArrays#": 25,
+          "getContext#": 14,
+          "drawImage": 1,
+          "drawImage#": 30,
+          "media.pause#": 5,
+          "jsonParse#": 13,
+          "set.muted#": 6,
+          "putImageData#": 1,
+          "gl.texImage3D#": 1,
+          "lsGet#": 15
+        },
+        "texCham": []
+      },
+      {
+        "dauDoc": 342.098345,
+        "tMountMs": 29,
+        "tMetaMs": 128,
+        "tKhungDauMs": 290,
+        "tBrollMs": 290,
+        "ctxWebgl2Moi": 0,
+        "ctxLostTrongLuot": 0,
+        "khe": {
+          "kheMax": 57,
+          "nhip": 40,
+          "khe50": 1,
+          "longTask": [],
+          "nhip50": 17,
+          "kheKhoang": [
+            [
+              47822,
+              47879
+            ],
+            [
+              47879,
+              47921
+            ],
+            [
+              47921,
+              47965
+            ],
+            [
+              47965,
+              47996
+            ],
+            [
+              48003,
+              48034
+            ]
+          ]
+        },
+        "tg": {
+          "jsonStringify#": 69,
+          "set.volume#": 2,
+          "gl.texImage2D": 4,
+          "gl.texImage2D#": 8,
+          "gl.useProgram#": 19,
+          "gl.drawArrays#": 19,
+          "getContext#": 11,
+          "drawImage": 2,
+          "drawImage#": 21,
+          "media.pause#": 5,
+          "jsonParse#": 13,
+          "set.muted#": 6,
+          "putImageData#": 1,
+          "gl.texImage3D#": 1,
+          "lsGet#": 15
+        },
+        "texCham": []
+      },
+      {
+        "dauDoc": 342.098345,
+        "tMountMs": 28,
+        "tMetaMs": 125,
+        "tKhungDauMs": 291,
+        "tBrollMs": 291,
+        "ctxWebgl2Moi": 0,
+        "ctxLostTrongLuot": 0,
+        "khe": {
+          "kheMax": 57,
+          "nhip": 43,
+          "khe50": 1,
+          "longTask": [],
+          "nhip50": 17,
+          "kheKhoang": [
+            [
+              50420,
+              50477
+            ],
+            [
+              50477,
+              50520
+            ],
+            [
+              50579,
+              50614
+            ]
+          ]
+        },
+        "tg": {
+          "jsonStringify": 1,
+          "jsonStringify#": 71,
+          "set.volume#": 2,
+          "gl.texImage2D": 3,
+          "gl.texImage2D#": 7,
+          "gl.useProgram#": 17,
+          "gl.drawArrays": 1,
+          "gl.drawArrays#": 17,
+          "getContext#": 10,
+          "drawImage": 3,
+          "drawImage#": 18,
+          "media.pause#": 5,
+          "jsonParse#": 13,
+          "set.muted#": 6,
+          "putImageData#": 1,
+          "gl.texImage3D#": 1,
+          "lsGet#": 15
+        },
+        "texCham": []
+      }
+    ],
+    "H_tienDo": [
+      "bat-dau",
+      "url:true",
+      "da-them-nhac",
+      "phat",
+      "phat-xong",
+      "xong"
+    ],
+    "H_phatCoNhac": {
+      "moiNoi": 343.098345,
+      "batDauNhac": 333.098345,
+      "khoangKhungMax": 158,
+      "khoangKhungP95": 50,
+      "kheMaxTai": {
+        "luc": 4050,
+        "ms": 158,
+        "ph": 343.098,
+        "phSau": 343.098,
+        "moc": "noi@343.098(+0)",
+        "el": "20→20",
+        "mt": "0→0.033",
+        "rafChong": 79,
+        "suKien": [
+          "4038:pause@active#19(188.4)",
+          "4128:play@active#20(0)",
+          "4128:playing@active#20(0)"
+        ],
+        "elTruoc": 20,
+        "elSau": 20,
+        "mtTruoc": 0,
+        "mtSau": 0.03333333333333333
+      },
+      "kheLon": [
+        {
+          "luc": 4050,
+          "ms": 158,
+          "ph": 343.098,
+          "phSau": 343.098,
+          "moc": "noi@343.098(+0)",
+          "el": "20→20",
+          "mt": "0→0.033",
+          "rafChong": 79,
+          "suKien": [
+            "4038:pause@active#19(188.4)",
+            "4128:play@active#20(0)",
+            "4128:playing@active#20(0)"
+          ]
+        },
+        {
+          "luc": 4208,
+          "ms": 99,
+          "ph": 343.098,
+          "phSau": 343.159,
+          "moc": "noi@343.098(+0)",
+          "el": "20→20",
+          "mt": "0.033→0.067",
+          "rafChong": 0,
+          "suKien": [
+            "4038:pause@active#19(188.4)",
+            "4128:play@active#20(0)",
+            "4128:playing@active#20(0)"
+          ]
+        }
+      ],
+      "soKheLon": 2,
+      "mocs": [
+        {
+          "ten": "phat",
+          "t": 339.098
+        },
+        {
+          "ten": "noi",
+          "t": 343.098
+        },
+        {
+          "ten": "video:f2f511-",
+          "t": 344.391
+        }
+      ],
+      "khungDauVao": {
+        "luc": 4050,
+        "mt": 0,
+        "ph": 343.098,
+        "el": 20,
+        "kheTruocMs": 26,
+        "diemVao": 0,
+        "boDau": 0
+      },
+      "tg": {
+        "jsonStringify#": 248,
+        "set.volume#": 2,
+        "media.play": 82,
+        "media.play#": 116,
+        "gl.texImage2D": 127,
+        "gl.texImage2D#": 555,
+        "gl.useProgram#": 2966,
+        "gl.drawArrays": 7,
+        "gl.drawArrays#": 2966,
+        "getContext": 1,
+        "getContext#": 328,
+        "drawImage": 136,
+        "drawImage#": 978,
+        "media.pause#": 5,
+        "jsonParse#": 1,
+        "set.muted#": 4,
+        "putImageData#": 1
+      },
+      "bedLechMaxTai": {
+        "t": 5612,
+        "ph": 343.659,
+        "coDau": 0.104,
+        "moc": "noi@343.098(-561)"
+      },
+      "bedBac": [
+        {
+          "moc": "doiChung@341.798",
+          "truoc": -0.054,
+          "sau": -0.056,
+          "buoc": -0.002
+        },
+        {
+          "moc": "noi@343.098",
+          "truoc": -0.056,
+          "sau": 0.042,
+          "buoc": 0.098
+        },
+        {
+          "moc": "video:f2f511-@344.391",
+          "truoc": 0.051,
+          "sau": 0.04,
+          "buoc": -0.011
+        }
+      ],
+      "bedSoLanNgat": 0,
+      "bedNgat": [],
+      "bedLechMaxS": 0.104,
+      "bedLechTrungViS": 0.049,
+      "bedSuKien": [
+        "-653:seeking@6.242",
+        "-652:seeked@6.242",
+        "15:play@6.242",
+        "15:playing@6.242"
+      ],
+      "mauQuanhMoiNoi": [
+        {
+          "t": 4008,
+          "ph": 342.211,
+          "bed": 9.061,
+          "dung": false
+        },
+        {
+          "t": 4111,
+          "ph": 342.278,
+          "bed": 9.164,
+          "dung": false
+        },
+        {
+          "t": 4215,
+          "ph": 342.445,
+          "bed": 9.268,
+          "dung": false
+        },
+        {
+          "t": 4319,
+          "ph": 342.512,
+          "bed": 9.373,
+          "dung": false
+        },
+        {
+          "t": 4424,
+          "ph": 342.578,
+          "bed": 9.477,
+          "dung": false
+        },
+        {
+          "t": 4527,
+          "ph": 342.745,
+          "bed": 9.58,
+          "dung": false
+        },
+        {
+          "t": 4631,
+          "ph": 342.877,
+          "bed": 9.684,
+          "dung": false
+        },
+        {
+          "t": 4735,
+          "ph": 342.978,
+          "bed": 9.788,
+          "dung": false
+        },
+        {
+          "t": 4840,
+          "ph": 343.078,
+          "bed": 9.893,
+          "dung": false
+        },
+        {
+          "t": 4983,
+          "ph": 343.098,
+          "bed": 10.036,
+          "dung": false
+        },
+        {
+          "t": 5088,
+          "ph": 343.159,
+          "bed": 10.141,
+          "dung": false
+        },
+        {
+          "t": 5192,
+          "ph": 343.326,
+          "bed": 10.245,
+          "dung": false
+        },
+        {
+          "t": 5297,
+          "ph": 343.391,
+          "bed": 10.35,
+          "dung": false
+        },
+        {
+          "t": 5404,
+          "ph": 343.526,
+          "bed": 10.457,
+          "dung": false
+        },
+        {
+          "t": 5508,
+          "ph": 343.592,
+          "bed": 10.561,
+          "dung": false
+        },
+        {
+          "t": 5612,
+          "ph": 343.659,
+          "bed": 10.665,
+          "dung": false
+        },
+        {
+          "t": 5716,
+          "ph": 343.826,
+          "bed": 10.769,
+          "dung": false
+        },
+        {
+          "t": 5819,
+          "ph": 343.958,
+          "bed": 10.872,
+          "dung": false
+        }
+      ]
+    },
+    "G_phatDoiChung": {
+      "tu": 20,
+      "giay": 6,
+      "kheMaxTai": {
+        "luc": 1293,
+        "ms": 67,
+        "ph": 20.917,
+        "phSau": 20.917,
+        "moc": "phat@20(-917)",
+        "el": "19→19",
+        "mt": "20.933→20.967",
+        "rafChong": 0,
+        "suKien": [],
+        "elTruoc": 19,
+        "elSau": 19,
+        "mtTruoc": 20.933333333333334,
+        "mtSau": 20.966666666666665
+      },
+      "kheLon": [],
+      "soKheLon": 0,
+      "mocs": [
+        {
+          "ten": "phat",
+          "t": 20
+        }
+      ],
+      "khungDauVao": null,
+      "khungKheRoi": 0,
+      "suKien": [
+        {
+          "t": -795,
+          "ev": "pause",
+          "el": 20,
+          "vai": "standby",
+          "ct": 3.859
+        },
+        {
+          "t": -795,
+          "ev": "emptied",
+          "el": 19,
+          "vai": "active",
+          "ct": 20
+        },
+        {
+          "t": -591,
+          "ev": "loadedmetadata",
+          "el": 19,
+          "vai": "active",
+          "ct": 20
+        },
+        {
+          "t": -590,
+          "ev": "seeking",
+          "el": 19,
+          "vai": "active",
+          "ct": 20
+        },
+        {
+          "t": -589,
+          "ev": "seeking",
+          "el": 19,
+          "vai": "active",
+          "ct": 20
+        },
+        {
+          "t": -589,
+          "ev": "seeked",
+          "el": 19,
+          "vai": "active",
+          "ct": 20
+        },
+        {
+          "t": -507,
+          "ev": "canplay",
+          "el": 19,
+          "vai": "active",
+          "ct": 20
+        },
+        {
+          "t": 90,
+          "ev": "play",
+          "el": 19,
+          "vai": "active",
+          "ct": 20
+        },
+        {
+          "t": 90,
+          "ev": "playing",
+          "el": 19,
+          "vai": "active",
+          "ct": 20
+        }
+      ],
+      "tg": {
+        "jsonStringify": 2,
+        "jsonStringify#": 151,
+        "media.play": 93,
+        "media.play#": 76
+      },
+      "khungTrinh": 167,
+      "fpsTrinh": 27.8,
+      "callbackDu": 0,
+      "soThe": 1,
+      "theDangPhat": 1,
+      "khoangKhungTrungVi": 33,
+      "khoangKhungP95": 51,
+      "khoangKhungMax": 67,
+      "dauDocSau": 25.57,
+      "kheMax": 18,
+      "nhip": 356,
+      "khe50": 0,
+      "longTask": [],
+      "nhip50": 17,
+      "kheKhoang": [],
+      "moiGiay": {
+        "texVideo": 0,
+        "storeCurrentTime": 12,
+        "play": 13,
+        "drawVideo": 0,
+        "drawCanvas": 0,
+        "measureText": 0,
+        "filterBlur": 0,
+        "ganCtActive": 0
+      },
+      "texVideoMsTrungBinh": null,
+      "dem": {
+        "ganCtActive": 0,
+        "ganCtActiveKhiSeeking": 0,
+        "ganCtBroll": 0,
+        "play": 75,
+        "texVideo": 0,
+        "texVideoMs": 0,
+        "drawVideo": 0,
+        "drawCanvas": 0,
+        "ctxWebgl2": 0,
+        "ctxLost": 0,
+        "storeCurrentTime": 74,
+        "measureText": 0,
+        "filterBlur": 0
+      }
+    },
+    "loiCuaSo": []
+  },
+  "giay": 67.9,
+  "moiTruong": {
+    "url": "tauri://localhost/index.html?kichban=hieusuat"
+  },
+  "boNho": {
+    "soMau": 23,
+    "donVi": "MB RSS",
+    "app": {
+      "dau": 130,
+      "cuoi": 122,
+      "dinh": 131
+    },
+    "webContent": {
+      "dau": 275,
+      "cuoi": 405,
+      "dinh": 405
+    },
+    "gpu": {
+      "dau": 184,
+      "cuoi": 296,
+      "dinh": 330
+    },
+    "mang": {
+      "dau": 13,
+      "cuoi": 17,
+      "dinh": 17
+    },
+    "engine": {
+      "dau": 0,
+      "cuoi": 0,
+      "dinh": 0
+    }
+  },
+  "kichHoatCuaSo": "đã kích hoạt (trước đó phía trước: Google Chrome; số bản app sau kích hoạt: 1)",
+  "may": {
+    "cpu": "Apple M5 Max",
+    "ramGB": 128,
+    "loi": 18,
+    "macos": "27.0",
+    "app": "/private/tmp/sky-build/app/src-tauri/target/release/bundle/macos/SKY Engine.app",
+    "dauBuild": "bfdc98d0 2026-09-21T20:40",
+    "restore": false
+  }
+}

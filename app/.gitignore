@@ -1,0 +1,33 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+.DS_Store
+*.local
+# Hai binary tĩnh ffmpeg/ffprobe (~27 MB mỗi cái) đóng gói kèm app — dựng lại bằng app/dong-goi-ffmpeg.sh;
+# hồ sơ nguồn gốc/giấy phép (README, lock, LICENSES/) thì VÀO git.
+src-tauri/binaries/ffmpeg-*
+src-tauri/binaries/ffprobe-*
+# ⚠️ Hai dòng trên nuốt luôn cả ffmpeg-sidecars.lock.json và ffmpeg-daydu.lock.json —
+# đúng thứ mà chú thích ngay trên vừa dặn PHẢI vào git. Phát hiện 31/08 lúc dựng bản
+# đầy đủ: giấy khai sinh của binary (nguồn + sha256 + giấy phép) NẰM NGOÀI git suốt từ
+# 17/08. Với bản GPL v3 thì đây là hồ sơ nghĩa vụ pháp lý, mất là không dựng lại được.
+!src-tauri/binaries/*.lock.json
+# yt-dlp + deno đóng gói kèm workspace Download (16/08) — lấy về bằng app/dong-goi-ytdlp.sh;
+# ytdlp.lock.json (sha256 + ngày) thì VÀO git, đúng lệ ffmpeg ở trên.
+src-tauri/binaries/yt-dlp-*
+src-tauri/binaries/deno-*
+# whisper-cli (3,3 MB) — bộ nghe-ra-chữ của mũi phụ đề, dựng bằng app/dong-goi-whisper.sh;
+# whisper.lock.json thì VÀO git (đã được dòng `!*.lock.json` ở trên cứu). MODEL (1,5 GiB) không
+# nằm ở đây và không nằm trong repo: nó tải về appDataDir lần dùng đầu.
+src-tauri/binaries/whisper-cli-*
+# Installer Python 3.12.10 (45,7 MB) đóng kèm DMG — tải lại bằng app/dong-goi-python.sh (có ghim SHA256)
+src-tauri/installer/*.pkg
+
+# sidecar engine anh AI (sd-cli) — 58 MB, dung bang: bash app/dong-goi-sdcpp.sh
+src-tauri/binaries/sd-cli-*
+# bộ chạy Chữ AI (llama-server, llama.cpp ghim) — dựng bằng: bash app/dong-goi-llama.sh;
+# sổ llama-server.lock.json (tag + commit + sha256) thì VÀO git (dòng `!*.lock.json` ở trên).
+src-tauri/binaries/llama-server-*
+native/h3-bridge/*.o
+native/h3-bridge/sky-h3-bridge

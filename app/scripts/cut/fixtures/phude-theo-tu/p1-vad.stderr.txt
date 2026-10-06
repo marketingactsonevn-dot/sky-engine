@@ -1,0 +1,4 @@
+whisper_init_with_params_no_state: dtw        = 1
+whisper_vad: vad_segment_info: orig_start: 0.80, orig_end: 1.21, vad_start: 0.00, vad_end: 0.41
+whisper_vad: vad_segment_info: orig_start: 1.38, orig_end: 16.70, vad_start: 0.61, vad_end: 15.93
+whisper_vad: Created time mapping table with 5 points

@@ -1,0 +1,11 @@
+pxcap/
+
+# ── FILE RAW MẪU: KHÔNG VÀO GIT ─────────────────────────────────────────────────────────────
+# Bốn file máy ảnh thật (57 MB) mà `check:raw:giaima` giải mã mỗi lượt. Giấy phép của chúng
+# KHÔNG cho phát hành lại qua kho này (CC BY-NC-SA · GPL-3.0 · nguồn NASA · CC0 — xem
+# `raw/GHI-NGUON.md`), và 57 MB nhị phân trong lịch sử git là thứ không lấy ra được nữa.
+# Lấy về bằng: engine/.venv/bin/python engine/bench/lay_raw_mau.py
+#
+# ĐƯỢC commit (đừng thêm vào đây): raw/GHI-NGUON.md — kê khai nguồn + giấy phép + sha256.
+raw/*
+!raw/GHI-NGUON.md

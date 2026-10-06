@@ -1,0 +1,58 @@
+[package]
+name = "retouch-engine"
+version = "1.1.0"
+description = "Portrait retouching for a studio's whole shoot"
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "retouch_engine_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Bung sẵn gói PyInstaller của yt-dlp (download.rs, DL-02 22/08) — entry nén zlib. Crate ĐÃ có
+# trong Cargo.lock qua tauri/wry, khai thêm ở đây không kéo thêm crate nào.
+flate2 = "1"
+# Đo đĩa trống cho Model Manager MiniMax (minimax/models.rs) — statvfs(3) trực
+# tiếp thay vì parse `df`. Crate ĐÃ nằm trong Cargo.lock qua tauri, không phình dependency.
+libc = "0.2"
+# Đọc nhật ký quay .xlsx (xlsx.rs). Pure Rust, không
+# feature `dates` (tự đổi số serial Excel sang H:MM:SS để không kéo chrono).
+calamine = "0.36"
+# Bộ phục vụ `asset://` của app (`giao_thuc_asset.rs`, 25/09): tách Range + giải mã đường — hai crate ĐÃ nằm trong
+# Cargo.lock qua tauri, khai thêm không kéo crate nào.
+http-range = "0.1"
+percent-encoding = "2"
+# Che bản chép trong gói «Gửi log» theo luật `engine/server/nhatky.py` (vongdoi.rs `che_nhay_cam`, HM-KT-20 26/09) —
+# crate ĐÃ nằm trong Cargo.lock qua tauri, khai thêm không kéo crate nào.
+regex = "1"
+
+[profile.release]
+# The app spends its life inside NumPy and OpenCV in another process, not in our Rust, so optimise
+# for a small binary rather than for speed we would not be able to measure.
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+# ObjC cho hai đường kéo-thả của macOS — bản TRÙNG Cargo.lock (wry đã kéo sẵn
+# objc2/objc2-app-kit/objc2-foundation, khai thêm ở đây không phình một crate nào):
+#   • `drag_text` (lib.rs, 20/08): đọc CHỮ trên drag pasteboard sau cú thả.
+#   • `keotha.rs` (mũi D3, 27/08): móc `performDragOperation:` — cần thêm feature
+#     NSPasteboardItem để đọc `public.file-url` TỪNG ITEM (đường hiện đại; bản tổng hợp
+#     NSFilenamesPboardType legacy chỉ trả 1 phần tử trên macOS 27), và NSArray/NSEnumerator
+#     của objc2-foundation để duyệt `pasteboardItems`. wry KHÔNG bật NSPasteboardItem nên
+#     không được dựa vào feature unification — phải khai tường minh ở đây.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+# `NSWindow`/`NSResponder` (25/09): cửa sổ TỰ KIỂM nhập mọi Space + nổi trên app toàn màn hình (`tukiem::khoi_dong`).
+objc2-app-kit = { version = "0.3", features = ["NSPasteboard", "NSPasteboardItem", "NSWindow", "NSResponder"] }
+objc2-foundation = { version = "0.3", features = ["NSArray", "NSEnumerator", "NSString"] }

@@ -1,0 +1,11 @@
+{
+  "packedAt": "2026-08-22",
+  "ytdlp": {
+    "version": "2026.08.19",
+    "sha256": "0f192b7ec147ab6288885d6351d9ab67367640029b4377576ef46dd79cf7b202"
+  },
+  "deno": {
+    "version": "deno 2.9.5 (stable, release, aarch64-apple-darwin)",
+    "sha256": "b5bd08edab254d42d7b05aa5b6cb4c9b8d4dede4975aff76951ce2cce18866fa"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "ten": "Làm sạch giọng — file mới trên lane Audio (C10)",
+  "mo_ta": "MẪU cho HM-AI-08 / HM-FC-17: mỗi kịch bản là một đoạn lời thề/phát biểu gốc + hai bản làm sạch. Trang tự KHỚP ÂM LƯỢNG (hạ bên to hơn) trước khi cho nghe — to hơn nghe «hay hơn» là thiên vị có thật. Hard check: cùng tần số mẫu, số kênh, độ dài ± 10 ms (thay file không trôi tiếng), không NaN, không cắt đỉnh. Đường dẫn là CHỖ TRỐNG.",
+  "loi_dan": "Mỗi đoạn là một lời nói ở tiệc cưới, hai bản làm sạch. Hai bên đã được cân cho to bằng nhau.",
+  "loai": "tieng",
+  "chay": "tep",
+  "tieu_chi": [
+    {
+      "id": "ro",
+      "nhan": "Lời nói rõ hơn — nghe được từng chữ"
+    },
+    {
+      "id": "tu_nhien",
+      "nhan": "Giọng tự nhiên hơn — không méo, không ù, không «dưới nước»"
+    }
+  ],
+  "ung_vien": [
+    {
+      "id": "hien_tai",
+      "nhan": "Chuỗi lọc hiện tại"
+    },
+    {
+      "id": "sach_moi",
+      "nhan": "Bản làm sạch mới"
+    }
+  ],
+  "goc_so_sanh": "hien_tai",
+  "kich_ban": [
+    {
+      "id": "loi-the-01",
+      "nguon": "c10/loi-the-01/goc.wav",
+      "tep": {
+        "hien_tai": "c10/loi-the-01/hien_tai.wav",
+        "sach_moi": "c10/loi-the-01/sach_moi.wav"
+      }
+    }
+  ]
+}

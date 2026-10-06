@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="vi">
+<!--
+  SOURCE of «HUONG DAN.rtfd» in the DMG — make-dmg.sh converts this file to RTFD with textutil
+  (present on every macOS; opens in TextEdit like a note).
+
+  Written directly, not generated from a developer README: what ships inside the installer must
+  be SHORT, CORRECT and EASY for studio users. It covers all FOUR workspaces (Retouch · Fast Cut ·
+  Download · MiniMax); a guide inside the installer that omits one makes the buyer think the app
+  is broken.
+
+  RULES FOR THIS FILE:
+  - NO version numbers or dates in the content — a shipped DMG cannot be edited, so any text that
+    carries a number is stale by the next build (it happened: the guide in «SKY Engine 2.2.dmg»
+    was still signed «SKY Engine 2.0»). Users read the running version on the chip at the app's
+    top left. (Model pack sizes and measured seconds are not version numbers — they are physical
+    facts of this build; still, write no number the next build will change.)
+  - Say «SKY Engine.app» verbatim — the gate check-engine-payload.mjs checks that the app name in
+    the install docs matches productName in tauri.conf.json.
+  - textutil keeps only simple inline/<style> styling — no grid/flex.
+  - EVERY NUMBER HERE IS MEASURED, not estimated. The MiniMax timing table was measured on an
+    M5 Max through the app's own bridge path. Change a number only together with a new
+    measurement.
+-->
+<head>
+<meta charset="utf-8">
+<style>
+  body { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 13px; color: #0f172a;
+         line-height: 1.55; max-width: 640px; margin: 24px; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  h2 { font-size: 16px; margin-top: 26px; border-bottom: 1px solid #e2e8f0; padding-bottom: 3px; }
+  h3 { font-size: 13px; margin-top: 16px; }
+  code { font-family: Menlo, monospace; font-size: 12px; background: #f1f5f9; padding: 1px 4px; }
+  li { margin: 3px 0; }
+  .mo { color: #64748b; }
+</style>
+</head>
+<body>
+
+<h1>SKY Engine — Hướng dẫn</h1>
+<p class="mo">Một app, bốn khu làm việc: <b>Retouch</b> (chỉnh ảnh) · <b>Fast Cut</b> (cắt video) ·
+<b>Download</b> (tải video) · <b>MiniMax</b> (sinh video bằng AI). Mọi phép tính chạy ngay trên
+máy này — ảnh của khách không rời ổ cứng, không tài khoản, không gói cước.</p>
+
+<h2>1 · Cài đặt (2 phút)</h2>
+<ol>
+  <li><b>Kéo biểu tượng SKY Engine thả vào Applications</b> theo chiều mũi tên trong cửa sổ bộ cài.</li>
+  <li><b>Bấm đúp CAI PYTHON 3.12.pkg</b> và cài như mọi phần mềm (Next → Next → mật khẩu máy).
+      Chỉ một lần cho mỗi máy — phần chỉnh ảnh cần nó; Fast Cut, Download và MiniMax thì không.
+      Đừng tự thay bằng Python 3.13/3.14: bộ máy đóng theo đúng đời 3.12.</li>
+  <li><b>Máy từng cài bản cũ</b> tên «Retouch Engine» hoặc «SKY ENGINE» (chữ hoa)? Kéo app cũ
+      trong Applications vào Thùng rác trước khi mở bản mới. Ảnh, preset, cài đặt không mất —
+      chúng nằm ngoài app.</li>
+  <li>Mở app từ Launchpad hoặc thư mục Applications.</li>
+</ol>
+
+<h2>2 · Lần mở đầu tiên</h2>
+<p><b>«Apple could not verify “SKY Engine”…»</b> — app tự dựng, chưa mua chữ ký Apple, nên macOS
+chặn theo mặc định. Bấm <b>Done</b> (đừng bấm Move to Trash), rồi làm theo đời macOS:</p>
+<ul>
+  <li><b>macOS 15 trở lên</b> (mọi máy M4 và máy đã nâng cấp): vào <b>System Settings →
+      Privacy &amp; Security</b>, cuộn xuống mục Security, bấm <b>Open Anyway</b>, nhập mật khẩu,
+      mở app lại → bấm <b>Open</b>. Chỉ phải làm một lần. (Cách «chuột phải → Mở» không còn
+      tác dụng từ macOS 15.)</li>
+  <li><b>macOS 13–14</b>: bấm chuột phải vào app → <b>Mở</b> → bấm <b>Mở</b> lần nữa.</li>
+  <li>Nếu hộp thoại nói file «bị hỏng / damaged» (hay gặp khi truyền qua AirDrop/Drive): mở
+      Terminal, gõ <code>xattr -cr "/Applications/SKY Engine.app"</code> rồi mở lại — lệnh chỉ
+      gỡ nhãn «tải từ mạng», không sửa gì trong app.</li>
+</ul>
+<ul>
+  <li>macOS hỏi <b>«SKY Engine muốn truy cập Desktop/Documents/Downloads»</b> → bấm <b>Allow</b>.
+      Lỡ từ chối thì bật lại ở System Settings → Privacy &amp; Security → Files and Folders →
+      SKY Engine.</li>
+  <li>Lần đầu, bộ máy chỉnh ảnh cần <b>10–20 giây</b> khởi động. Chip ở góc trái header chuyển
+      <b>xám</b> là sẵn sàng; Fast Cut và Download dùng được ngay, không phải chờ.</li>
+  <li>Chip <b>đỏ</b> kèm «Chưa cài Python 3.12» → bấm nút <b>«Mở bộ cài Python»</b> ngay cạnh,
+      cài xong bấm <b>«Kiểm tra lại»</b>.</li>
+</ul>
+
+<h2>3 · Bốn khu làm việc <span class="mo">(đổi bằng nút trên header)</span></h2>
+
+<h3>Retouch — chỉnh ảnh chân dung theo lô</h3>
+<ul>
+  <li>Mở cả thư mục ảnh (<b>⌘O</b>) hoặc kéo–thả vào cửa sổ; nhận JPG, PNG, TIFF, WEBP, HEIC.</li>
+  <li>9 tab đồ nghề (bấm phím 1–9): màu · da · bóp mặt theo mốc giải phẫu thật · hơn 300 LUT ·
+      trang điểm riêng từng khuôn mặt · tách/đổi nền · cắt-xoay · lớp chữ/logo · AI.</li>
+  <li>Chỉnh xong lưu <b>preset</b>, lần sau một cú bấm áp cho cả lô ảnh đang chọn.</li>
+  <li>Lọc ảnh ngay trên dải phim: chấm sao <b>⇧1–5</b>, cờ <b>Giữ (P)</b> / <b>Loại (X)</b>,
+      rồi bấm chip lọc ở chân dải phim để chỉ hiện ảnh cần trả.</li>
+  <li>Nút <b>Album</b> xếp ảnh đã sửa thành quyển để in; nút <b>«Giao khách»</b> dựng một gallery
+      web cho khách tự chấm ảnh — khách chọn xong, nạp ngược lựa chọn về app một cú.</li>
+</ul>
+
+<h3>Fast Cut — cắt buổi quay dài thành clip</h3>
+<ul>
+  <li>Nạp <b>một hay nhiều video nguồn</b> + nhật ký quay CSV (hoặc cắt tay trên timeline) →
+      ra hàng chục clip đặt tên sẵn trong một lượt.</li>
+  <li>Ba chế độ: <b>KEYFRAME FAST</b> (vài giây/clip, y chất gốc — mặc định) ·
+      <b>FRAME EXACT</b> (đúng từng khung hình) · <b>PRORES</b> (đưa sang Premiere/Resolve).</li>
+  <li><b>Dựng highlight theo nhạc</b>: chọn file nhạc, app dò nhịp rồi rải cảnh theo nhịp lên
+      timeline — kết quả là clip thật, sửa/kéo tiếp như thường.</li>
+  <li>Dự án lưu thành file <code>.fastcut.json</code> — hôm sau mở lên làm tiếp.</li>
+</ul>
+
+<h3>Download — tải video về máy</h3>
+<ul>
+  <li>Dán <b>một hay nhiều link</b> (YouTube, TikTok, Facebook, Instagram, hầu hết trang có video),
+      mỗi dòng một link; chọn chất lượng hoặc <b>chỉ lấy âm thanh</b> (MP3/M4A/WAV) → bấm Tải.</li>
+  <li>File tải về luôn mở được bằng QuickTime — app tự tránh định dạng macOS không đọc.</li>
+  <li>Trang đòi <b>đăng nhập</b>? Trong cài đặt của khu này bật <b>cookie trình duyệt</b>
+      (Safari / Chrome / Firefox) — app mượn phiên đăng nhập sẵn có của trình duyệt đó.</li>
+  <li>Tải lỗi 403 hay trang vừa đổi luật → <b>Control Center → Download → Cập nhật yt-dlp</b>.</li>
+</ul>
+
+<h3>MiniMax — sinh video bằng AI, ngay trên máy</h3>
+<p class="mo">Khu này khác ba khu kia một điểm: nó cần <b>gói model</b> tải riêng, rất nặng. Chưa
+tải thì vẫn vào xem được mọi thứ, chỉ nút <b>TẠO VIDEO</b> là mờ kèm câu chỉ đường.</p>
+<ul>
+  <li><b>Trước tiên: tải model.</b> <b>Control Center → thẻ MiniMax → GÓI MODEL</b>, bấm
+      <b>TẢI VỀ</b>. Hai gói, mỗi gói <b>~144 GB</b>: <b>Gói video lõi</b> (cho T2V và F2V) và
+      <b>Gói tham chiếu</b> (cho chế độ Reference). Chỉ tải gói mà chế độ mình dùng cần. Tải
+      <b>một lần cho máy</b> — cập nhật app không bao giờ phải tải lại. Tạm dừng hay thoát app
+      giữa chừng đều không mất phần đã tải.</li>
+  <li><b>Model để ngoài app</b>, mặc định ở
+      <code>/Users/Shared/AI_LIBRARY/SKY_Engine</code>. Muốn để ổ khác thì bấm
+      <b>Đổi chỗ để model</b> ở ngay dưới — nhưng <b>làm lúc không có gói nào đang tải dở</b>,
+      app sẽ từ chối nếu còn gói dang dở. Chuẩn bị <b>~150 GB trống</b> cho một gói,
+      <b>~290 GB</b> nếu lấy cả hai.</li>
+  <li><b>Bốn chế độ</b> (dãy nút đầu cột phải):
+      <b>T2V</b> — gõ mô tả, ra video ·
+      <b>F2V</b> — bắt đầu từ một tấm ảnh, bật thêm công tắc <i>Thêm ảnh frame cuối</i> nếu muốn
+      video kết thúc đúng ở tấm thứ hai ·
+      <b>Reference</b> — đưa một hay nhiều ảnh mẫu, video bám theo chúng (thứ tự ảnh có nghĩa) ·
+      <b>Phóng to</b> — làm to một video đã có.</li>
+  <li><b>Đặt gì trước khi bấm:</b> tả cảnh vào ô prompt, chọn <b>tỉ lệ</b> (16:9 · 9:16 · 1:1 ·
+      4:3 · 3:4 — app ghi luôn kích thước pixel thật ngay dưới), <b>độ dài</b> (5 / 10 / 15 giây
+      hoặc gõ tay), <b>chất lượng</b> (Nháp · Cân bằng · Cao) rồi bấm <b>TẠO VIDEO</b>. Trong lúc
+      chờ có thanh tiến độ và ảnh xem trước động từng bước — thấy hình nhúc nhích là máy đang
+      chạy, không treo. Bấm <b>Dừng</b> lúc nào cũng được, phần làm dở tự dọn.</li>
+  <li><b>Mất bao lâu?</b> Số đo thật trên máy M5 Max, clip thử <i>nhỏ nhất</i> (khổ 512×288, gần
+      1 giây hình, mức Nháp): <b>T2V ~29 giây · F2V một ảnh ~35 giây · F2V hai ảnh ~41 giây ·
+      Reference ~40 giây</b>. Trong đó <b>~25 giây đầu là nạp model</b>, nên <b>lượt thứ hai cùng
+      prompt chỉ ~9 giây</b>. Clip khổ thật, dài thật, mức Cân bằng thì lâu hơn nhiều lần — lần
+      đầu cứ chạy thử một clip Nháp ngắn để canh giờ cho máy mình.</li>
+  <li><b>RAM:</b> giữ model trong máy tốn khoảng <b>26 GB</b>. Xong việc bấm <b>Giải phóng RAM</b>
+      trên dải dưới khung xem là trả lại gần hết, không phải thoát app; lượt sau nó tự nạp lại.
+      Máy dưới 96 GB RAM nên để chế độ <b>Low Memory</b> ở mục MEMORY.</li>
+  <li><b>«Phóng to» KHÔNG phải AI.</b> Nó phóng ảnh bằng thuật toán (nội suy rồi làm nét nhẹ),
+      tức làm khổ to hơn từ những gì đã có — <b>không</b> dựng thêm chi tiết mà video gốc không
+      có. Chọn 2× hoặc 4×; mức nào vượt trần khổ thì app tự mờ nút kèm lý do.</li>
+  <li><b>File ra</b> nằm ở <code>~/Movies/SKY Engine/MiniMax</code>, tên
+      <code>H3_ngày_giờ_mã.mp4</code>, 24 hình/giây và <b>có sẵn tiếng</b> do model sinh ra. Mọi
+      lượt đã xong nằm ở dải đáy: <b>Thư viện</b> (xem lại video) và <b>Lịch sử</b> (bấm
+      <b>Dùng lại</b> là mọi thiết lập của lượt đó về lại cột phải).</li>
+</ul>
+
+<h2>4 · Xuất — file rơi ra ở đâu</h2>
+<ul>
+  <li><b>⌘E</b> xuất ngay theo thiết lập lần trước; <b>⌘⇧E</b> mở hộp thoại chọn thư mục,
+      định dạng, chất lượng, khuôn tên file. Đang xuất cứ Hide app — xong có thông báo.</li>
+  <li><b>Xuất theo kênh</b>: một lượt ra đủ bộ Web 2048 · Facebook 4:5 · Instagram · Story 9:16 ·
+      In 30×45 — mỗi kênh một thư mục con, đúng cỡ và chất lượng từng nơi.</li>
+  <li>Thông tin máy ảnh (<b>EXIF</b>) chọn theo 3 mức ngay trên từng kênh: <b>Giữ nguyên</b>
+      (cho lab in) · <b>Làm sạch</b> (gỡ số seri máy và GPS, giữ ngày chụp + thông số) ·
+      <b>Gỡ hết</b>. Ảnh giao đi mặc định Làm sạch.</li>
+  <li>Fast Cut và Download: chọn thư mục lưu trước khi bấm Render/Tải; xong bấm vào dòng để
+      mở file hoặc hiện trong Finder.</li>
+  <li>MiniMax: video tự ghi thẳng vào thư mục xuất của khu đó; nút <b>XUẤT</b> trên header hiện
+      video mới nhất trong Finder để kéo sang app khác.</li>
+</ul>
+
+<h2>5 · Khi có bản mới</h2>
+<ul>
+  <li>App tự báo bằng một dải mỏng dưới header: <b>«Có bản … — Xem ghi chú · Tải về»</b>.
+      Không vướng việc đang làm; bấm ✕ để dẹp trong phiên này, «Bỏ qua bản này» để khỏi nhắc lại.</li>
+  <li>Bấm <b>Tải về</b>, mở file .dmg mới và kéo vào Applications đè lên bản cũ — ảnh, preset,
+      cài đặt giữ nguyên. Python đã cài rồi thì thôi, và <b>gói model MiniMax cũng không phải
+      tải lại</b> (chúng nằm ngoài app).</li>
+  <li>Mở bản mới mà thấy thiếu tính năng: <b>Control Center → Khởi động lại engine</b>
+      (bộ máy còn chạy mã cũ).</li>
+</ul>
+
+<h2>6 · Khi có trục trặc</h2>
+<ul>
+  <li>Chip đỏ → đọc dòng chữ ngay cạnh chip: nó nói vì sao và kèm đúng cái nút cần bấm
+      (thường chỉ cần <b>«Khởi động lại engine»</b>).</li>
+  <li>MiniMax báo lỗi → đọc đúng câu trên khung xem, mỗi câu chỉ một việc phải làm: «File model
+      thiếu hoặc hỏng» → tải lại gói trong Thiết lập · «Engine dừng đột ngột» → chạy lại lượt ·
+      «Engine từ chối bộ tham số này» → đổi chế độ hoặc kích thước.</li>
+  <li>Cần báo lỗi: <b>Control Center → «Gom log để gửi»</b> — app đặt một file zip trên Desktop
+      (log máy, <b>không có ảnh</b>, <b>không có prompt</b>); gửi file đó kèm dòng
+      <b>«build …»</b> ở chân bảng.</li>
+</ul>
+
+<p class="mo">SKY Engine — mọi phép tính chạy trên máy của bạn. Số bản đang chạy: rê chuột lên
+chip ở góc trái, hoặc Control Center → dòng «build…».</p>
+
+</body>
+</html>

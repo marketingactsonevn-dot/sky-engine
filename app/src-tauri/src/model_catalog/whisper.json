@@ -1,0 +1,41 @@
+{
+  "family": "whisper",
+  "engine": "whisper-cli v1.9.3",
+  "defaultId": "ggml-large-v3-turbo-q5_0",
+  "note": "Catalog ghim trong binary (include_str) — webview KHÔNG đưa URL/sha. size + sha256 lấy từ HF tree API trường lfs.oid ngày 04/09/2026. minRamGb là ước lượng thận trọng theo bảng whisper.cpp (không đo trên máy).",
+  "artifacts": [
+    {
+      "id": "ggml-large-v3-turbo-q5_0",
+      "file": "ggml-large-v3-turbo-q5_0.bin",
+      "label": "Whisper large-v3-turbo (q5_0)",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin",
+      "size": 574041195,
+      "sha256": "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2",
+      "license": "MIT",
+      "minRamGb": 2,
+      "compatibleWith": "whisper-cli v1.9.3"
+    },
+    {
+      "id": "ggml-small-q5_1",
+      "file": "ggml-small-q5_1.bin",
+      "label": "Whisper small (q5_1)",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin",
+      "size": 190085487,
+      "sha256": "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb",
+      "license": "MIT",
+      "minRamGb": 1,
+      "compatibleWith": "whisper-cli v1.9.3"
+    },
+    {
+      "id": "ggml-medium-q5_0",
+      "file": "ggml-medium-q5_0.bin",
+      "label": "Whisper medium (q5_0)",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-medium-q5_0.bin",
+      "size": 539212467,
+      "sha256": "19fea4b380c3a618ec4723c3eef2eb785ffba0d0538cf43f8f235e7b3b34220f",
+      "license": "MIT",
+      "minRamGb": 2,
+      "compatibleWith": "whisper-cli v1.9.3"
+    }
+  ]
+}

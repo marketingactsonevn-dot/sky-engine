@@ -1,0 +1,917 @@
+{
+ "_sinh": "FILE SINH — đừng sửa tay. `npm run sinh:retouch:lo` (app/scripts/retouch/sinh-lo-khong-app.ts).",
+ "anhMoi": {
+  "color": {
+   "temperature": 0,
+   "tint": 0,
+   "exposure": 0,
+   "brilliance": 0,
+   "contrast": 0,
+   "highlights": 0,
+   "shadows": 0,
+   "whites": 0,
+   "blacks": 0,
+   "texture": 0,
+   "clarity": 0,
+   "dehaze": 0,
+   "vibrance": 0,
+   "saturation": 0,
+   "lut_path": "",
+   "lut_amount": 50,
+   "saturation_skin_protect": 0,
+   "lut_stage": "mau",
+   "local_highlights": 0,
+   "local_shadows": 0,
+   "toneeq_m8": 0,
+   "toneeq_m6": 0,
+   "toneeq_m4": 0,
+   "toneeq_m2": 0,
+   "toneeq_0": 0
+  },
+  "levels": {
+   "in_black": 0,
+   "in_white": 255,
+   "gamma": 1,
+   "out_black": 0,
+   "out_white": 255,
+   "channel": "rgb",
+   "r": {
+    "in_black": 0,
+    "in_white": 255,
+    "gamma": 1,
+    "out_black": 0,
+    "out_white": 255
+   },
+   "g": {
+    "in_black": 0,
+    "in_white": 255,
+    "gamma": 1,
+    "out_black": 0,
+    "out_white": 255
+   },
+   "b": {
+    "in_black": 0,
+    "in_white": 255,
+    "gamma": 1,
+    "out_black": 0,
+    "out_white": 255
+   }
+  },
+  "curve": {
+   "rgb": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "r": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "g": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "b": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "para_highlights": 0,
+   "para_lights": 0,
+   "para_darks": 0,
+   "para_shadows": 0,
+   "split_shadow": 0.25,
+   "split_mid": 0.5,
+   "split_highlight": 0.75,
+   "mode": "standard"
+  },
+  "hsl": {
+   "red": {
+    "hue": 0,
+    "saturation": 0,
+    "luminance": 0
+   },
+   "orange": {
+    "hue": 0,
+    "saturation": 0,
+    "luminance": 0
+   },
+   "yellow": {
+    "hue": 0,
+    "saturation": 0,
+    "luminance": 0
+   },
+   "green": {
+    "hue": 0,
+    "saturation": 0,
+    "luminance": 0
+   },
+   "aqua": {
+    "hue": 0,
+    "saturation": 0,
+    "luminance": 0
+   },
+   "blue": {
+    "hue": 0,
+    "saturation": 0,
+    "luminance": 0
+   },
+   "purple": {
+    "hue": 0,
+    "saturation": 0,
+    "luminance": 0
+   },
+   "magenta": {
+    "hue": 0,
+    "saturation": 0,
+    "luminance": 0
+   }
+  },
+  "selective": {
+   "reds": {
+    "cyan": 0,
+    "magenta": 0,
+    "yellow": 0,
+    "black": 0
+   },
+   "yellows": {
+    "cyan": 0,
+    "magenta": 0,
+    "yellow": 0,
+    "black": 0
+   },
+   "greens": {
+    "cyan": 0,
+    "magenta": 0,
+    "yellow": 0,
+    "black": 0
+   },
+   "cyans": {
+    "cyan": 0,
+    "magenta": 0,
+    "yellow": 0,
+    "black": 0
+   },
+   "blues": {
+    "cyan": 0,
+    "magenta": 0,
+    "yellow": 0,
+    "black": 0
+   },
+   "magentas": {
+    "cyan": 0,
+    "magenta": 0,
+    "yellow": 0,
+    "black": 0
+   },
+   "whites": {
+    "cyan": 0,
+    "magenta": 0,
+    "yellow": 0,
+    "black": 0
+   },
+   "neutrals": {
+    "cyan": 0,
+    "magenta": 0,
+    "yellow": 0,
+    "black": 0
+   },
+   "blacks": {
+    "cyan": 0,
+    "magenta": 0,
+    "yellow": 0,
+    "black": 0
+   },
+   "mode": "relative"
+  },
+  "grading": {
+   "shadows": {
+    "hue": 0,
+    "sat": 0,
+    "lum": 0
+   },
+   "midtones": {
+    "hue": 0,
+    "sat": 0,
+    "lum": 0
+   },
+   "highlights": {
+    "hue": 0,
+    "sat": 0,
+    "lum": 0
+   },
+   "master": {
+    "hue": 0,
+    "sat": 0,
+    "lum": 0
+   },
+   "blending": 50,
+   "balance": 0
+  },
+  "calibration": {
+   "shadow_tint": 0,
+   "red_hue": 0,
+   "red_sat": 0,
+   "green_hue": 0,
+   "green_sat": 0,
+   "blue_hue": 0,
+   "blue_sat": 0
+  },
+  "bw": {
+   "on": false,
+   "reds": 40,
+   "yellows": 60,
+   "greens": 40,
+   "cyans": 60,
+   "blues": 20,
+   "magentas": 80,
+   "tint_hue": 40,
+   "tint_sat": 0,
+   "amount": 100
+  },
+  "sharpen": {
+   "amount": 0,
+   "radius": 1,
+   "detail": 25,
+   "masking": 0,
+   "method": "usm",
+   "threshold": 0,
+   "halo": 0
+  },
+  "noise": {
+   "luminance": 0,
+   "luminance_detail": 50,
+   "color": 0,
+   "color_detail": 50,
+   "chroma_method": "guided",
+   "impulse": 0,
+   "grain_kind": "film",
+   "grain_amount": 0,
+   "grain_size": 25,
+   "grain_roughness": 50
+  },
+  "vignette": {
+   "amount": 0,
+   "midpoint": 50,
+   "roundness": 0,
+   "feather": 50,
+   "highlights": 0
+  },
+  "crop": {
+   "rect": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "angle": 0,
+   "quarter_turns": 0,
+   "flip_h": false,
+   "flip_v": false,
+   "aspect": "",
+   "eye_alignment": false,
+   "subject_locate": false,
+   "perspective_v": 0,
+   "perspective_h": 0
+  },
+  "restore": {
+   "face_detail": 0,
+   "skin_detail": 0
+  },
+  "tone": {
+   "unify_face": 0,
+   "unify_body": 0,
+   "temperature": 0,
+   "tint": 0,
+   "radiance": 0,
+   "rosy": 0
+  },
+  "blemish": {
+   "stray_hair": 0,
+   "blemish_amount": 0,
+   "acne_weight": 100,
+   "freckle_weight": 100,
+   "remove_moles": false,
+   "reduce_shine": 0,
+   "dark_circles": 0,
+   "eye_bags": 0,
+   "nostril_cleanup": 0,
+   "lip_flakes": 0,
+   "spots_off": []
+  },
+  "wrinkle": {
+   "forehead": 0,
+   "eleven_lines": 0,
+   "eye_wrinkles": 0,
+   "nasal": 0,
+   "smile_line_l": 0,
+   "smile_line_r": 0,
+   "cheek": 0,
+   "marionette": 0,
+   "perioral": 0,
+   "neck": 0
+  },
+  "skin": {
+   "freq_sep": 0,
+   "high_frequency": 10,
+   "low_frequency": 50,
+   "textured_smoothing": 0,
+   "skin_softening": 0,
+   "smooth_method": "freqsep",
+   "cbdl_fine": 0,
+   "cbdl_mid": 70,
+   "cbdl_coarse": 30,
+   "even": 0,
+   "sculpt": 0,
+   "sculpt_features": 80,
+   "sculpt_contours": 80,
+   "texture_preset": "none",
+   "glossiness": 0,
+   "texture": 0,
+   "clarity": 0,
+   "grain_match": true,
+   "grain_amount": 0
+  },
+  "hair_restore": {
+   "smooth": 0,
+   "fullness": 0
+  },
+  "makeup": {
+   "enabled": true,
+   "lips": {
+    "reduce_colour": 0,
+    "amount": 0,
+    "color": [
+     0.1843137254901961,
+     0.25098039215686274,
+     0.6588235294117647
+    ],
+    "style": "full",
+    "spread": 50,
+    "finish": "tint",
+    "gloss": 50,
+    "edge_soft": 35
+   },
+   "blush": {
+    "reduce_l": 0,
+    "reduce_r": 0,
+    "amount_l": 0,
+    "amount_r": 0,
+    "color": [
+     0.5411764705882353,
+     0.6196078431372549,
+     0.9372549019607843
+    ]
+   },
+   "eyeshadow": {
+    "reduce_l": 0,
+    "reduce_r": 0,
+    "amount_l": 0,
+    "amount_r": 0,
+    "color": [
+     0.35294117647058826,
+     0.43137254901960786,
+     0.6039215686274509
+    ]
+   },
+   "brow": {
+    "amount": 0,
+    "color": [
+     0.3058823529411765,
+     0.35294117647058826,
+     0.4196078431372549
+    ]
+   },
+   "highlight": {
+    "amount": 0,
+    "color": [
+     0.7843137254901961,
+     0.8862745098039215,
+     0.9490196078431372
+    ]
+   },
+   "contour": {
+    "amount": 0,
+    "color": [
+     0.4,
+     0.4588235294117647,
+     0.5411764705882353
+    ]
+   },
+   "mascara": {
+    "amount_l": 0,
+    "amount_r": 0,
+    "lower_l": 0,
+    "lower_r": 0,
+    "color": [
+     0.0784313725490196,
+     0.08627450980392157,
+     0.10196078431372549
+    ]
+   },
+   "hair": {
+    "amount": 0,
+    "color": [
+     0.19607843137254902,
+     0.27450980392156865,
+     0.41568627450980394
+    ]
+   },
+   "lens": {
+    "amount_l": 0,
+    "amount_r": 0,
+    "color": [
+     0.19607843137254902,
+     0.29411764705882354,
+     0.43137254901960786
+    ],
+    "limbal": 35
+   },
+   "eyeliner": {
+    "amount_l": 0,
+    "amount_r": 0,
+    "color": [
+     0.0784313725490196,
+     0.08627450980392157,
+     0.10196078431372549
+    ],
+    "wing": 0
+   },
+   "teeth": {
+    "whiten": 0,
+    "brighten": 0
+   },
+   "eye": {
+    "white_l": 0,
+    "white_r": 0,
+    "bright_l": 0,
+    "bright_r": 0,
+    "red_eye_l": 0,
+    "red_eye_r": 0,
+    "iris_detail_l": 0,
+    "iris_detail_r": 0,
+    "catchlight_l": 0,
+    "catchlight_r": 0,
+    "catchlight_style": "round"
+   },
+   "faces": []
+  },
+  "light": {
+   "relight": 0,
+   "light_yaw": 0,
+   "light_pitch": 0,
+   "light_softness": 30,
+   "shadow_removal": 0,
+   "neutralize": 0
+  },
+  "reshape": {
+   "head_pitch": 0,
+   "head_yaw": 0,
+   "head_roll": 0,
+   "face_l": 0,
+   "face_r": 0,
+   "temple_l": 0,
+   "temple_r": 0,
+   "cheekbone_l": 0,
+   "cheekbone_r": 0,
+   "jaw_l": 0,
+   "jaw_r": 0,
+   "face_size": 0,
+   "v_shape_l": 0,
+   "v_shape_r": 0,
+   "jaw_length": 0,
+   "face_width_l": 0,
+   "face_width_r": 0,
+   "chin_taper": 0,
+   "chin_length": 0,
+   "chin_shape_l": 0,
+   "chin_shape_r": 0,
+   "double_chin": 0,
+   "forehead_height": 0,
+   "midface_length": 0,
+   "lower_face_length": 0,
+   "feature_spacing": 0,
+   "eye_size_l": 0,
+   "eye_size_r": 0,
+   "eye_height_l": 0,
+   "eye_height_r": 0,
+   "eye_width_l": 0,
+   "eye_width_r": 0,
+   "eye_distance_l": 0,
+   "eye_distance_r": 0,
+   "eye_position_l": 0,
+   "eye_position_r": 0,
+   "eye_corner_in_l": 0,
+   "eye_corner_in_r": 0,
+   "eye_corner_out_l": 0,
+   "eye_corner_out_r": 0,
+   "eyeball_size_l": 0,
+   "eyeball_size_r": 0,
+   "eye_tilt_l": 0,
+   "eye_tilt_r": 0,
+   "eye_symmetry": 0,
+   "brow_length_l": 0,
+   "brow_length_r": 0,
+   "brow_height_l": 0,
+   "brow_height_r": 0,
+   "brow_tilt_l": 0,
+   "brow_tilt_r": 0,
+   "brow_thick_lo_l": 0,
+   "brow_thick_lo_r": 0,
+   "brow_thick_up_l": 0,
+   "brow_thick_up_r": 0,
+   "brow_distance_l": 0,
+   "brow_distance_r": 0,
+   "brow_arch_l": 0,
+   "brow_arch_r": 0,
+   "nose_width": 0,
+   "nose_bridge_width": 0,
+   "nose_length": 0,
+   "nose_tip_size": 0,
+   "nose_tip_lift": 0,
+   "mouth_size": 0,
+   "mouth_width": 0,
+   "upper_lip": 0,
+   "lower_lip": 0,
+   "mouth_corner_lift": 0,
+   "mouth_position": 0,
+   "mouth_shift": 0,
+   "mouth_tilt": 0,
+   "cupid_bow": 0,
+   "symmetrize": 0
+  },
+  "heal": {
+   "strokes": []
+  },
+  "liquify": {
+   "strokes": []
+  },
+  "local": {
+   "strokes": [],
+   "layers": []
+  },
+  "background": {
+   "clean_backdrop": 0,
+   "unify_lighting": 0,
+   "debanding": 0,
+   "shadow_backdrop": 0,
+   "blur": 0,
+   "blur_depth": 100,
+   "blur_grain": 15,
+   "blur_bokeh": 0,
+   "blur_highlights": 0,
+   "mode": "keep",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "image_path": "",
+   "fit": "cover",
+   "image_offset": [
+    0,
+    0
+   ],
+   "image_zoom": 100,
+   "spots": [],
+   "gradient_kind": "linear",
+   "gradient_from": [
+    1,
+    1,
+    1
+   ],
+   "gradient_to": [
+    0.45,
+    0.45,
+    0.45
+   ],
+   "gradient_angle": 90,
+   "gradient_center": [
+    0.5,
+    0.42
+   ],
+   "gradient_scale": 100,
+   "edge_shift": 0,
+   "edge_feather": 0,
+   "spill": 0,
+   "light_wrap": 0
+  },
+  "subject": "female",
+  "master_amount": 100,
+  "pipeline_version": 8
+ },
+ "phamVi": {
+  "color": [
+   "color.temperature",
+   "color.tint",
+   "color.exposure",
+   "color.brilliance",
+   "color.contrast",
+   "color.highlights",
+   "color.shadows",
+   "color.whites",
+   "color.blacks",
+   "color.texture",
+   "color.clarity",
+   "color.dehaze",
+   "color.vibrance",
+   "color.saturation",
+   "color.saturation_skin_protect",
+   "color.local_highlights",
+   "color.local_shadows",
+   "color.toneeq_m8",
+   "color.toneeq_m6",
+   "color.toneeq_m4",
+   "color.toneeq_m2",
+   "color.toneeq_0",
+   "levels.in_black",
+   "levels.in_white",
+   "levels.gamma",
+   "levels.out_black",
+   "levels.out_white",
+   "levels.channel",
+   "levels.r",
+   "levels.g",
+   "levels.b",
+   "curve.rgb",
+   "curve.r",
+   "curve.g",
+   "curve.b",
+   "curve.para_highlights",
+   "curve.para_lights",
+   "curve.para_darks",
+   "curve.para_shadows",
+   "curve.split_shadow",
+   "curve.split_mid",
+   "curve.split_highlight",
+   "curve.mode",
+   "hsl.red",
+   "hsl.orange",
+   "hsl.yellow",
+   "hsl.green",
+   "hsl.aqua",
+   "hsl.blue",
+   "hsl.purple",
+   "hsl.magenta",
+   "selective.reds",
+   "selective.yellows",
+   "selective.greens",
+   "selective.cyans",
+   "selective.blues",
+   "selective.magentas",
+   "selective.whites",
+   "selective.neutrals",
+   "selective.blacks",
+   "selective.mode",
+   "grading.shadows",
+   "grading.midtones",
+   "grading.highlights",
+   "grading.master",
+   "grading.blending",
+   "grading.balance",
+   "calibration.shadow_tint",
+   "calibration.red_hue",
+   "calibration.red_sat",
+   "calibration.green_hue",
+   "calibration.green_sat",
+   "calibration.blue_hue",
+   "calibration.blue_sat",
+   "bw.on",
+   "bw.reds",
+   "bw.yellows",
+   "bw.greens",
+   "bw.cyans",
+   "bw.blues",
+   "bw.magentas",
+   "bw.tint_hue",
+   "bw.tint_sat",
+   "bw.amount",
+   "sharpen.amount",
+   "sharpen.radius",
+   "sharpen.detail",
+   "sharpen.masking",
+   "sharpen.method",
+   "sharpen.threshold",
+   "sharpen.halo",
+   "noise.luminance",
+   "noise.luminance_detail",
+   "noise.color",
+   "noise.color_detail",
+   "noise.chroma_method",
+   "noise.impulse",
+   "noise.grain_kind",
+   "noise.grain_amount",
+   "noise.grain_size",
+   "noise.grain_roughness",
+   "vignette.amount",
+   "vignette.midpoint",
+   "vignette.roundness",
+   "vignette.feather",
+   "vignette.highlights"
+  ],
+  "portrait": [
+   "restore.face_detail",
+   "restore.skin_detail",
+   "tone.unify_face",
+   "tone.unify_body",
+   "tone.temperature",
+   "tone.tint",
+   "tone.radiance",
+   "tone.rosy",
+   "blemish.stray_hair",
+   "blemish.blemish_amount",
+   "blemish.acne_weight",
+   "blemish.freckle_weight",
+   "blemish.remove_moles",
+   "blemish.reduce_shine",
+   "blemish.dark_circles",
+   "blemish.eye_bags",
+   "blemish.nostril_cleanup",
+   "blemish.lip_flakes",
+   "wrinkle.forehead",
+   "wrinkle.eleven_lines",
+   "wrinkle.eye_wrinkles",
+   "wrinkle.nasal",
+   "wrinkle.smile_line_l",
+   "wrinkle.smile_line_r",
+   "wrinkle.cheek",
+   "wrinkle.marionette",
+   "wrinkle.perioral",
+   "wrinkle.neck",
+   "skin.freq_sep",
+   "skin.high_frequency",
+   "skin.low_frequency",
+   "skin.textured_smoothing",
+   "skin.skin_softening",
+   "skin.smooth_method",
+   "skin.cbdl_fine",
+   "skin.cbdl_mid",
+   "skin.cbdl_coarse",
+   "skin.even",
+   "skin.sculpt",
+   "skin.sculpt_features",
+   "skin.sculpt_contours",
+   "skin.texture_preset",
+   "skin.glossiness",
+   "skin.texture",
+   "skin.clarity",
+   "skin.grain_match",
+   "skin.grain_amount",
+   "light.relight",
+   "light.light_yaw",
+   "light.light_pitch",
+   "light.light_softness",
+   "light.shadow_removal",
+   "light.neutralize"
+  ],
+  "makeup": [
+   "makeup.enabled",
+   "makeup.lips",
+   "makeup.blush",
+   "makeup.eyeshadow",
+   "makeup.brow",
+   "makeup.highlight",
+   "makeup.contour",
+   "makeup.mascara",
+   "makeup.hair",
+   "makeup.lens",
+   "makeup.eyeliner",
+   "makeup.teeth",
+   "makeup.eye"
+  ],
+  "reshape": [
+   "reshape.head_pitch",
+   "reshape.head_yaw",
+   "reshape.head_roll",
+   "reshape.face_l",
+   "reshape.face_r",
+   "reshape.temple_l",
+   "reshape.temple_r",
+   "reshape.cheekbone_l",
+   "reshape.cheekbone_r",
+   "reshape.jaw_l",
+   "reshape.jaw_r",
+   "reshape.face_size",
+   "reshape.v_shape_l",
+   "reshape.v_shape_r",
+   "reshape.jaw_length",
+   "reshape.face_width_l",
+   "reshape.face_width_r",
+   "reshape.chin_taper",
+   "reshape.chin_length",
+   "reshape.chin_shape_l",
+   "reshape.chin_shape_r",
+   "reshape.double_chin",
+   "reshape.forehead_height",
+   "reshape.midface_length",
+   "reshape.lower_face_length",
+   "reshape.feature_spacing",
+   "reshape.eye_size_l",
+   "reshape.eye_size_r",
+   "reshape.eye_height_l",
+   "reshape.eye_height_r",
+   "reshape.eye_width_l",
+   "reshape.eye_width_r",
+   "reshape.eye_distance_l",
+   "reshape.eye_distance_r",
+   "reshape.eye_position_l",
+   "reshape.eye_position_r",
+   "reshape.eye_corner_in_l",
+   "reshape.eye_corner_in_r",
+   "reshape.eye_corner_out_l",
+   "reshape.eye_corner_out_r",
+   "reshape.eyeball_size_l",
+   "reshape.eyeball_size_r",
+   "reshape.eye_tilt_l",
+   "reshape.eye_tilt_r",
+   "reshape.eye_symmetry",
+   "reshape.brow_length_l",
+   "reshape.brow_length_r",
+   "reshape.brow_height_l",
+   "reshape.brow_height_r",
+   "reshape.brow_tilt_l",
+   "reshape.brow_tilt_r",
+   "reshape.brow_thick_lo_l",
+   "reshape.brow_thick_lo_r",
+   "reshape.brow_thick_up_l",
+   "reshape.brow_thick_up_r",
+   "reshape.brow_distance_l",
+   "reshape.brow_distance_r",
+   "reshape.brow_arch_l",
+   "reshape.brow_arch_r",
+   "reshape.nose_width",
+   "reshape.nose_bridge_width",
+   "reshape.nose_length",
+   "reshape.nose_tip_size",
+   "reshape.nose_tip_lift",
+   "reshape.mouth_size",
+   "reshape.mouth_width",
+   "reshape.upper_lip",
+   "reshape.lower_lip",
+   "reshape.mouth_corner_lift",
+   "reshape.mouth_position",
+   "reshape.mouth_shift",
+   "reshape.mouth_tilt",
+   "reshape.cupid_bow",
+   "reshape.symmetrize"
+  ],
+  "lut": [
+   "color.lut_path",
+   "color.lut_amount",
+   "color.lut_stage"
+  ],
+  "bg": [
+   "background.clean_backdrop",
+   "background.unify_lighting",
+   "background.debanding",
+   "background.shadow_backdrop",
+   "background.blur",
+   "background.blur_depth",
+   "background.blur_grain",
+   "background.blur_bokeh",
+   "background.blur_highlights",
+   "background.mode",
+   "background.color",
+   "background.image_path",
+   "background.fit",
+   "background.image_offset",
+   "background.image_zoom",
+   "background.gradient_kind",
+   "background.gradient_from",
+   "background.gradient_to",
+   "background.gradient_angle",
+   "background.gradient_center",
+   "background.gradient_scale",
+   "background.edge_shift",
+   "background.edge_feather",
+   "background.spill",
+   "background.light_wrap"
+  ],
+  "crop": [
+   "crop.rect",
+   "crop.angle",
+   "crop.quarter_turns",
+   "crop.flip_h",
+   "crop.flip_v",
+   "crop.aspect",
+   "crop.eye_alignment",
+   "crop.subject_locate",
+   "crop.perspective_v",
+   "crop.perspective_h"
+  ],
+  "design": [],
+  "ai": []
+ },
+ "tachCu": {
+  "reshape.eye_distance": [
+   "reshape.eye_distance_l",
+   "reshape.eye_distance_r"
+  ]
+ }
+}

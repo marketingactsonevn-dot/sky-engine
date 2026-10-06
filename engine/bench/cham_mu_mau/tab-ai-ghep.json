@@ -1,0 +1,50 @@
+{
+  "ten": "Tab AI — ghép về khổ gốc (HM-AI-09)",
+  "mo_ta": "MẪU cho làn tab AI: mỗi kịch bản là một ảnh nguồn + mặt nạ (trắng = vùng được sinh, đen = phải giữ nguyên) + hai đầu ra: đường cũ (sinh cả ảnh) và đường mới (sinh vùng cắt quanh mặt nạ rồi ghép về khổ gốc). Hard check «ngoai_mat_na» đòi max|Δ| = 0 ngoài mặt nạ; đường nào vi phạm bị loại khỏi vòng chấm. Đường dẫn dưới đây là CHỖ TRỐNG — thay bằng file thật rồi `dung`; thiếu file thì kiểm trước dừng và liệt kê đủ.",
+  "loi_dan": "Mỗi ảnh có một vùng được AI sinh lại. So vùng ấy và đường viền quanh nó.",
+  "loai": "anh",
+  "chay": "tep",
+  "tieu_chi": [
+    {
+      "id": "lien",
+      "nhan": "Vùng sinh liền với ảnh hơn — không lộ đường ghép, cùng hạt, cùng sáng"
+    },
+    {
+      "id": "chi_tiet",
+      "nhan": "Chi tiết trong vùng sinh đúng hơn — không méo, không vật lạ"
+    }
+  ],
+  "ung_vien": [
+    {
+      "id": "ca_anh",
+      "nhan": "Đường cũ — sinh trên cả ảnh"
+    },
+    {
+      "id": "vung_cat",
+      "nhan": "Đường mới — sinh trên vùng cắt, ghép về khổ gốc"
+    }
+  ],
+  "goc_so_sanh": "ca_anh",
+  "giu_kho": true,
+  "kich_ban": [
+    {
+      "id": "ca01",
+      "nguon": "ai09/ca01/nguon.png",
+      "mat_na": "ai09/ca01/mat_na.png",
+      "tep": {
+        "ca_anh": "ai09/ca01/ca_anh.png",
+        "vung_cat": "ai09/ca01/vung_cat.png"
+      },
+      "do": {
+        "ca_anh": {
+          "giay": null,
+          "ram_mb": null
+        },
+        "vung_cat": {
+          "giay": null,
+          "ram_mb": null
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "$comment": "Pinned FFmpeg sidecar SOURCE-BUILD configuration. Binaries in src-tauri/binaries are built from these exact sources by scripts/build-ffmpeg-sidecar-macos.sh. LGPL-only: no --enable-gpl, no --enable-nonfree, no libx264.",
+  "ffmpegVersion": "8.1.2",
+  "license": "LGPL-2.1-or-later (FFmpeg) + FTL (FreeType) + MIT (HarfBuzz); TLS via Apple SecureTransport; H.264 via Apple VideoToolbox",
+  "configureFlags": "--disable-shared --enable-static --disable-doc --disable-debug --disable-ffplay --enable-videotoolbox --enable-audiotoolbox --enable-securetransport --enable-libfreetype --enable-libharfbuzz --pkg-config-flags=--static",
+  "sources": {
+    "ffmpeg": {
+      "url": "https://ffmpeg.org/releases/ffmpeg-8.1.2.tar.xz",
+      "sha256": "464beb5e7bf0c311e68b45ae2f04e9cc2af88851abb4082231742a74d97b524c",
+      "dir": "ffmpeg-8.1.2",
+      "signature": "https://ffmpeg.org/releases/ffmpeg-8.1.2.tar.xz.asc"
+    },
+    "freetype": {
+      "url": "https://download.savannah.gnu.org/releases/freetype/freetype-2.13.3.tar.xz",
+      "sha256": "0550350666d427c74daeb85d5ac7bb353acba5f76956395995311a9c6f063289",
+      "dir": "freetype-2.13.3"
+    },
+    "harfbuzz": {
+      "url": "https://github.com/harfbuzz/harfbuzz/releases/download/10.1.0/harfbuzz-10.1.0.tar.xz",
+      "sha256": "6ce3520f2d089a33cef0fc48321334b8e0b72141f6a763719aaaecd2779ecb82",
+      "dir": "harfbuzz-10.1.0"
+    },
+    "openssl": {
+      "url": "https://github.com/openssl/openssl/releases/download/openssl-3.3.2/openssl-3.3.2.tar.gz",
+      "sha256": "2e8a40b01979afe8be0bbfb3de5dc1c6709fedb46d6c89c10da114ab5fc3d281",
+      "dir": "openssl-3.3.2",
+      "license": "Apache-2.0",
+      "why": "RTMPS TLS. SecureTransport in FFmpeg stalls on Facebook ingest (verified 2026-07-23: sidecar sent 3 frames then blackholed; same command via OpenSSL-based FFmpeg streamed 900 frames at 1.01x). Apache-2.0 requires --enable-version3 (LGPL v3) — still no GPL, no nonfree."
+    },
+    "lame": {
+      "url": "https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz",
+      "sha256": "ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e",
+      "dir": "lame-3.100",
+      "license": "LGPL-2.0-or-later",
+      "note": "Thêm 17/08/2026 cho workspace Download: ffmpeg không có bộ mã hoá MP3 tích hợp, thiếu libmp3lame là «chỉ lấy âm thanh → mp3» gãy ở bước hậu kỳ."
+    }
+  },
+  "targetsBuilt": {
+    "aarch64-apple-darwin": "built 2026-07-23 on macOS arm64"
+  },
+  "targetsPending": [
+    "x86_64-apple-darwin (needs Intel mac or cross setup)",
+    "x86_64-pc-windows-msvc (different toolchain — see docs)"
+  ],
+  "rebuilt": {
+    "date": "2026-08-17",
+    "reason": "thêm --enable-libmp3lame (vẫn LGPL v3, không GPL, không nonfree; mọi năng lực cũ giữ nguyên — đã kiểm videotoolbox/aac_at/rtmps/drawtext/overlay và otool không dylib Homebrew)",
+    "script": "build-ffmpeg-lame-macos.sh (cùng thư mục)",
+    "sha256": {
+      "ffmpeg-aarch64-apple-darwin": "94554fffae872de81faa2de26cd4434284845725dc5245f920a135be23dd7271",
+      "ffprobe-aarch64-apple-darwin": "2a141994fa50717c126caff9f2cbc9fc46789a54f6ca35b733f929cd8c063297"
+    }
+  }
+}

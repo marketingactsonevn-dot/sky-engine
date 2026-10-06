@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- BÀN CÂN «MƯỢT» CHẠY TRONG CHROME THẬT (mũi MƯỢT, 30/08).
+     Không phải màn hình sản phẩm: đây là index.html thứ hai chỉ vite dev phục vụ, để đo độ trễ
+     thao tác và jank trên một engine có LAYOUT + PAINT thật (jsdom không có — §I-bis 15/16, nên
+     `do:muot`/`do:perf` chỉ đếm được commit chứ không thấy được layout thrash hay khung rơi).
+     `vite build` chỉ đóng gói index.html nên file này KHÔNG vào bản cài. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>DO MUOT — Chrome</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/scripts/retouch/chrome/ban-can.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+Bản vá SKY Engine cho llama.cpp tag b11191 (commit 4b1a27fa0eb875bbca4f6cfe936e3d65adc685c0) — áp bởi
+app/dong-goi-llama.sh sau khi chứng minh nguồn ghim, trước khi dựng; sha256 của file này ghi trong
+app/src-tauri/binaries/llama-server.lock.json («ban_va») cùng lượt với sha256 của binary.
+
+Vì sao: `common_params_parse_ex` gọi `common_params_apply_system_config` VÔ ĐIỀU KIỆN — đọc
+/etc/llama.cpp/config.ini (hệ thống, cần root để gỡ) rồi ${XDG_CONFIG_HOME:-~/.config}/llama.cpp/config.ini,
+ÁP TRƯỚC env/đối số: một khoá mà app không truyền (api-key, n-gpu-layers, chat-template, reasoning…) đổi hành
+vi bộ chạy theo máy. Pin này không có cờ nào tắt. Bản vá bỏ lời gọi; hàm giữ nguyên (đánh dấu [[maybe_unused]])
+để lần nâng pin sau `git apply --check` báo ngay nếu upstream đổi chỗ này.
+Kiểm hành vi: dong-goi-llama.sh bước 8b + check-bundle.mjs (config.ini đặt ở đường XDG tạm ⇒ không được đọc).
+
+--- a/common/arg.cpp
++++ b/common/arg.cpp
+@@ -716,7 +716,7 @@
+ // apply config files (if present), a later file overrides an earlier one:
+ // 1. system-wide: /etc/llama.cpp/config.ini (%PROGRAMDATA%\llama.cpp\config.ini on windows)
+ // 2. user-level: ${XDG_CONFIG_HOME:-~/.config}/llama.cpp/config.ini (%APPDATA%\llama.cpp\config.ini on windows)
+-static void common_params_apply_system_config(common_params & params, llama_example ex) {
++[[maybe_unused]] static void common_params_apply_system_config(common_params & params, llama_example ex) {
+     std::vector<std::string> paths;
+
+ #if defined(_WIN32)
+@@ -765,8 +765,8 @@
+     // setup log directly from params.verbosity: see tools/cli/cli.cpp
+     common_log_set_verbosity_thold(params.verbosity);
+
+-    // config file applies first, so env variables and CLI arguments override it
+-    common_params_apply_system_config(params, ctx_arg.ex);
++    // SKY Engine (app/src-tauri/binaries/llama-server.patch): KHÔNG đọc config.ini nào — /etc/llama.cpp hay
++    // ${XDG_CONFIG_HOME:-~/.config}/llama.cpp. Bộ chạy đóng kèm chỉ theo đối số app truyền, trên mọi máy.
+
+     std::unordered_map<std::string, std::pair<common_arg *, bool>> arg_to_options;
+     for (auto & opt : ctx_arg.options) {

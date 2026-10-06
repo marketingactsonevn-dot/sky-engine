@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>SKY Engine · TỰ KIỂM</title>
+<!--
+  ══════════════════════════════════════════════════════════════════════════════════════════════
+  TRANG TỰ KIỂM — CHẠY TRONG CHÍNH WEBVIEW CỦA BẢN .APP  (mũi APP-THẬT, 29/08/2026)
+  ══════════════════════════════════════════════════════════════════════════════════════════════
+  Vì sao trang này nằm ở `app/public/` chứ không phải một route của React app:
+
+    1. `public/` được Vite chép NGUYÊN VĂN sang `dist/` — không qua bundler, không đổi tên theo
+       hash. Nên `tauri://localhost/tu-kiem.html` là một đường dẫn ĐÚNG trong bản cài, và vẫn
+       đúng sau mọi lần đổi cấu trúc mã React.
+    2. Nó KHÔNG kéo theo React, store, i18n hay bất cứ thứ gì của app. Phép đo này hỏi «webview
+       của bản cài có trình được một khung video qua asset protocol không» — mọi thứ khác nạp
+       vào chỉ là thêm biến số và thêm chỗ để một lỗi khác nấp.
+    3. Nó dựng lại khuôn của `WatermarkStage` bằng CSS thuần, nên nó không bị workflow giao diện
+       nào sửa đổi ngang đường.
+
+  ⚠ KHÔNG ĐƯỢC CÓ `<script>` VIẾT THẲNG MÃ TRONG FILE NÀY. CSP thật của app là
+  `script-src 'self'` (xem `tauri.conf.json`) — một script nội tuyến bị chặn CÂM, và triệu chứng
+  là «trang tự kiểm không nộp kết quả» tức là hạn giờ, tức là một chẩn đoán sai hoàn toàn. Mã ở
+  `tu-kiem.js`, cùng thư mục, cùng origin. Gate `check:tukiem` canh luật này.
+-->
+<style>
+  html, body { margin: 0; background: #000; color: #d8d8d8; font: 12px ui-monospace, SFMono-Regular, monospace; }
+  #stage { position: relative; width: 900px; height: 480px; overflow: hidden; background: #000; }
+  /* Bộ ba class của `WatermarkStage` — `absolute inset-0 m-auto` + `max-h/max-w-full` +
+     `aspect-ratio`. Chép lại nguyên vẹn vì bẫy §I-bis-15 (`w-full` + `aspect-ratio` làm vỡ tỉ lệ
+     im lặng) sống đúng ở đây, và một khung vỡ tỉ lệ vẫn cho luma đúng nên phép đo sẽ không kêu. */
+  .khung { position: absolute; inset: 0; margin: auto; max-height: 100%; max-width: 100%; }
+  .khung video { height: 100%; width: 100%; }
+  #trangthai { padding: 8px 12px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="trangthai">TỰ KIỂM · đang khởi động…</div>
+  <script src="/tu-kiem.js"></script>
+</body>
+</html>

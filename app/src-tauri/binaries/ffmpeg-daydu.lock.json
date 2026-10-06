@@ -1,0 +1,148 @@
+{
+  "$comment": "NGUỒN GHIM cho sidecar ffmpeg BẢN ĐẦY ĐỦ (mũi F8). Dựng bằng build-ffmpeg-day-du-macos.sh. Cố ý TÁCH KHỎI ffmpeg-sidecars.lock.json: file kia là giấy khai sinh của binary ĐANG CHẠY trong app, không được sửa. Các nguồn cũ (ffmpeg/freetype/harfbuzz/openssl/lame) vẫn đọc từ file kia — bản đầy đủ giữ nguyên toàn bộ năng lực cũ, chỉ THÊM.",
+  "trangThai": "ĐÃ DỰNG VÀ ĐÃ CÀI — 31/08/2026 03:48. Binary trong binaries/ hiện là bản GPL v3 đầy đủ.",
+  "license": "GPL-3.0-or-later. ĐỔI so với bản đang chạy (LGPL v3). Lý do: x264, x265, vid.stab đều GPL-2.0-or-later nên phải --enable-gpl; cộng OpenSSL Apache-2.0 (đã --enable-version3) ⇒ GPL v3. Nghĩa vụ: chào mã nguồn + công thức dựng cho người dùng cuối; ffmpeg phải ở dạng TIẾN TRÌNH RIÊNG (sidecar), tuyệt đối không liên kết thẳng vào app.",
+  "coMoi": [
+    "--enable-gpl",
+    "--enable-libfribidi",
+    "--enable-libass",
+    "--enable-libx264",
+    "--enable-libx265",
+    "--enable-libvidstab",
+    "--enable-libzimg"
+  ],
+  "coCuGiuNguyen": "--disable-shared --enable-static --disable-doc --disable-debug --disable-ffplay --enable-videotoolbox --enable-audiotoolbox --enable-openssl --enable-version3 --enable-libfreetype --enable-libharfbuzz --enable-libmp3lame --pkg-config-flags=--static",
+  "veHash": "sha256 để 'CHUA-GHIM' vì mũi F8 CHỈ SOẠN, KHÔNG CHẠY — không được bịa hash. Lần chạy đầu script tải về, IN hash thật ra màn hình và tự ghim vào file này (tin-khi-tải-lần-đầu). Trước khi tin hẳn: đối chiếu tay với trang phát hành chính chủ. Riêng x264 và các tarball dạng 'archive/refs/tags' của GitHub thì hash CÓ THỂ ĐỔI theo thời gian (x264 lấy nhánh stable đang chạy; GitHub từng đổi cách nén) — đó là lý do phải ghim lại chứ không hard-code sẵn ở đây.",
+  "sources": {
+    "fribidi": {
+      "url": "https://github.com/fribidi/fribidi/releases/download/v1.0.16/fribidi-1.0.16.tar.xz",
+      "dir": "fribidi-1.0.16",
+      "sha256": "1b1cde5b235d40479e91be2f0e88a309e3214c8ab470ec8a2744d82a5a9ea05c",
+      "license": "LGPL-2.1-or-later",
+      "why": "Chữ hai chiều (Ả Rập, Do Thái). Là CHÂN của libass — thiếu nó libass dựng được nhưng xuống dòng/đảo chiều sai. Cũng mở bidi cho drawtext."
+    },
+    "libass": {
+      "url": "https://github.com/libass/libass/releases/download/0.17.3/libass-0.17.3.tar.gz",
+      "dir": "libass-0.17.3",
+      "sha256": "da7c348deb6fa6c24507afab2dee7545ba5dd5bbf90a137bfe9e738f7df68537",
+      "license": "ISC",
+      "why": "Bộ lọc «ass» và «subtitles» — nung phụ đề .ass/.srt vào khung hình. Dựng với --disable-fontconfig để không dính dylib Homebrew; trên macOS dùng CoreText tra font theo tên.",
+      "canTruoc": [
+        "freetype",
+        "fribidi",
+        "harfbuzz"
+      ]
+    },
+    "x264": {
+      "url": "https://code.videolan.org/videolan/x264/-/archive/stable/x264-stable.tar.bz2",
+      "dir": "x264-stable",
+      "sha256": "740126cb48549ca4e2f09b4ae13beed592d5b54744044e38f28662fd96d0ba56",
+      "license": "GPL-2.0-or-later",
+      "why": "Mã hoá H.264 bằng CPU. VideoToolbox không có CRF thật, không 2-pass chuẩn, và ở bitrate thấp thua rõ. Cần cho xuất file nhỏ mà nét.",
+      "ghiChu": "x264 không phát hành tarball đánh số. Đây là ảnh chụp nhánh 'stable' tại thời điểm tải ⇒ hash đổi theo thời gian, BẮT BUỘC ghim lại và ghi ngày.",
+      "ngayChupNhanhStable": "2026-08-31 (nhánh stable; hash trên chỉ đúng cho ảnh chụp ngày này)"
+    },
+    "x265": {
+      "url": "https://download.videolan.org/pub/videolan/x265/x265_4.1.tar.gz",
+      "dir": "x265_4.1",
+      "sha256": "a31699c6a89806b74b0151e5e6a7df65de4b49050482fe5ebf8a4379d7af8f29",
+      "license": "GPL-2.0-or-later",
+      "why": "Mã hoá H.265/HEVC bằng CPU. Thư mục cmake nằm ở x265_4.1/source (không phải gốc).",
+      "ghiChu": "LÂU NHẤT trong cả mẻ — 6-10 phút trên 18 nhân. Dựng mặc định 8-bit; muốn Main10 phải bật multilib, chưa làm."
+    },
+    "vidstab": {
+      "url": "https://github.com/georgmartius/vid.stab/archive/refs/tags/v1.1.1.tar.gz",
+      "dir": "vid.stab-1.1.1",
+      "sha256": "9001b6df73933555e56deac19a0f225aae152abbc0e97dc70034814a1943f3d4",
+      "license": "GPL-2.0-or-later",
+      "why": "ĐÂY LÀ THỨ MŨI F7 ĐI TÌM: vidstabdetect + vidstabtransform, chống rung HAI LƯỢT. Bản deshake sẵn có chỉ gỡ ~2/3 rung trên clip tổng hợp và LÀM XẤU ĐI trên clip thật (số đo ở docs/BAY-VA-BAT-BIEN.md).",
+      "bay": "CMakeLists khai cmake_minimum_required(VERSION 2.8). cmake 4.x trên máy này (4.4.2) TỪ CHỐI thẳng. Phải truyền -DCMAKE_POLICY_VERSION_MINIMUM=3.5, không có là gãy ngay dòng đầu."
+    },
+    "zimg": {
+      "url": "https://github.com/sekrit-twc/zimg/archive/refs/tags/release-3.0.5.tar.gz",
+      "dir": "zimg-release-3.0.5",
+      "sha256": "a9a0226bf85e0d83c41a8ebe4e3e690e1348682f6a2a7838f1b8cbff1b799bcf",
+      "license": "WTFPL",
+      "why": "Bộ lọc zscale — đổi không gian màu/dải động đúng chuẩn (bt709 ↔ bt2020, tv/pc range). scale thường làm ẩu chỗ này.",
+      "bay": "Tarball tag của GitHub KHÔNG có sẵn ./configure, phải chạy ./autogen.sh trước ⇒ cần autoconf + automake + libtool (brew), máy này ngày 31/08 CHƯA CÓ ba thứ đó."
+    }
+  },
+  "dungCuPhaiCo": {
+    "daCo": [
+      "cmake 4.4.2",
+      "pkg-config 3.0.5",
+      "clang (Xcode CLT) 21.0.0",
+      "git",
+      "curl",
+      "python3",
+      "autoconf",
+      "automake",
+      "libtool (glibtoolize)",
+      "meson",
+      "ninja"
+    ],
+    "conThieu": [],
+    "lenhCai": "brew install autoconf automake libtool meson ninja",
+    "ghiChu": "Năm gói cuối ĐÃ CÀI ngày 31/08 (brew, Homebrew 6.0.18). KHÔNG cần nasm: nasm chỉ dùng cho asm x86; trên arm64 cả x264 lẫn x265 dùng đường asm riêng — x264 dựng ra đủ NEON/DOTPROD/I8MM/SVE/SVE2 (xem config.h), x265 ra 87 object."
+  },
+  "targetsBuilt": {
+    "aarch64-apple-darwin": "dựng + cài 2026-08-31 trên macOS arm64 (GPL v3)"
+  },
+  "targetsPending": [
+    "x86_64-apple-darwin",
+    "x86_64-pc-windows-msvc"
+  ],
+  "daDung": {
+    "ngay": "2026-08-31",
+    "may": "macOS arm64, 18 nhân, Apple clang 21.0.0, cmake 4.4.2",
+    "thoiGian": "≈ 2 phút cho cả 11 thư viện + ffmpeg (ước lượng cũ 30-45 phút là quá tay — máy này nhanh hơn nhiều)",
+    "sha256DaCai": {
+      "ffmpeg-aarch64-apple-darwin": "c0f6586c6f0d3d6901ab50f55e21a0229083ee71cc4cdfe22907ebbca4f51880",
+      "ffprobe-aarch64-apple-darwin": "35623feaf8fbab9ba7e9dd316845da4c97923bb871e706ccfe9913bfe6d292db"
+    },
+    "veHaiHash": "ĐÂY LÀ HASH SAU KHI codesign -f -s - (ký ad-hoc). Hash của file vừa ra lò trong /tmp KHÁC (ffmpeg 890aac9e51df22edf47d4bb74af30efb74a1490070eea939096b19657c06686e, ffprobe 47bd011d67636c22eda605f40d0951b5fda367946ea9e6a83bb5a81982fd367d) vì chữ ký nhúng thẳng vào Mach-O. Dựng lại sẽ KHÔNG ra đúng hash này — chữ ký ad-hoc có phần thay đổi theo lần ký. Muốn đối chiếu tái lập thì so hash TRƯỚC khi ký.",
+    "sao luu ban cu": "ĐÃ BỎ 26/09 (quyết định TAY-C1: chuyển vào Thùng rác sau khi xác nhận sidecar đang đóng gói là bản mới, không ai tham chiếu). Từng nằm cùng thư mục dưới tên ffmpeg/ffprobe-aarch64-apple-darwin.luu-20260831-034856. Bản cũ LGPL v3 sha256 ffmpeg 94554fffae872de81faa2de26cd4434284845725dc5245f920a135be23dd7271 / ffprobe 2a141994fa50717c126caff9f2cbc9fc46789a54f6ca35b733f929cd8c063297. Muốn quay về: rm -f file đích RỒI cp bản .luu- đè (rm trước cp — §N-ter-5), rồi codesign -f -s -.",
+    "baLoiPhaiSuaTrongScriptMoiChayDuoc": [
+      "bash 3.2 của Apple khai triển hết tham số của «local» trước khi gán ⇒ «local url=$2 file=${url##*/}» cho file rỗng ⇒ curl gãy ngay nguồn đầu tiên. Tách thành hai câu lệnh.",
+      "x265 4.1 gọi cmake_policy(SET CMP0025 OLD) và CMP0054 OLD; cmake 4.4.2 từ chối cứng, CMAKE_POLICY_VERSION_MINIMUM KHÔNG cứu được. Script nay tự vá CMakeLists sang NEW, kèm đổi nhận diện trình biên dịch sang MATCHES \"Clang\" để AppleClang vẫn vào đúng nhánh cũ.",
+      "Phép thử zscale cũ dùng chuỗi «t=linear» trên clip testsrc2 KHÔNG mang metadata màu ⇒ zimg trả «no path between colorspaces». Lỗi của PHÉP THỬ, không phải của thư viện. Nay dán metadata bằng setparams, và thêm một phép bt709→bt2020/PQ."
+    ],
+    "loiCaiDatCu": "Script cũ dùng «cp» đè thẳng lên binary đã từng chạy — đúng bẫy §N-ter-5 (macOS giết tiến trình, thoát 137, không một dòng lỗi). Nay rm -f trước, cp, rồi codesign -f -s -."
+  },
+  "nghiemThu": {
+    "boLocMoi": [
+      "vidstabdetect",
+      "vidstabtransform",
+      "ass",
+      "subtitles",
+      "zscale"
+    ],
+    "boLocCuConNguyen": [
+      "drawtext",
+      "overlay",
+      "scale",
+      "crop",
+      "colorkey",
+      "chromakey",
+      "deshake"
+    ],
+    "boMaHoa": [
+      "libx264",
+      "libx265",
+      "libmp3lame",
+      "h264_videotoolbox",
+      "hevc_videotoolbox",
+      "aac_at"
+    ],
+    "muxerGiaoThuc": [
+      "tee",
+      "matroska",
+      "mp3",
+      "rtmps"
+    ],
+    "tinhSach": "otool -L không có phụ thuộc /opt/homebrew hay /usr/local",
+    "chayThat": "7 phép: libx264 CRF ra file · vidstabdetect ra .trf 835 dòng · vidstabtransform+libx265 ra file · subtitles nung được chữ · zscale vòng linear→bt709 · zscale bt709→bt2020/PQ 10-bit · libmp3lame còn nguyên",
+    "gate": "check:cut:args XANH · check:cut:args:sidecar XANH · check:cut:render-that XANH (0 dòng đỏ)",
+    "abByte": "Thước A/B byte (script nháp gốc ab-byte.sh đã mất 25/09 — cách làm lại ghi ở README.md cùng thư mục, mục «Bản mới có đổi file ra của đường cũ không?»: bản cũ chạy hai lần + bản mới một lần, tất định ⇒ so sha256, không tất định ⇒ SSIM, đối chứng âm bằng ffprobe): 4 đường TẤT ĐỊNH (prores, cắt sao chép, mp3 lame, wav pcm) ra file BẰNG TỪNG BYTE với bản cũ; 5 đường qua VideoToolbox vốn KHÔNG tất định kể cả cũ-với-cũ nên đo bằng SSIM — cả 5 đều 1.000000."
+  }
+}

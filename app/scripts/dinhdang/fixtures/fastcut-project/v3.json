@@ -1,0 +1,29 @@
+{
+  "format": "fastcut-project",
+  "version": 3,
+  "savedAt": "2026-09-10T21:05:17.004Z",
+  "appVersion": "1.3.0",
+  "sources": [
+    { "id": "nguon_d1", "path": "/Volumes/STUDIO/Khach-D/tiec.mp4", "name": "tiec.mp4", "sizeBytes": 812345678 }
+  ],
+  "csvFileName": "tiec.csv",
+  "segments": [
+    { "id": "seg_d1", "sourceId": "nguon_d1", "startTime": 10, "endTime": 30, "timelineStart": 0, "tag": "Nâng ly", "isRetained": true,
+      "tocDo": { "rate": 0.5, "giuCaoDo": true }, "tiengRa": 30, "hinhRa": 50, "overlayIds": ["ov_d1"], "musicIds": [] },
+    { "id": "seg_d2", "sourceId": "nguon_d1", "startTime": 40, "endTime": 48, "timelineStart": 40, "tag": "Nhảy", "isRetained": true,
+      "tocDo": { "rate": 2, "giuCaoDo": false }, "overlayIds": [], "musicIds": ["music_d1"] },
+    { "id": "seg_d3", "sourceId": "nguon_d1", "startTime": 50, "endTime": 60, "timelineStart": 44, "tag": "Thường", "isRetained": false,
+      "tocDo": { "rate": 1, "giuCaoDo": true }, "overlayIds": [], "musicIds": [] }
+  ],
+  "overlays": [
+    { "id": "ov_d1", "type": "image", "startTime": 0, "duration": 40, "positionX": 12, "positionY": 12, "opacity": 1, "text": "logo.png",
+      "sourcePath": "/Volumes/STUDIO/logo-studio.png", "contentUrl": "asset://localhost/%2FVolumes%2FSTUDIO%2Flogo-studio.png", "heightPercent": 5000 }
+  ],
+  "musicTracks": [
+    { "id": "music_d1", "title": "beat.mp3", "audioUrl": "", "startTime": 40, "duration": 4, "volume": 1, "isMuted": false, "sourcePath": "/Volumes/STUDIO/nhac/beat.mp3", "nhip": [3, 2, 1] }
+  ],
+  "cutSettings": { "outputDir": "", "mode": "copy", "container": "same", "encoder": "auto", "quality": "20", "concurrency": 4, "writeManifest": true, "overwrite": true, "indexPrefix": false },
+  "autoSnapping": true,
+  "mainTrackMagnet": true,
+  "previewFraming": "4:5"
+}

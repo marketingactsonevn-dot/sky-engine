@@ -1,0 +1,8 @@
+{
+  "_doc": "HM-AI-01 «tiếp cảnh» — argv trích KHUNG CUỐI THẬT của một video MiniMax. HỢP ĐỒNG MỘT NGUỒN: cargo test `khungcuoi::tests::doi_so_khop_fixture` ghim hai hàm dựng argv của `src-tauri/src/minimax/khungcuoi.rs` vào đúng hai mảng `chinh`/`duPhong` ở đây, còn gate `check:minimax:khungcuoi` chạy CHÍNH hai mảng này bằng ffmpeg đóng kèm trên file thật và so với khung N−1 lấy bằng select. `{video}` · `{ra}` · `{tu}` là chỗ điền. `pixelleDoiChung` là argv của Pixelle-Video (Apache-2.0, pipelines/asset_based.py:963-1030) — ĐỐI CHỨNG ĐỎ: nó phải TRƯỢT ngưỡng, không thì phép đo mù.",
+  "chinh": ["-hide_banner", "-nostdin", "-loglevel", "error", "-sseof", "-0.5", "-i", "{video}", "-f", "image2", "-update", "1", "-c:v", "png", "{ra}"],
+  "duPhong": ["-hide_banner", "-nostdin", "-loglevel", "error", "-i", "{video}", "-ss", "{tu}", "-f", "image2", "-update", "1", "-c:v", "png", "{ra}"],
+  "pixelleDoiChung": ["-hide_banner", "-nostdin", "-loglevel", "error", "-y", "-sseof", "-0.15", "-i", "{video}", "-frames:v", "1", "{ra}"],
+  "luiGiay": 0.5,
+  "nguongPsnrDb": 50
+}

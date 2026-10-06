@@ -1,0 +1,7 @@
+whisper_full: VAD is enabled, processing speech segments only
+whisper_vad: VAD is enabled, processing speech segments only
+whisper_vad_segments_from_probs: Final speech segments after filtering: 4
+whisper_vad: vad_segment_info: orig_start: 7.14, orig_end: 7.77, vad_start: 0.00, vad_end: 0.63
+whisper_vad: vad_segment_info: orig_start: 24.74, orig_end: 26.53, vad_start: 0.83, vad_end: 2.62
+whisper_vad: vad_segment_info: orig_start: 27.30, orig_end: 28.00, vad_start: 2.82, vad_end: 3.52
+whisper_vad: vad_segment_info: orig_start: 37.22, orig_end: 38.37, vad_start: 3.72, vad_end: 4.87

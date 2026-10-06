@@ -1,0 +1,7 @@
+{
+  "_doc": "HM-AI-18 — argv ghi NHÃN AI vào metadata của video MiniMax H3 vừa sinh (quyết định 32g, bất biến 10). HỢP ĐỒNG MỘT NGUỒN: cargo test `nhanai::tests::doi_so_khop_fixture` ghim hàm dựng argv của `src-tauri/src/minimax/nhanai.rs` vào mảng `argv` ở đây; gate `check:minimax:khungdau` chạy CHÍNH mảng này bằng ffmpeg đóng kèm trên video h3 thật + clip tổng hợp, rồi đo: gói hình/tiếng TRÙNG MD5 với file gốc (chỉ metadata đổi) và ffprobe đọc lại được đúng hai thẻ. `{vao}` · `{ra}` là chỗ điền. `doiChungHong` bỏ `-c copy` — ĐỐI CHỨNG ĐỎ: mã hoá lại thì MD5 gói phải lệch, không thì phép so mù.",
+  "argv": ["-hide_banner", "-nostdin", "-loglevel", "error", "-i", "{vao}", "-map", "0", "-c", "copy", "-map_metadata", "0", "-metadata", "comment=AI-generated video — MiniMax H3 on this Mac (SKY Engine)", "-metadata", "description=IPTC digital source type: trainedAlgorithmicMedia", "-movflags", "+faststart", "-f", "mp4", "{ra}"],
+  "comment": "AI-generated video — MiniMax H3 on this Mac (SKY Engine)",
+  "description": "IPTC digital source type: trainedAlgorithmicMedia",
+  "doiChungHong": ["-hide_banner", "-nostdin", "-loglevel", "error", "-i", "{vao}", "-map", "0", "-c:v", "mpeg4", "-c:a", "aac", "-map_metadata", "0", "-metadata", "comment=AI-generated video — MiniMax H3 on this Mac (SKY Engine)", "-metadata", "description=IPTC digital source type: trainedAlgorithmicMedia", "-movflags", "+faststart", "-f", "mp4", "{ra}"]
+}

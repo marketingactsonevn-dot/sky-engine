@@ -1,0 +1,3014 @@
+[
+ {
+  "grp": "demo",
+  "name": "BCPP_03062026_L3_8.JPG",
+  "status": "ok",
+  "ms_extract": 749.3339580000003,
+  "face_w": 639.1,
+  "ipd": 290.3018493652344,
+  "yaw": 10.011411249458485,
+  "all": {
+   "n": 144,
+   "mean": 1.19,
+   "p50": 0.68,
+   "p95": 3.86,
+   "max": 5.68
+  },
+  "sil": {
+   "n": 67,
+   "mean": 1.52,
+   "p50": 1.14,
+   "p95": 4.02,
+   "max": 5.68
+  },
+  "hair": {
+   "n": 77,
+   "mean": 0.91,
+   "p50": 0.45,
+   "p95": 3.27,
+   "max": 4.54
+  },
+  "skipped": 7,
+  "rim": 0,
+  "trusted": 0.964,
+  "intrusion": 7,
+  "hist": {
+   "hairline": 77,
+   "jaw_neck": 34,
+   "occluded_object": 7,
+   "silhouette": 74
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.60 tin được 97%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.74 tin được 96%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.43 tin được 0%"
+ },
+ {
+  "grp": "demo",
+  "name": "BCPP_09072026_L1_12.JPG",
+  "status": "ok",
+  "ms_extract": 839.6065830000001,
+  "face_w": 384.6,
+  "ipd": 158.73777770996094,
+  "yaw": 15.287002246053905,
+  "all": {
+   "n": 139,
+   "mean": 1.06,
+   "p50": 0.83,
+   "p95": 3.12,
+   "max": 4.75
+  },
+  "sil": {
+   "n": 67,
+   "mean": 1.53,
+   "p50": 1.24,
+   "p95": 3.86,
+   "max": 4.75
+  },
+  "hair": {
+   "n": 72,
+   "mean": 0.62,
+   "p50": 0.41,
+   "p95": 2.06,
+   "max": 2.89
+  },
+  "skipped": 2,
+  "rim": 0,
+  "trusted": 0.979,
+  "intrusion": 4,
+  "hist": {
+   "hairline": 73,
+   "jaw_neck": 47,
+   "occluded_object": 4,
+   "silhouette": 68
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.52 tin được 100%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.73 tin được 98%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.42 tin được 0%"
+ },
+ {
+  "grp": "demo",
+  "name": "BCPP_16062026_L1_11.JPG",
+  "status": "ok",
+  "ms_extract": 623.9377919999995,
+  "face_w": 377.1,
+  "ipd": 164.20846557617188,
+  "yaw": 20.719886089996983,
+  "all": {
+   "n": 142,
+   "mean": 1.56,
+   "p50": 1.31,
+   "p95": 3.92,
+   "max": 5.66
+  },
+  "sil": {
+   "n": 29,
+   "mean": 2.27,
+   "p50": 1.96,
+   "p95": 4.83,
+   "max": 5.66
+  },
+  "hair": {
+   "n": 113,
+   "mean": 1.38,
+   "p50": 1.09,
+   "p95": 3.57,
+   "max": 5.44
+  },
+  "skipped": 3,
+  "rim": 0,
+  "trusted": 0.969,
+  "intrusion": 6,
+  "hist": {
+   "hairline": 114,
+   "jaw_neck": 41,
+   "occluded_object": 6,
+   "silhouette": 31
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.53 tin được 100%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.71 tin được 97%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.41 tin được 0%"
+ },
+ {
+  "grp": "demo",
+  "name": "BCPP_24062026_L1 - 22.JPG",
+  "status": "ok",
+  "ms_extract": 840.3381250000006,
+  "face_w": 405.7,
+  "ipd": 168.9524688720703,
+  "yaw": 16.251741739462013,
+  "all": {
+   "n": 144,
+   "mean": 0.62,
+   "p50": 0.21,
+   "p95": 2.92,
+   "max": 5.41
+  },
+  "sil": {
+   "n": 19,
+   "mean": 2.69,
+   "p50": 2.5,
+   "p95": 5.04,
+   "max": 5.41
+  },
+  "hair": {
+   "n": 125,
+   "mean": 0.31,
+   "p50": 0.21,
+   "p95": 0.83,
+   "max": 2.92
+  },
+  "skipped": 5,
+  "rim": 0,
+  "trusted": 0.943,
+  "intrusion": 11,
+  "hist": {
+   "hairline": 127,
+   "jaw_neck": 40,
+   "occluded_object": 3,
+   "silhouette": 22
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.54 tin được 95%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.72 tin được 95%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.42 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "62970.png",
+  "status": "ok",
+  "ms_extract": 1189.8645419999987,
+  "face_w": 593.6,
+  "ipd": 244.40196228027344,
+  "yaw": 6.484272842395189,
+  "all": {
+   "n": 152,
+   "mean": 0.92,
+   "p50": 0.41,
+   "p95": 3.29,
+   "max": 5.15
+  },
+  "sil": {
+   "n": 35,
+   "mean": 0.89,
+   "p50": 0.62,
+   "p95": 2.8,
+   "max": 3.29
+  },
+  "hair": {
+   "n": 117,
+   "mean": 0.92,
+   "p50": 0.41,
+   "p95": 3.54,
+   "max": 5.15
+  },
+  "skipped": 6,
+  "rim": 0,
+  "trusted": 1.0,
+  "intrusion": 0,
+  "hist": {
+   "hairline": 123,
+   "jaw_neck": 34,
+   "silhouette": 35
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.58 tin được 100%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.77 tin được 100%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.44 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "31631.png",
+  "status": "ok",
+  "ms_extract": 1397.520708,
+  "face_w": 566.7,
+  "ipd": 255.5162353515625,
+  "yaw": -8.861694525603992,
+  "all": {
+   "n": 146,
+   "mean": 0.84,
+   "p50": 0.45,
+   "p95": 2.93,
+   "max": 4.51
+  },
+  "sil": {
+   "n": 14,
+   "mean": 1.06,
+   "p50": 0.68,
+   "p95": 2.73,
+   "max": 3.61
+  },
+  "hair": {
+   "n": 132,
+   "mean": 0.81,
+   "p50": 0.45,
+   "p95": 2.93,
+   "max": 4.51
+  },
+  "skipped": 2,
+  "rim": 0,
+  "trusted": 0.969,
+  "intrusion": 6,
+  "hist": {
+   "hairline": 132,
+   "jaw_neck": 38,
+   "occluded_object": 6,
+   "silhouette": 16
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.58 tin được 100%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.76 tin được 97%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.43 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "50376.png",
+  "status": "ok",
+  "ms_extract": 1077.0718749999978,
+  "face_w": 550.0,
+  "ipd": 245.7404022216797,
+  "yaw": -0.9223142386308403,
+  "all": {
+   "n": 128,
+   "mean": 1.27,
+   "p50": 0.89,
+   "p95": 4.02,
+   "max": 4.91
+  },
+  "sil": {
+   "n": 41,
+   "mean": 2.23,
+   "p50": 2.23,
+   "p95": 4.24,
+   "max": 4.91
+  },
+  "hair": {
+   "n": 87,
+   "mean": 0.81,
+   "p50": 0.67,
+   "p95": 2.01,
+   "max": 4.02
+  },
+  "skipped": 16,
+  "rim": 0,
+  "trusted": 0.865,
+  "intrusion": 0,
+  "hist": {
+   "hairline": 87,
+   "jaw_neck": 22,
+   "occluded_object": 26,
+   "silhouette": 57
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.60 tin được 95%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.78 tin được 100%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.45 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "35439.png",
+  "status": "ok",
+  "ms_extract": 1474.710709,
+  "face_w": 549.0,
+  "ipd": 240.9082489013672,
+  "yaw": -0.901215929380764,
+  "all": {
+   "n": 118,
+   "mean": 1.32,
+   "p50": 0.66,
+   "p95": 5.05,
+   "max": 5.7
+  },
+  "sil": {
+   "n": 64,
+   "mean": 1.8,
+   "p50": 0.88,
+   "p95": 5.27,
+   "max": 5.7
+  },
+  "hair": {
+   "n": 54,
+   "mean": 0.74,
+   "p50": 0.66,
+   "p95": 1.61,
+   "max": 1.97
+  },
+  "skipped": 15,
+  "rim": 0,
+  "trusted": 0.625,
+  "intrusion": 16,
+  "hist": {
+   "hairline": 55,
+   "occluded_object": 59,
+   "silhouette": 78
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.60 tin được 88%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.75 tin được 92%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.45 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "28410.png",
+  "status": "ok",
+  "ms_extract": 951.1490410000008,
+  "face_w": 569.5,
+  "ipd": 255.35911560058594,
+  "yaw": -0.5004128575427294,
+  "all": {
+   "n": 103,
+   "mean": 1.48,
+   "p50": 0.45,
+   "p95": 4.71,
+   "max": 5.16
+  },
+  "sil": {
+   "n": 59,
+   "mean": 2.06,
+   "p50": 1.35,
+   "p95": 4.95,
+   "max": 5.16
+  },
+  "hair": {
+   "n": 44,
+   "mean": 0.7,
+   "p50": 0.34,
+   "p95": 2.59,
+   "max": 4.93
+  },
+  "skipped": 17,
+  "rim": 0,
+  "trusted": 0.854,
+  "intrusion": 6,
+  "hist": {
+   "hairline": 44,
+   "jaw_neck": 44,
+   "occluded_object": 28,
+   "silhouette": 76
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.62 tin được 92%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.77 tin được 97%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.45 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "51840.png",
+  "status": "ok",
+  "ms_extract": 1195.4987909999986,
+  "face_w": 536.6,
+  "ipd": 230.5511474609375,
+  "yaw": -12.969210129996538,
+  "all": {
+   "n": 111,
+   "mean": 1.0,
+   "p50": 0.86,
+   "p95": 2.47,
+   "max": 5.8
+  },
+  "sil": {
+   "n": 46,
+   "mean": 1.24,
+   "p50": 1.07,
+   "p95": 2.79,
+   "max": 4.3
+  },
+  "hair": {
+   "n": 65,
+   "mean": 0.84,
+   "p50": 0.64,
+   "p95": 1.89,
+   "max": 5.8
+  },
+  "skipped": 23,
+  "rim": 0,
+  "trusted": 0.854,
+  "intrusion": 19,
+  "hist": {
+   "hairline": 70,
+   "jaw_neck": 34,
+   "occluded_object": 15,
+   "silhouette": 64,
+   "unknown": 9
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.55 tin được 84%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.70 tin được 86%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.43 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "61798.png",
+  "status": "ok",
+  "ms_extract": 984.1679590000006,
+  "face_w": 625.7,
+  "ipd": 236.61949157714844,
+  "yaw": 13.122978209335013,
+  "all": {
+   "n": 168,
+   "mean": 0.82,
+   "p50": 0.57,
+   "p95": 2.77,
+   "max": 3.59
+  },
+  "sil": {
+   "n": 125,
+   "mean": 0.96,
+   "p50": 0.57,
+   "p95": 2.84,
+   "max": 3.59
+  },
+  "hair": {
+   "n": 43,
+   "mean": 0.42,
+   "p50": 0.38,
+   "p95": 0.93,
+   "max": 1.13
+  },
+  "skipped": 6,
+  "rim": 0,
+  "trusted": 0.807,
+  "intrusion": 32,
+  "hist": {
+   "hairline": 43,
+   "occluded_object": 13,
+   "silhouette": 131,
+   "unknown": 5
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.63 tin được 90%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.69 tin được 81%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.43 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "14937.png",
+  "status": "ok",
+  "ms_extract": 1437.5630409999972,
+  "face_w": 564.2,
+  "ipd": 245.06082153320312,
+  "yaw": -15.549194514936506,
+  "all": {
+   "n": 97,
+   "mean": 1.72,
+   "p50": 1.52,
+   "p95": 3.74,
+   "max": 5.86
+  },
+  "sil": {
+   "n": 43,
+   "mean": 2.06,
+   "p50": 2.17,
+   "p95": 4.1,
+   "max": 5.86
+  },
+  "hair": {
+   "n": 54,
+   "mean": 1.46,
+   "p50": 1.3,
+   "p95": 3.55,
+   "max": 3.91
+  },
+  "skipped": 16,
+  "rim": 0,
+  "trusted": 0.792,
+  "intrusion": 29,
+  "hist": {
+   "hairline": 69,
+   "jaw_neck": 43,
+   "occluded_object": 36,
+   "silhouette": 44
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.51 tin được 91%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.68 tin được 85%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.42 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "21380.png",
+  "status": "ok",
+  "ms_extract": 1316.0027089999958,
+  "face_w": 593.8,
+  "ipd": 238.39122009277344,
+  "yaw": 2.3115141157162546,
+  "all": {
+   "n": 159,
+   "mean": 1.0,
+   "p50": 0.6,
+   "p95": 3.43,
+   "max": 5.62
+  },
+  "sil": {
+   "n": 59,
+   "mean": 1.31,
+   "p50": 0.8,
+   "p95": 3.63,
+   "max": 4.62
+  },
+  "hair": {
+   "n": 100,
+   "mean": 0.82,
+   "p50": 0.6,
+   "p95": 1.84,
+   "max": 5.62
+  },
+  "skipped": 2,
+  "rim": 0,
+  "trusted": 0.839,
+  "intrusion": 3,
+  "hist": {
+   "hairline": 100,
+   "jaw_neck": 3,
+   "occluded_skin": 28,
+   "silhouette": 61
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.57 tin được 80%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.74 tin được 96%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.45 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "65313.png",
+  "status": "ok",
+  "ms_extract": 1253.9546249999987,
+  "face_w": 582.6,
+  "ipd": 250.81993103027344,
+  "yaw": 0.6692461349068077,
+  "all": {
+   "n": 92,
+   "mean": 0.98,
+   "p50": 0.65,
+   "p95": 3.07,
+   "max": 4.74
+  },
+  "sil": {
+   "n": 18,
+   "mean": 1.32,
+   "p50": 0.86,
+   "p95": 4.31,
+   "max": 4.31
+  },
+  "hair": {
+   "n": 74,
+   "mean": 0.9,
+   "p50": 0.65,
+   "p95": 2.58,
+   "max": 4.74
+  },
+  "skipped": 27,
+  "rim": 0,
+  "trusted": 0.62,
+  "intrusion": 10,
+  "hist": {
+   "hairline": 84,
+   "occluded_object": 63,
+   "silhouette": 35,
+   "unknown": 10
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.61 tin được 95%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.75 tin được 90%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.45 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "17866.png",
+  "status": "ok",
+  "ms_extract": 1196.5048329999988,
+  "face_w": 567.6,
+  "ipd": 252.7982177734375,
+  "yaw": -2.3555308544784763,
+  "all": {
+   "n": 83,
+   "mean": 0.71,
+   "p50": 0.45,
+   "p95": 2.0,
+   "max": 4.45
+  },
+  "sil": {
+   "n": 38,
+   "mean": 1.02,
+   "p50": 0.67,
+   "p95": 2.46,
+   "max": 4.45
+  },
+  "hair": {
+   "n": 45,
+   "mean": 0.45,
+   "p50": 0.22,
+   "p95": 1.47,
+   "max": 1.78
+  },
+  "skipped": 0,
+  "rim": 0,
+  "trusted": 0.62,
+  "intrusion": 55,
+  "hist": {
+   "hairline": 45,
+   "jaw_neck": 36,
+   "occluded_object": 73,
+   "silhouette": 38
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.53 tin được 62%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.69 tin được 72%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.45 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "12887.png",
+  "status": "ok",
+  "ms_extract": 1146.3157910000064,
+  "face_w": 597.7,
+  "ipd": 257.19927978515625,
+  "yaw": 15.942559939352213,
+  "all": {
+   "n": 162,
+   "mean": 1.07,
+   "p50": 0.65,
+   "p95": 3.21,
+   "max": 4.95
+  },
+  "sil": {
+   "n": 89,
+   "mean": 1.0,
+   "p50": 0.43,
+   "p95": 3.36,
+   "max": 4.95
+  },
+  "hair": {
+   "n": 73,
+   "mean": 1.15,
+   "p50": 0.86,
+   "p95": 2.67,
+   "max": 4.3
+  },
+  "skipped": 12,
+  "rim": 0,
+  "trusted": 0.979,
+  "intrusion": 4,
+  "hist": {
+   "hairline": 73,
+   "jaw_neck": 18,
+   "silhouette": 101
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.57 tin được 97%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.73 tin được 97%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.42 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "13765.png",
+  "status": "ok",
+  "ms_extract": 1261.805416999998,
+  "face_w": 562.5,
+  "ipd": 254.7488250732422,
+  "yaw": -0.38286320479631064,
+  "all": {
+   "n": 106,
+   "mean": 1.44,
+   "p50": 1.02,
+   "p95": 4.19,
+   "max": 6.11
+  },
+  "sil": {
+   "n": 59,
+   "mean": 2.22,
+   "p50": 2.04,
+   "p95": 4.53,
+   "max": 6.11
+  },
+  "hair": {
+   "n": 47,
+   "mean": 0.46,
+   "p50": 0.23,
+   "p95": 1.36,
+   "max": 3.4
+  },
+  "skipped": 9,
+  "rim": 0,
+  "trusted": 0.839,
+  "intrusion": 31,
+  "hist": {
+   "hairline": 52,
+   "jaw_neck": 48,
+   "occluded_object": 29,
+   "silhouette": 63
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.59 tin được 82%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.75 tin được 87%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.45 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "16987.png",
+  "status": "ok",
+  "ms_extract": 1068.8094170000043,
+  "face_w": 533.6,
+  "ipd": 241.05984497070312,
+  "yaw": 3.192862701032719,
+  "all": {
+   "n": 137,
+   "mean": 1.13,
+   "p50": 0.68,
+   "p95": 3.43,
+   "max": 4.97
+  },
+  "sil": {
+   "n": 86,
+   "mean": 1.37,
+   "p50": 0.9,
+   "p95": 3.78,
+   "max": 4.97
+  },
+  "hair": {
+   "n": 51,
+   "mean": 0.72,
+   "p50": 0.23,
+   "p95": 2.71,
+   "max": 3.61
+  },
+  "skipped": 2,
+  "rim": 0,
+  "trusted": 0.891,
+  "intrusion": 1,
+  "hist": {
+   "hairline": 51,
+   "jaw_neck": 32,
+   "occluded_object": 1,
+   "silhouette": 88,
+   "unknown": 20
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.61 tin được 86%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.73 tin được 85%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.44 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "20795.png",
+  "status": "ok",
+  "ms_extract": 1173.609875000004,
+  "face_w": 532.9,
+  "ipd": 230.76341247558594,
+  "yaw": -15.731019641711198,
+  "all": {
+   "n": 152,
+   "mean": 0.92,
+   "p50": 0.65,
+   "p95": 2.7,
+   "max": 5.2
+  },
+  "sil": {
+   "n": 96,
+   "mean": 0.89,
+   "p50": 0.22,
+   "p95": 2.87,
+   "max": 5.2
+  },
+  "hair": {
+   "n": 56,
+   "mean": 0.97,
+   "p50": 0.76,
+   "p95": 2.0,
+   "max": 3.9
+  },
+  "skipped": 10,
+  "rim": 0,
+  "trusted": 1.0,
+  "intrusion": 0,
+  "hist": {
+   "hairline": 57,
+   "jaw_neck": 30,
+   "silhouette": 105
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.58 tin được 93%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.74 tin được 100%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.42 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "58284.png",
+  "status": "ok",
+  "ms_extract": 1113.5858749999984,
+  "face_w": 563.9,
+  "ipd": 260.26690673828125,
+  "yaw": -6.53311691437228,
+  "all": {
+   "n": 137,
+   "mean": 1.36,
+   "p50": 0.92,
+   "p95": 4.15,
+   "max": 5.77
+  },
+  "sil": {
+   "n": 92,
+   "mean": 1.59,
+   "p50": 1.04,
+   "p95": 4.15,
+   "max": 5.77
+  },
+  "hair": {
+   "n": 45,
+   "mean": 0.89,
+   "p50": 0.69,
+   "p95": 1.57,
+   "max": 5.77
+  },
+  "skipped": 6,
+  "rim": 0,
+  "trusted": 0.953,
+  "intrusion": 9,
+  "hist": {
+   "hairline": 47,
+   "jaw_neck": 47,
+   "occluded_object": 2,
+   "silhouette": 96
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.60 tin được 90%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.76 tin được 95%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.44 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "38661.png",
+  "status": "ok",
+  "ms_extract": 1135.4533340000046,
+  "face_w": 606.6,
+  "ipd": 263.3538818359375,
+  "yaw": -11.468008245361757,
+  "all": {
+   "n": 119,
+   "mean": 1.76,
+   "p50": 1.09,
+   "p95": 4.82,
+   "max": 6.51
+  },
+  "sil": {
+   "n": 106,
+   "mean": 1.74,
+   "p50": 0.87,
+   "p95": 5.1,
+   "max": 6.51
+  },
+  "hair": {
+   "n": 13,
+   "mean": 1.94,
+   "p50": 2.17,
+   "p95": 3.34,
+   "max": 3.47
+  },
+  "skipped": 44,
+  "rim": 0,
+  "trusted": 0.958,
+  "intrusion": 8,
+  "hist": {
+   "hairline": 22,
+   "jaw_neck": 21,
+   "occluded_object": 8,
+   "silhouette": 141
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.58 tin được 96%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.71 tin được 96%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.43 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "09665.png",
+  "status": "ok",
+  "ms_extract": 1078.9872499999974,
+  "face_w": 638.4,
+  "ipd": 260.7369689941406,
+  "yaw": 10.07285056767134,
+  "all": {
+   "n": 142,
+   "mean": 0.94,
+   "p50": 0.41,
+   "p95": 4.07,
+   "max": 5.51
+  },
+  "sil": {
+   "n": 79,
+   "mean": 1.3,
+   "p50": 0.61,
+   "p95": 4.29,
+   "max": 5.51
+  },
+  "hair": {
+   "n": 63,
+   "mean": 0.5,
+   "p50": 0.41,
+   "p95": 1.63,
+   "max": 3.88
+  },
+  "skipped": 34,
+  "rim": 0,
+  "trusted": 0.938,
+  "intrusion": 12,
+  "hist": {
+   "hairline": 63,
+   "jaw_neck": 14,
+   "occluded_object": 2,
+   "silhouette": 113
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.63 tin được 90%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.74 tin được 94%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.43 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "68242.png",
+  "status": "ok",
+  "ms_extract": 1142.5936659999961,
+  "face_w": 563.1,
+  "ipd": 256.2018737792969,
+  "yaw": 4.727352626493736,
+  "all": {
+   "n": 164,
+   "mean": 1.72,
+   "p50": 1.14,
+   "p95": 4.52,
+   "max": 5.46
+  },
+  "sil": {
+   "n": 94,
+   "mean": 2.0,
+   "p50": 1.59,
+   "p95": 4.55,
+   "max": 5.46
+  },
+  "hair": {
+   "n": 70,
+   "mean": 1.33,
+   "p50": 0.68,
+   "p95": 4.32,
+   "max": 5.23
+  },
+  "skipped": 7,
+  "rim": 0,
+  "trusted": 0.984,
+  "intrusion": 3,
+  "hist": {
+   "hairline": 72,
+   "jaw_neck": 18,
+   "occluded_object": 3,
+   "silhouette": 99
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.63 tin được 92%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.77 tin được 98%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.44 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "34267.png",
+  "status": "ok",
+  "ms_extract": 1320.8074579999973,
+  "face_w": 555.9,
+  "ipd": 254.7685546875,
+  "yaw": -3.22729800654718,
+  "all": {
+   "n": 70,
+   "mean": 1.77,
+   "p50": 1.49,
+   "p95": 4.25,
+   "max": 5.73
+  },
+  "sil": {
+   "n": 16,
+   "mean": 2.06,
+   "p50": 1.83,
+   "p95": 4.12,
+   "max": 4.12
+  },
+  "hair": {
+   "n": 54,
+   "mean": 1.68,
+   "p50": 1.26,
+   "p95": 4.35,
+   "max": 5.73
+  },
+  "skipped": 70,
+  "rim": 0,
+  "trusted": 0.938,
+  "intrusion": 4,
+  "hist": {
+   "hairline": 107,
+   "jaw_neck": 40,
+   "occluded_object": 12,
+   "silhouette": 33
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.55 tin được 100%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.77 tin được 98%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.44 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "23724.png",
+  "status": "ok",
+  "ms_extract": 1091.4906659999986,
+  "face_w": 547.5,
+  "ipd": 261.222412109375,
+  "yaw": -4.916264107939399,
+  "all": {
+   "n": 132,
+   "mean": 0.53,
+   "p50": 0.24,
+   "p95": 2.39,
+   "max": 4.53
+  },
+  "sil": {
+   "n": 79,
+   "mean": 0.62,
+   "p50": 0.24,
+   "p95": 3.82,
+   "max": 4.53
+  },
+  "hair": {
+   "n": 53,
+   "mean": 0.39,
+   "p50": 0.24,
+   "p95": 0.95,
+   "max": 2.39
+  },
+  "skipped": 11,
+  "rim": 0,
+  "trusted": 0.901,
+  "intrusion": 19,
+  "hist": {
+   "hairline": 55,
+   "jaw_neck": 40,
+   "occluded_object": 9,
+   "silhouette": 88
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.59 tin được 88%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.75 tin được 91%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.44 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "42761.png",
+  "status": "ok",
+  "ms_extract": 1112.9314169999986,
+  "face_w": 543.2,
+  "ipd": 238.42991638183594,
+  "yaw": 12.459939064489545,
+  "all": {
+   "n": 124,
+   "mean": 1.9,
+   "p50": 1.98,
+   "p95": 3.92,
+   "max": 5.71
+  },
+  "sil": {
+   "n": 51,
+   "mean": 1.65,
+   "p50": 1.54,
+   "p95": 3.51,
+   "max": 4.61
+  },
+  "hair": {
+   "n": 73,
+   "mean": 2.07,
+   "p50": 2.41,
+   "p95": 4.17,
+   "max": 5.71
+  },
+  "skipped": 12,
+  "rim": 0,
+  "trusted": 0.76,
+  "intrusion": 27,
+  "hist": {
+   "hairline": 81,
+   "jaw_neck": 10,
+   "occluded_object": 46,
+   "silhouette": 55
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.57 tin được 95%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.69 tin được 86%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.43 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "24016.png",
+  "status": "ok",
+  "ms_extract": 1415.5617920000054,
+  "face_w": 504.3,
+  "ipd": 232.94778442382812,
+  "yaw": 16.58764899987358,
+  "all": {
+   "n": 108,
+   "mean": 1.48,
+   "p50": 0.92,
+   "p95": 4.16,
+   "max": 6.7
+  },
+  "sil": {
+   "n": 53,
+   "mean": 1.27,
+   "p50": 0.92,
+   "p95": 3.79,
+   "max": 5.31
+  },
+  "hair": {
+   "n": 55,
+   "mean": 1.68,
+   "p50": 1.15,
+   "p95": 4.39,
+   "max": 6.7
+  },
+  "skipped": 30,
+  "rim": 0,
+  "trusted": 0.693,
+  "intrusion": 33,
+  "hist": {
+   "hairline": 74,
+   "occluded_object": 54,
+   "silhouette": 64
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.54 tin được 96%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.68 tin được 83%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.42 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "53890.png",
+  "status": "ok",
+  "ms_extract": 959.2206659999931,
+  "face_w": 507.5,
+  "ipd": 230.39605712890625,
+  "yaw": -0.6271710187476708,
+  "all": {
+   "n": 79,
+   "mean": 1.95,
+   "p50": 1.82,
+   "p95": 4.56,
+   "max": 6.36
+  },
+  "sil": {
+   "n": 37,
+   "mean": 1.9,
+   "p50": 0.68,
+   "p95": 5.08,
+   "max": 6.36
+  },
+  "hair": {
+   "n": 42,
+   "mean": 2.0,
+   "p50": 2.16,
+   "p95": 3.62,
+   "max": 4.09
+  },
+  "skipped": 21,
+  "rim": 0,
+  "trusted": 0.625,
+  "intrusion": 29,
+  "hist": {
+   "hairline": 58,
+   "jaw_neck": 25,
+   "occluded_object": 42,
+   "silhouette": 42,
+   "unknown": 25
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.55 tin được 75%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.70 tin được 73%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.45 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "63263.png",
+  "status": "ok",
+  "ms_extract": 1529.374875000002,
+  "face_w": 530.2,
+  "ipd": 258.38604736328125,
+  "yaw": -8.491556872004358,
+  "all": {
+   "n": 144,
+   "mean": 1.52,
+   "p50": 0.73,
+   "p95": 3.9,
+   "max": 6.33
+  },
+  "sil": {
+   "n": 7,
+   "mean": 1.88,
+   "p50": 1.95,
+   "p95": 3.85,
+   "max": 4.14
+  },
+  "hair": {
+   "n": 137,
+   "mean": 1.5,
+   "p50": 0.73,
+   "p95": 3.9,
+   "max": 6.33
+  },
+  "skipped": 8,
+  "rim": 0,
+  "trusted": 0.87,
+  "intrusion": 23,
+  "hist": {
+   "hairline": 143,
+   "jaw_neck": 34,
+   "occluded_object": 6,
+   "silhouette": 9
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.53 tin được 88%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.73 tin được 88%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.44 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "25774.png",
+  "status": "ok",
+  "ms_extract": 1230.1118750000057,
+  "face_w": 608.2,
+  "ipd": 230.5697479248047,
+  "yaw": 22.77834784789694,
+  "all": {
+   "n": 90,
+   "mean": 1.59,
+   "p50": 0.76,
+   "p95": 4.86,
+   "max": 5.31
+  },
+  "sil": {
+   "n": 90,
+   "mean": 1.59,
+   "p50": 0.76,
+   "p95": 4.86,
+   "max": 5.31
+  },
+  "hair": {
+   "n": 0,
+   "mean": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "skipped": 9,
+  "rim": 0,
+  "trusted": 0.521,
+  "intrusion": 43,
+  "hist": {
+   "jaw_neck": 2,
+   "occluded_object": 91,
+   "silhouette": 99
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "CHÚ Ý 25774.png: không tách được đoạn chân tóc nào\n    suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.58 tin được 94%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.62 tin được 78%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.42 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "15523.png",
+  "status": "ok",
+  "ms_extract": 1204.3054170000005,
+  "face_w": 551.5,
+  "ipd": 251.2790069580078,
+  "yaw": 3.3745372039579045,
+  "all": {
+   "n": 130,
+   "mean": 1.96,
+   "p50": 1.25,
+   "p95": 5.7,
+   "max": 6.83
+  },
+  "sil": {
+   "n": 46,
+   "mean": 1.78,
+   "p50": 1.48,
+   "p95": 4.73,
+   "max": 5.7
+  },
+  "hair": {
+   "n": 84,
+   "mean": 2.06,
+   "p50": 0.91,
+   "p95": 5.89,
+   "max": 6.83
+  },
+  "skipped": 12,
+  "rim": 0,
+  "trusted": 0.865,
+  "intrusion": 23,
+  "hist": {
+   "hairline": 85,
+   "jaw_neck": 43,
+   "occluded_object": 7,
+   "silhouette": 57
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.58 tin được 88%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.74 tin được 88%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.44 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "51547.png",
+  "status": "ok",
+  "ms_extract": 1054.4873340000008,
+  "face_w": 573.5,
+  "ipd": 259.195068359375,
+  "yaw": 7.087956918526708,
+  "all": {
+   "n": 120,
+   "mean": 2.43,
+   "p50": 2.6,
+   "p95": 6.1,
+   "max": 6.33
+  },
+  "sil": {
+   "n": 9,
+   "mean": 1.83,
+   "p50": 0.9,
+   "p95": 5.11,
+   "max": 6.1
+  },
+  "hair": {
+   "n": 111,
+   "mean": 2.47,
+   "p50": 2.71,
+   "p95": 5.99,
+   "max": 6.33
+  },
+  "skipped": 32,
+  "rim": 0,
+  "trusted": 0.911,
+  "intrusion": 17,
+  "hist": {
+   "hairline": 143,
+   "jaw_neck": 23,
+   "occluded_object": 17,
+   "silhouette": 9
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.58 tin được 100%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.74 tin được 91%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.44 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "65899.png",
+  "status": "ok",
+  "ms_extract": 1134.8853749999962,
+  "face_w": 609.2,
+  "ipd": 257.8754577636719,
+  "yaw": -23.291504810397416,
+  "all": {
+   "n": 100,
+   "mean": 1.8,
+   "p50": 1.48,
+   "p95": 4.29,
+   "max": 6.35
+  },
+  "sil": {
+   "n": 97,
+   "mean": 1.83,
+   "p50": 1.48,
+   "p95": 4.44,
+   "max": 6.35
+  },
+  "hair": {
+   "n": 3,
+   "mean": 0.85,
+   "p50": 0.63,
+   "p95": 1.59,
+   "max": 1.69
+  },
+  "skipped": 8,
+  "rim": 0,
+  "trusted": 0.766,
+  "intrusion": 4,
+  "hist": {
+   "hairline": 3,
+   "jaw_neck": 39,
+   "occluded_object": 45,
+   "silhouette": 105
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.56 tin được 77%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.72 tin được 99%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.42 tin được 0%"
+ },
+ {
+  "grp": "ffhq",
+  "name": "50669.png",
+  "status": "ok",
+  "ms_extract": 939.1942909999926,
+  "face_w": 546.5,
+  "ipd": 259.9497375488281,
+  "yaw": -10.373706827733212,
+  "all": {
+   "n": 95,
+   "mean": 1.41,
+   "p50": 1.19,
+   "p95": 3.4,
+   "max": 4.28
+  },
+  "sil": {
+   "n": 76,
+   "mean": 1.32,
+   "p50": 1.19,
+   "p95": 3.15,
+   "max": 4.28
+  },
+  "hair": {
+   "n": 19,
+   "mean": 1.74,
+   "p50": 1.9,
+   "p95": 3.61,
+   "max": 4.04
+  },
+  "skipped": 54,
+  "rim": 0,
+  "trusted": 0.938,
+  "intrusion": 0,
+  "hist": {
+   "hairline": 36,
+   "jaw_neck": 31,
+   "silhouette": 113,
+   "unknown": 12
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.61 tin được 97%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.74 tin được 94%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.43 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_ffhq_00586__hairside.jpg",
+  "status": "ok",
+  "ms_extract": 1138.5525419999994,
+  "face_w": 572.8,
+  "ipd": 259.93463134765625,
+  "yaw": -0.4019026798066959,
+  "all": {
+   "n": 61,
+   "mean": 1.82,
+   "p50": 1.82,
+   "p95": 4.08,
+   "max": 4.54
+  },
+  "sil": {
+   "n": 19,
+   "mean": 2.46,
+   "p50": 2.95,
+   "p95": 4.54,
+   "max": 4.54
+  },
+  "hair": {
+   "n": 42,
+   "mean": 1.53,
+   "p50": 1.13,
+   "p95": 3.4,
+   "max": 4.31
+  },
+  "skipped": 7,
+  "rim": 0,
+  "trusted": 0.552,
+  "intrusion": 18,
+  "hist": {
+   "hairline": 44,
+   "jaw_neck": 38,
+   "occluded_object": 86,
+   "silhouette": 24
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.52 tin được 70%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.74 tin được 91%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.45 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_ffhq_01464__glasses.jpg",
+  "status": "ok",
+  "ms_extract": 928.5283749999991,
+  "face_w": 565.0,
+  "ipd": 250.0987091064453,
+  "yaw": 1.285160365887402,
+  "all": {
+   "n": 129,
+   "mean": 2.53,
+   "p50": 2.21,
+   "p95": 5.09,
+   "max": 5.98
+  },
+  "sil": {
+   "n": 83,
+   "mean": 3.27,
+   "p50": 3.32,
+   "p95": 5.29,
+   "max": 5.98
+  },
+  "hair": {
+   "n": 46,
+   "mean": 1.2,
+   "p50": 0.66,
+   "p95": 3.54,
+   "max": 5.53
+  },
+  "skipped": 7,
+  "rim": 0,
+  "trusted": 0.745,
+  "intrusion": 40,
+  "hist": {
+   "hairline": 50,
+   "jaw_neck": 13,
+   "occluded_object": 34,
+   "silhouette": 86,
+   "unknown": 9
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.60 tin được 78%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.69 tin được 76%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.45 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_studio_BCPP_09072026_L1_12__roll-18.jpg",
+  "status": "ok",
+  "ms_extract": 891.5167919999902,
+  "face_w": 279.4,
+  "ipd": 113.86548614501953,
+  "yaw": 15.970780055027232,
+  "all": {
+   "n": 138,
+   "mean": 0.96,
+   "p50": 0.61,
+   "p95": 3.46,
+   "max": 5.5
+  },
+  "sil": {
+   "n": 53,
+   "mean": 1.58,
+   "p50": 1.22,
+   "p95": 3.75,
+   "max": 5.5
+  },
+  "hair": {
+   "n": 85,
+   "mean": 0.57,
+   "p50": 0.41,
+   "p95": 1.22,
+   "max": 3.87
+  },
+  "skipped": 2,
+  "rim": 0,
+  "trusted": 0.995,
+  "intrusion": 1,
+  "hist": {
+   "hairline": 85,
+   "jaw_neck": 51,
+   "occluded_object": 1,
+   "silhouette": 55
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.52 tin được 100%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.71 tin được 100%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.42 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_ffhq_00000__glasses.jpg",
+  "status": "ok",
+  "ms_extract": 1053.091167000005,
+  "face_w": 562.7,
+  "ipd": 247.11737060546875,
+  "yaw": 13.10903174381016,
+  "all": {
+   "n": 108,
+   "mean": 1.05,
+   "p50": 0.66,
+   "p95": 3.66,
+   "max": 4.17
+  },
+  "sil": {
+   "n": 73,
+   "mean": 1.14,
+   "p50": 0.44,
+   "p95": 3.73,
+   "max": 4.17
+  },
+  "hair": {
+   "n": 35,
+   "mean": 0.87,
+   "p50": 0.88,
+   "p95": 1.82,
+   "max": 1.98
+  },
+  "skipped": 6,
+  "rim": 0,
+  "trusted": 0.786,
+  "intrusion": 23,
+  "hist": {
+   "hairline": 35,
+   "jaw_neck": 37,
+   "occluded_object": 23,
+   "silhouette": 79,
+   "unknown": 18
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.55 tin được 84%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.68 tin được 79%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.43 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_studio_BCPP_24062026_L1 - 22__fore-30.jpg",
+  "status": "ok",
+  "ms_extract": 770.4500420000073,
+  "face_w": 277.2,
+  "ipd": 101.6487808227539,
+  "yaw": 21.412821983341033,
+  "all": {
+   "n": 131,
+   "mean": 0.75,
+   "p50": 0.55,
+   "p95": 2.75,
+   "max": 4.4
+  },
+  "sil": {
+   "n": 27,
+   "mean": 1.82,
+   "p50": 1.47,
+   "p95": 3.98,
+   "max": 4.4
+  },
+  "hair": {
+   "n": 104,
+   "mean": 0.47,
+   "p50": 0.28,
+   "p95": 1.28,
+   "max": 2.02
+  },
+  "skipped": 0,
+  "rim": 0,
+  "trusted": 0.839,
+  "intrusion": 31,
+  "hist": {
+   "hairline": 104,
+   "jaw_neck": 41,
+   "occluded_object": 20,
+   "silhouette": 27
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.51 tin được 94%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.66 tin được 86%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.41 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_studio_BCPP_16062026_L1_11__tone-35.jpg",
+  "status": "ok",
+  "ms_extract": 848.5292090000058,
+  "face_w": 275.2,
+  "ipd": 119.94760131835938,
+  "yaw": 20.19717136407979,
+  "all": {
+   "n": 137,
+   "mean": 1.83,
+   "p50": 1.53,
+   "p95": 4.18,
+   "max": 5.89
+  },
+  "sil": {
+   "n": 43,
+   "mean": 1.88,
+   "p50": 1.53,
+   "p95": 4.1,
+   "max": 5.01
+  },
+  "hair": {
+   "n": 94,
+   "mean": 1.81,
+   "p50": 1.53,
+   "p95": 4.08,
+   "max": 5.89
+  },
+  "skipped": 8,
+  "rim": 0,
+  "trusted": 0.974,
+  "intrusion": 5,
+  "hist": {
+   "hairline": 100,
+   "jaw_neck": 42,
+   "occluded_object": 5,
+   "silhouette": 45
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.53 tin được 100%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.71 tin được 97%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.41 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_ffhq_36025__soft.jpg",
+  "status": "ok",
+  "ms_extract": 1029.918834,
+  "face_w": 479.0,
+  "ipd": 125.35276794433594,
+  "yaw": -61.86636894985593,
+  "all": {
+   "n": 70,
+   "mean": 0.62,
+   "p50": 0.39,
+   "p95": 1.77,
+   "max": 2.36
+  },
+  "sil": {
+   "n": 62,
+   "mean": 0.61,
+   "p50": 0.39,
+   "p95": 1.83,
+   "max": 2.36
+  },
+  "hair": {
+   "n": 8,
+   "mean": 0.62,
+   "p50": 0.65,
+   "p95": 0.91,
+   "max": 1.05
+  },
+  "skipped": 40,
+  "rim": 0,
+  "trusted": 0.526,
+  "intrusion": 12,
+  "hist": {
+   "hairline": 8,
+   "occluded_object": 39,
+   "silhouette": 102,
+   "unknown": 43
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.44 tin được 54%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.50 tin được 70%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.39 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_studio_BCPP_24062026_L1 - 22__pitchup.jpg",
+  "status": "ok",
+  "ms_extract": 791.0986250000036,
+  "face_w": 304.2,
+  "ipd": 127.51697540283203,
+  "yaw": 15.292878078450935,
+  "all": {
+   "n": 133,
+   "mean": 0.57,
+   "p50": 0.21,
+   "p95": 2.6,
+   "max": 5.03
+  },
+  "sil": {
+   "n": 13,
+   "mean": 2.9,
+   "p50": 2.73,
+   "p95": 4.53,
+   "max": 5.03
+  },
+  "hair": {
+   "n": 120,
+   "mean": 0.32,
+   "p50": 0.21,
+   "p95": 1.05,
+   "max": 2.52
+  },
+  "skipped": 3,
+  "rim": 0,
+  "trusted": 0.917,
+  "intrusion": 16,
+  "hist": {
+   "hairline": 121,
+   "jaw_neck": 47,
+   "occluded_object": 9,
+   "silhouette": 15
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.54 tin được 95%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.72 tin được 93%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.42 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_studio_BCPP_03062026_L3_8__wide.jpg",
+  "status": "ok",
+  "ms_extract": 553.1457499999988,
+  "face_w": 256.2,
+  "ipd": 117.3190689086914,
+  "yaw": 10.218918242087211,
+  "all": {
+   "n": 148,
+   "mean": 1.17,
+   "p50": 0.69,
+   "p95": 4.04,
+   "max": 5.04
+  },
+  "sil": {
+   "n": 72,
+   "mean": 1.41,
+   "p50": 1.15,
+   "p95": 3.89,
+   "max": 4.81
+  },
+  "hair": {
+   "n": 76,
+   "mean": 0.95,
+   "p50": 0.46,
+   "p95": 4.18,
+   "max": 5.04
+  },
+  "skipped": 3,
+  "rim": 0,
+  "trusted": 0.964,
+  "intrusion": 7,
+  "hist": {
+   "hairline": 76,
+   "jaw_neck": 35,
+   "occluded_object": 6,
+   "silhouette": 75
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.59 tin được 100%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.75 tin được 97%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.43 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_studio_BCPP_16062026_L1_11__earring.jpg",
+  "status": "ok",
+  "ms_extract": 848.9420829999972,
+  "face_w": 273.3,
+  "ipd": 120.78087615966797,
+  "yaw": 19.34339899926869,
+  "all": {
+   "n": 140,
+   "mean": 1.63,
+   "p50": 1.33,
+   "p95": 4.43,
+   "max": 6.41
+  },
+  "sil": {
+   "n": 38,
+   "mean": 1.92,
+   "p50": 1.33,
+   "p95": 5.11,
+   "max": 6.41
+  },
+  "hair": {
+   "n": 102,
+   "mean": 1.52,
+   "p50": 1.33,
+   "p95": 3.53,
+   "max": 6.19
+  },
+  "skipped": 4,
+  "rim": 0,
+  "trusted": 0.969,
+  "intrusion": 6,
+  "hist": {
+   "hairline": 104,
+   "jaw_neck": 42,
+   "occluded_object": 6,
+   "silhouette": 40
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.54 tin được 100%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.71 tin được 97%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.42 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_ffhq_08201__hairside.jpg",
+  "status": "ok",
+  "ms_extract": 1233.6509590000019,
+  "face_w": 558.9,
+  "ipd": 266.7673034667969,
+  "yaw": 5.161725723591056,
+  "all": {
+   "n": 143,
+   "mean": 0.47,
+   "p50": 0.24,
+   "p95": 1.67,
+   "max": 5.49
+  },
+  "sil": {
+   "n": 1,
+   "mean": 1.67,
+   "p50": 1.67,
+   "p95": 1.67,
+   "max": 1.67
+  },
+  "hair": {
+   "n": 142,
+   "mean": 0.46,
+   "p50": 0.24,
+   "p95": 1.67,
+   "max": 5.49
+  },
+  "skipped": 0,
+  "rim": 0,
+  "trusted": 0.875,
+  "intrusion": 12,
+  "hist": {
+   "hairline": 142,
+   "jaw_neck": 25,
+   "occluded_object": 24,
+   "silhouette": 1
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.58 tin được 94%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.75 tin được 94%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.44 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_studio_BCPP_16062026_L1_11__roll+18.jpg",
+  "status": "ok",
+  "ms_extract": 782.2847500000023,
+  "face_w": 270.4,
+  "ipd": 118.29607391357422,
+  "yaw": 20.275844506146832,
+  "all": {
+   "n": 145,
+   "mean": 1.46,
+   "p50": 1.09,
+   "p95": 3.5,
+   "max": 5.69
+  },
+  "sil": {
+   "n": 37,
+   "mean": 1.77,
+   "p50": 1.75,
+   "p95": 3.32,
+   "max": 3.94
+  },
+  "hair": {
+   "n": 108,
+   "mean": 1.35,
+   "p50": 0.98,
+   "p95": 3.64,
+   "max": 5.69
+  },
+  "skipped": 1,
+  "rim": 0,
+  "trusted": 0.979,
+  "intrusion": 4,
+  "hist": {
+   "hairline": 109,
+   "jaw_neck": 42,
+   "occluded_object": 4,
+   "silhouette": 37
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.53 tin được 100%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.71 tin được 98%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.42 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_studio_BCPP_24062026_L1 - 22__dark.jpg",
+  "status": "ok",
+  "ms_extract": 895.2932499999946,
+  "face_w": 300.3,
+  "ipd": 123.95796966552734,
+  "yaw": 16.100693897379553,
+  "all": {
+   "n": 140,
+   "mean": 0.59,
+   "p50": 0.21,
+   "p95": 2.89,
+   "max": 4.33
+  },
+  "sil": {
+   "n": 20,
+   "mean": 2.23,
+   "p50": 2.48,
+   "p95": 4.14,
+   "max": 4.33
+  },
+  "hair": {
+   "n": 120,
+   "mean": 0.31,
+   "p50": 0.21,
+   "p95": 1.04,
+   "max": 2.68
+  },
+  "skipped": 11,
+  "rim": 0,
+  "trusted": 0.943,
+  "intrusion": 11,
+  "hist": {
+   "hairline": 126,
+   "jaw_neck": 40,
+   "occluded_object": 1,
+   "silhouette": 25
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.54 tin được 95%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.72 tin được 95%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.42 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_studio_BCPP_24062026_L1 - 22__fore+60.jpg",
+  "status": "ok",
+  "ms_extract": 790.552875000003,
+  "face_w": 298.5,
+  "ipd": 106.92335510253906,
+  "yaw": 11.458732544715378,
+  "all": {
+   "n": 132,
+   "mean": 0.85,
+   "p50": 0.54,
+   "p95": 3.04,
+   "max": 3.76
+  },
+  "sil": {
+   "n": 17,
+   "mean": 2.62,
+   "p50": 2.69,
+   "p95": 3.76,
+   "max": 3.76
+  },
+  "hair": {
+   "n": 115,
+   "mean": 0.58,
+   "p50": 0.36,
+   "p95": 1.43,
+   "max": 3.58
+  },
+  "skipped": 4,
+  "rim": 0,
+  "trusted": 0.875,
+  "intrusion": 24,
+  "hist": {
+   "hairline": 116,
+   "jaw_neck": 41,
+   "occluded_object": 15,
+   "silhouette": 20
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.53 tin được 93%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.70 tin được 90%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.43 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_ffhq_08201__hand.jpg",
+  "status": "ok",
+  "ms_extract": 1199.8069580000106,
+  "face_w": 537.2,
+  "ipd": 259.7669372558594,
+  "yaw": 5.781620881306125,
+  "all": {
+   "n": 141,
+   "mean": 0.65,
+   "p50": 0.24,
+   "p95": 2.66,
+   "max": 5.32
+  },
+  "sil": {
+   "n": 6,
+   "mean": 2.82,
+   "p50": 2.42,
+   "p95": 4.59,
+   "max": 4.84
+  },
+  "hair": {
+   "n": 135,
+   "mean": 0.55,
+   "p50": 0.24,
+   "p95": 1.76,
+   "max": 5.32
+  },
+  "skipped": 15,
+  "rim": 0,
+  "trusted": 0.932,
+  "intrusion": 13,
+  "hist": {
+   "hairline": 135,
+   "jaw_neck": 23,
+   "occluded_object": 13,
+   "silhouette": 21
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.60 tin được 100%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.75 tin được 93%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.44 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_ffhq_02929__fore-45.jpg",
+  "status": "ok",
+  "ms_extract": 1416.2433329999972,
+  "face_w": 503.9,
+  "ipd": 220.45570373535156,
+  "yaw": -6.011389902015889,
+  "all": {
+   "n": 173,
+   "mean": 1.01,
+   "p50": 0.66,
+   "p95": 2.41,
+   "max": 3.94
+  },
+  "sil": {
+   "n": 40,
+   "mean": 1.04,
+   "p50": 0.77,
+   "p95": 2.46,
+   "max": 3.94
+  },
+  "hair": {
+   "n": 133,
+   "mean": 1.0,
+   "p50": 0.66,
+   "p95": 2.41,
+   "max": 3.94
+  },
+  "skipped": 5,
+  "rim": 0,
+  "trusted": 0.979,
+  "intrusion": 4,
+  "hist": {
+   "hairline": 134,
+   "jaw_neck": 10,
+   "occluded_object": 4,
+   "silhouette": 44
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.60 tin được 100%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.76 tin được 98%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.44 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_studio_BCPP_16062026_L1_11__tone+18.jpg",
+  "status": "ok",
+  "ms_extract": 730.9227079999943,
+  "face_w": 275.1,
+  "ipd": 120.76981353759766,
+  "yaw": 20.763863160825764,
+  "all": {
+   "n": 141,
+   "mean": 1.56,
+   "p50": 1.32,
+   "p95": 3.95,
+   "max": 5.71
+  },
+  "sil": {
+   "n": 37,
+   "mean": 1.8,
+   "p50": 1.1,
+   "p95": 5.14,
+   "max": 5.71
+  },
+  "hair": {
+   "n": 104,
+   "mean": 1.48,
+   "p50": 1.32,
+   "p95": 3.48,
+   "max": 5.71
+  },
+  "skipped": 3,
+  "rim": 0,
+  "trusted": 0.964,
+  "intrusion": 7,
+  "hist": {
+   "hairline": 106,
+   "jaw_neck": 41,
+   "occluded_object": 7,
+   "silhouette": 38
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.53 tin được 100%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.71 tin được 96%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.41 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_ffhq_00879__fore-45.jpg",
+  "status": "ok",
+  "ms_extract": 878.3875419999845,
+  "face_w": 490.3,
+  "ipd": 196.59408569335938,
+  "yaw": 0.17307040178748578,
+  "all": {
+   "n": 115,
+   "mean": 1.19,
+   "p50": 1.0,
+   "p95": 3.61,
+   "max": 5.01
+  },
+  "sil": {
+   "n": 62,
+   "mean": 1.53,
+   "p50": 1.4,
+   "p95": 3.59,
+   "max": 5.01
+  },
+  "hair": {
+   "n": 53,
+   "mean": 0.79,
+   "p50": 0.6,
+   "p95": 2.73,
+   "max": 3.81
+  },
+  "skipped": 18,
+  "rim": 0,
+  "trusted": 0.693,
+  "intrusion": 16,
+  "hist": {
+   "hairline": 55,
+   "occluded_object": 59,
+   "silhouette": 78
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.62 tin được 97%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.74 tin được 92%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.45 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_ffhq_00586__hand.jpg",
+  "status": "ok",
+  "ms_extract": 1232.1112500000027,
+  "face_w": 549.5,
+  "ipd": 254.96102905273438,
+  "yaw": 0.7489146501189615,
+  "all": {
+   "n": 102,
+   "mean": 1.65,
+   "p50": 1.04,
+   "p95": 4.18,
+   "max": 4.64
+  },
+  "sil": {
+   "n": 27,
+   "mean": 2.52,
+   "p50": 3.02,
+   "p95": 4.57,
+   "max": 4.64
+  },
+  "hair": {
+   "n": 75,
+   "mean": 1.34,
+   "p50": 0.93,
+   "p95": 3.55,
+   "max": 4.18
+  },
+  "skipped": 12,
+  "rim": 0,
+  "trusted": 0.807,
+  "intrusion": 29,
+  "hist": {
+   "hairline": 80,
+   "jaw_neck": 45,
+   "occluded_object": 33,
+   "silhouette": 34
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.54 tin được 97%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.72 tin được 85%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.45 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_ffhq_00586__glasses.jpg",
+  "status": "ok",
+  "ms_extract": 996.6282500000148,
+  "face_w": 553.8,
+  "ipd": 252.59506225585938,
+  "yaw": 1.0579063099453603,
+  "all": {
+   "n": 93,
+   "mean": 1.67,
+   "p50": 0.91,
+   "p95": 4.42,
+   "max": 5.93
+  },
+  "sil": {
+   "n": 31,
+   "mean": 2.69,
+   "p50": 2.74,
+   "p95": 5.02,
+   "max": 5.47
+  },
+  "hair": {
+   "n": 62,
+   "mean": 1.15,
+   "p50": 0.46,
+   "p95": 3.19,
+   "max": 5.93
+  },
+  "skipped": 11,
+  "rim": 0,
+  "trusted": 0.672,
+  "intrusion": 41,
+  "hist": {
+   "hairline": 67,
+   "jaw_neck": 30,
+   "occluded_object": 49,
+   "silhouette": 37,
+   "unknown": 9
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.54 tin được 82%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.69 tin được 75%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.45 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_ffhq_04393__jpeg22.jpg",
+  "status": "ok",
+  "ms_extract": 1341.735749999998,
+  "face_w": 616.6,
+  "ipd": 242.62608337402344,
+  "yaw": 16.895160884199512,
+  "all": {
+   "n": 32,
+   "mean": 1.57,
+   "p50": 1.48,
+   "p95": 3.83,
+   "max": 4.53
+  },
+  "sil": {
+   "n": 32,
+   "mean": 1.57,
+   "p50": 1.48,
+   "p95": 3.83,
+   "max": 4.53
+  },
+  "hair": {
+   "n": 0,
+   "mean": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "skipped": 6,
+  "rim": 0,
+  "trusted": 0.198,
+  "intrusion": 40,
+  "hist": {
+   "occluded_object": 94,
+   "silhouette": 38,
+   "unknown": 60
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "CHÚ Ý syn_ffhq_04393__jpeg22.jpg: không tách được đoạn chân tóc nào\n    suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.56 tin được 87%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.55 tin được 48%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.42 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_studio_BCPP_16062026_L1_11__pitchup.jpg",
+  "status": "ok",
+  "ms_extract": 949.2498749999925,
+  "face_w": 288.7,
+  "ipd": 122.30077362060547,
+  "yaw": 20.229200992975375,
+  "all": {
+   "n": 142,
+   "mean": 1.36,
+   "p50": 1.06,
+   "p95": 3.39,
+   "max": 5.51
+  },
+  "sil": {
+   "n": 50,
+   "mean": 1.42,
+   "p50": 1.06,
+   "p95": 3.97,
+   "max": 5.51
+  },
+  "hair": {
+   "n": 92,
+   "mean": 1.32,
+   "p50": 1.06,
+   "p95": 3.27,
+   "max": 4.87
+  },
+  "skipped": 5,
+  "rim": 0,
+  "trusted": 0.984,
+  "intrusion": 3,
+  "hist": {
+   "hairline": 92,
+   "jaw_neck": 42,
+   "occluded_object": 3,
+   "silhouette": 55
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.54 tin được 100%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.71 tin được 98%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.42 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_ffhq_11715__hairside.jpg",
+  "status": "ok",
+  "ms_extract": 1132.0873749999976,
+  "face_w": 537.7,
+  "ipd": 197.8775177001953,
+  "yaw": -26.695913071813642,
+  "all": {
+   "n": 72,
+   "mean": 0.55,
+   "p50": 0.18,
+   "p95": 2.94,
+   "max": 3.68
+  },
+  "sil": {
+   "n": 2,
+   "mean": 1.66,
+   "p50": 1.66,
+   "p95": 2.15,
+   "max": 2.21
+  },
+  "hair": {
+   "n": 70,
+   "mean": 0.52,
+   "p50": 0.18,
+   "p95": 2.94,
+   "max": 3.68
+  },
+  "skipped": 10,
+  "rim": 0,
+  "trusted": 0.49,
+  "intrusion": 23,
+  "hist": {
+   "hairline": 75,
+   "jaw_neck": 16,
+   "occluded_object": 13,
+   "occluded_skin": 7,
+   "silhouette": 7,
+   "unknown": 74
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.48 tin được 50%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.57 tin được 50%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.42 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_ffhq_36025__fore+30.jpg",
+  "status": "ok",
+  "ms_extract": 1012.6886669999919,
+  "face_w": 508.8,
+  "ipd": 151.73252868652344,
+  "yaw": -57.200970701584794,
+  "all": {
+   "n": 91,
+   "mean": 1.1,
+   "p50": 0.89,
+   "p95": 2.68,
+   "max": 2.98
+  },
+  "sil": {
+   "n": 50,
+   "mean": 0.92,
+   "p50": 0.45,
+   "p95": 2.77,
+   "max": 2.98
+  },
+  "hair": {
+   "n": 41,
+   "mean": 1.33,
+   "p50": 1.19,
+   "p95": 2.68,
+   "max": 2.68
+  },
+  "skipped": 14,
+  "rim": 0,
+  "trusted": 0.49,
+  "intrusion": 43,
+  "hist": {
+   "hairline": 41,
+   "jaw_neck": 12,
+   "occluded_object": 51,
+   "occluded_skin": 2,
+   "silhouette": 64,
+   "unknown": 22
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.44 tin được 69%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.54 tin được 61%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.41 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_studio_BCPP_16062026_L1_11__fore+45.jpg",
+  "status": "ok",
+  "ms_extract": 948.6797499999966,
+  "face_w": 300.4,
+  "ipd": 117.86971282958984,
+  "yaw": 12.494428462714152,
+  "all": {
+   "n": 149,
+   "mean": 1.44,
+   "p50": 1.18,
+   "p95": 3.53,
+   "max": 5.1
+  },
+  "sil": {
+   "n": 47,
+   "mean": 1.72,
+   "p50": 1.37,
+   "p95": 4.08,
+   "max": 4.91
+  },
+  "hair": {
+   "n": 102,
+   "mean": 1.31,
+   "p50": 0.98,
+   "p95": 3.33,
+   "max": 5.1
+  },
+  "skipped": 2,
+  "rim": 0,
+  "trusted": 0.974,
+  "intrusion": 5,
+  "hist": {
+   "hairline": 104,
+   "jaw_neck": 36,
+   "occluded_object": 5,
+   "silhouette": 47
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.54 tin được 100%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.72 tin được 97%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.43 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_studio_BCPP_09072026_L1_12__bangs.jpg",
+  "status": "ok",
+  "ms_extract": 789.4647910000003,
+  "face_w": 285.6,
+  "ipd": 116.8282241821289,
+  "yaw": 15.07925010727089,
+  "all": {
+   "n": 93,
+   "mean": 1.07,
+   "p50": 0.41,
+   "p95": 3.97,
+   "max": 5.32
+  },
+  "sil": {
+   "n": 38,
+   "mean": 2.01,
+   "p50": 1.84,
+   "p95": 4.39,
+   "max": 5.32
+  },
+  "hair": {
+   "n": 55,
+   "mean": 0.43,
+   "p50": 0.2,
+   "p95": 1.29,
+   "max": 3.68
+  },
+  "skipped": 3,
+  "rim": 0,
+  "trusted": 0.74,
+  "intrusion": 2,
+  "hist": {
+   "hairline": 56,
+   "jaw_neck": 46,
+   "occluded_object": 50,
+   "silhouette": 40
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.50 tin được 74%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.71 tin được 100%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.42 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_studio_BCPP_09072026_L1_12__hairside.jpg",
+  "status": "ok",
+  "ms_extract": 792.6697919999981,
+  "face_w": 289.4,
+  "ipd": 122.059814453125,
+  "yaw": 16.127246846601306,
+  "all": {
+   "n": 121,
+   "mean": 1.4,
+   "p50": 1.05,
+   "p95": 3.59,
+   "max": 5.06
+  },
+  "sil": {
+   "n": 94,
+   "mean": 1.55,
+   "p50": 1.27,
+   "p95": 3.8,
+   "max": 5.06
+  },
+  "hair": {
+   "n": 27,
+   "mean": 0.85,
+   "p50": 0.84,
+   "p95": 1.83,
+   "max": 2.11
+  },
+  "skipped": 4,
+  "rim": 0,
+  "trusted": 0.828,
+  "intrusion": 1,
+  "hist": {
+   "hairline": 27,
+   "jaw_neck": 34,
+   "occluded_object": 33,
+   "silhouette": 98
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.51 tin được 83%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.72 tin được 100%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.42 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_studio_BCPP_03062026_L3_8__closeup.jpg",
+  "status": "ok",
+  "ms_extract": 732.7881249999848,
+  "face_w": 749.3,
+  "ipd": 338.9059753417969,
+  "yaw": 8.40133411879541,
+  "all": {
+   "n": 110,
+   "mean": 1.45,
+   "p50": 0.9,
+   "p95": 3.74,
+   "max": 4.75
+  },
+  "sil": {
+   "n": 73,
+   "mean": 1.49,
+   "p50": 1.13,
+   "p95": 3.62,
+   "max": 4.07
+  },
+  "hair": {
+   "n": 37,
+   "mean": 1.38,
+   "p50": 0.68,
+   "p95": 4.03,
+   "max": 4.75
+  },
+  "skipped": 22,
+  "rim": 0,
+  "trusted": 0.693,
+  "intrusion": 33,
+  "hist": {
+   "hairline": 37,
+   "jaw_neck": 25,
+   "occluded_object": 21,
+   "occluded_skin": 1,
+   "silhouette": 95,
+   "unknown": 13
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.52 tin được 64%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.63 tin được 72%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.43 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_studio_BCPP_09072026_L1_12__fore+30_bangs.jpg",
+  "status": "ok",
+  "ms_extract": 625.5307089999746,
+  "face_w": 294.9,
+  "ipd": 115.6250228881836,
+  "yaw": 8.725524650627522,
+  "all": {
+   "n": 96,
+   "mean": 1.26,
+   "p50": 0.78,
+   "p95": 3.97,
+   "max": 5.1
+  },
+  "sil": {
+   "n": 50,
+   "mean": 1.89,
+   "p50": 1.37,
+   "p95": 4.22,
+   "max": 5.1
+  },
+  "hair": {
+   "n": 46,
+   "mean": 0.58,
+   "p50": 0.39,
+   "p95": 1.52,
+   "max": 2.55
+  },
+  "skipped": 3,
+  "rim": 0,
+  "trusted": 0.74,
+  "intrusion": 2,
+  "hist": {
+   "hairline": 46,
+   "jaw_neck": 43,
+   "occluded_object": 50,
+   "silhouette": 53
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.50 tin được 74%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.72 tin được 99%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.43 tin được 0%"
+ },
+ {
+  "grp": "syn",
+  "name": "syn_ffhq_08201__roll+18.jpg",
+  "status": "ok",
+  "ms_extract": 1235.6616670000165,
+  "face_w": 541.2,
+  "ipd": 258.9991760253906,
+  "yaw": 5.393820936876812,
+  "all": {
+   "n": 154,
+   "mean": 0.71,
+   "p50": 0.24,
+   "p95": 2.72,
+   "max": 5.03
+  },
+  "sil": {
+   "n": 11,
+   "mean": 2.26,
+   "p50": 2.39,
+   "p95": 3.11,
+   "max": 3.11
+  },
+  "hair": {
+   "n": 143,
+   "mean": 0.59,
+   "p50": 0.24,
+   "p95": 2.15,
+   "max": 5.03
+  },
+  "skipped": 0,
+  "rim": 0,
+  "trusted": 0.958,
+  "intrusion": 8,
+  "hist": {
+   "hairline": 143,
+   "jaw_neck": 30,
+   "occluded_object": 8,
+   "silhouette": 11
+  },
+  "sources": [
+   "mesh",
+   "faceparse",
+   "segment"
+  ],
+  "selfcheck": true,
+  "selfcheck_log": "suy giảm {'use_faceparse': False}                         src=mesh+segment                 conf=0.58 tin được 100%\n    suy giảm {'use_segment': False}                           src=mesh+faceparse               conf=0.77 tin được 96%\n    suy giảm {'use_faceparse': False, 'use_segment': False}   src=mesh                         conf=0.44 tin được 0%"
+ }
+]

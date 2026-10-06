@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "SỔ QUYỀN CỦA CỬA SỔ CHÍNH — rà một-một với mã ngày 23/08, mỗi dòng ghi ai xài. JSON không cho chú thích nên sổ nằm ở đây. (1) core:default — bọc path/event/window/webview/app/image/resources/menu/tray ở mức mặc định; app dùng đúng bốn món trong đó: invoke + convertFileSrc (@tauri-apps/api/core, 32 chỗ), appDataDir + join (api/path), listen (api/event), và onCloseRequested/onDragDropEvent — cả hai đều đi qua hệ sự kiện. (2) core:event:default — NẰM TRỌN trong core:default, giữ lại là CỐ Ý chứ không phải sót: sự kiện là dây sống của app (engine báo sẵn sàng/chết/khởi động lại, kéo-thả native), nên ai đó siết core:default sau này phải thấy dòng này mà dừng tay. (3) dialog:allow-open — CHỈ open, không save/message/ask/confirm: grep toàn src chỉ có `open`, nên không lấy cả `dialog:default` (bộ đó kèm luôn allow-save + allow-message). (4) core:window:allow-destroy — KHÔNG có trong core:window:default, phải xin riêng: flushOnClose.ts:77 gọi w.destroy() sau khi hỏi Rust confirm_quit_if_busy và chốt xong ba mạch tự-lưu; thiếu nó là cửa sổ KHÔNG BAO GIỜ đóng được. KHÔNG có quyền nào thừa: mọi lệnh Rust của app (invoke) là lệnh nhà trồng, không cần khai ACL.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "core:event:default",
+    "dialog:allow-open",
+    "core:window:allow-destroy"
+  ]
+}

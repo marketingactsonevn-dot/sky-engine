@@ -1,0 +1,2052 @@
+{
+  "buoc": {
+    "moiCuaSo": "hỏng (Command plugin:window|show not allowed by ACL) 1 ms",
+    "mount": true,
+    "dongHo": {
+      "ngu10Ms": 11.5,
+      "rafSong": true,
+      "hienThi": "visible",
+      "coFocus": true
+    },
+    "engineOk": true,
+    "engineMs": 727,
+    "nap": {
+      "coBefore": true,
+      "coAfter": true,
+      "beforeMs": 1869,
+      "khungDauMs": 3549,
+      "engineMsKhungDau": 1691,
+      "soKhungTrongNap": 2,
+      "kichThuoc": [
+        null,
+        null
+      ],
+      "previewNonce": 1800,
+      "dpr": 2,
+      "win": [
+        1440,
+        868
+      ],
+      "phienBan": 5,
+      "nep": {
+        "cheek": 0,
+        "eleven_lines": 0,
+        "eye_wrinkles": 0,
+        "forehead": 0,
+        "marionette": 0,
+        "nasal": 0,
+        "neck": 0,
+        "perioral": 0,
+        "smile_line_l": 0,
+        "smile_line_r": 0
+      }
+    },
+    "K1_mau": {
+      "duong": "color.exposure",
+      "tu": -0.2,
+      "den": 0.6,
+      "giay": 2,
+      "soInput": 240,
+      "nhipVe": {
+        "soKhung": 0,
+        "soTam": 0,
+        "soNet": 0,
+        "dauMs": null,
+        "khoangP50": -1,
+        "khoangP95": -1,
+        "khoangMax": -1,
+        "lungMax": 2894,
+        "khung": [],
+        "cuoiLaNet": true,
+        "dangTinhSauChot": false
+      },
+      "doTreKhungChotMs": 15,
+      "request": [
+        {
+          "loai": "preview",
+          "diMs": 4,
+          "veMs": 374,
+          "chot": true,
+          "lamaPoll": false,
+          "khongDem": false,
+          "draft": false,
+          "engineMs": 362,
+          "lamaPending": false,
+          "khongDoi": false,
+          "byte": 282587,
+          "cacheHit": false,
+          "portraitHit": false,
+          "lamaMoc": 1,
+          "buoc": {
+            "dau": 3,
+            "vamun": 18.7,
+            "color": 123.1,
+            "blemish": 48.3,
+            "wrinkle": 2.7,
+            "smooth": 18.8,
+            "shine": 26,
+            "dodgeburn": 1.2,
+            "contrast": 1.3,
+            "makeup": 29.3,
+            "grain": 8.1,
+            "reshape": 72.7
+          },
+          "msRender": 353.4,
+          "msJpeg": 7
+        },
+        {
+          "loai": "khac",
+          "diMs": 731,
+          "veMs": 754,
+          "duong": "/preview-lut"
+        }
+      ],
+      "giayThuc": 2.894,
+      "khungMoiGiayThuc": 62.5,
+      "khungKhiKeo": 181,
+      "khungMoiGiayKhiKeo": 90.5,
+      "khungLutKhiKeo": 181,
+      "veXongKhiKeo": 181,
+      "veXongMoiGiay": 62.5,
+      "veDauMs": 44,
+      "veCuoiSauBuongMs": 384,
+      "doTreKhungDauMs": 44,
+      "khoangKhungTrungViMs": 13,
+      "khungSauBuong": 2,
+      "doTreChotMs": 384,
+      "engineMs": [
+        15.4,
+        13.6,
+        11.3,
+        11,
+        15.2,
+        14.5,
+        15.3,
+        19.8,
+        36.1,
+        14,
+        20.5,
+        28.2,
+        16.9,
+        16,
+        12.1,
+        16,
+        13.4,
+        24.8,
+        15.9,
+        14.6,
+        20.5,
+        21,
+        17.8,
+        14.2,
+        15.3,
+        14.1,
+        22.7,
+        29.5,
+        11.6,
+        11.2,
+        14.6,
+        11.3,
+        15.4,
+        13.9,
+        13.2,
+        20.1,
+        14.4,
+        14.5,
+        13.5,
+        13.9,
+        14.2,
+        16.6,
+        19.2,
+        21.7,
+        48.2,
+        12.9,
+        14.4,
+        10.8,
+        11.3,
+        8.2,
+        8.7,
+        7.3,
+        8.7,
+        8.3,
+        9.5,
+        7.5,
+        8.1,
+        9.5,
+        9.2,
+        10.2,
+        8.2,
+        8.3,
+        8.3,
+        7.8,
+        9.2,
+        8.3,
+        7.5,
+        8.6,
+        8.4,
+        9.1,
+        9.3,
+        7.8,
+        9.4,
+        8.4,
+        9.1,
+        8.9,
+        11,
+        9,
+        10.6,
+        7.9,
+        8.8,
+        8.7,
+        7.9,
+        8.2,
+        7.8,
+        9.7,
+        7.8,
+        8.1,
+        8.5,
+        8.1,
+        10.3,
+        7.6,
+        8.1,
+        9.4,
+        8,
+        8.2,
+        7.9,
+        9,
+        8,
+        9,
+        9.2,
+        9.4,
+        8.8,
+        8.4,
+        8.1,
+        8.4,
+        8.1,
+        9.3,
+        9.2,
+        8.5,
+        8.3,
+        8.8,
+        6.9,
+        8.2,
+        8.9,
+        8.2,
+        7.5,
+        7.9,
+        9.4,
+        9.6,
+        8.1,
+        8,
+        9,
+        8.6,
+        8.2,
+        9,
+        8.9,
+        9.2,
+        8.4,
+        7.8,
+        8.7,
+        8.9,
+        7.1,
+        7,
+        7.6,
+        8.6,
+        9.4,
+        8.4,
+        7.9,
+        7.8,
+        8.7,
+        7.8,
+        8,
+        9.2,
+        8.4,
+        8.2,
+        9.2,
+        7.8,
+        8.4,
+        8.4,
+        8.6,
+        7.8,
+        8.7,
+        9,
+        8.3,
+        8,
+        7.7,
+        7.5,
+        8.5,
+        8.1,
+        8.4,
+        7.7,
+        8.1,
+        8.4,
+        8.7,
+        9.9,
+        8.6,
+        7.8,
+        8.3,
+        7.7,
+        8.2,
+        8.5,
+        8,
+        8.2,
+        8,
+        7.5,
+        9.3,
+        7.8,
+        8.6,
+        8.2,
+        8.4,
+        10.5,
+        362
+      ],
+      "engineMsTrungVi": 9,
+      "soDispatch": 1,
+      "kheMax": 40,
+      "nhip": 252,
+      "khe50": 0
+    },
+    "K2_da": {
+      "duong": "skin.textured_smoothing",
+      "tu": 31,
+      "den": 70,
+      "giay": 2,
+      "soInput": 240,
+      "nhipVe": {
+        "soKhung": 36,
+        "soTam": 36,
+        "soNet": 0,
+        "dauMs": 104,
+        "khoangP50": 80,
+        "khoangP95": 86,
+        "khoangMax": 87,
+        "lungMax": 104,
+        "khung": [
+          [
+            104,
+            1
+          ],
+          [
+            186,
+            1
+          ],
+          [
+            270,
+            1
+          ],
+          [
+            350,
+            1
+          ],
+          [
+            425,
+            1
+          ],
+          [
+            505,
+            1
+          ],
+          [
+            585,
+            1
+          ],
+          [
+            669,
+            1
+          ],
+          [
+            753,
+            1
+          ],
+          [
+            820,
+            1
+          ],
+          [
+            901,
+            1
+          ],
+          [
+            984,
+            1
+          ],
+          [
+            1068,
+            1
+          ],
+          [
+            1139,
+            1
+          ],
+          [
+            1221,
+            1
+          ],
+          [
+            1301,
+            1
+          ],
+          [
+            1375,
+            1
+          ],
+          [
+            1453,
+            1
+          ],
+          [
+            1539,
+            1
+          ],
+          [
+            1617,
+            1
+          ],
+          [
+            1700,
+            1
+          ],
+          [
+            1770,
+            1
+          ],
+          [
+            1857,
+            1
+          ],
+          [
+            1939,
+            1
+          ],
+          [
+            2019,
+            1
+          ],
+          [
+            2101,
+            1
+          ],
+          [
+            2184,
+            1
+          ],
+          [
+            2256,
+            1
+          ],
+          [
+            2334,
+            1
+          ],
+          [
+            2417,
+            1
+          ],
+          [
+            2490,
+            1
+          ],
+          [
+            2567,
+            1
+          ],
+          [
+            2642,
+            1
+          ],
+          [
+            2720,
+            1
+          ],
+          [
+            2801,
+            1
+          ],
+          [
+            2873,
+            1
+          ]
+        ],
+        "cuoiLaNet": true,
+        "dangTinhSauChot": false
+      },
+      "doTreKhungChotMs": 33,
+      "request": [
+        {
+          "loai": "preview",
+          "diMs": 21,
+          "veMs": 288,
+          "chot": true,
+          "lamaPoll": false,
+          "khongDem": false,
+          "draft": false,
+          "engineMs": 260,
+          "lamaPending": false,
+          "khongDoi": false,
+          "byte": 287571,
+          "cacheHit": false,
+          "portraitHit": false,
+          "lamaMoc": 1,
+          "buoc": {
+            "dau": 2.7,
+            "vamun": 18.6,
+            "color": 64.6,
+            "smooth": 19.8,
+            "shine": 30.6,
+            "dodgeburn": 1.3,
+            "contrast": 3.5,
+            "makeup": 30.1,
+            "grain": 10.1,
+            "reshape": 69.2
+          },
+          "msRender": 250.6,
+          "msJpeg": 7.2
+        },
+        {
+          "loai": "khac",
+          "diMs": 644,
+          "veMs": 658,
+          "duong": "/preview-lut"
+        }
+      ],
+      "giayThuc": 2.918,
+      "khungMoiGiayThuc": 12.3,
+      "khungKhiKeo": 36,
+      "khungMoiGiayKhiKeo": 18,
+      "khungLutKhiKeo": 0,
+      "veXongKhiKeo": 36,
+      "veXongMoiGiay": 12.3,
+      "veDauMs": 104,
+      "veCuoiSauBuongMs": 305,
+      "doTreKhungDauMs": 104,
+      "khoangKhungTrungViMs": 79,
+      "khungSauBuong": 2,
+      "doTreChotMs": 305,
+      "engineMs": [
+        80,
+        71,
+        70,
+        71,
+        70,
+        69,
+        70,
+        69,
+        69,
+        68,
+        67,
+        69,
+        69,
+        67,
+        70,
+        67,
+        69,
+        71,
+        71,
+        68,
+        69,
+        71,
+        70,
+        73,
+        70,
+        70,
+        68,
+        66,
+        67,
+        71,
+        69,
+        65,
+        66,
+        67,
+        69,
+        65,
+        66,
+        260
+      ],
+      "engineMsTrungVi": 69,
+      "soDispatch": 38,
+      "kheMax": 25,
+      "nhip": 249,
+      "khe50": 0
+    },
+    "K3_bopMat": {
+      "duong": "reshape.jaw_l",
+      "tu": 85,
+      "den": 40,
+      "giay": 2,
+      "soInput": 240,
+      "nhipVe": {
+        "soKhung": 32,
+        "soTam": 32,
+        "soNet": 0,
+        "dauMs": 112,
+        "khoangP50": 87,
+        "khoangP95": 113,
+        "khoangMax": 117,
+        "lungMax": 117,
+        "khung": [
+          [
+            112,
+            1
+          ],
+          [
+            198,
+            1
+          ],
+          [
+            295,
+            1
+          ],
+          [
+            401,
+            1
+          ],
+          [
+            498,
+            1
+          ],
+          [
+            579,
+            1
+          ],
+          [
+            666,
+            1
+          ],
+          [
+            779,
+            1
+          ],
+          [
+            862,
+            1
+          ],
+          [
+            949,
+            1
+          ],
+          [
+            1048,
+            1
+          ],
+          [
+            1147,
+            1
+          ],
+          [
+            1245,
+            1
+          ],
+          [
+            1362,
+            1
+          ],
+          [
+            1446,
+            1
+          ],
+          [
+            1532,
+            1
+          ],
+          [
+            1632,
+            1
+          ],
+          [
+            1720,
+            1
+          ],
+          [
+            1812,
+            1
+          ],
+          [
+            1896,
+            1
+          ],
+          [
+            1984,
+            1
+          ],
+          [
+            2078,
+            1
+          ],
+          [
+            2163,
+            1
+          ],
+          [
+            2262,
+            1
+          ],
+          [
+            2345,
+            1
+          ],
+          [
+            2428,
+            1
+          ],
+          [
+            2512,
+            1
+          ],
+          [
+            2586,
+            1
+          ],
+          [
+            2662,
+            1
+          ],
+          [
+            2746,
+            1
+          ],
+          [
+            2814,
+            1
+          ],
+          [
+            2898,
+            1
+          ]
+        ],
+        "cuoiLaNet": true,
+        "dangTinhSauChot": false
+      },
+      "doTreKhungChotMs": 59,
+      "request": [
+        {
+          "loai": "preview",
+          "diMs": 54,
+          "veMs": 227,
+          "chot": true,
+          "lamaPoll": false,
+          "khongDem": false,
+          "draft": false,
+          "engineMs": 167,
+          "lamaPending": false,
+          "khongDoi": false,
+          "byte": 287519,
+          "cacheHit": true,
+          "portraitHit": true,
+          "lamaMoc": 1,
+          "buoc": {
+            "dau": 0.3,
+            "reshape": 158
+          },
+          "msRender": 158.3,
+          "msJpeg": 6.6
+        },
+        {
+          "loai": "preview",
+          "diMs": 236,
+          "veMs": 331,
+          "chot": false,
+          "lamaPoll": false,
+          "khongDem": true,
+          "draft": false,
+          "engineMs": 89,
+          "lamaPending": false,
+          "khongDoi": false,
+          "byte": 283174,
+          "cacheHit": false,
+          "portraitHit": false,
+          "lamaMoc": 1,
+          "buoc": {
+            "dau": 2.4,
+            "blemish": 1.6,
+            "wrinkle": 1,
+            "smooth": 0.2,
+            "dodgeburn": 1,
+            "contrast": 3.2,
+            "reshape": 71.5
+          },
+          "msRender": 80.9,
+          "msJpeg": 7.2
+        },
+        {
+          "loai": "khac",
+          "diMs": 584,
+          "veMs": 599,
+          "duong": "/preview-lut"
+        }
+      ],
+      "giayThuc": 2.907,
+      "khungMoiGiayThuc": 11,
+      "khungKhiKeo": 32,
+      "khungMoiGiayKhiKeo": 16,
+      "khungLutKhiKeo": 0,
+      "veXongKhiKeo": 32,
+      "veXongMoiGiay": 11,
+      "veDauMs": 112,
+      "veCuoiSauBuongMs": 245,
+      "doTreKhungDauMs": 112,
+      "khoangKhungTrungViMs": 89,
+      "khungSauBuong": 2,
+      "doTreChotMs": 245,
+      "engineMs": [
+        88,
+        77,
+        87,
+        99,
+        78,
+        76,
+        79,
+        95,
+        78,
+        79,
+        81,
+        87,
+        91,
+        98,
+        76,
+        82,
+        81,
+        80,
+        75,
+        76,
+        78,
+        79,
+        77,
+        79,
+        78,
+        78,
+        73,
+        67,
+        67,
+        65,
+        66,
+        72,
+        65,
+        167
+      ],
+      "engineMsTrungVi": 78,
+      "soDispatch": 34,
+      "kheMax": 25,
+      "nhip": 244,
+      "khe50": 0
+    },
+    "K4_mauLan2": {
+      "duong": "color.temperature",
+      "tu": 23,
+      "den": -10,
+      "giay": 2,
+      "soInput": 240,
+      "nhipVe": {
+        "soKhung": 0,
+        "soTam": 0,
+        "soNet": 0,
+        "dauMs": null,
+        "khoangP50": -1,
+        "khoangP95": -1,
+        "khoangMax": -1,
+        "lungMax": 2896,
+        "khung": [],
+        "cuoiLaNet": true,
+        "dangTinhSauChot": false
+      },
+      "doTreKhungChotMs": 19,
+      "request": [
+        {
+          "loai": "preview",
+          "diMs": 3,
+          "veMs": 398,
+          "chot": true,
+          "lamaPoll": false,
+          "khongDem": false,
+          "draft": false,
+          "engineMs": 385,
+          "lamaPending": false,
+          "khongDoi": false,
+          "byte": 284584,
+          "cacheHit": false,
+          "portraitHit": false,
+          "lamaMoc": 1,
+          "buoc": {
+            "dau": 3,
+            "vamun": 20,
+            "color": 124.2,
+            "blemish": 55.4,
+            "wrinkle": 2.7,
+            "smooth": 21.4,
+            "shine": 29.6,
+            "dodgeburn": 1,
+            "contrast": 2.8,
+            "makeup": 32.7,
+            "grain": 9.5,
+            "reshape": 73.8
+          },
+          "msRender": 376,
+          "msJpeg": 6.8
+        },
+        {
+          "loai": "khac",
+          "diMs": 756,
+          "veMs": 773,
+          "duong": "/preview-lut"
+        }
+      ],
+      "giayThuc": 2.896,
+      "khungMoiGiayThuc": 79.1,
+      "khungKhiKeo": 229,
+      "khungMoiGiayKhiKeo": 114.5,
+      "khungLutKhiKeo": 229,
+      "veXongKhiKeo": 229,
+      "veXongMoiGiay": 79.1,
+      "veDauMs": 38,
+      "veCuoiSauBuongMs": 419,
+      "doTreKhungDauMs": 43,
+      "khoangKhungTrungViMs": 12,
+      "khungSauBuong": 2,
+      "doTreChotMs": 419,
+      "engineMs": [
+        10.4,
+        9.3,
+        8.1,
+        8.1,
+        9.4,
+        7.5,
+        6.7,
+        7.7,
+        8.1,
+        7.7,
+        9,
+        9.3,
+        7.7,
+        8.1,
+        8.2,
+        8,
+        7.7,
+        9.6,
+        8.7,
+        7.9,
+        8.6,
+        7.2,
+        8.8,
+        9.1,
+        8.3,
+        7.8,
+        7.8,
+        8.4,
+        7.3,
+        8,
+        7.6,
+        7.4,
+        8.3,
+        7.7,
+        7.8,
+        8.4,
+        8.4,
+        8.1,
+        8.3,
+        8.6,
+        8.5,
+        7.5,
+        8.8,
+        7.9,
+        9.1,
+        8.2,
+        7.7,
+        7.8,
+        7.3,
+        7.3,
+        7.5,
+        9,
+        7.7,
+        8.2,
+        8.3,
+        8.6,
+        7.7,
+        8.5,
+        7.5,
+        6.9,
+        6.8,
+        7.1,
+        7.8,
+        7.9,
+        7.2,
+        7,
+        8.6,
+        8.3,
+        9.7,
+        10.1,
+        9.1,
+        8.3,
+        7.3,
+        7.4,
+        7.7,
+        8.3,
+        7.4,
+        8.7,
+        7.3,
+        7.9,
+        7.2,
+        8.1,
+        7.3,
+        7.8,
+        8.6,
+        7.4,
+        7.4,
+        7.7,
+        7.3,
+        8.7,
+        7.4,
+        8.6,
+        8,
+        6.7,
+        8.6,
+        7.3,
+        9.1,
+        8.7,
+        7.6,
+        8.3,
+        7.6,
+        7.1,
+        7.8,
+        7.3,
+        6.9,
+        7,
+        8.3,
+        7.3,
+        7.2,
+        7.5,
+        8,
+        7.5,
+        6.8,
+        8.5,
+        7.2,
+        7.6,
+        9.1,
+        8.6,
+        8.6,
+        8,
+        7,
+        8.7,
+        7.9,
+        7.5,
+        6.6,
+        7.9,
+        8.2,
+        8.6,
+        7.2,
+        7.1,
+        7.9,
+        8,
+        9.2,
+        8,
+        8.9,
+        7.9,
+        8.1,
+        7.5,
+        9.8,
+        9.6,
+        8,
+        10.2,
+        8.5,
+        8.4,
+        9.2,
+        8.5,
+        9.8,
+        8.4,
+        8.2,
+        7.1,
+        7.9,
+        6.7,
+        7.8,
+        6.9,
+        7.3,
+        7.4,
+        7.6,
+        7.6,
+        6.7,
+        7.7,
+        7.8,
+        7.8,
+        8.1,
+        8.5,
+        7.2,
+        7.5,
+        7.6,
+        8.8,
+        7.4,
+        7.3,
+        8,
+        8.5,
+        8.3,
+        6.7,
+        7.7,
+        8.3,
+        7.3,
+        7.1,
+        8,
+        8.2,
+        7.8,
+        7.6,
+        7.4,
+        8.2,
+        8.6,
+        8.3,
+        8.4,
+        7.4,
+        7.8,
+        9.1,
+        8.5,
+        7.4,
+        8.1,
+        7.2,
+        8.2,
+        9,
+        7.3,
+        7.6,
+        8.4,
+        7.2,
+        8,
+        7.9,
+        7.7,
+        8.6,
+        7.1,
+        9,
+        9.5,
+        7,
+        7.9,
+        8.1,
+        7,
+        7.1,
+        8.2,
+        8.4,
+        7.1,
+        8,
+        7.5,
+        7.8,
+        8.4,
+        8.8,
+        8.7,
+        7,
+        8.1,
+        8.8,
+        8.8,
+        8.7,
+        7.3,
+        8,
+        8.2,
+        8.2,
+        385
+      ],
+      "engineMsTrungVi": 8,
+      "soDispatch": 1,
+      "kheMax": 28,
+      "nhip": 252,
+      "khe50": 0
+    },
+    "K5_mauNhe": {
+      "duong": "color.contrast",
+      "tu": 46,
+      "den": 20,
+      "giay": 1,
+      "soInput": 120,
+      "nhipVe": {
+        "soKhung": 0,
+        "soTam": 0,
+        "soNet": 0,
+        "dauMs": null,
+        "khoangP50": -1,
+        "khoangP95": -1,
+        "khoangMax": -1,
+        "lungMax": 1438,
+        "khung": [],
+        "cuoiLaNet": true,
+        "dangTinhSauChot": false
+      },
+      "doTreKhungChotMs": 30,
+      "request": [
+        {
+          "loai": "preview",
+          "diMs": 3,
+          "veMs": 385,
+          "chot": true,
+          "lamaPoll": false,
+          "khongDem": false,
+          "draft": false,
+          "engineMs": 375,
+          "lamaPending": false,
+          "khongDoi": false,
+          "byte": 292419,
+          "cacheHit": false,
+          "portraitHit": false,
+          "lamaMoc": 1,
+          "buoc": {
+            "dau": 4.1,
+            "vamun": 18.7,
+            "color": 125,
+            "blemish": 52,
+            "wrinkle": 3.8,
+            "smooth": 19.8,
+            "shine": 25.9,
+            "dodgeburn": 1.5,
+            "contrast": 1.7,
+            "makeup": 29.6,
+            "grain": 7.3,
+            "reshape": 76.3
+          },
+          "msRender": 365.8,
+          "msJpeg": 7.5
+        },
+        {
+          "loai": "khac",
+          "diMs": 742,
+          "veMs": 758,
+          "duong": "/preview-lut"
+        }
+      ],
+      "giayThuc": 1.438,
+      "khungMoiGiayThuc": 68.8,
+      "khungKhiKeo": 99,
+      "khungMoiGiayKhiKeo": 99,
+      "khungLutKhiKeo": 99,
+      "veXongKhiKeo": 99,
+      "veXongMoiGiay": 68.8,
+      "veDauMs": 22,
+      "veCuoiSauBuongMs": 404,
+      "doTreKhungDauMs": 38,
+      "khoangKhungTrungViMs": 14,
+      "khungSauBuong": 2,
+      "doTreChotMs": 404,
+      "engineMs": [
+        12.4,
+        10.3,
+        10.4,
+        8.7,
+        8.9,
+        9.8,
+        9.7,
+        9.3,
+        9.5,
+        8.7,
+        9.2,
+        8.7,
+        8.7,
+        9.1,
+        9.4,
+        8.5,
+        8.8,
+        10,
+        8.9,
+        10.6,
+        9.9,
+        9.1,
+        9,
+        10,
+        9.3,
+        9.5,
+        9.1,
+        9.1,
+        10.1,
+        9.2,
+        8.3,
+        9.4,
+        9.1,
+        9.8,
+        9.6,
+        9.7,
+        10.2,
+        10,
+        10.7,
+        9.2,
+        9.9,
+        9.2,
+        8.8,
+        9.8,
+        9.7,
+        9.8,
+        9.7,
+        9.6,
+        9.3,
+        9.5,
+        9.5,
+        9.4,
+        9.1,
+        8.7,
+        9.4,
+        9.8,
+        9.6,
+        9.6,
+        9.4,
+        12.5,
+        10.1,
+        10.7,
+        8.7,
+        8.8,
+        11.1,
+        10.8,
+        8.6,
+        9.2,
+        8.9,
+        9.2,
+        9.7,
+        9.2,
+        8.8,
+        9.5,
+        9.7,
+        9.4,
+        9.2,
+        9.5,
+        9.4,
+        9.4,
+        9.1,
+        9.5,
+        9.2,
+        9.3,
+        9.8,
+        9.8,
+        9.7,
+        9.4,
+        9.7,
+        8.7,
+        8.6,
+        9.2,
+        14.1,
+        12.9,
+        9.7,
+        9,
+        9.6,
+        9.7,
+        9.4,
+        11.4,
+        375
+      ],
+      "engineMsTrungVi": 9,
+      "soDispatch": 1,
+      "kheMax": 26,
+      "nhip": 166,
+      "khe50": 0
+    },
+    "ABA": {
+      "coB": true,
+      "tBHienMs": 53,
+      "ngayCoAnhACu": true,
+      "coA": true,
+      "tAKhungMoiMs": 6,
+      "tAChotMs": 47,
+      "engineMsA": [
+        375,
+        13
+      ],
+      "requestB": [
+        {
+          "loai": "khac",
+          "diMs": -2753,
+          "veMs": -2736,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2735,
+          "veMs": -2716,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2716,
+          "veMs": -2701,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2700,
+          "veMs": -2687,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2687,
+          "veMs": -2672,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2672,
+          "veMs": -2658,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2658,
+          "veMs": -2644,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2644,
+          "veMs": -2630,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2630,
+          "veMs": -2616,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2616,
+          "veMs": -2603,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2603,
+          "veMs": -2587,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2587,
+          "veMs": -2574,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2574,
+          "veMs": -2561,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2561,
+          "veMs": -2548,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2548,
+          "veMs": -2534,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2534,
+          "veMs": -2516,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2515,
+          "veMs": -2502,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2502,
+          "veMs": -2488,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2487,
+          "veMs": -2475,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2475,
+          "veMs": -2460,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2460,
+          "veMs": -2444,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2444,
+          "veMs": -2430,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2430,
+          "veMs": -2417,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2417,
+          "veMs": -2403,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2403,
+          "veMs": -2389,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2388,
+          "veMs": -2371,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2371,
+          "veMs": -2358,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2358,
+          "veMs": -2345,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2344,
+          "veMs": -2330,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2330,
+          "veMs": -2317,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2317,
+          "veMs": -2303,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2303,
+          "veMs": -2287,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2287,
+          "veMs": -2274,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2274,
+          "veMs": -2260,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2260,
+          "veMs": -2246,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2246,
+          "veMs": -2232,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2232,
+          "veMs": -2215,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2215,
+          "veMs": -2201,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2201,
+          "veMs": -2186,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2186,
+          "veMs": -2171,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2171,
+          "veMs": -2154,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2154,
+          "veMs": -2141,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2141,
+          "veMs": -2128,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2128,
+          "veMs": -2114,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2113,
+          "veMs": -2100,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2100,
+          "veMs": -2084,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2083,
+          "veMs": -2070,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2069,
+          "veMs": -2056,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2056,
+          "veMs": -2042,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2042,
+          "veMs": -2029,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2029,
+          "veMs": -2015,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2015,
+          "veMs": -2000,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -2000,
+          "veMs": -1986,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1985,
+          "veMs": -1972,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1972,
+          "veMs": -1958,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1958,
+          "veMs": -1945,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1944,
+          "veMs": -1929,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1929,
+          "veMs": -1915,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1915,
+          "veMs": -1902,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1902,
+          "veMs": -1885,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1885,
+          "veMs": -1868,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1868,
+          "veMs": -1853,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1853,
+          "veMs": -1840,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1840,
+          "veMs": -1826,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1826,
+          "veMs": -1811,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1811,
+          "veMs": -1795,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1795,
+          "veMs": -1783,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1783,
+          "veMs": -1769,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1769,
+          "veMs": -1756,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1756,
+          "veMs": -1743,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1743,
+          "veMs": -1729,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1729,
+          "veMs": -1716,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1715,
+          "veMs": -1699,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1699,
+          "veMs": -1685,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1685,
+          "veMs": -1671,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1671,
+          "veMs": -1658,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1657,
+          "veMs": -1644,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1644,
+          "veMs": -1627,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1627,
+          "veMs": -1614,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1613,
+          "veMs": -1600,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1600,
+          "veMs": -1587,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1587,
+          "veMs": -1573,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1573,
+          "veMs": -1560,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1560,
+          "veMs": -1543,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1543,
+          "veMs": -1527,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1527,
+          "veMs": -1514,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1513,
+          "veMs": -1500,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1499,
+          "veMs": -1484,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1484,
+          "veMs": -1470,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1470,
+          "veMs": -1457,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1457,
+          "veMs": -1444,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1444,
+          "veMs": -1431,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1430,
+          "veMs": -1411,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1411,
+          "veMs": -1393,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1393,
+          "veMs": -1379,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1379,
+          "veMs": -1364,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1363,
+          "veMs": -1350,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1350,
+          "veMs": -1336,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1336,
+          "veMs": -1323,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "khac",
+          "diMs": -1322,
+          "veMs": -1307,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "preview",
+          "diMs": -1316,
+          "veMs": -934,
+          "chot": true,
+          "lamaPoll": false,
+          "khongDem": false,
+          "draft": false,
+          "engineMs": 375,
+          "lamaPending": false,
+          "khongDoi": false,
+          "byte": 292419,
+          "cacheHit": false,
+          "portraitHit": false,
+          "lamaMoc": 1,
+          "buoc": {
+            "dau": 4.1,
+            "vamun": 18.7,
+            "color": 125,
+            "blemish": 52,
+            "wrinkle": 3.8,
+            "smooth": 19.8,
+            "shine": 25.9,
+            "dodgeburn": 1.5,
+            "contrast": 1.7,
+            "makeup": 29.6,
+            "grain": 7.3,
+            "reshape": 76.3
+          },
+          "msRender": 365.8,
+          "msJpeg": 7.5
+        },
+        {
+          "loai": "khac",
+          "diMs": -577,
+          "veMs": -561,
+          "duong": "/preview-lut"
+        },
+        {
+          "loai": "preview",
+          "diMs": 6,
+          "veMs": 34,
+          "chot": true,
+          "lamaPoll": false,
+          "khongDem": false,
+          "draft": false,
+          "engineMs": 22,
+          "lamaPending": false,
+          "khongDoi": false,
+          "byte": 226481,
+          "cacheHit": false,
+          "portraitHit": false,
+          "lamaMoc": 1,
+          "buoc": {
+            "dau": 3.6,
+            "blemish": 1.1,
+            "wrinkle": 2,
+            "smooth": 0.7,
+            "dodgeburn": 1.3,
+            "contrast": 5.6
+          },
+          "msRender": 14.3,
+          "msJpeg": 5.8
+        }
+      ]
+    },
+    "chotHetHan": 0,
+    "loiCuaSo": []
+  },
+  "giay": 28.4,
+  "moiTruong": {
+    "url": "tauri://localhost/index.html?kichban=rthieusuat"
+  },
+  "boNho": {
+    "soMau": 10,
+    "donVi": "MB RSS",
+    "app": {
+      "dau": 121,
+      "cuoi": 122,
+      "dinh": 122
+    },
+    "webContent": {
+      "dau": 127,
+      "cuoi": 578,
+      "dinh": 582
+    },
+    "gpu": {
+      "dau": 46,
+      "cuoi": 258,
+      "dinh": 258
+    },
+    "mang": {
+      "dau": 15,
+      "cuoi": 24,
+      "dinh": 25
+    },
+    "engine": {
+      "dau": 843,
+      "cuoi": 4947,
+      "dinh": 4947
+    }
+  },
+  "kichHoatCuaSo": "đã kích hoạt (trước đó phía trước: Google Chrome; số bản app sau kích hoạt: 1)",
+  "may": {
+    "cpu": "Apple M5 Max",
+    "ramGB": 128,
+    "loi": 18,
+    "macos": "27.0",
+    "app": "/private/tmp/sky-build/app/src-tauri/target/release/bundle/macos/SKY Engine.app",
+    "dauBuild": "bfdc98d0 2026-09-21T20:40",
+    "restore": false,
+    "phienBanDongDau": 5,
+    "nepDongDau": null,
+    "tuongTac": null
+  }
+}

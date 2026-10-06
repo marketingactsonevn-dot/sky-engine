@@ -1,0 +1,39 @@
+{
+  "format": "fastcut-project",
+  "version": 1,
+  "savedAt": "2026-08-19T09:12:44.120Z",
+  "appVersion": "1.0.0",
+  "source": {
+    "path": "/Volumes/STUDIO/Khach-B/master-le-cuoi.mp4",
+    "name": "master-le-cuoi.mp4",
+    "sizeBytes": 6512345678
+  },
+  "csvFileName": "log-le-cuoi.csv",
+  "segments": [
+    { "id": "src_b1", "startTime": 0, "endTime": 3600, "timelineStart": 0, "tag": "master-le-cuoi.mp4", "isRetained": false, "isSource": true, "overlayIds": [], "musicIds": [] },
+    { "id": "seg_b1", "startTime": 12.5, "endTime": 48.2, "timelineStart": 0, "tag": "Trao nhẫn", "isRetained": true, "notes": "góc máy 2", "product": "-", "rawFileName": "clip01", "csvRow": 2, "color": "#2E90FA", "cutMode": null, "overlayIds": ["ov_b1", "ov_b2"], "musicIds": ["music_b1"] },
+    { "id": "grp_b1", "startTime": 60, "endTime": 60, "timelineStart": 35.7, "tag": "PHẦN LỄ", "isRetained": false, "isGroup": true, "childRows": [3, 4], "overlayIds": [], "musicIds": [] },
+    { "id": "seg_b2", "startTime": 61, "endTime": 75.25, "timelineStart": 35.7, "tag": "Rước dâu", "isRetained": true, "csvRow": 3, "isMuted": true, "cutMode": "precise", "mergeGroupId": "gop_b1", "overlayIds": [], "musicIds": ["music_ma"] },
+    { "id": "seg_b3", "startTime": 80, "endTime": 92, "timelineStart": 49.95, "tag": "Cắt bánh", "isRetained": true, "csvRow": 4, "mergeGroupId": "gop_b1", "overlayIds": ["ov_ma"], "musicIds": [] }
+  ],
+  "overlays": [
+    { "id": "ov_b1", "type": "text", "startTime": 2, "duration": 4, "positionX": 50, "positionY": 80, "opacity": 1, "text": "Dâu & Rể · 19.08", "fontSize": 42, "color": "#ffffff" },
+    { "id": "ov_b2", "type": "image", "startTime": 0, "duration": 35.7, "positionX": 90, "positionY": 10, "opacity": 0.8, "contentUrl": "blob:http://localhost:1420/5f7c2a", "text": "logo.png", "sourcePath": "/Volumes/STUDIO/logo-studio.png" }
+  ],
+  "musicTracks": [
+    { "id": "music_b1", "title": "nhac-nen.mp3", "audioUrl": "", "startTime": 0, "duration": 35.7, "volume": 0.6, "isMuted": false, "fadeInSec": 1, "fadeOutSec": 2, "sourcePath": "/Volumes/STUDIO/nhac/nhac-nen.mp3" }
+  ],
+  "cutSettings": {
+    "outputDir": "/Volumes/STUDIO/Khach-B/clips",
+    "mode": "copy",
+    "container": "same",
+    "encoder": "auto",
+    "quality": 18,
+    "concurrency": 4,
+    "writeManifest": true,
+    "overwrite": false,
+    "indexPrefix": true
+  },
+  "autoSnapping": true,
+  "mainTrackMagnet": false
+}

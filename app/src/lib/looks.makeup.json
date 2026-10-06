@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "ghiChu": "NGUỒN SỐ DUY NHẤT của ba look trang điểm một chạm. Đọc bởi CẢ HAI phía: app (src/lib/looks.makeup.ts) và engine (engine/tests/test_makeup_looks.py). Đừng chép số này sang chỗ khác — hai bảng số sẽ trôi khỏi nhau. Lý lẽ từng con số nằm trong looks.makeup.ts.",
+  "looks": [
+    {
+      "id": "natural",
+      "label": "Natural",
+      "values": {
+        "makeup.lips.amount": 18,
+        "makeup.lips.style": "full",
+        "makeup.lips.finish": "tint",
+        "makeup.blush.amount_l": 12,
+        "makeup.blush.amount_r": 12,
+        "makeup.eyeshadow.amount_l": 0,
+        "makeup.eyeshadow.amount_r": 0,
+        "makeup.brow.amount": 10,
+        "makeup.highlight.amount": 8,
+        "makeup.contour.amount": 6,
+        "makeup.mascara.amount_l": 15,
+        "makeup.mascara.amount_r": 15,
+        "makeup.mascara.lower_l": 0,
+        "makeup.mascara.lower_r": 0,
+        "makeup.eyeliner.amount_l": 0,
+        "makeup.eyeliner.amount_r": 0,
+        "makeup.eyeliner.wing": 0
+      }
+    },
+    {
+      "id": "office",
+      "label": "Office",
+      "values": {
+        "makeup.lips.amount": 32,
+        "makeup.lips.style": "full",
+        "makeup.lips.finish": "matte",
+        "makeup.blush.amount_l": 20,
+        "makeup.blush.amount_r": 20,
+        "makeup.eyeshadow.amount_l": 12,
+        "makeup.eyeshadow.amount_r": 12,
+        "makeup.brow.amount": 18,
+        "makeup.highlight.amount": 14,
+        "makeup.contour.amount": 12,
+        "makeup.mascara.amount_l": 28,
+        "makeup.mascara.amount_r": 28,
+        "makeup.mascara.lower_l": 0,
+        "makeup.mascara.lower_r": 0,
+        "makeup.eyeliner.amount_l": 15,
+        "makeup.eyeliner.amount_r": 15,
+        "makeup.eyeliner.wing": 20
+      }
+    },
+    {
+      "id": "evening",
+      "label": "Evening",
+      "values": {
+        "makeup.lips.amount": 55,
+        "makeup.lips.style": "full",
+        "makeup.lips.finish": "velvet",
+        "makeup.blush.amount_l": 30,
+        "makeup.blush.amount_r": 30,
+        "makeup.eyeshadow.amount_l": 30,
+        "makeup.eyeshadow.amount_r": 30,
+        "makeup.brow.amount": 24,
+        "makeup.highlight.amount": 26,
+        "makeup.contour.amount": 24,
+        "makeup.mascara.amount_l": 45,
+        "makeup.mascara.amount_r": 45,
+        "makeup.mascara.lower_l": 0,
+        "makeup.mascara.lower_r": 0,
+        "makeup.eyeliner.amount_l": 35,
+        "makeup.eyeliner.amount_r": 35,
+        "makeup.eyeliner.wing": 45
+      }
+    }
+  ]
+}

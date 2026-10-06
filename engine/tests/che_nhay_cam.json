@@ -1,0 +1,110 @@
+{
+ "_ghiChu": "HM-KT-20 · MỘT luật che, HAI nơi áp: `engine/server/nhatky.py::rut_gon_nhay_cam` (log engine, che ở nguồn) và `app/src-tauri/src/vongdoi.rs::che_nhay_cam` (bản chép trong gói log). Cặp [vào, ra]; `ra` sinh từ bản Python. `nha` thay `Path.home()`. Kiểm: engine/tests/test_che_chung.py + cargo test che_nhay_cam_khop_fixture_chung.",
+ "nha": "/Users/khach-gia",
+ "ca": [
+  [
+   "job 7 ảnh 3 (/Users/khach-gia/Khách/Cưới Minh-Lan/IMG_0042.CR3) hỏng, bỏ qua",
+   "job 7 ảnh 3 (IMG_0042.CR3) hỏng, bỏ qua"
+  ],
+  [
+   "job 7 ảnh 3 (/Volumes/Studio 2026/Album Ngọc/DSC_1180.jpg) hỏng, bỏ qua",
+   "job 7 ảnh 3 (DSC_1180.jpg) hỏng, bỏ qua"
+  ],
+  [
+   "job 7 ảnh 3 (C:\\Users\\Lan\\Anh\\P1000123.NEF) hỏng, bỏ qua",
+   "job 7 ảnh 3 (P1000123.NEF) hỏng, bỏ qua"
+  ],
+  [
+   "xuất xong /Users/khach-gia/Desktop/xuất/ảnh cuối.tiff",
+   "xuất xong ảnh cuối.tiff"
+  ],
+  [
+   "/Users/khach-gia/Ảnh/Đám cưới Hà-Phong/ảnh 1.HEIC",
+   "ảnh 1.HEIC"
+  ],
+  [
+   "hai ảnh /A/Show Lan/b.jpg,/C/Show Minh/d.png xong",
+   "hai ảnh d.png xong"
+  ],
+  [
+   "/Show Lan/b.jpg.txt còn đuôi lạ",
+   "b.jpg.txt còn đuôi lạ"
+  ],
+  [
+   "không phải ảnh /Show Lan/b.jpgx",
+   "không phải ảnh /Show Lan/b.jpgx"
+  ],
+  [
+   "abc/Show Lan/g.jpg dính chữ phía trước",
+   "abc/Show Lan/g.jpg dính chữ phía trước"
+  ],
+  [
+   "tải http://host.vn/Show Lan/b.jpg",
+   "tải http:/b.jpg"
+  ],
+  [
+   "~/Khách/Minh Lan/IMG_1.CR2 lỗi",
+   "IMG_1.CR2 lỗi"
+  ],
+  [
+   "config ghi vào /Users/khach-gia/Library/Application Support/RetouchEngine",
+   "config ghi vào ~/Library/Application Support/RetouchEngine"
+  ],
+  [
+   "[2026-09-26 04:00:00] spawn gen 3 python=/Users/khach-gia/Library/Application Support/RetouchEngine/venv/bin/python3",
+   "[2026-09-26 04:00:00] spawn gen 3 python=~/Library/Application Support/RetouchEngine/venv/bin/python3"
+  ],
+  [
+   "  File \"/Users/khach-gia/Documents/SKY/engine/server/service.py\", line 12, in _render",
+   "  File \"~/Documents/SKY/engine/server/service.py\", line 12, in _render"
+  ],
+  [
+   "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.abcdef",
+   "Authorization: ***"
+  ],
+  [
+   "gọi API với api_key=hf_QwErTyUiOpAsDfGh1234",
+   "gọi API với api_key=***"
+  ],
+  [
+   "{\"password\": \"MatKhau!2026\"}",
+   "{\"password\": ***}"
+  ],
+  [
+   "Cookie: session=9f2b1c8e7d6a5b4c",
+   "Cookie: ***"
+  ],
+  [
+   "khoá trần sk-proj-AbCdEf0123456789",
+   "khoá trần sk-***"
+  ],
+  [
+   "path_key token=/Users/khach-gia/Khách/a.jpg",
+   "path_key token=***"
+  ],
+  [
+   "retouch-engine 2.0.0 · build abc123 — http://127.0.0.1:51778",
+   "retouch-engine 2.0.0 · build abc123 — http://127.0.0.1:51778"
+  ],
+  [
+   "job 4f8a2b1c: 12 ảnh · 3 mặt",
+   "job 4f8a2b1c: 12 ảnh · 3 mặt"
+  ],
+  [
+   "sổ RAM (X-Retouch-Meta) lỗi, bỏ qua: và/hoặc thiếu khoá",
+   "sổ RAM (X-Retouch-Meta) lỗi, bỏ qua: và/hoặc thiếu khoá"
+  ],
+  [
+   "lama: nạp trước xong (1578 ms)",
+   "lama: nạp trước xong (1578 ms)"
+  ],
+  [
+   "/usr/bin/ditto thoát mã 1",
+   "/usr/bin/ditto thoát mã 1"
+  ],
+  [
+   "",
+   ""
+  ]
+ ]
+}

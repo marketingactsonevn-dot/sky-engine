@@ -1,0 +1,410 @@
+{
+  "buoc": {
+    "mount": true,
+    "nap": {
+      "ketQuaNap": "ok",
+      "coNguon": true,
+      "ms": 363,
+      "nguon": 5,
+      "clip": 6,
+      "lop": 2
+    },
+    "moiTruong": {
+      "dpr": 2,
+      "win": [
+        1440,
+        868
+      ],
+      "video": [
+        2160,
+        3840
+      ],
+      "canvas": [
+        {
+          "w": 300,
+          "h": 150,
+          "css": [
+            0,
+            0
+          ],
+          "lopPhu": true
+        }
+      ],
+      "dauDocTong": 397.7,
+      "lop": [
+        {
+          "id": "ov_f2f51122-bc5",
+          "type": "video",
+          "start": 336.4,
+          "dur": 8,
+          "lut": "film-luts/negative_new/kodak_portra_400"
+        },
+        {
+          "id": "ov_c11565d3-3eb",
+          "type": "video",
+          "start": 347.9,
+          "dur": 8,
+          "lut": null
+        }
+      ],
+      "moiNoi": [
+        0,
+        154.7,
+        215.6,
+        343.1,
+        355.4,
+        389.7
+      ],
+      "rvfc": true
+    },
+    "A_tuaDoiChung": {
+      "tu": 20,
+      "den": 26,
+      "giay": 2,
+      "hz": 120,
+      "soInput": 240,
+      "khungKhiKeo": 5,
+      "khungMoiGiayKhiKeo": 2.5,
+      "khoangKhungTrungVi": 900,
+      "khoangKhungP95": 1474,
+      "doTreChotMs": null,
+      "mtCuoi": -1,
+      "sourceTimeCuoi": 26,
+      "kheMax": 984,
+      "nhip": 528,
+      "khe50": 1,
+      "longTask": [],
+      "dem": {
+        "ganCtActive": 240,
+        "ganCtActiveKhiSeeking": 149,
+        "ganCtBroll": 0,
+        "play": 0,
+        "texVideo": 0,
+        "texVideoMs": 0,
+        "drawVideo": 54,
+        "drawCanvas": 0,
+        "ctxWebgl2": 0,
+        "ctxLost": 0,
+        "storeCurrentTime": 240,
+        "measureText": 0,
+        "filterBlur": 0
+      }
+    },
+    "B_tuaBroll": {
+      "tu": 336.098345,
+      "den": 342.098345,
+      "giay": 2,
+      "hz": 120,
+      "soInput": 240,
+      "khungKhiKeo": 134,
+      "khungMoiGiayKhiKeo": 67,
+      "khoangKhungTrungVi": 17,
+      "khoangKhungP95": 34,
+      "doTreChotMs": null,
+      "mtCuoi": -1,
+      "sourceTimeCuoi": 187.407,
+      "kheMax": 19,
+      "nhip": 226,
+      "khe50": 0,
+      "longTask": [],
+      "dem": {
+        "ganCtActive": 241,
+        "ganCtActiveKhiSeeking": 16,
+        "ganCtBroll": 165,
+        "play": 0,
+        "texVideo": 1,
+        "texVideoMs": 3,
+        "drawVideo": 161,
+        "drawCanvas": 325,
+        "ctxWebgl2": 1,
+        "ctxLost": 0,
+        "storeCurrentTime": 240,
+        "measureText": 0,
+        "filterBlur": 0
+      }
+    },
+    "C_tuaMoiNoi": {
+      "tu": 340.098345,
+      "den": 346.098345,
+      "giay": 2,
+      "hz": 120,
+      "soInput": 240,
+      "khungKhiKeo": 139,
+      "khungMoiGiayKhiKeo": 69.5,
+      "khoangKhungTrungVi": 17,
+      "khoangKhungP95": 34,
+      "doTreChotMs": null,
+      "mtCuoi": -1,
+      "sourceTimeCuoi": 3,
+      "kheMax": 38,
+      "nhip": 533,
+      "khe50": 0,
+      "longTask": [],
+      "dem": {
+        "ganCtActive": 239,
+        "ganCtActiveKhiSeeking": 8,
+        "ganCtBroll": 119,
+        "play": 0,
+        "texVideo": 59,
+        "texVideoMs": 21,
+        "drawVideo": 124,
+        "drawCanvas": 248,
+        "ctxWebgl2": 1,
+        "ctxLost": 0,
+        "storeCurrentTime": 240,
+        "measureText": 680,
+        "filterBlur": 0
+      }
+    },
+    "E1_phat": {
+      "tu": 339.098345,
+      "giay": 8,
+      "khungTrinh": 340,
+      "fpsTrinh": 42.5,
+      "khungRoi": -235,
+      "khoangKhungTrungVi": 33,
+      "khoangKhungP95": 50,
+      "khoangKhungMax": 433,
+      "dauDocSau": 346.65,
+      "kheMax": 80,
+      "nhip": 278,
+      "khe50": 1,
+      "longTask": [],
+      "moiGiay": {
+        "texVideo": 37,
+        "storeCurrentTime": 13,
+        "play": 13,
+        "drawVideo": 0,
+        "drawCanvas": 105,
+        "measureText": 14,
+        "filterBlur": 0,
+        "ganCtActive": 0
+      },
+      "texVideoMsTrungBinh": 0.24,
+      "dem": {
+        "ganCtActive": 0,
+        "ganCtActiveKhiSeeking": 0,
+        "ganCtBroll": 1,
+        "play": 104,
+        "texVideo": 299,
+        "texVideoMs": 71,
+        "drawVideo": 1,
+        "drawCanvas": 836,
+        "ctxWebgl2": 1,
+        "ctxLost": 0,
+        "storeCurrentTime": 103,
+        "measureText": 112,
+        "filterBlur": 0
+      }
+    },
+    "lopSauKhiThem": {
+      "canvas": 2,
+      "lopHieuChinh": 1
+    },
+    "B2_tuaBrollCoLop": {
+      "tu": 336.098345,
+      "den": 342.098345,
+      "giay": 2,
+      "hz": 120,
+      "soInput": 240,
+      "khungKhiKeo": 408,
+      "khungMoiGiayKhiKeo": 204,
+      "khoangKhungTrungVi": 0,
+      "khoangKhungP95": 35,
+      "doTreChotMs": null,
+      "mtCuoi": -1,
+      "sourceTimeCuoi": 187.407,
+      "kheMax": 51,
+      "nhip": 512,
+      "khe50": 1,
+      "longTask": [],
+      "dem": {
+        "ganCtActive": 241,
+        "ganCtActiveKhiSeeking": 22,
+        "ganCtBroll": 149,
+        "play": 0,
+        "texVideo": 84,
+        "texVideoMs": 30,
+        "drawVideo": 150,
+        "drawCanvas": 303,
+        "ctxWebgl2": 0,
+        "ctxLost": 0,
+        "storeCurrentTime": 240,
+        "measureText": 0,
+        "filterBlur": 0
+      }
+    },
+    "C2_tuaMoiNoiCoLop": {
+      "tu": 340.098345,
+      "den": 346.098345,
+      "giay": 2,
+      "hz": 120,
+      "soInput": 240,
+      "khungKhiKeo": 279,
+      "khungMoiGiayKhiKeo": 139.5,
+      "khoangKhungTrungVi": 15,
+      "khoangKhungP95": 33,
+      "doTreChotMs": null,
+      "mtCuoi": -1,
+      "sourceTimeCuoi": 3,
+      "kheMax": 19,
+      "nhip": 533,
+      "khe50": 0,
+      "longTask": [],
+      "dem": {
+        "ganCtActive": 239,
+        "ganCtActiveKhiSeeking": 5,
+        "ganCtBroll": 121,
+        "play": 0,
+        "texVideo": 106,
+        "texVideoMs": 32,
+        "drawVideo": 124,
+        "drawCanvas": 248,
+        "ctxWebgl2": 0,
+        "ctxLost": 0,
+        "storeCurrentTime": 240,
+        "measureText": 680,
+        "filterBlur": 0
+      }
+    },
+    "E2_phatCoLop": {
+      "tu": 339.098345,
+      "giay": 8,
+      "khungTrinh": 581,
+      "fpsTrinh": 72.6,
+      "khungRoi": -479,
+      "khoangKhungTrungVi": 0,
+      "khoangKhungP95": 35,
+      "khoangKhungMax": 400,
+      "dauDocSau": 346.49,
+      "kheMax": 60,
+      "nhip": 480,
+      "khe50": 1,
+      "longTask": [],
+      "moiGiay": {
+        "texVideo": 100,
+        "storeCurrentTime": 13,
+        "play": 13,
+        "drawVideo": 0,
+        "drawCanvas": 132,
+        "measureText": 202,
+        "filterBlur": 0,
+        "ganCtActive": 0
+      },
+      "texVideoMsTrungBinh": 0.29,
+      "dem": {
+        "ganCtActive": 0,
+        "ganCtActiveKhiSeeking": 0,
+        "ganCtBroll": 2,
+        "play": 101,
+        "texVideo": 801,
+        "texVideoMs": 229,
+        "drawVideo": 3,
+        "drawCanvas": 1056,
+        "ctxWebgl2": 0,
+        "ctxLost": 0,
+        "storeCurrentTime": 100,
+        "measureText": 1616,
+        "filterBlur": 0
+      }
+    },
+    "D_keoNumLop": {
+      "giay": 3.097,
+      "kheMax": 23,
+      "nhip": 182,
+      "khe50": 0,
+      "longTask": [],
+      "dem": {
+        "ganCtActive": 0,
+        "ganCtActiveKhiSeeking": 0,
+        "ganCtBroll": 0,
+        "play": 0,
+        "texVideo": 338,
+        "texVideoMs": 411,
+        "drawVideo": 0,
+        "drawCanvas": 546,
+        "ctxWebgl2": 0,
+        "ctxLost": 0,
+        "storeCurrentTime": 0,
+        "measureText": 0,
+        "filterBlur": 0
+      },
+      "khungTrinh": 5
+    },
+    "F_quayLai": [
+      {
+        "dauDoc": 342.098345,
+        "tMountMs": 103,
+        "tMetaMs": 1104,
+        "tKhungDauMs": 1105,
+        "tBrollMs": null,
+        "ctxWebgl2Moi": 1,
+        "ctxLostTrongLuot": 0
+      },
+      {
+        "dauDoc": 342.098345,
+        "tMountMs": 1094,
+        "tMetaMs": 1094,
+        "tKhungDauMs": 1094,
+        "tBrollMs": null,
+        "ctxWebgl2Moi": 1,
+        "ctxLostTrongLuot": 0
+      },
+      {
+        "dauDoc": 342.098345,
+        "tMountMs": 1001,
+        "tMetaMs": 1001,
+        "tKhungDauMs": 1001,
+        "tBrollMs": null,
+        "ctxWebgl2Moi": 1,
+        "ctxLostTrongLuot": 0
+      }
+    ],
+    "G_phatDoiChung": {
+      "tu": 20,
+      "giay": 6,
+      "khungTrinh": 195,
+      "fpsTrinh": 32.5,
+      "khungRoi": 0,
+      "khoangKhungTrungVi": 33,
+      "khoangKhungP95": 34,
+      "khoangKhungMax": 35,
+      "dauDocSau": 26.53,
+      "kheMax": 0,
+      "nhip": 0,
+      "khe50": 0,
+      "longTask": [],
+      "moiGiay": {
+        "texVideo": 0,
+        "storeCurrentTime": 16,
+        "play": 16,
+        "drawVideo": 0,
+        "drawCanvas": 0,
+        "measureText": 0,
+        "filterBlur": 0,
+        "ganCtActive": 0
+      },
+      "texVideoMsTrungBinh": null,
+      "dem": {
+        "ganCtActive": 0,
+        "ganCtActiveKhiSeeking": 0,
+        "ganCtBroll": 0,
+        "play": 98,
+        "texVideo": 0,
+        "texVideoMs": 0,
+        "drawVideo": 0,
+        "drawCanvas": 0,
+        "ctxWebgl2": 0,
+        "ctxLost": 0,
+        "storeCurrentTime": 97,
+        "measureText": 0,
+        "filterBlur": 0
+      }
+    },
+    "loiCuaSo": []
+  },
+  "giay": 144.8,
+  "moiTruong": {
+    "url": "tauri://localhost/index.html?kichban=hieusuat"
+  }
+}

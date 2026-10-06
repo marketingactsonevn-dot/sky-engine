@@ -1,0 +1,91 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SKY Engine",
+  "version": "1.1.0",
+  "identifier": "com.actsone.retouchengine",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5174",
+    "beforeDevCommand": "npm run dev:ui",
+    "beforeBuildCommand": "node scripts/check-engine-payload.mjs && npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "SKY Engine",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1024,
+        "minHeight": 640,
+        "resizable": true,
+        "fullscreen": false,
+        "dragDropEnabled": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' asset: http://asset.localhost blob: data: https:; media-src 'self' asset: http://asset.localhost blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:* http://localhost:* asset: http://asset.localhost blob: data: https://speed.cloudflare.com",
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "$HOME/**",
+          "$RESOURCE/**",
+          "$TEMP/**",
+          "/tmp/**",
+          "/private/tmp/**",
+          "/Users/Shared/**",
+          "/Volumes/**"
+        ]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app"
+    ],
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "copyright": "© 2026 ActsOne",
+    "category": "Photography",
+    "shortDescription": "Portrait retouching and clip cutting for a studio's whole shoot",
+    "longDescription": "Two workspaces in one window. Retouch: frequency-separation retouching driven by face landmarks — blemishes, wrinkles, dodge and burn, skin tone and reshaping — previewed on a proxy and exported at full resolution. Cut (FastCut::Engine): reads a shooting-log CSV or cuts by hand, validates every timecode against the source, and writes named clips with FFmpeg stream copy.",
+    "macOS": {
+      "minimumSystemVersion": "13.3",
+      "signingIdentity": "-",
+      "hardenedRuntime": false,
+      "files": {
+        "Resources/yt-dlp-plugins/skyengine/yt_dlp_plugins/extractor/tiktok_no_impersonate.py": "plugins/yt-dlp-plugins/skyengine/yt_dlp_plugins/extractor/tiktok_no_impersonate.py",
+        "Resources/yt-dlp-plugins/skyengine/yt_dlp_plugins/extractor/phimsexai.py": "plugins/yt-dlp-plugins/skyengine/yt_dlp_plugins/extractor/phimsexai.py"
+      }
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    },
+    "resources": {
+      "engine-payload": "engine",
+      "../../vendor/luts": "luts",
+      "resources/h3": "h3",
+      "resources/sdcpp": "sdcpp",
+      "resources/llama": "llama",
+      "resources/whisper": "whisper"
+    },
+    "externalBin": [
+      "binaries/ffmpeg",
+      "binaries/ffprobe",
+      "binaries/yt-dlp",
+      "binaries/deno",
+      "binaries/sky-h3-bridge",
+      "binaries/whisper-cli",
+      "binaries/sd-cli",
+      "binaries/llama-server"
+    ]
+  }
+}

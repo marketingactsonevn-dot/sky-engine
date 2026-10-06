@@ -1,0 +1,35 @@
+{
+  "$comment": "Sổ ghim llama-server (bộ chạy Chữ AI local, HM-AI-20) — binary KHÔNG vào git, file này thì có. Dựng bằng app/dong-goi-llama.sh từ ĐÚNG tag+commit dưới đây + bản vá ghim «ban_va» (bỏ đọc config.ini /etc + người dùng; sha256 ghi cùng lượt với binary); KHÔNG dùng binary của LM Studio. Model chữ (Qwen3-4B) ở kho Sinh ảnh, không bao giờ vào .app.",
+  "nguon": "https://github.com/ggml-org/llama.cpp",
+  "tag": "b11191",
+  "commit": "4b1a27fa0eb875bbca4f6cfe936e3d65adc685c0",
+  "giay_phep": "MIT (llama.cpp) + MIT (nlohmann/json, cpp-httplib) — bản sao ở src-tauri/resources/llama/",
+  "cong_thuc": "app/dong-goi-llama.sh",
+  "cay_nguon": "18393b20c61b6d3f66a8f838716363e0c38d5bef",
+  "co_cmake": [
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DCMAKE_OSX_ARCHITECTURES=arm64",
+    "-DCMAKE_OSX_DEPLOYMENT_TARGET=13.3",
+    "-DGGML_METAL=ON",
+    "-DGGML_METAL_EMBED_LIBRARY=ON",
+    "-DGGML_NATIVE=OFF",
+    "-DBUILD_SHARED_LIBS=OFF",
+    "-DLLAMA_OPENSSL=OFF",
+    "-DLLAMA_BUILD_UI=OFF",
+    "-DLLAMA_USE_PREBUILT_UI=OFF",
+    "-DLLAMA_BUILD_TESTS=OFF",
+    "-DLLAMA_BUILD_EXAMPLES=OFF",
+    "-DLLAMA_BUILD_SERVER=ON",
+    "-DLLAMA_BUILD_NUMBER=11191"
+  ],
+  "ngay_dong_goi": "2026-09-27",
+  "sha256": {
+    "llama-server-aarch64-apple-darwin": "acbf7938cd6b4c6a76823b65a6f11d9cf86b4bfab9d46b1818ab4d91bd7bc09b"
+  },
+  "kich_thuoc": {
+    "llama-server-aarch64-apple-darwin": 17736096
+  },
+  "ban_va": {
+    "llama-server.patch": "8615840cdd668022b2f7cecba53184745b4e52321a69a6ae9b632ab2dad35cae"
+  }
+}

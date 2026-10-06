@@ -1,0 +1,838 @@
+{
+  "repo": "MiniMaxAI/MiniMax-H3",
+  "revision": "42ed227ee7df40d41602854ae760620d6eb651fe",
+  "packages": {
+    "fl2va": {
+      "prefix": "FL2VA",
+      "files": [
+        {
+          "path": "FL2VA/audio_vae/config.json",
+          "size": 1973,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/audio_vae/config.json?download=true"
+        },
+        {
+          "path": "FL2VA/audio_vae/config.yaml",
+          "size": 91,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/audio_vae/config.yaml?download=true"
+        },
+        {
+          "path": "FL2VA/audio_vae/dac_activations.py",
+          "size": 2189,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/audio_vae/dac_activations.py?download=true"
+        },
+        {
+          "path": "FL2VA/audio_vae/dac_alias_free_act.py",
+          "size": 835,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/audio_vae/dac_alias_free_act.py?download=true"
+        },
+        {
+          "path": "FL2VA/audio_vae/dac_alias_free_filter.py",
+          "size": 3300,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/audio_vae/dac_alias_free_filter.py?download=true"
+        },
+        {
+          "path": "FL2VA/audio_vae/dac_alias_free_resample.py",
+          "size": 1740,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/audio_vae/dac_alias_free_resample.py?download=true"
+        },
+        {
+          "path": "FL2VA/audio_vae/dac_attn_proj.py",
+          "size": 3317,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/audio_vae/dac_attn_proj.py?download=true"
+        },
+        {
+          "path": "FL2VA/audio_vae/dac_audio_vae.py",
+          "size": 7266,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/audio_vae/dac_audio_vae.py?download=true"
+        },
+        {
+          "path": "FL2VA/audio_vae/dac_bigvgan.py",
+          "size": 7102,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/audio_vae/dac_bigvgan.py?download=true"
+        },
+        {
+          "path": "FL2VA/audio_vae/dac_utils.py",
+          "size": 362,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/audio_vae/dac_utils.py?download=true"
+        },
+        {
+          "path": "FL2VA/audio_vae/metadata.json",
+          "size": 440,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/audio_vae/metadata.json?download=true"
+        },
+        {
+          "path": "FL2VA/audio_vae/minimax_h3_audio_vae.py",
+          "size": 3532,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/audio_vae/minimax_h3_audio_vae.py?download=true"
+        },
+        {
+          "path": "FL2VA/audio_vae/model.safetensors",
+          "size": 605429308,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/audio_vae/model.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/model_index.json",
+          "size": 719,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/model_index.json?download=true"
+        },
+        {
+          "path": "FL2VA/processor/chat_template.json",
+          "size": 5499,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/processor/chat_template.json?download=true"
+        },
+        {
+          "path": "FL2VA/processor/merges.txt",
+          "size": 1671839,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/processor/merges.txt?download=true"
+        },
+        {
+          "path": "FL2VA/processor/preprocessor_config.json",
+          "size": 390,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/processor/preprocessor_config.json?download=true"
+        },
+        {
+          "path": "FL2VA/processor/tokenizer.json",
+          "size": 7032403,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/processor/tokenizer.json?download=true"
+        },
+        {
+          "path": "FL2VA/processor/tokenizer_config.json",
+          "size": 11003,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/processor/tokenizer_config.json?download=true"
+        },
+        {
+          "path": "FL2VA/processor/video_preprocessor_config.json",
+          "size": 385,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/processor/video_preprocessor_config.json?download=true"
+        },
+        {
+          "path": "FL2VA/processor/vocab.json",
+          "size": 2776833,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/processor/vocab.json?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/chat_template.json",
+          "size": 5499,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/chat_template.json?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/config.json",
+          "size": 1474,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/config.json?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/merges.txt",
+          "size": 1671839,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/merges.txt?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/model-00001-of-00014.safetensors",
+          "size": 4932328944,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/model-00001-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/model-00002-of-00014.safetensors",
+          "size": 4875990528,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/model-00002-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/model-00003-of-00014.safetensors",
+          "size": 4875990552,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/model-00003-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/model-00004-of-00014.safetensors",
+          "size": 4875990584,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/model-00004-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/model-00005-of-00014.safetensors",
+          "size": 4875990584,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/model-00005-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/model-00006-of-00014.safetensors",
+          "size": 4875990584,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/model-00006-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/model-00007-of-00014.safetensors",
+          "size": 4875990584,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/model-00007-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/model-00008-of-00014.safetensors",
+          "size": 4875990584,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/model-00008-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/model-00009-of-00014.safetensors",
+          "size": 4875990584,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/model-00009-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/model-00010-of-00014.safetensors",
+          "size": 4875990584,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/model-00010-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/model-00011-of-00014.safetensors",
+          "size": 4875990584,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/model-00011-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/model-00012-of-00014.safetensors",
+          "size": 4875990584,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/model-00012-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/model-00013-of-00014.safetensors",
+          "size": 4875990584,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/model-00013-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/model-00014-of-00014.safetensors",
+          "size": 3270697008,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/model-00014-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/model.safetensors.index.json",
+          "size": 97831,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/model.safetensors.index.json?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/preprocessor_config.json",
+          "size": 390,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/preprocessor_config.json?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/tokenizer.json",
+          "size": 7032403,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/tokenizer.json?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/tokenizer_config.json",
+          "size": 11003,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/tokenizer_config.json?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/video_preprocessor_config.json",
+          "size": 385,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/video_preprocessor_config.json?download=true"
+        },
+        {
+          "path": "FL2VA/text_encoder/vocab.json",
+          "size": 2776833,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/text_encoder/vocab.json?download=true"
+        },
+        {
+          "path": "FL2VA/tokenizer/merges.txt",
+          "size": 1671839,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/tokenizer/merges.txt?download=true"
+        },
+        {
+          "path": "FL2VA/tokenizer/tokenizer.json",
+          "size": 7032403,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/tokenizer/tokenizer.json?download=true"
+        },
+        {
+          "path": "FL2VA/tokenizer/tokenizer_config.json",
+          "size": 11003,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/tokenizer/tokenizer_config.json?download=true"
+        },
+        {
+          "path": "FL2VA/tokenizer/vocab.json",
+          "size": 2776833,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/tokenizer/vocab.json?download=true"
+        },
+        {
+          "path": "FL2VA/transformer/config.json",
+          "size": 604,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/transformer/config.json?download=true"
+        },
+        {
+          "path": "FL2VA/transformer/model-00001-of-00013.safetensors",
+          "size": 5227812968,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/transformer/model-00001-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/transformer/model-00002-of-00013.safetensors",
+          "size": 5164578856,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/transformer/model-00002-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/transformer/model-00003-of-00013.safetensors",
+          "size": 5164578872,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/transformer/model-00003-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/transformer/model-00004-of-00013.safetensors",
+          "size": 5164578896,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/transformer/model-00004-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/transformer/model-00005-of-00013.safetensors",
+          "size": 5164578896,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/transformer/model-00005-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/transformer/model-00006-of-00013.safetensors",
+          "size": 5164578896,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/transformer/model-00006-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/transformer/model-00007-of-00013.safetensors",
+          "size": 5164578896,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/transformer/model-00007-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/transformer/model-00008-of-00013.safetensors",
+          "size": 5164578896,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/transformer/model-00008-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/transformer/model-00009-of-00013.safetensors",
+          "size": 5164578896,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/transformer/model-00009-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/transformer/model-00010-of-00013.safetensors",
+          "size": 5164578896,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/transformer/model-00010-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/transformer/model-00011-of-00013.safetensors",
+          "size": 5164578896,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/transformer/model-00011-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/transformer/model-00012-of-00013.safetensors",
+          "size": 5164578896,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/transformer/model-00012-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/transformer/model-00013-of-00013.safetensors",
+          "size": 4242305176,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/transformer/model-00013-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/transformer/model.safetensors.index.json",
+          "size": 38323,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/transformer/model.safetensors.index.json?download=true"
+        },
+        {
+          "path": "FL2VA/video_vae/attention.py",
+          "size": 5785,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/video_vae/attention.py?download=true"
+        },
+        {
+          "path": "FL2VA/video_vae/base_module.py",
+          "size": 9520,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/video_vae/base_module.py?download=true"
+        },
+        {
+          "path": "FL2VA/video_vae/config.json",
+          "size": 1807,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/video_vae/config.json?download=true"
+        },
+        {
+          "path": "FL2VA/video_vae/conv.py",
+          "size": 4487,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/video_vae/conv.py?download=true"
+        },
+        {
+          "path": "FL2VA/video_vae/flash.py",
+          "size": 5763,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/video_vae/flash.py?download=true"
+        },
+        {
+          "path": "FL2VA/video_vae/func.py",
+          "size": 5840,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/video_vae/func.py?download=true"
+        },
+        {
+          "path": "FL2VA/video_vae/klvae.py",
+          "size": 48594,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/video_vae/klvae.py?download=true"
+        },
+        {
+          "path": "FL2VA/video_vae/minimax_h3_video_vae.py",
+          "size": 5123,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/video_vae/minimax_h3_video_vae.py?download=true"
+        },
+        {
+          "path": "FL2VA/video_vae/norm.py",
+          "size": 10686,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/video_vae/norm.py?download=true"
+        },
+        {
+          "path": "FL2VA/video_vae/normalize.py",
+          "size": 1200,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/video_vae/normalize.py?download=true"
+        },
+        {
+          "path": "FL2VA/video_vae/parallel.py",
+          "size": 12997,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/video_vae/parallel.py?download=true"
+        },
+        {
+          "path": "FL2VA/video_vae/source/config.json",
+          "size": 1164,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/video_vae/source/config.json?download=true"
+        },
+        {
+          "path": "FL2VA/video_vae/source/model.safetensors",
+          "size": 10415548320,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/video_vae/source/model.safetensors?download=true"
+        },
+        {
+          "path": "FL2VA/video_vae/utils.py",
+          "size": 764,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/video_vae/utils.py?download=true"
+        },
+        {
+          "path": "FL2VA/video_vae/vae_cnn.py",
+          "size": 8836,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/video_vae/vae_cnn.py?download=true"
+        },
+        {
+          "path": "FL2VA/video_vae/vae_module.py",
+          "size": 1884,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/video_vae/vae_module.py?download=true"
+        },
+        {
+          "path": "FL2VA/video_vae/vae_processor.py",
+          "size": 8369,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/video_vae/vae_processor.py?download=true"
+        },
+        {
+          "path": "FL2VA/video_vae/vae_vit.py",
+          "size": 13490,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/FL2VA/video_vae/vae_vit.py?download=true"
+        },
+        {
+          "path": "model_index.json",
+          "size": 2936,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/model_index.json?download=true"
+        }
+      ],
+      "totalBytes": 144051185561
+    },
+    "ref2va": {
+      "prefix": "Ref2VA",
+      "files": [
+        {
+          "path": "Ref2VA/audio_vae/config.json",
+          "size": 1973,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/audio_vae/config.json?download=true"
+        },
+        {
+          "path": "Ref2VA/audio_vae/config.yaml",
+          "size": 91,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/audio_vae/config.yaml?download=true"
+        },
+        {
+          "path": "Ref2VA/audio_vae/dac_activations.py",
+          "size": 2189,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/audio_vae/dac_activations.py?download=true"
+        },
+        {
+          "path": "Ref2VA/audio_vae/dac_alias_free_act.py",
+          "size": 835,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/audio_vae/dac_alias_free_act.py?download=true"
+        },
+        {
+          "path": "Ref2VA/audio_vae/dac_alias_free_filter.py",
+          "size": 3300,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/audio_vae/dac_alias_free_filter.py?download=true"
+        },
+        {
+          "path": "Ref2VA/audio_vae/dac_alias_free_resample.py",
+          "size": 1740,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/audio_vae/dac_alias_free_resample.py?download=true"
+        },
+        {
+          "path": "Ref2VA/audio_vae/dac_attn_proj.py",
+          "size": 3317,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/audio_vae/dac_attn_proj.py?download=true"
+        },
+        {
+          "path": "Ref2VA/audio_vae/dac_audio_vae.py",
+          "size": 7266,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/audio_vae/dac_audio_vae.py?download=true"
+        },
+        {
+          "path": "Ref2VA/audio_vae/dac_bigvgan.py",
+          "size": 7102,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/audio_vae/dac_bigvgan.py?download=true"
+        },
+        {
+          "path": "Ref2VA/audio_vae/dac_utils.py",
+          "size": 362,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/audio_vae/dac_utils.py?download=true"
+        },
+        {
+          "path": "Ref2VA/audio_vae/metadata.json",
+          "size": 440,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/audio_vae/metadata.json?download=true"
+        },
+        {
+          "path": "Ref2VA/audio_vae/minimax_h3_audio_vae.py",
+          "size": 3532,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/audio_vae/minimax_h3_audio_vae.py?download=true"
+        },
+        {
+          "path": "Ref2VA/audio_vae/model.safetensors",
+          "size": 605429308,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/audio_vae/model.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/model_index.json",
+          "size": 707,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/model_index.json?download=true"
+        },
+        {
+          "path": "Ref2VA/processor/chat_template.json",
+          "size": 5499,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/processor/chat_template.json?download=true"
+        },
+        {
+          "path": "Ref2VA/processor/merges.txt",
+          "size": 1671839,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/processor/merges.txt?download=true"
+        },
+        {
+          "path": "Ref2VA/processor/preprocessor_config.json",
+          "size": 390,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/processor/preprocessor_config.json?download=true"
+        },
+        {
+          "path": "Ref2VA/processor/tokenizer.json",
+          "size": 7032403,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/processor/tokenizer.json?download=true"
+        },
+        {
+          "path": "Ref2VA/processor/tokenizer_config.json",
+          "size": 11003,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/processor/tokenizer_config.json?download=true"
+        },
+        {
+          "path": "Ref2VA/processor/video_preprocessor_config.json",
+          "size": 385,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/processor/video_preprocessor_config.json?download=true"
+        },
+        {
+          "path": "Ref2VA/processor/vocab.json",
+          "size": 2776833,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/processor/vocab.json?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/chat_template.json",
+          "size": 5499,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/chat_template.json?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/config.json",
+          "size": 1474,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/config.json?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/merges.txt",
+          "size": 1671839,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/merges.txt?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/model-00001-of-00014.safetensors",
+          "size": 4932328944,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/model-00001-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/model-00002-of-00014.safetensors",
+          "size": 4875990528,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/model-00002-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/model-00003-of-00014.safetensors",
+          "size": 4875990552,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/model-00003-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/model-00004-of-00014.safetensors",
+          "size": 4875990584,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/model-00004-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/model-00005-of-00014.safetensors",
+          "size": 4875990584,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/model-00005-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/model-00006-of-00014.safetensors",
+          "size": 4875990584,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/model-00006-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/model-00007-of-00014.safetensors",
+          "size": 4875990584,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/model-00007-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/model-00008-of-00014.safetensors",
+          "size": 4875990584,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/model-00008-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/model-00009-of-00014.safetensors",
+          "size": 4875990584,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/model-00009-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/model-00010-of-00014.safetensors",
+          "size": 4875990584,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/model-00010-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/model-00011-of-00014.safetensors",
+          "size": 4875990584,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/model-00011-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/model-00012-of-00014.safetensors",
+          "size": 4875990584,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/model-00012-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/model-00013-of-00014.safetensors",
+          "size": 4875990584,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/model-00013-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/model-00014-of-00014.safetensors",
+          "size": 3270697008,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/model-00014-of-00014.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/model.safetensors.index.json",
+          "size": 97831,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/model.safetensors.index.json?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/preprocessor_config.json",
+          "size": 390,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/preprocessor_config.json?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/tokenizer.json",
+          "size": 7032403,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/tokenizer.json?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/tokenizer_config.json",
+          "size": 11003,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/tokenizer_config.json?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/video_preprocessor_config.json",
+          "size": 385,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/video_preprocessor_config.json?download=true"
+        },
+        {
+          "path": "Ref2VA/text_encoder/vocab.json",
+          "size": 2776833,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/text_encoder/vocab.json?download=true"
+        },
+        {
+          "path": "Ref2VA/tokenizer/merges.txt",
+          "size": 1671839,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/tokenizer/merges.txt?download=true"
+        },
+        {
+          "path": "Ref2VA/tokenizer/tokenizer.json",
+          "size": 7032403,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/tokenizer/tokenizer.json?download=true"
+        },
+        {
+          "path": "Ref2VA/tokenizer/tokenizer_config.json",
+          "size": 11003,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/tokenizer/tokenizer_config.json?download=true"
+        },
+        {
+          "path": "Ref2VA/tokenizer/vocab.json",
+          "size": 2776833,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/tokenizer/vocab.json?download=true"
+        },
+        {
+          "path": "Ref2VA/transformer/config.json",
+          "size": 604,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/transformer/config.json?download=true"
+        },
+        {
+          "path": "Ref2VA/transformer/model-00001-of-00013.safetensors",
+          "size": 5227812968,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/transformer/model-00001-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/transformer/model-00002-of-00013.safetensors",
+          "size": 5164578856,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/transformer/model-00002-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/transformer/model-00003-of-00013.safetensors",
+          "size": 5164578872,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/transformer/model-00003-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/transformer/model-00004-of-00013.safetensors",
+          "size": 5164578896,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/transformer/model-00004-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/transformer/model-00005-of-00013.safetensors",
+          "size": 5164578896,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/transformer/model-00005-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/transformer/model-00006-of-00013.safetensors",
+          "size": 5164578896,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/transformer/model-00006-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/transformer/model-00007-of-00013.safetensors",
+          "size": 5164578896,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/transformer/model-00007-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/transformer/model-00008-of-00013.safetensors",
+          "size": 5164578896,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/transformer/model-00008-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/transformer/model-00009-of-00013.safetensors",
+          "size": 5164578896,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/transformer/model-00009-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/transformer/model-00010-of-00013.safetensors",
+          "size": 5164578896,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/transformer/model-00010-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/transformer/model-00011-of-00013.safetensors",
+          "size": 5164578896,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/transformer/model-00011-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/transformer/model-00012-of-00013.safetensors",
+          "size": 5164578896,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/transformer/model-00012-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/transformer/model-00013-of-00013.safetensors",
+          "size": 4242305176,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/transformer/model-00013-of-00013.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/transformer/model.safetensors.index.json",
+          "size": 38323,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/transformer/model.safetensors.index.json?download=true"
+        },
+        {
+          "path": "Ref2VA/video_vae/attention.py",
+          "size": 5785,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/video_vae/attention.py?download=true"
+        },
+        {
+          "path": "Ref2VA/video_vae/base_module.py",
+          "size": 9520,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/video_vae/base_module.py?download=true"
+        },
+        {
+          "path": "Ref2VA/video_vae/config.json",
+          "size": 1807,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/video_vae/config.json?download=true"
+        },
+        {
+          "path": "Ref2VA/video_vae/conv.py",
+          "size": 4487,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/video_vae/conv.py?download=true"
+        },
+        {
+          "path": "Ref2VA/video_vae/flash.py",
+          "size": 5763,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/video_vae/flash.py?download=true"
+        },
+        {
+          "path": "Ref2VA/video_vae/func.py",
+          "size": 5840,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/video_vae/func.py?download=true"
+        },
+        {
+          "path": "Ref2VA/video_vae/klvae.py",
+          "size": 48594,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/video_vae/klvae.py?download=true"
+        },
+        {
+          "path": "Ref2VA/video_vae/minimax_h3_video_vae.py",
+          "size": 5123,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/video_vae/minimax_h3_video_vae.py?download=true"
+        },
+        {
+          "path": "Ref2VA/video_vae/norm.py",
+          "size": 10686,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/video_vae/norm.py?download=true"
+        },
+        {
+          "path": "Ref2VA/video_vae/normalize.py",
+          "size": 1200,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/video_vae/normalize.py?download=true"
+        },
+        {
+          "path": "Ref2VA/video_vae/parallel.py",
+          "size": 12997,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/video_vae/parallel.py?download=true"
+        },
+        {
+          "path": "Ref2VA/video_vae/source/config.json",
+          "size": 1164,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/video_vae/source/config.json?download=true"
+        },
+        {
+          "path": "Ref2VA/video_vae/source/model.safetensors",
+          "size": 10415548320,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/video_vae/source/model.safetensors?download=true"
+        },
+        {
+          "path": "Ref2VA/video_vae/utils.py",
+          "size": 764,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/video_vae/utils.py?download=true"
+        },
+        {
+          "path": "Ref2VA/video_vae/vae_cnn.py",
+          "size": 8836,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/video_vae/vae_cnn.py?download=true"
+        },
+        {
+          "path": "Ref2VA/video_vae/vae_module.py",
+          "size": 1884,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/video_vae/vae_module.py?download=true"
+        },
+        {
+          "path": "Ref2VA/video_vae/vae_processor.py",
+          "size": 8369,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/video_vae/vae_processor.py?download=true"
+        },
+        {
+          "path": "Ref2VA/video_vae/vae_vit.py",
+          "size": 13490,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/Ref2VA/video_vae/vae_vit.py?download=true"
+        },
+        {
+          "path": "model_index.json",
+          "size": 2936,
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/42ed227ee7df40d41602854ae760620d6eb651fe/model_index.json?download=true"
+        }
+      ],
+      "totalBytes": 144051185549
+    }
+  }
+}

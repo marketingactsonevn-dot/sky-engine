@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- BÀN ĐO «NĂM CẢNH HỘP XUẤT» TRONG CHROME THẬT (N57, 08/09).
+     Không phải màn hình sản phẩm: đây là index.html thứ ba mà chỉ vite dev phục vụ (sau
+     `do-chrome.html` của bàn cân «mượt»), để dựng ĐƯỢC năm cảnh của hộp Xuất ảnh vốn gác sau
+     cờ `/health` — khuôn nhiều kênh · TIFF 16-bit · phóng to AI · «Kèm design» · màn đang
+     xuất/lỗi — trên một engine có LAYOUT thật. jsdom không có layout (§I-bis) nên UX-09/UX-16
+     dựng được các cảnh ấy nhưng KHÔNG đo được chiều cao, và câu hỏi của N57 đúng là một câu
+     hỏi về chiều cao: «thẻ phải có cuộn ở 1024×700 không, nhãn nào bị cắt không».
+     `vite build` chỉ đóng gói index.html nên file này KHÔNG vào bản cài. -->
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>DO XUAT — nam canh sau co /health</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/scripts/retouch/chrome/ban-xuat.tsx"></script>
+  </body>
+</html>

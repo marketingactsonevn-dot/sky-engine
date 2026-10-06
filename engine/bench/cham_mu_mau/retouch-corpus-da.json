@@ -1,0 +1,44 @@
+{
+  "ten": "Retouch corpus — da",
+  "mo_ta": "HM-KT-22 · 24 ảnh corpus (bộ chọn tất định của bàn soi), preset nữ, recipe hiện hành. Bản «giu_van» tắt làm mềm da và bật tần số cao 20 — câu hỏi của nợ N14. Hai tiến trình engine riêng, mỗi bên một đỉnh RAM.",
+  "loi_dan": "24 chân dung của corpus, mỗi ảnh hai bản. Soi da ở điểm ảnh 1:1 (phím Z) trước khi chọn.",
+  "loai": "anh",
+  "chay": "retouch",
+  "tieu_chi": [
+    {
+      "id": "da",
+      "nhan": "Da trông thật hơn — còn vân, không bết sáp",
+      "goi_y": "Soi má, trán, cánh mũi ở 1:1 (phím Z)."
+    },
+    {
+      "id": "sach",
+      "nhan": "Sạch hơn — ít mụn, quầng, bóng dầu còn sót"
+    }
+  ],
+  "ung_vien": [
+    {
+      "id": "mem",
+      "nhan": "Preset nữ như hôm nay",
+      "preset": "female",
+      "recipe": 6
+    },
+    {
+      "id": "giu_van",
+      "nhan": "Preset nữ, tắt làm mềm, tần số cao 20",
+      "preset": "female",
+      "recipe": 6,
+      "tham_so": {
+        "skin": {
+          "skin_softening": 0,
+          "high_frequency": 20
+        }
+      }
+    }
+  ],
+  "goc_so_sanh": "mem",
+  "kich_ban": {
+    "corpus": 24
+  },
+  "kho": 1600,
+  "seed": 2409
+}

@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chấm mù · __TEN_PHIEN__</title>
+<!--
+  TRANG CHẤM MÙ A/B — HM-AI-17 + HM-KT-22 (cụm C7). Do `engine/bench/cham_mu.py dung` sinh ra; đừng sửa
+  bản trong thư mục phiên, sửa MẪU `engine/bench/cham_mu_trang.html`.
+
+  TỰ CHỨA: không nạp gì từ mạng (studio chấm cả khi mất mạng). Token màu/cỡ/bán kính/bóng CHÉP từ
+  `app/src/index.css` (bảng A0 của `docs/LUAT-GIAO-DIEN.md`) để trang trông như một màn của SKY — nền
+  sân khấu `--color-stage`, thẻ `rounded-card` + `shadow-raised`, đoạn đang chọn LÕM (`bg-pressed` +
+  `shadow-recessed`, §LOM), phím tắt dạng KeyCap. Theo sáng/tối của hệ điều hành.
+
+  MÙ: dữ liệu nhúng ở dưới KHÔNG có tên ứng viên — chỉ đường file mù `m/<12 hex>` của hai BÊN. Phiếu
+  chỉ ghi BÊN được chọn; khoá mở mù nằm ở `khoa.json` mà máy phục vụ không bao giờ trả ra.
+-->
+<style>
+:root {
+  --canvas: #f7f6fe; --surface: #ffffff; --sunken: #f2f4f7; --pressed: #eaecf0; --hairline: #e6eaf0;
+  --stage: #1d2939; --brand: #1570ef; --brand-hover: #175cd3; --brand-tint: #eff8ff; --brand-ink: #175cd3;
+  --on-brand: #ffffff; --ink: #101828; --ink-soft: #475467; --ink-mute: #98a2b3;
+  --ok: #12b76a; --ok-tint: #ecfdf3; --ok-ink: #027a48; --warn-tint: #fffaeb; --warn-ink: #b54708;
+  --danger-tint: #fef3f2; --danger-ink: #b42318;
+  --shadow-flat: 0 1px 2px rgba(16,24,40,.05), 0 2px 6px -2px rgba(16,24,40,.06);
+  --shadow-resting: 0 1px 2px rgba(16,24,40,.05), 0 14px 32px -10px rgba(16,24,40,.13);
+  --shadow-raised: 0 2px 4px -1px rgba(16,24,40,.05), 0 20px 48px -12px rgba(16,24,40,.16);
+  --shadow-recessed: inset 0 1px 2px rgba(16,24,40,.1), inset 0 0 0 1px rgba(16,24,40,.06);
+  --rim: 0 0 0 0 transparent;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #101016; --surface: #1b1b23; --sunken: #26262f; --pressed: #31313b;
+    --hairline: rgba(255,255,255,.09); --stage: #101016; --brand-hover: #2b81f5;
+    --brand-tint: rgba(21,112,239,.18); --brand-ink: #84c5ff; --ink: #f2f4f7; --ink-soft: #98a2b3;
+    --ink-mute: #667085; --ok-tint: rgba(18,183,106,.16); --ok-ink: #6ce9a6; --warn-tint: rgba(181,71,8,.16);
+    --warn-ink: #fdb022; --danger-tint: rgba(240,68,56,.16); --danger-ink: #fda29b;
+    --shadow-flat: 0 1px 2px rgba(0,0,0,.4), 0 2px 6px -2px rgba(0,0,0,.45);
+    --shadow-resting: 0 1px 2px rgba(0,0,0,.45), 0 14px 32px -10px rgba(0,0,0,.6);
+    --shadow-raised: 0 2px 4px -1px rgba(0,0,0,.5), 0 20px 48px -12px rgba(0,0,0,.7);
+    --shadow-recessed: inset 0 1px 2px rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.3);
+    --rim: inset 0 1px 0 rgba(255,255,255,.06);
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  font: 400 13px/20px var(--font-sans); color: var(--ink); background: var(--canvas);
+  -webkit-font-smoothing: antialiased; overflow: hidden; user-select: none;
+}
+button { font: inherit; color: inherit; }
+.an { display: none !important; }
+
+/* ── Thang chữ A0 ───────────────────────────────────────────────────────────── */
+.t-label { font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
+.t-label-xs { font-size: 10px; line-height: 14px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+.t-label-lc { font-size: 11px; line-height: 16px; font-weight: 500; }
+.t-caption { font-size: 12px; line-height: 18px; color: var(--ink-soft); }
+.t-body-md { font-weight: 500; }
+.t-title { font-size: 15px; line-height: 22px; font-weight: 600; letter-spacing: -.005em; }
+.t-heading { font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -.01em; }
+.t-display { font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -.02em; }
+.t-mono { font: 500 12px/18px var(--font-mono); letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+
+/* ── Khung ──────────────────────────────────────────────────────────────────── */
+.app { display: grid; grid-template-rows: 56px 1fr; height: 100%; }
+.dau {
+  display: flex; align-items: center; gap: 16px; padding: 0 20px; background: var(--surface);
+  box-shadow: var(--shadow-flat), var(--rim); position: relative; z-index: 3;
+}
+.dau .ten { display: flex; flex-direction: column; min-width: 0; }
+.dau .ten .t-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dau .giua { flex: 1; display: flex; justify-content: center; }
+.tien-do { display: flex; align-items: center; gap: 12px; min-width: 260px; }
+.thanh { flex: 1; height: 6px; border-radius: 999px; background: var(--sunken); overflow: hidden; }
+.thanh > i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--ink-soft);
+  transition: width .15s; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px;
+  background: var(--sunken); color: var(--ink-soft); white-space: nowrap;
+}
+.chip .cham { width: 6px; height: 6px; border-radius: 999px; background: var(--ink-mute); }
+.chip.ok { background: var(--ok-tint); color: var(--ok-ink); } .chip.ok .cham { background: var(--ok); }
+.chip.warn { background: var(--warn-tint); color: var(--warn-ink); } .chip.warn .cham { background: var(--warn-ink); }
+.chip.danger { background: var(--danger-tint); color: var(--danger-ink); } .chip.danger .cham { background: var(--danger-ink); }
+
+.san { position: relative; background: var(--stage); overflow: hidden; }
+
+/* ── Nút + rãnh (Button / SegmentedControl / KeyCap của components/ui) ──────── */
+.nut {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 0 12px;
+  border-radius: 12px; border: 0; cursor: pointer; font-weight: 500; white-space: nowrap;
+  transition: background-color .12s, color .12s;
+}
+.nut svg { width: 16px; height: 16px; flex: none; }
+.nut.chinh { background: var(--brand); color: var(--on-brand); height: 40px; padding: 0 16px; }
+.nut.chinh:hover { background: var(--brand-hover); }
+.nut.phu { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hairline); }
+.nut.phu:hover { background: var(--sunken); }
+.nut.ma { background: transparent; color: var(--ink-soft); }
+.nut.ma:hover { background: var(--sunken); color: var(--ink); }
+.nut:disabled { opacity: .4; cursor: default; pointer-events: none; }
+.nut:focus-visible, .doan:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.ranh { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 12px; background: var(--sunken); }
+.doan {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 10px;
+  border: 0; border-radius: 10px; background: transparent; color: var(--ink-soft); cursor: pointer;
+  font-weight: 500; white-space: nowrap; transition: color .12s, background-color .12s;
+}
+.doan:hover { color: var(--ink); }
+.doan[aria-pressed="true"] { background: var(--pressed); color: var(--ink); box-shadow: var(--shadow-recessed); }
+.doan svg { width: 16px; height: 16px; }
+.ranh.lon .doan { height: 32px; padding: 0 12px; }
+.phim {
+  display: inline-flex; align-items: center; justify-content: center; height: 20px; min-width: 20px; padding: 0 6px;
+  border-radius: 10px; background: var(--sunken); color: var(--ink); box-shadow: var(--shadow-flat);
+  font: 500 11px/16px var(--font-mono); letter-spacing: .01em; white-space: nowrap;
+}
+.doan .phim { box-shadow: none; background: transparent; color: var(--ink-mute); min-width: 0; padding: 0; }
+
+/* ── Thẻ nổi trên sân khấu ─────────────────────────────────────────────────── */
+.the { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow-raised), var(--rim); }
+.cong-cu { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 2;
+  display: flex; gap: 8px; align-items: center; padding: 6px; border-radius: 26px; }
+.cong-cu .tach { width: 1px; height: 20px; background: var(--hairline); }
+.dock {
+  position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 2;
+  width: min(760px, calc(100% - 32px)); padding: 16px 20px; display: flex; flex-direction: column; gap: 12px;
+}
+.dock .hang { display: flex; align-items: center; gap: 12px; }
+.dock .hang .nhan-tc { flex: 1; min-width: 0; }
+.dock .chan { display: flex; align-items: center; gap: 8px; }
+.dock .chan .giua { flex: 1; display: flex; justify-content: center; gap: 12px; color: var(--ink-mute); }
+.dock .chan .giua span { display: inline-flex; align-items: center; gap: 4px; }
+
+/* ── Ảnh ───────────────────────────────────────────────────────────────────── */
+.o-anh { position: absolute; inset: 72px 16px calc(var(--day-dock, 180px) + 36px); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.o-anh.lat { grid-template-columns: 1fr; }
+.khung { position: relative; overflow: hidden; border-radius: 12px; background: rgba(0,0,0,.18); cursor: zoom-in; }
+.khung.to { cursor: grab; } .khung.to.keo { cursor: grabbing; }
+.khung img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; pointer-events: none;
+  image-rendering: auto; }
+.khung.to img { image-rendering: pixelated; }
+.khung img.vien { image-rendering: auto; }
+.nhan-ben { position: absolute; top: 12px; left: 12px; z-index: 1; height: 24px; padding: 0 10px; display: inline-flex;
+  align-items: center; border-radius: 999px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-flat); }
+.nhan-ben.goc { background: var(--brand); color: var(--on-brand); }
+
+/* ── Tiếng ─────────────────────────────────────────────────────────────────── */
+.o-tieng { position: absolute; inset: 72px 16px calc(var(--day-dock, 180px) + 108px); display: flex; align-items: center; justify-content: center; gap: 24px; }
+.the-nghe { width: 260px; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer;
+  border: 0; }
+.the-nghe .vong { width: 72px; height: 72px; border-radius: 999px; display: grid; place-items: center;
+  background: var(--sunken); color: var(--ink); transition: background-color .12s; }
+.the-nghe .vong svg { width: 28px; height: 28px; }
+.the-nghe[aria-pressed="true"] .vong { background: var(--brand); color: var(--on-brand); }
+.the-nghe[aria-pressed="true"] { box-shadow: var(--shadow-raised), var(--rim), 0 0 0 2px var(--brand); }
+.chuyen-tieng { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--day-dock, 180px) + 36px); width: min(560px, calc(100% - 32px));
+  display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 26px; }
+.chuyen-tieng .thanh { height: 6px; cursor: pointer; }
+
+/* ── Màn mở đầu / kết thúc ─────────────────────────────────────────────────── */
+/* Nền ĐẶC màu sân khấu: màn đầu/cuối che hẳn cặp đang dở (không làm mờ — luật pop-up của app). */
+.phu-man { position: absolute; inset: 0; display: grid; place-items: center; z-index: 4; padding: 24px; overflow: auto;
+  background: var(--stage); }
+.phu-man .the { width: min(620px, 100%); padding: 24px; display: flex; flex-direction: column; gap: 16px; user-select: text; }
+.phu-man ul { margin: 0; padding-left: 20px; color: var(--ink-soft); }
+.phu-man li + li { margin-top: 4px; }
+.luoi-phim { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; color: var(--ink-soft); }
+.luoi-phim > span:nth-child(odd) { display: flex; gap: 4px; }
+.bang { width: 100%; border-collapse: collapse; }
+.bang th { text-align: left; padding: 6px 8px; color: var(--ink-soft); }
+.bang td { padding: 8px; border-top: 1px solid var(--hairline); vertical-align: top; }
+.bang td.so { font-variant-numeric: tabular-nums; text-align: right; }
+.hop-lenh { padding: 10px 12px; border-radius: 12px; background: var(--sunken); overflow-x: auto; user-select: all; }
+.hang-nut { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="dau">
+    <div class="ten">
+      <span class="t-label-xs" style="color:var(--ink-mute)">SKY · Chấm mù A/B</span>
+      <span class="t-title" id="ten-phien"></span>
+    </div>
+    <div class="giua">
+      <div class="tien-do">
+        <span class="t-mono" id="dem" style="color:var(--ink-soft)">0 / 0</span>
+        <div class="thanh" aria-hidden="true"><i id="thanh-dem"></i></div>
+      </div>
+    </div>
+    <span class="chip t-label-lc" id="trang-thai-luu"><span class="cham"></span><span id="chu-luu">Chưa chấm</span></span>
+  </header>
+
+  <main class="san" id="san">
+    <!-- Công cụ xem ảnh -->
+    <div class="cong-cu the an" id="cong-cu-anh">
+      <div class="ranh" role="group" aria-label="Cách xem">
+        <button class="doan" data-xem="canh" aria-pressed="true" title="Hai bên cạnh nhau (phím V)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18"/></svg>Cạnh nhau</button>
+        <button class="doan" data-xem="lat" aria-pressed="false" title="Một khung, lật qua lại giữa hai bên (phím V, lật bằng F)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>Lật</button>
+      </div>
+      <span class="tach"></span>
+      <div class="ranh" role="group" aria-label="Thu phóng">
+        <button class="doan" data-thu="vua" aria-pressed="true" title="Vừa khung (phím Z)">Vừa khung</button>
+        <button class="doan" data-thu="goc" aria-pressed="false" title="Điểm ảnh 1:1 — bấm vào ảnh để phóng đúng chỗ, kéo để dời (phím Z)">1:1</button>
+      </div>
+      <span class="tach an" id="tach-goc"></span>
+      <button class="nut ma an" id="nut-goc" title="Giữ phím G để xem ảnh gốc ở cả hai khung">
+        <span class="phim">G</span>Giữ để xem gốc</button>
+      <button class="doan an" id="nut-mat-na" aria-pressed="false" title="Hiện viền vùng được sửa ở cả hai khung (phím M)">
+        <span class="phim">M</span>Viền vùng sửa</button>
+    </div>
+
+    <div class="o-anh an" id="o-anh">
+      <div class="khung" data-ben="trai"><span class="nhan-ben t-label">Trái</span><img alt=""><img class="vien an" alt=""></div>
+      <div class="khung" data-ben="phai"><span class="nhan-ben t-label">Phải</span><img alt=""><img class="vien an" alt=""></div>
+    </div>
+
+    <div class="o-tieng an" id="o-tieng">
+      <button class="the the-nghe" data-nghe="trai" aria-pressed="false">
+        <span class="vong" data-bieu-tuong></span>
+        <span class="t-label">Trái</span><span class="phim">Q</span>
+      </button>
+      <button class="the the-nghe an" data-nghe="goc" aria-pressed="false">
+        <span class="vong" data-bieu-tuong></span>
+        <span class="t-label">Gốc</span><span class="phim">G</span>
+      </button>
+      <button class="the the-nghe" data-nghe="phai" aria-pressed="false">
+        <span class="vong" data-bieu-tuong></span>
+        <span class="t-label">Phải</span><span class="phim">W</span>
+      </button>
+    </div>
+    <div class="chuyen-tieng the an" id="chuyen-tieng">
+      <button class="nut ma" id="nut-dung" title="Phát / dừng (phím Space)" style="padding:0 8px"></button>
+      <span class="t-mono" id="gio-tieng" style="color:var(--ink-soft);min-width:96px">0:00 / 0:00</span>
+      <div class="thanh" id="thanh-tieng" role="slider" aria-label="Vị trí nghe" tabindex="0"><i></i></div>
+      <button class="doan" id="nut-lap" aria-pressed="true" title="Lặp lại (phím L)">Lặp</button>
+    </div>
+    <audio id="a-trai" preload="auto"></audio><audio id="a-phai" preload="auto"></audio><audio id="a-goc" preload="auto"></audio>
+
+    <section class="dock the an" id="dock" aria-live="polite">
+      <div class="hang">
+        <span class="t-label-xs" style="color:var(--ink-mute)">Cặp <span id="so-cap"></span></span>
+        <span class="t-caption" id="ten-ca" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+      </div>
+      <div id="cac-tieu-chi" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="chan">
+        <button class="nut ma" id="nut-truoc" title="Cặp trước (phím Backspace)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Cặp trước</button>
+        <div class="giua t-caption">
+          <span><span class="phim">←</span><span class="phim">1</span> trái</span>
+          <span><span class="phim">↓</span><span class="phim">2</span> hoà</span>
+          <span><span class="phim">→</span><span class="phim">3</span> phải</span>
+        </div>
+        <button class="nut ma" id="nut-sau" title="Cặp sau (phím Enter)">Cặp sau
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
+    </section>
+
+    <div class="phu-man" id="man-dau">
+      <div class="the">
+        <div>
+          <div class="t-label-xs" style="color:var(--ink-mute)">Phiên chấm mù</div>
+          <div class="t-heading" id="dau-ten"></div>
+          <div class="t-caption" id="dau-mo-ta"></div>
+        </div>
+        <ul>
+          <li>Hai bên là hai bản khác nhau của cùng một <span id="dau-vat">ảnh</span>. <b>Không ai biết bên nào là bản mới</b> — vị trí đã trộn.</li>
+          <li>Chỉ trả lời đúng câu hỏi được hỏi. Không thấy khác biệt thì chọn <b>Hoà</b> — đó là câu trả lời đúng, không phải né.</li>
+          <li>Có vài cặp để kiểm chính bàn chấm, trông y như cặp thường — cứ chấm như bình thường.</li>
+          <li>Phiếu lưu ngay sau mỗi lần chọn. Đóng trang rồi mở lại vẫn chấm tiếp được.</li>
+        </ul>
+        <div>
+          <div class="t-label" style="color:var(--ink-soft);margin-bottom:8px">Câu hỏi</div>
+          <div id="dau-tieu-chi" style="display:flex;flex-direction:column;gap:4px"></div>
+        </div>
+        <div class="luoi-phim t-caption" id="dau-phim"></div>
+        <div class="hang-nut">
+          <span class="t-caption" id="dau-so" style="flex:1;align-self:center"></span>
+          <button class="nut chinh" id="nut-bat-dau">Bắt đầu chấm</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="phu-man an" id="man-cuoi">
+      <div class="the">
+        <div>
+          <div class="t-label-xs" style="color:var(--ink-mute)">Xong phiên</div>
+          <div class="t-heading" id="cuoi-tieu-de"></div>
+          <div class="t-caption" id="cuoi-phu"></div>
+        </div>
+        <div id="cuoi-noi-dung"></div>
+        <div class="hang-nut">
+          <button class="nut ma" id="nut-quay-lai">Xem lại các cặp</button>
+          <button class="nut phu an" id="nut-tai">Tải phiếu (.jsonl)</button>
+          <button class="nut chinh" id="nut-ket-thuc">Kết thúc và mở khoá</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+'use strict';
+const DU_LIEU = /*__DU_LIEU__*/null;
+
+const $ = (s, g = document) => g.querySelector(s);
+const $$ = (s, g = document) => [...g.querySelectorAll(s)];
+const PH = DU_LIEU.phien;
+const CAP = DU_LIEU.cap;
+const TC = PH.tieu_chi;
+const ANH = PH.loai === 'anh';
+const CO_MAY = location.protocol === 'http:' || location.protocol === 'https:';
+const KHOA_LUU = 'chammu:' + PH.id;
+const BIEU = {
+  play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l14 8-14 8z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M16 4v16"/></svg>',
+};
+
+/* ═══ Trạng thái ════════════════════════════════════════════════════════════════════════════ */
+const S = {
+  i: 0,                // cặp đang xem
+  phieu: {},           // phieu[capId][tcId] = 'trai' | 'phai' | 'hoa'
+  lan: {},             // số lần sửa của từng (cặp, tiêu chí)
+  choLuu: [],          // phiếu chưa tới máy (máy rớt / chấm qua file://)
+  batDau: 0,           // performance.now() lúc cặp hiện ra — thời gian cân nhắc
+  xem: 'canh', thu: 'vua', latBen: 'trai', dx: 0, dy: 0, vien: false,
+  nghe: null,          // 'trai' | 'phai' | 'goc' | null
+  lap: true,
+  daKetThuc: false,
+};
+
+function doPhieuCuaCap(capId) { return S.phieu[capId] || {}; }
+function capDaXong(c) { const p = doPhieuCuaCap(c.id); return TC.every((t) => p[t.id]); }
+function soDaXong() { return CAP.filter(capDaXong).length; }
+
+/* ═══ Lưu phiếu ═════════════════════════════════════════════════════════════════════════════ */
+function luuCucBo() {
+  try { localStorage.setItem(KHOA_LUU, JSON.stringify({ phieu: S.phieu, lan: S.lan, choLuu: S.choLuu, i: S.i })); }
+  catch (e) { /* chế độ riêng tư: vẫn chấm được, chỉ mất khả năng mở lại */ }
+}
+function docCucBo() {
+  try { return JSON.parse(localStorage.getItem(KHOA_LUU) || 'null'); } catch (e) { return null; }
+}
+function datTrangThaiLuu(loai, chu) {
+  const el = $('#trang-thai-luu');
+  el.className = 'chip t-label-lc' + (loai ? ' ' + loai : '');
+  $('#chu-luu').textContent = chu;
+}
+async function guiMay(ban) {
+  const r = await fetch('phieu', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ban) });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).loi || ('HTTP ' + r.status));
+}
+/* MỘT vòng xả tại một thời điểm: hai vòng chạy song song cùng gửi `choLuu[0]` rồi cùng `shift()` là
+   mất phiếu thứ hai. Phiếu mới đến trong lúc đang xả thì vòng đang chạy tự nhặt (điều kiện `while`). */
+let dangXa = null;
+function xaHang() {
+  if (dangXa) return dangXa;
+  dangXa = (async () => {
+    if (!CO_MAY) {
+      datTrangThaiLuu('warn', S.choLuu.length + ' phiếu trong trình duyệt — tải về ở cuối');
+      return;
+    }
+    while (S.choLuu.length) {
+      try { await guiMay(S.choLuu[0]); S.choLuu.shift(); luuCucBo(); }
+      catch (e) { datTrangThaiLuu('danger', 'Chưa lưu được — ' + e.message); return; }
+    }
+    if (soDaXong()) datTrangThaiLuu('ok', 'Đã lưu ' + soDaXong() + ' cặp');
+    else datTrangThaiLuu('', 'Chưa chấm');
+  })().finally(() => { dangXa = null; });
+  return dangXa;
+}
+function ghiPhieu(capId, tcId, chon) {
+  const c = CAP.find((x) => x.id === capId);
+  S.phieu[capId] = { ...doPhieuCuaCap(capId), [tcId]: chon };
+  const k = capId + '|' + tcId;
+  S.lan[k] = (S.lan[k] || 0) + 1;
+  S.choLuu.push({
+    phien: PH.id, cap: capId, ca: c.ca, tieu_chi: tcId, chon, seed: PH.seed, lan: S.lan[k],
+    luc: new Date().toISOString(), giay: Math.round((performance.now() - S.batDau) / 100) / 10,
+  });
+  luuCucBo();
+  xaHang();
+}
+
+/* ═══ Vẽ một cặp ════════════════════════════════════════════════════════════════════════════ */
+function veTieuChi() {
+  const c = CAP[S.i];
+  const p = doPhieuCuaCap(c.id);
+  const hop = $('#cac-tieu-chi');
+  hop.innerHTML = '';
+  const dangHoi = TC.find((t) => !p[t.id]);
+  for (const t of TC) {
+    const hang = document.createElement('div');
+    hang.className = 'hang';
+    const nhan = document.createElement('div');
+    nhan.className = 'nhan-tc';
+    nhan.innerHTML = '<div class="t-body-md"></div>' + (t.goi_y ? '<div class="t-caption"></div>' : '');
+    nhan.firstChild.textContent = t.nhan;
+    if (t.goi_y) nhan.lastChild.textContent = t.goi_y;
+    if (TC.length > 1 && dangHoi === t) nhan.firstChild.style.color = 'var(--brand-ink)';
+    const ranh = document.createElement('div');
+    ranh.className = 'ranh lon';
+    ranh.setAttribute('role', 'group');
+    ranh.setAttribute('aria-label', t.nhan);
+    for (const [gt, chu] of [['trai', 'Trái hơn'], ['hoa', 'Hoà'], ['phai', 'Phải hơn']]) {
+      const b = document.createElement('button');
+      b.className = 'doan';
+      b.dataset.chon = gt;
+      b.setAttribute('aria-pressed', String(p[t.id] === gt));
+      b.textContent = chu;
+      b.addEventListener('click', () => chon(t.id, gt));
+      ranh.appendChild(b);
+    }
+    hang.append(nhan, ranh);
+    hop.appendChild(hang);
+  }
+}
+
+function veCap() {
+  const c = CAP[S.i];
+  $('#so-cap').textContent = (S.i + 1) + ' / ' + CAP.length;
+  $('#ten-ca').textContent = c.ca;
+  $('#dem').textContent = soDaXong() + ' / ' + CAP.length;
+  $('#thanh-dem').style.width = (100 * soDaXong() / CAP.length) + '%';
+  $('#nut-truoc').disabled = S.i === 0;
+  $('#nut-sau').textContent = '';
+  $('#nut-sau').insertAdjacentHTML('afterbegin', (S.i === CAP.length - 1 ? 'Xong' : 'Cặp sau') +
+    ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>');
+  veTieuChi();
+  S.batDau = performance.now();
+  if (ANH) napAnh(c); else napTieng(c);
+  // Nạp trước cặp kế — lật sang cặp mới không phải chờ giải mã.
+  const k = CAP[S.i + 1];
+  if (k && ANH) for (const b of ['trai', 'phai', 'goc']) if (k[b]) { const im = new Image(); im.src = k[b]; }
+}
+
+/* ═══ Ảnh: cạnh nhau / lật · vừa khung / 1:1 · kéo đồng bộ ══════════════════════════════════ */
+function napAnh(c) {
+  $('#nut-goc').classList.toggle('an', !c.goc);
+  $('#tach-goc').classList.toggle('an', !c.goc && !c.mat_na);
+  $('#nut-mat-na').classList.toggle('an', !c.mat_na);
+  for (const k of $$('#o-anh .khung')) {
+    const v = $('img.vien', k);
+    if (c.mat_na) v.src = c.mat_na; else v.removeAttribute('src');
+    v.classList.toggle('an', !(c.mat_na && S.vien));
+    const img = $('img', k);
+    const ben = k.dataset.ben;
+    img.dataset.src = c[ben];
+    img.onload = () => datKhung();
+    img.src = c[ben];
+    $('.nhan-ben', k).textContent = ben === 'trai' ? 'Trái' : 'Phải';
+    $('.nhan-ben', k).classList.remove('goc');
+  }
+  apCachXem();
+}
+function apCachXem() {
+  const o = $('#o-anh');
+  o.classList.toggle('lat', S.xem === 'lat');
+  for (const k of $$('#o-anh .khung')) {
+    k.classList.toggle('an', S.xem === 'lat' && k.dataset.ben !== S.latBen);
+    k.classList.toggle('to', S.thu === 'goc');
+  }
+  for (const b of $$('[data-xem]')) b.setAttribute('aria-pressed', String(b.dataset.xem === S.xem));
+  for (const b of $$('[data-thu]')) b.setAttribute('aria-pressed', String(b.dataset.thu === S.thu));
+  datKhung();
+}
+/** Đặt toạ độ ảnh trong khung. Hai khung dùng CHUNG (dx, dy) — nhìn cùng một chỗ ở hai bên. */
+function datKhung() {
+  for (const k of $$('#o-anh .khung')) {
+    if (k.classList.contains('an')) continue;
+    const img = $('img', k);
+    const W = k.clientWidth, H = k.clientHeight;
+    const w = img.naturalWidth, h = img.naturalHeight;
+    if (!w || !h || !W || !H) continue;
+    let s;
+    if (S.thu === 'vua') { s = Math.min(W / w, H / h); S.dx = 0; S.dy = 0; }
+    else s = 1 / (window.devicePixelRatio || 1);   // 1 điểm ảnh = 1 điểm màn hình thật
+    const vw = w * s, vh = h * s;
+    const gx = Math.max(0, (vw - W) / 2), gy = Math.max(0, (vh - H) / 2);
+    S.dx = Math.min(gx, Math.max(-gx, S.dx));
+    S.dy = Math.min(gy, Math.max(-gy, S.dy));
+    const x = (W - vw) / 2 + S.dx, y = (H - vh) / 2 + S.dy;
+    img.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+    // Viền mặt nạ cùng khổ ảnh trên trang ⇒ cùng phép dời/phóng, trùng từng điểm ảnh.
+    $('img.vien', k).style.transform = img.style.transform;
+  }
+}
+function batVien(bat) {
+  const c = CAP[S.i];
+  S.vien = bat;
+  $('#nut-mat-na').setAttribute('aria-pressed', String(bat));
+  for (const v of $$('#o-anh img.vien')) v.classList.toggle('an', !(bat && c.mat_na));
+}
+function phongTai(k, ex, ey) {
+  const img = $('img', k);
+  const r = k.getBoundingClientRect();
+  const W = r.width, H = r.height, w = img.naturalWidth, h = img.naturalHeight;
+  if (!w) return;
+  const s0 = Math.min(W / w, H / h);
+  const px = (ex - r.left - (W - w * s0) / 2) / s0;   // điểm ảnh dưới con trỏ
+  const py = (ey - r.top - (H - h * s0) / 2) / s0;
+  const s1 = 1 / (window.devicePixelRatio || 1);
+  // Giữ đúng điểm ảnh vừa bấm nằm dưới con trỏ sau khi phóng (x + px·s1 = toạ độ con trỏ).
+  S.thu = 'goc';
+  S.dx = (ex - r.left) - px * s1 - (W - w * s1) / 2;
+  S.dy = (ey - r.top) - py * s1 - (H - h * s1) / 2;
+  apCachXem();
+}
+function batKeo() {
+  let dang = null;
+  for (const k of $$('#o-anh .khung')) {
+    k.addEventListener('pointerdown', (e) => {
+      if (S.thu === 'vua') { phongTai(k, e.clientX, e.clientY); return; }
+      dang = { x: e.clientX, y: e.clientY, dx: S.dx, dy: S.dy, k, di: 0 };
+      k.classList.add('keo');
+      k.setPointerCapture(e.pointerId);
+    });
+    k.addEventListener('pointermove', (e) => {
+      if (!dang || dang.k !== k) return;
+      S.dx = dang.dx + (e.clientX - dang.x);
+      S.dy = dang.dy + (e.clientY - dang.y);
+      dang.di = Math.max(dang.di, Math.abs(e.clientX - dang.x) + Math.abs(e.clientY - dang.y));
+      datKhung();
+    });
+    const tha = () => {
+      if (!dang) return;
+      if (dang.di < 3) { S.thu = 'vua'; apCachXem(); }   // bấm không kéo = về vừa khung
+      dang.k.classList.remove('keo');
+      dang = null;
+    };
+    k.addEventListener('pointerup', tha);
+    k.addEventListener('pointercancel', tha);
+    k.addEventListener('wheel', (e) => {
+      if (S.thu !== 'goc') return;
+      e.preventDefault();
+      S.dx -= e.deltaX; S.dy -= e.deltaY; datKhung();
+    }, { passive: false });
+  }
+  window.addEventListener('resize', datKhung);
+}
+function xemGoc(bat) {
+  const c = CAP[S.i];
+  if (!ANH || !c.goc) return;
+  for (const k of $$('#o-anh .khung')) {
+    const img = $('img', k);
+    img.src = bat ? c.goc : img.dataset.src;
+    const n = $('.nhan-ben', k);
+    n.textContent = bat ? 'Gốc' : (k.dataset.ben === 'trai' ? 'Trái' : 'Phải');
+    n.classList.toggle('goc', bat);
+  }
+}
+
+/* ═══ Tiếng: hai bên cùng vị trí, chuyển không mất chỗ ═════════════════════════════════════ */
+const A = { trai: $('#a-trai'), phai: $('#a-phai'), goc: $('#a-goc') };
+function napTieng(c) {
+  for (const b of ['trai', 'phai', 'goc']) {
+    A[b].pause();
+    if (c[b]) { A[b].src = c[b]; A[b].load(); } else A[b].removeAttribute('src');
+    A[b].loop = S.lap;
+  }
+  $('[data-nghe="goc"]').classList.toggle('an', !c.goc);
+  S.nghe = null;
+  veNghe();
+}
+function nghe(ben) {
+  const c = CAP[S.i];
+  if (!c[ben]) return;
+  const dang = S.nghe ? A[S.nghe] : null;
+  const t = dang ? dang.currentTime : 0;
+  const dangPhat = dang && !dang.paused;
+  if (S.nghe === ben) { dangPhat ? dang.pause() : dang.play(); veNghe(); return; }
+  for (const b in A) A[b].pause();
+  S.nghe = ben;
+  A[ben].currentTime = Math.max(0, Math.min(t, (A[ben].duration || t) - 0.01));
+  A[ben].play();
+  veNghe();
+}
+function phatDung() {
+  if (!S.nghe) return nghe('trai');
+  const a = A[S.nghe];
+  a.paused ? a.play() : a.pause();
+  veNghe();
+}
+function veNghe() {
+  for (const el of $$('[data-nghe]')) {
+    const b = el.dataset.nghe;
+    const phat = S.nghe === b && !A[b].paused;
+    el.setAttribute('aria-pressed', String(S.nghe === b));
+    $('[data-bieu-tuong]', el).innerHTML = phat ? BIEU.pause : BIEU.play;
+  }
+  const a = S.nghe ? A[S.nghe] : null;
+  $('#nut-dung').innerHTML = (a && !a.paused) ? BIEU.pause : BIEU.play;
+}
+function dinhGio(s) { s = Math.max(0, s || 0); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); }
+function veViTri() {
+  const a = S.nghe ? A[S.nghe] : A.trai;
+  const d = a.duration || 0;
+  $('#gio-tieng').textContent = dinhGio(a.currentTime) + ' / ' + dinhGio(d);
+  $('#thanh-tieng > i').style.width = (d ? 100 * a.currentTime / d : 0) + '%';
+  requestAnimationFrame(veViTri);
+}
+function batTieng() {
+  for (const b in A) {
+    A[b].addEventListener('play', veNghe);
+    A[b].addEventListener('pause', veNghe);
+    A[b].addEventListener('ended', veNghe);
+  }
+  for (const el of $$('[data-nghe]')) el.addEventListener('click', () => nghe(el.dataset.nghe));
+  $('#nut-dung').addEventListener('click', phatDung);
+  $('#nut-lap').addEventListener('click', () => {
+    S.lap = !S.lap;
+    for (const b in A) A[b].loop = S.lap;
+    $('#nut-lap').setAttribute('aria-pressed', String(S.lap));
+  });
+  $('#thanh-tieng').addEventListener('pointerdown', (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const a = S.nghe ? A[S.nghe] : A.trai;
+    if (a.duration) a.currentTime = a.duration * Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+  });
+  requestAnimationFrame(veViTri);
+}
+
+/* ═══ Chọn + điều hướng ═════════════════════════════════════════════════════════════════════ */
+let hoanTu = 0;
+function chon(tcId, gt) {
+  const c = CAP[S.i];
+  ghiPhieu(c.id, tcId, gt);
+  veTieuChi();
+  $('#dem').textContent = soDaXong() + ' / ' + CAP.length;
+  $('#thanh-dem').style.width = (100 * soDaXong() / CAP.length) + '%';
+  // Đủ mọi tiêu chí thì tự sang cặp sau — trễ một nhịp để mắt kịp thấy nút đã lún.
+  clearTimeout(hoanTu);
+  if (capDaXong(c)) hoanTu = setTimeout(() => { if (CAP[S.i] === c) sang(1); }, 220);
+}
+function sang(buoc) {
+  clearTimeout(hoanTu);
+  for (const b in A) A[b].pause();
+  const moi = S.i + buoc;
+  if (moi >= CAP.length) { moManCuoi(); return; }
+  if (moi < 0) return;
+  S.i = moi;
+  luuCucBo();
+  veCap();
+}
+function chonBangPhim(gt) {
+  const c = CAP[S.i];
+  const p = doPhieuCuaCap(c.id);
+  const t = TC.find((x) => !p[x.id]) || TC[TC.length - 1];
+  chon(t.id, gt);
+}
+
+/* ═══ Màn đầu / cuối ════════════════════════════════════════════════════════════════════════ */
+function veManDau() {
+  $('#ten-phien').textContent = PH.ten;
+  $('#dau-ten').textContent = PH.ten;
+  $('#dau-mo-ta').textContent = PH.loi_dan || '';
+  $('#dem').textContent = soDaXong() + ' / ' + CAP.length;
+  $('#thanh-dem').style.width = (100 * soDaXong() / CAP.length) + '%';
+  $('#dau-vat').textContent = ANH ? 'ảnh' : 'đoạn tiếng';
+  const hop = $('#dau-tieu-chi');
+  for (const t of TC) {
+    const d = document.createElement('div');
+    d.className = 't-body-md';
+    d.textContent = '· ' + t.nhan;
+    hop.appendChild(d);
+  }
+  const phim = ANH
+    ? [['← 1', 'bên trái hơn'], ['↓ 2', 'hoà — không thấy khác, hoặc khác mà ngang nhau'], ['→ 3', 'bên phải hơn'],
+       ['V', 'đổi cạnh nhau ↔ lật'], ['F', 'lật sang bên kia (chế độ lật)'], ['Z', 'vừa khung ↔ điểm ảnh 1:1'],
+       ['G', 'giữ để xem ảnh gốc'], ['M', 'viền vùng được sửa (khi kế hoạch có mặt nạ)'], ['⌫ ⏎', 'cặp trước / cặp sau']]
+    : [['← 1', 'bên trái hơn'], ['↓ 2', 'hoà'], ['→ 3', 'bên phải hơn'], ['Q W', 'nghe trái / phải (giữ nguyên vị trí)'],
+       ['G', 'nghe gốc'], ['Space', 'phát / dừng'], ['L', 'bật/tắt lặp'], ['⌫ ⏎', 'cặp trước / cặp sau']];
+  const luoi = $('#dau-phim');
+  for (const [k, y] of phim) {
+    const a = document.createElement('span');
+    for (const p of k.split(' ')) { const s = document.createElement('span'); s.className = 'phim'; s.textContent = p; a.appendChild(s); }
+    const b = document.createElement('span'); b.textContent = y;
+    luoi.append(a, b);
+  }
+  const xong = soDaXong();
+  $('#dau-so').textContent = CAP.length + ' cặp · ' + TC.length + ' câu hỏi mỗi cặp' +
+    (xong ? ' · đã chấm ' + xong : '') + (CO_MAY ? '' : ' · đang mở từ file — phiếu giữ trong trình duyệt');
+  if (xong) $('#nut-bat-dau').textContent = xong >= CAP.length ? 'Tới bước kết thúc' : 'Chấm tiếp';
+}
+function batDau() {
+  $('#man-dau').classList.add('an');
+  $('#dock').classList.remove('an');
+  if (ANH) { $('#o-anh').classList.remove('an'); $('#cong-cu-anh').classList.remove('an'); }
+  else { $('#o-tieng').classList.remove('an'); $('#chuyen-tieng').classList.remove('an'); }
+  veCap();
+  if (soDaXong() >= CAP.length) moManCuoi();   // chấm đủ từ lần trước: vào thẳng bước kết thúc
+}
+function moManCuoi() {
+  const xong = soDaXong();
+  $('#man-cuoi').classList.remove('an');
+  $('#cuoi-tieu-de').textContent = xong >= CAP.length ? 'Đã chấm đủ ' + CAP.length + ' cặp' : 'Đã chấm ' + xong + ' / ' + CAP.length + ' cặp';
+  $('#cuoi-phu').textContent = xong >= CAP.length
+    ? 'Bấm «Kết thúc và mở khoá» để ghi báo cáo. Sau bước này mới biết bên nào là bản nào.'
+    : 'Còn ' + (CAP.length - xong) + ' cặp chưa chấm — kết thúc bây giờ thì báo cáo ghi chúng là «chưa chấm».';
+  $('#nut-tai').classList.toggle('an', CO_MAY && !S.choLuu.length);
+  $('#nut-ket-thuc').classList.toggle('an', !CO_MAY || S.daKetThuc);
+  const nd = $('#cuoi-noi-dung');
+  nd.innerHTML = '';
+  if (!CO_MAY) {
+    nd.innerHTML = '<div class="t-caption" style="margin-bottom:8px">Trang đang mở trực tiếp từ file nên không tự ghi được sổ. ' +
+      'Tải phiếu về, rồi chạy trong Terminal:</div><div class="hop-lenh t-mono"></div>';
+    $('.hop-lenh', nd).textContent = 'engine/.venv/bin/python engine/bench/cham_mu.py tong-hop <thư mục phiên> --phieu <file vừa tải>';
+  }
+}
+function taiPhieu() {
+  const dong = [];
+  for (const c of CAP) for (const t of TC) {
+    const p = doPhieuCuaCap(c.id)[t.id];
+    if (p) dong.push(JSON.stringify({ phien: PH.id, cap: c.id, ca: c.ca, tieu_chi: t.id, chon: p, seed: PH.seed, lan: S.lan[c.id + '|' + t.id] || 1 }));
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([dong.join('\n') + '\n'], { type: 'application/x-ndjson' }));
+  a.download = 'phieu-' + PH.id + '.jsonl';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+async function ketThuc() {
+  const nut = $('#nut-ket-thuc');
+  nut.disabled = true;
+  try {
+    await xaHang();
+    if (S.choLuu.length) throw new Error('còn ' + S.choLuu.length + ' phiếu chưa lưu được');
+    const r = await fetch('xong', { method: 'POST' });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.loi || ('HTTP ' + r.status));
+    S.daKetThuc = true;
+    veKetQua(d);
+  } catch (e) {
+    nut.disabled = false;
+    datTrangThaiLuu('danger', 'Không kết thúc được — ' + e.message);
+  }
+}
+function veKetQua(d) {
+  $('#nut-ket-thuc').classList.add('an');
+  $('#nut-quay-lai').classList.add('an');
+  $('#cuoi-tieu-de').textContent = 'Đã mở khoá';
+  $('#cuoi-phu').textContent = 'Báo cáo đầy đủ: ' + d.bao_cao + ' — trang có thể đóng.';
+  datTrangThaiLuu('ok', 'Đã ghi báo cáo');
+  const nd = $('#cuoi-noi-dung');
+  nd.innerHTML = '<table class="bang"><thead><tr class="t-label"><th>Câu hỏi</th><th>Ứng viên / gốc</th>' +
+    '<th>Thắng</th><th>Thua</th><th>Hoà</th></tr></thead><tbody></tbody></table><div id="kq-dc" class="t-caption" style="margin-top:12px"></div>';
+  const tb = $('tbody', nd);
+  for (const x of d.tom_tat.doi) {
+    const tr = document.createElement('tr');
+    const o = [x.tieu_chi, '«' + x.ung_vien + '» / «' + x.goc + '»', x.thang, x.thua, x.hoa];
+    o.forEach((v, j) => { const td = document.createElement('td'); td.textContent = v; if (j > 1) td.className = 'so'; tr.appendChild(td); });
+    if (x.nhan_ung_vien || x.nhan_goc) {
+      const phu = document.createElement('div');
+      phu.className = 't-caption';
+      phu.textContent = (x.nhan_ung_vien || x.ung_vien) + ' / ' + (x.nhan_goc || x.goc);
+      tr.children[1].appendChild(phu);
+    }
+    const td = document.createElement('td'); td.colSpan = 5; td.className = 't-caption'; td.textContent = x.ket_luan;
+    const tr2 = document.createElement('tr'); tr2.appendChild(td);
+    tb.append(tr, tr2);
+  }
+  const dc = d.tom_tat.doi_chung.filter((x) => x.dat !== null);
+  const hop = $('#kq-dc', nd);
+  if (dc.length) {
+    const dat = dc.filter((x) => x.dat).length;
+    const dau = document.createElement('span');
+    dau.className = 'chip t-label-lc ' + (dat === dc.length ? 'ok' : 'warn');
+    dau.innerHTML = '<span class="cham"></span>';
+    dau.append('Cặp kiểm bàn chấm: ' + dat + ' / ' + dc.length + ' đạt');
+    hop.appendChild(dau);
+    const ds = document.createElement('ul');
+    ds.style.margin = '8px 0 0';
+    for (const g of new Set(dc.filter((x) => !x.dat).map((x) => x.ghi))) {
+      const li = document.createElement('li'); li.textContent = g; ds.appendChild(li);
+    }
+    if (ds.children.length) hop.appendChild(ds);
+  }
+}
+
+/* ═══ Phím ══════════════════════════════════════════════════════════════════════════════════ */
+function batPhim() {
+  window.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const dauMo = !$('#man-dau').classList.contains('an');
+    const cuoiMo = !$('#man-cuoi').classList.contains('an');
+    if (dauMo) { if (e.key === 'Enter') { e.preventDefault(); batDau(); } return; }
+    if (cuoiMo) return;
+    const k = e.key.toLowerCase();
+    if (e.repeat && k !== 'g') return;
+    const m = { arrowleft: 'trai', '1': 'trai', arrowdown: 'hoa', '2': 'hoa', '=': 'hoa', arrowright: 'phai', '3': 'phai' };
+    if (m[k]) { e.preventDefault(); chonBangPhim(m[k]); return; }
+    if (k === 'enter') { e.preventDefault(); sang(1); return; }
+    if (k === 'backspace' || k === '[') { e.preventDefault(); sang(-1); return; }
+    if (ANH) {
+      if (k === 'v') { S.xem = S.xem === 'canh' ? 'lat' : 'canh'; apCachXem(); }
+      else if (k === 'f' || (k === ' ' && S.xem === 'lat')) { e.preventDefault(); S.xem = 'lat'; S.latBen = S.latBen === 'trai' ? 'phai' : 'trai'; apCachXem(); }
+      else if (k === 'z') { S.thu = S.thu === 'vua' ? 'goc' : 'vua'; apCachXem(); }
+      else if (k === 'g' && !e.repeat) xemGoc(true);
+      else if (k === 'm') batVien(!S.vien);
+    } else {
+      if (k === 'q') nghe('trai');
+      else if (k === 'w') nghe('phai');
+      else if (k === 'g') nghe('goc');
+      else if (k === ' ') { e.preventDefault(); phatDung(); }
+      else if (k === 'l') $('#nut-lap').click();
+    }
+  });
+  window.addEventListener('keyup', (e) => { if (ANH && e.key.toLowerCase() === 'g') xemGoc(false); });
+  $('#nut-mat-na').addEventListener('click', () => batVien(!S.vien));
+  const nutGoc = $('#nut-goc');
+  nutGoc.addEventListener('pointerdown', () => xemGoc(true));
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) nutGoc.addEventListener(ev, () => xemGoc(false));
+}
+
+/* ═══ Khởi động: phiếu của máy (nếu có) là sự thật, bản trong trình duyệt là dự phòng ══════════ */
+async function khoiDong() {
+  const cb = docCucBo();
+  if (cb) { S.phieu = cb.phieu || {}; S.lan = cb.lan || {}; S.choLuu = cb.choLuu || []; S.i = Math.min(cb.i || 0, CAP.length - 1); }
+  if (CO_MAY) {
+    try {
+      const r = await fetch('phieu');
+      const ds = await r.json();
+      const tuMay = {}; const lan = {};
+      for (const p of ds) { (tuMay[p.cap] = tuMay[p.cap] || {})[p.tieu_chi] = p.chon; lan[p.cap + '|' + p.tieu_chi] = p.lan || 1; }
+      // Máy thắng; phiếu chưa tới máy (choLuu) chồng lên sau — chúng mới hơn.
+      S.phieu = tuMay; S.lan = { ...S.lan, ...lan };
+      for (const p of S.choLuu) (S.phieu[p.cap] = S.phieu[p.cap] || {})[p.tieu_chi] = p.chon;
+      datTrangThaiLuu(soDaXong() ? 'ok' : '', soDaXong() ? 'Đã lưu ' + soDaXong() + ' cặp' : 'Chưa chấm');
+      xaHang();
+    } catch (e) { datTrangThaiLuu('danger', 'Không nối được máy chấm'); }
+  } else if (S.choLuu.length) datTrangThaiLuu('warn', S.choLuu.length + ' phiếu trong trình duyệt');
+  const chuaXong = CAP.findIndex((c) => !capDaXong(c));
+  if (chuaXong >= 0) S.i = chuaXong;
+  veManDau();
+  $('#nut-bat-dau').addEventListener('click', batDau);
+  $('#nut-truoc').addEventListener('click', () => sang(-1));
+  $('#nut-sau').addEventListener('click', () => sang(1));
+  $('#nut-quay-lai').addEventListener('click', () => { $('#man-cuoi').classList.add('an'); S.i = 0; veCap(); });
+  $('#nut-tai').addEventListener('click', taiPhieu);
+  $('#nut-ket-thuc').addEventListener('click', ketThuc);
+  for (const b of $$('[data-xem]')) b.addEventListener('click', () => { S.xem = b.dataset.xem; apCachXem(); });
+  for (const b of $$('[data-thu]')) b.addEventListener('click', () => { S.thu = b.dataset.thu; apCachXem(); });
+  // Khung ảnh chừa đúng chiều cao thật của dock (1 hay nhiều câu hỏi) — không để dock đè đáy ảnh.
+  const dock = $('#dock');
+  const doDock = () => { document.documentElement.style.setProperty('--day-dock', dock.offsetHeight + 'px'); datKhung(); };
+  if (window.ResizeObserver) new ResizeObserver(doDock).observe(dock);
+  if (ANH) batKeo(); else batTieng();
+  batPhim();
+  window.__chamMu = { S, CAP, chon, sang };   // cửa cho bàn thử tự động (không phải API)
+}
+khoiDong();
+</script>
+</body>
+</html>

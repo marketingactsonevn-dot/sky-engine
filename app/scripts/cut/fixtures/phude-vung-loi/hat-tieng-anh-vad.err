@@ -1,0 +1,16 @@
+whisper_full: VAD is enabled, processing speech segments only
+whisper_vad: VAD is enabled, processing speech segments only
+whisper_vad_segments_from_probs: Final speech segments after filtering: 13
+whisper_vad: vad_segment_info: orig_start: 2.15, orig_end: 3.04, vad_start: 0.00, vad_end: 0.89
+whisper_vad: vad_segment_info: orig_start: 11.87, orig_end: 16.16, vad_start: 1.09, vad_end: 5.38
+whisper_vad: vad_segment_info: orig_start: 16.32, orig_end: 19.52, vad_start: 5.58, vad_end: 8.78
+whisper_vad: vad_segment_info: orig_start: 20.16, orig_end: 21.31, vad_start: 8.98, vad_end: 10.13
+whisper_vad: vad_segment_info: orig_start: 23.17, orig_end: 23.74, vad_start: 10.33, vad_end: 10.90
+whisper_vad: vad_segment_info: orig_start: 23.94, orig_end: 24.38, vad_start: 11.10, vad_end: 11.54
+whisper_vad: vad_segment_info: orig_start: 32.51, orig_end: 34.97, vad_start: 11.74, vad_end: 14.20
+whisper_vad: vad_segment_info: orig_start: 35.65, orig_end: 38.08, vad_start: 14.40, vad_end: 16.83
+whisper_vad: vad_segment_info: orig_start: 38.31, orig_end: 40.41, vad_start: 17.03, vad_end: 19.13
+whisper_vad: vad_segment_info: orig_start: 41.70, orig_end: 44.03, vad_start: 19.33, vad_end: 21.66
+whisper_vad: vad_segment_info: orig_start: 45.76, orig_end: 46.53, vad_start: 21.86, vad_end: 22.63
+whisper_vad: vad_segment_info: orig_start: 46.98, orig_end: 48.32, vad_start: 22.83, vad_end: 24.17
+whisper_vad: vad_segment_info: orig_start: 48.51, orig_end: 49.50, vad_start: 24.37, vad_end: 25.36

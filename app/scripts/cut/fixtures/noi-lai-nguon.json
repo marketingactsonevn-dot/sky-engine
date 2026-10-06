@@ -1,0 +1,104 @@
+{
+  "moTa": "HM-FC-04 — MỘT fixture cho hai phía. Rust (`noilai.rs` › noilai_fixture_khop_hop_dong_ts) dựng `dia` trong thư mục tạm, quét với `tenGui` và đòi ra ĐÚNG `ungVien` (đường tương đối, sắp theo đường). Gate TS (`verify-noi-lai-nguon.ts`) lấy CHÍNH `ungVien` ấy làm đầu ra của Rust để chạy luật khớp. Bẫy cài sẵn: hai máy quay cùng đặt C0001.MP4; bản sao lưu C0001.MP4 khác dung lượng; rác AppleDouble `._C0002.MP4`; thư mục ẩn `.Trashes`; hai file nen.mp3 chỉ gỡ được bằng thời lượng; tên tiếng Việt lưu dạng NFD trên đĩa trong khi dự án ghi NFC.",
+  "dia": [
+    {
+      "duong": "ngay-cuoi/cam-A/C0001.MP4",
+      "size": 3000
+    },
+    {
+      "duong": "ngay-cuoi/cam-A/C0002.MP4",
+      "size": 2000
+    },
+    {
+      "duong": "ngay-cuoi/cam-B/C0001.MP4",
+      "size": 3100
+    },
+    {
+      "duong": "sao-luu/C0001.MP4",
+      "size": 3050
+    },
+    {
+      "duong": "sao-luu/._C0002.MP4",
+      "size": 4096
+    },
+    {
+      "duong": ".Trashes/C0002.MP4",
+      "size": 2000
+    },
+    {
+      "duong": "do-hoa/logo.png",
+      "size": 10
+    },
+    {
+      "duong": "nhac/nen.mp3",
+      "size": 500
+    },
+    {
+      "duong": "nhac-cu/nen.mp3",
+      "size": 480
+    },
+    {
+      "duong": "nhac/Nha\u0323c cu\u031bo\u031b\u0301i.mp3",
+      "size": 300
+    },
+    {
+      "duong": "khong-lien-quan/C0003.MP4",
+      "size": 999
+    }
+  ],
+  "tenGui": [
+    "C0001.MP4",
+    "C0002.MP4",
+    "logo.png",
+    "nen.mp3",
+    "Nhạc cưới.mp3",
+    "Nha\u0323c cu\u031bo\u031b\u0301i.mp3"
+  ],
+  "ungVien": [
+    {
+      "ten": "logo.png",
+      "duong": "do-hoa/logo.png",
+      "sizeBytes": 10
+    },
+    {
+      "ten": "C0001.MP4",
+      "duong": "ngay-cuoi/cam-A/C0001.MP4",
+      "sizeBytes": 3000
+    },
+    {
+      "ten": "C0002.MP4",
+      "duong": "ngay-cuoi/cam-A/C0002.MP4",
+      "sizeBytes": 2000
+    },
+    {
+      "ten": "C0001.MP4",
+      "duong": "ngay-cuoi/cam-B/C0001.MP4",
+      "sizeBytes": 3100
+    },
+    {
+      "ten": "nen.mp3",
+      "duong": "nhac-cu/nen.mp3",
+      "sizeBytes": 480
+    },
+    {
+      "ten": "Nha\u0323c cu\u031bo\u031b\u0301i.mp3",
+      "duong": "nhac/Nha\u0323c cu\u031bo\u031b\u0301i.mp3",
+      "sizeBytes": 300
+    },
+    {
+      "ten": "nen.mp3",
+      "duong": "nhac/nen.mp3",
+      "sizeBytes": 500
+    },
+    {
+      "ten": "C0001.MP4",
+      "duong": "sao-luu/C0001.MP4",
+      "sizeBytes": 3050
+    }
+  ],
+  "thoiLuong": {
+    "nhac/nen.mp3": 180.0,
+    "nhac-cu/nen.mp3": 95.2
+  },
+  "soMuc": 17
+}

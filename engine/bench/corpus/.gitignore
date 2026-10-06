@@ -1,0 +1,17 @@
+# ẢNH KHÔNG VÀO GIT.
+# FFHQ là CC BY-NC-SA 4.0 phi thương mại, từng ảnh còn giữ giấy phép Flickr riêng — phát hành
+# lại qua repo là vượt quá phạm vi cho phép. Ảnh studio là tài sản riêng của khách. Ảnh tổng
+# hợp là dẫn xuất của cả hai nên thừa hưởng cùng ràng buộc.
+# 324 MB PNG trong lịch sử git cũng là thứ không lấy ra được nữa.
+images/
+_ov_tmp/
+
+# Kết quả chạy: sinh lại được từ ảnh + code, và nặng.
+baseline/candidate-*.json
+baseline/gate-*.json
+baseline/latest.json
+
+# ĐƯỢC commit (đừng thêm vào đây):
+#   manifest.json        — kê khai; không có ảnh, chỉ có đường dẫn + nhãn + số đo
+#   baseline/baseline.json và baseline-<ngày>-<tên>.json — chuẩn đã duyệt (KHÔNG commit *.bak.json)
+#   fetch-report.json    — tải bao nhiêu, hỏng bao nhiêu

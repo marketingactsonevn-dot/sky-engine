@@ -1,0 +1,90 @@
+# SKY Engine — what Git never tracks.
+# Nested rules: app/.gitignore · engine/bench/.gitignore · engine/bench/corpus/.gitignore.
+# How to rebuild the ignored dependencies and outputs: README.md "Setup after a fresh checkout".
+
+# --- Dependencies and build output -----------------------------------------------------------
+node_modules/
+app/dist/
+app/src-tauri/engine-payload/*
+!app/src-tauri/engine-payload/GHI-CHU.md
+engine/.venv/
+.pytest_cache/
+
+# --- AI models: large binaries kept on disk only (engine/bootstrap.py MODEL_SPECS) -----------
+engine/models/
+
+# --- Runtime data the dev app writes into engine/config/ --------------------------------------
+engine/config/design/
+engine/config/hf-refs/
+engine/config/imported/
+engine/config/library/
+engine/config/logs/
+engine/config/presets/
+engine/config/tuning.lich-su.jsonl
+
+# --- Bench, test and scratch output -----------------------------------------------------------
+engine/bench/tmp_*.py
+engine/bench/tmp_*.json
+engine/bench/montage/
+engine/bench/protect/
+engine/bench/reshape_visual/
+tmp/
+scratchpad-wf/
+/windows-check-report.txt
+*.log
+
+# --- Test media and third-party files: never committed ---------------------------------------
+Demo/
+Asset Use For Testing/
+Ảnh Raw demo/
+/*.mov
+vendor/*
+!vendor/*/
+vendor/*/*
+!vendor/*/GHI-NGUON.md
+!vendor/*/*/
+vendor/*/*/*
+!vendor/*/*/GHI-NGUON.md
+
+# --- Images: only UI and brand artwork are tracked --------------------------------------------
+*.jpg
+*.jpeg
+*.JPG
+*.JPEG
+*.png
+*.PNG
+!app/public/**
+app/public/*_test_*
+app/public/dv4_*
+app/public/tmp_*
+app/public/__*
+!app/src/**/*.png
+!app/src/**/*.svg
+!app/src-tauri/icons/*.png
+!assets/**
+!engine/bench/icc/*.png
+!engine/bench/corpus/baseline/
+!engine/bench/corpus/**/*.json
+!engine/bench/corpus/**/*.py
+engine/bench/corpus/baseline/*.bak.json
+
+# --- Installers: only the guide and the update manifest are tracked ---------------------------
+releases/*
+!releases/README.md
+!releases/updates.json
+
+# --- Review folder, external raw material, agent tooling --------------------------------------
+_RAC_*/
+_RAC-*/
+docs/nguon-ngoai/
+.agents/
+skills-lock.json
+.claude/settings.local.json
+.claude/skills/
+.claude/worktrees/
+.worktrees/
+
+# Last on purpose: overrides the !app/public/** and !assets/** exceptions above.
+.DS_Store
+__pycache__/
+*.pyc

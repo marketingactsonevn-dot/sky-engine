@@ -1,0 +1,41 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "moduleResolution": "bundler",
+    /* Bật 08/09 cho `src/lib/looks.makeup.json` — bộ số ba «look» trang điểm mà CẢ app lẫn cổng
+       engine (`engine/tests/test_makeup_looks.py`) cùng đọc. Một file dữ liệu, hai người đọc:
+       chép số sang .ts là ngày nào đó hai bảng nói hai chuyện, đúng lỗi đã trả giá 31/07 và ghi
+       lại trong `MakeupGroups` bên params.py. Vite vốn đã nạp .json như module ESM; dòng này chỉ
+       để `tsc --noEmit` nhìn thấy cùng thứ. */
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "strict": true,
+    "noImplicitOverride": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  /*
+   * «scripts» CHỨ KHÔNG PHẢI «scripts/cut» (mở rộng 23/08). Trước đây chỉ ĐÚNG MỘT trong bốn
+   * thư mục gate được typecheck: `scripts/retouch`, `scripts/download`, `scripts/shell` nằm
+   * ngoài tầm `npm run typecheck` — tức ngoài tầm CẢ check:cut, check:download lẫn `npm run
+   * build`, vì cả ba đều gọi đúng lệnh tsc này.
+   *
+   * Vùng mù ấy đang che ba lỗi thật, tìm ra ngay lúc mở (đã sửa cùng lượt): `VSEL(h?: number)`
+   * trong check-args.ts nhận CHUỖI '1080' (kiểu khai sai từ đầu), một import chết `maNgan` ở
+   * check-gallery.ts, và bảy chỗ `buoi()` có thể undefined ở verify-retouch.ts. Không cái nào
+   * làm gate đỏ — mà đó mới là điều đáng ngại: mã CANH mã lại là mã không ai canh.
+   *
+   * Chỉ .ts/.tsx bị hút vào; đám .mjs/.py cạnh đó tsc không đụng tới.
+   */
+  "include": ["src", "scripts", "vite.config.ts"]
+}

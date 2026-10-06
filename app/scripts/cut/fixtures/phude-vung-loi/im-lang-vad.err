@@ -1,0 +1,3 @@
+whisper_full: VAD is enabled, processing speech segments only
+whisper_vad: VAD is enabled, processing speech segments only
+whisper_vad_segments_from_probs: Final speech segments after filtering: 0

@@ -1,0 +1,94 @@
+{
+  "format": "fastcut-project",
+  "version": 4,
+  "savedAt": "2026-09-25T00:00:00.000Z",
+  "appVersion": "2.7.0",
+  "sources": [
+    {
+      "id": "n1",
+      "path": "/Volumes/THE/canh.mp4",
+      "name": "canh.mp4",
+      "sizeBytes": 1
+    }
+  ],
+  "csvFileName": "",
+  "segments": [
+    {
+      "id": "c1",
+      "startTime": 0,
+      "endTime": 9.52,
+      "timelineStart": 0,
+      "tag": "c1",
+      "sourceId": "n1",
+      "isRetained": true,
+      "color": "#7a5af8",
+      "cutMode": null,
+      "overlayIds": [],
+      "musicIds": [],
+      "subtitles": {
+        "cues": [
+          {
+            "batDau": 0.1,
+            "ketThuc": 3.1,
+            "chu": "xin chào mọi người",
+            "tu": [
+              {
+                "batDau": 0.1,
+                "chu": "xin"
+              },
+              {
+                "batDau": 0.6,
+                "chu": "chào"
+              }
+            ]
+          },
+          {
+            "batDau": 5.4,
+            "ketThuc": 7.3,
+            "chu": "cô dâu là"
+          }
+        ],
+        "kieu": {
+          "fontSize": 40
+        },
+        "ngonNgu": "vi"
+      }
+    }
+  ],
+  "overlays": [],
+  "musicTracks": [],
+  "tracks": [
+    {
+      "id": "main",
+      "kind": "main"
+    },
+    {
+      "id": "ov1",
+      "kind": "overlay"
+    },
+    {
+      "id": "au1",
+      "kind": "audio"
+    }
+  ],
+  "cutSettings": {
+    "outputDir": "",
+    "mode": "copy",
+    "container": "same",
+    "encoder": "auto",
+    "quality": 20,
+    "concurrency": 4,
+    "writeManifest": true,
+    "overwrite": true,
+    "indexPrefix": false,
+    "chuanAmLuong": true,
+    "mucAmLuong": "mang",
+    "phuDeKieu": null,
+    "khoHinhRa": null,
+    "fpsRa": null,
+    "bitrateRa": null
+  },
+  "autoSnapping": true,
+  "mainTrackMagnet": true,
+  "previewFraming": "9:16"
+}

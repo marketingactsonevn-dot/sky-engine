@@ -1,0 +1,317 @@
+/* ==============================================================================================
+ * ACTSONE — HỆ THIẾT KẾ DÙNG CHUNG
+ *
+ * MỘT FILE, NHIỀU APP. FastCut::Engine và Retouch::Engine sẽ gộp thành một app đổi qua lại bằng
+ * toggle workspace, nên hai bên KHÔNG được có hai bản token. Bất cứ giá trị nào cả hai cùng dùng
+ * thì sống ở đây, và chỉ ở đây.
+ *
+ * NGUỒN GỐC GIÁ TRỊ
+ *   · Màu, thang chữ, chiều cao control, bo góc, bóng  → chép từ FastCut `src/index.css` +
+ *     `src/components/ui/README.md`. FastCut là hệ đã được kiểm toán tương phản, nên nó là luật.
+ *   · Nền dot, cụm điều khiển nổi ở góc                → mượn BỐ CỤC từ Design Studio
+ *     (`CanvasArea.tsx`), nhưng vẽ lại bằng token của FastCut. Design Studio đang dùng bảng màu
+ *     slate/indigo/rose riêng — xung khắc với #1570EF/#101828, và khi gộp app thì phải bỏ.
+ *
+ * QUY TẮC BẤT DI BẤT DỊCH
+ *   1. Không component nào tự chọn một con số. Nếu định gõ `font-size:13px` hay `padding:14px`,
+ *      giá trị đó đã có tên ở dưới rồi.
+ *   2. Bề mặt được NÂNG LÊN, điều khiển thì PHẲNG. Card có bóng; button và icon-button không.
+ *   3. Card / chip / list-row không vẽ viền. Hairline chỉ còn đúng bốn chỗ (xem mục HAIRLINE).
+ *   4. Chữ HOA luôn mang letter-spacing dương. Chữ thường luôn bằng 0.
+ * ============================================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* --- Bề mặt ---------------------------------------------------------------------------- */
+  --canvas:      #f7f6fe;   /* trang giấy phía sau các card — lavender off-white, không phải xám xanh */
+  --surface:     #ffffff;   /* card, panel, bar, popover */
+  --sunken:      #f2f4f7;   /* track segmented, lane, hover trên item trần */
+  --hairline:    #e6eaf0;   /* 1px, không bao giờ dày hơn */
+
+  /* --- Brand -----------------------------------------------------------------------------
+   * #1570EF chứ không phải #2E90FA: mọi bề mặt brand đặc đều mang chữ trắng, và trắng trên
+   * #2E90FA chỉ đạt 3.24:1 — dưới ngưỡng 4.5:1, ở sáu chỗ cùng lúc. #1570EF đạt 4.57:1.
+   * -------------------------------------------------------------------------------------- */
+  --brand:       #1570ef;
+  --brand-hover: #175cd3;
+  --brand-tint:  #eff8ff;
+  --brand-line:  #b2ddff;
+  --brand-ink:   #175cd3;   /* CHỮ trên nền tint. Nền đặc là màu để đặt chữ trắng lên,
+                               không phải màu để đọc một con số trong đó. */
+
+  /* --- Mực -------------------------------------------------------------------------------- */
+  --ink:         #101828;
+  --ink-soft:    #475467;   /* 7.6:1 trên trắng */
+  --ink-mute:    #98a2b3;   /* 2.5:1 — CHỈ trang trí và :disabled. Không bao giờ là nhãn phải đọc. */
+
+  /* --- Trạng thái ------------------------------------------------------------------------- */
+  --ok:          #12b76a;
+  --warn-tint:   #fffaeb;
+  --warn-line:   #fedf89;
+  --warn-ink:    #b54708;
+  --danger:      #f04438;
+  --danger-tint: #fef3f2;
+  --danger-line: #fecdca;
+
+  /* --- Bo góc: 10 / 12 / 20 ---------------------------------------------------------------
+   * chip = control − 2 là PHÉP TRỪ BẮT BUỘC, không phải tỉ lệ: segmented track lót 2px, và ở
+   * khoảng cách đó mắt đọc đường cong ngoài với trong thành MỘT hình. Đổi `control` mà không
+   * đổi `chip` đúng bằng đó là hỏng hình.
+   * card → control là một TỈ LỆ (5:3), không phải phép trừ: card tự lót nội dung 16-24px nên
+   * góc của button không bao giờ chạm vào cung của card.
+   * ---------------------------------------------------------------------------------------- */
+  --r-chip: 10px;
+  --r-ctrl: 12px;
+  --r-card: 20px;
+
+  /* --- Bóng: ba bậc ------------------------------------------------------------------------
+   * Mọi lớp là 4-16% của #101828, KHÔNG BAO GIỜ đen, và không lớp rộng nào ở spread 0 — bóng
+   * lộ rìa thì đọc ra thành cái viền mình không định vẽ.
+   * Chọn bậc: nó có LẶP LẠI và dưới ~40px không? → flat. Nó CHỨA thứ khác? → resting.
+   * Nó NỔI trên trang hoặc đang bị kéo? → raised.
+   * ---------------------------------------------------------------------------------------- */
+  --shadow-flat:    0 1px 2px rgba(16,24,40,.05), 0 2px 6px -2px rgba(16,24,40,.06);
+  --shadow-resting: 0 1px 2px rgba(16,24,40,.05), 0 14px 32px -10px rgba(16,24,40,.13);
+  --shadow-raised:  0 2px 4px -1px rgba(16,24,40,.05), 0 20px 48px -12px rgba(16,24,40,.16);
+
+  /* Vạch sáng mép trên. Bản sáng KHÔNG dùng (bóng đã đủ tách thẻ trắng khỏi canvas).
+     Bản tối BẮT BUỘC dùng — xem ghi chú ở khối dark. */
+  --rim: 0 0 0 0 transparent;
+
+  /* --- Nền dot của vùng canvas ------------------------------------------------------------
+   * Lấy từ Design Studio `.bg-blueprint`: chấm 1.5px, lưới 30px. Vùng canvas là trang giấy
+   * chứ không phải một tấm thẻ, nên nó KHÔNG được có bóng — nó lún xuống, không nổi lên.
+   * ---------------------------------------------------------------------------------------- */
+  --dot-size:  20px;
+  --dot-r:     1px;
+  --dot-color: rgba(152,162,179,.42);
+
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  --mono: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ==============================================================================================
+ * DARK MODE
+ *
+ * FastCut hiện chỉ có light. Bản tối ở đây giữ nguyên VAI TRÒ từng token và đổi giá trị — nhưng
+ * có MỘT chỗ buộc phải khác cơ chế chứ không chỉ khác số:
+ *
+ *   Bóng không tách được lớp trên nền tối. Đo thực tế: rgba(0,0,0,.75) phủ lên #101016 chỉ hạ
+ *   L* khoảng 2 đơn vị. Nên bản tối tách thẻ khỏi nền bằng CHÊNH SÁNG BỀ MẶT cộng một vạch sáng
+ *   1px ở mép trên (`--rim`). Đảo màu máy móc sẽ ra một màn hình phẳng lì.
+ *
+ * `--brand` giữ nguyên #1570EF cho nền đặc (trắng trên nó vẫn 4.57:1), nhưng `--brand-ink` phải
+ * sáng lên vì #175CD3 trên nền tối không đọc được.
+ * ============================================================================================== */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark;
+  --canvas:#101016; --surface:#1b1b23; --sunken:#26262f; --hairline:rgba(255,255,255,.09);
+  --brand:#1570ef; --brand-hover:#2b81f5; --brand-tint:rgba(21,112,239,.18);
+  --brand-line:rgba(132,197,255,.3); --brand-ink:#84c5ff;
+  --ink:#f2f4f7; --ink-soft:#98a2b3; --ink-mute:#667085;
+  --warn-tint:rgba(181,71,8,.16); --warn-line:rgba(254,223,137,.28); --warn-ink:#fdb022;
+  --danger-tint:rgba(240,68,56,.16); --danger-line:rgba(254,205,202,.28);
+  --shadow-flat:    0 1px 2px rgba(0,0,0,.4), 0 2px 6px -2px rgba(0,0,0,.45);
+  --shadow-resting: 0 1px 2px rgba(0,0,0,.45), 0 14px 32px -10px rgba(0,0,0,.6);
+  --shadow-raised:  0 2px 4px -1px rgba(0,0,0,.5), 0 20px 48px -12px rgba(0,0,0,.7);
+  --rim: inset 0 1px 0 rgba(255,255,255,.06);
+  --dot-color: rgba(255,255,255,.10);
+} }
+:root[data-theme="dark"] { color-scheme: dark;
+  --canvas:#101016; --surface:#1b1b23; --sunken:#26262f; --hairline:rgba(255,255,255,.09);
+  --brand:#1570ef; --brand-hover:#2b81f5; --brand-tint:rgba(21,112,239,.18);
+  --brand-line:rgba(132,197,255,.3); --brand-ink:#84c5ff;
+  --ink:#f2f4f7; --ink-soft:#98a2b3; --ink-mute:#667085;
+  --warn-tint:rgba(181,71,8,.16); --warn-line:rgba(254,223,137,.28); --warn-ink:#fdb022;
+  --danger-tint:rgba(240,68,56,.16); --danger-line:rgba(254,205,202,.28);
+  --shadow-flat:0 1px 2px rgba(0,0,0,.4),0 2px 6px -2px rgba(0,0,0,.45);
+  --shadow-resting:0 1px 2px rgba(0,0,0,.45),0 14px 32px -10px rgba(0,0,0,.6);
+  --shadow-raised:0 2px 4px -1px rgba(0,0,0,.5),0 20px 48px -12px rgba(0,0,0,.7);
+  --rim: inset 0 1px 0 rgba(255,255,255,.06);
+  --dot-color: rgba(255,255,255,.10);
+}
+
+* { box-sizing: border-box; }
+
+/* ==============================================================================================
+ * THANG CHỮ — CHÍN TOKEN, VÀ KHÔNG CÓ CÁI THỨ MƯỜI.
+ *
+ * Một class đặt cả BỐN thuộc tính: cỡ, line-height, độ đậm, letter-spacing. Nên không thể áp một
+ * cỡ mà quên tracking đi kèm — đó chính là cách một giao diện trông nghiệp dư.
+ *
+ * BA ĐỘ ĐẬM TRONG TOÀN APP: 400, 500, 600. 600 chỉ có nghĩa DUY NHẤT là tiêu đề hoặc con số lớn.
+ *
+ * CẤM đặt `font-*`, `tracking-*`, `leading-*` hay `font: inherit` lên cùng phần tử với một token —
+ * chúng ghi đè lặng lẽ. Chỉ `font-family: inherit` là an toàn.
+ *
+ *   t-label-xs   10/14  500  +.06em   nhãn rail, caps siêu nhỏ
+ *   t-label      11/16  500  +.04em   tên bước, chữ trong chip, header bảng
+ *   t-caption    12/18  400   0       dòng xám thứ hai dưới một tiêu đề, gợi ý
+ *   t-body       13/20  400   0       MẶC ĐỊNH. Mọi thứ không nằm trong danh sách này.
+ *   t-body-md    13/20  500   0       tên file, nhãn nút, dòng đang chọn
+ *   t-title      15/22  600  -.005em  tiêu đề card, tiêu đề dialog
+ *   t-display    28/34  600  -.02em   MỘT con số lớn duy nhất trên màn hình
+ *   t-mono-sm    11/16  500  +.01em   timecode trong hàng dày đặc
+ *   t-mono       12/18  500  +.01em   timecode, dung lượng, đường dẫn
+ *
+ * 14px và 16px body KHÔNG tồn tại — chúng đọc ra thành website chứ không phải app.
+ * Và không được thu nhỏ chữ để trông "tối giản": đây là công cụ làm việc hàng giờ.
+ * ============================================================================================== */
+.t-label-xs { font-size:10px; line-height:14px; font-weight:500; letter-spacing:.06em; }
+.t-label    { font-size:11px; line-height:16px; font-weight:500; letter-spacing:.04em; }
+.t-caption  { font-size:12px; line-height:18px; font-weight:400; letter-spacing:0; }
+.t-body     { font-size:13px; line-height:20px; font-weight:400; letter-spacing:0; }
+.t-body-md  { font-size:13px; line-height:20px; font-weight:500; letter-spacing:0; }
+.t-title    { font-size:15px; line-height:22px; font-weight:600; letter-spacing:-.005em; }
+.t-display  { font-size:28px; line-height:34px; font-weight:600; letter-spacing:-.02em; }
+.t-mono-sm  { font-family:var(--mono); font-size:11px; line-height:16px; font-weight:500;
+              letter-spacing:.01em; font-variant-numeric:tabular-nums; }
+.t-mono     { font-family:var(--mono); font-size:12px; line-height:18px; font-weight:500;
+              letter-spacing:.01em; font-variant-numeric:tabular-nums; }
+
+/* Bộ chỉnh DUY NHẤT được đứng cạnh một token, và nó chỉ đổi đúng một thuộc tính.
+   Vì sao phải có: `t-caption`, `t-body-md`, `t-title` mang tracking 0 hoặc âm vì nội dung thường
+   là chữ thường. Khi chuỗi trong chúng là CHỮ HOA và không phải chuỗi mình được sửa
+   (RETOUCH::ENGINE, FASTCUT::ENGINE), hai quy tắc xung khắc, và quy tắc nhường là của token.
+   +.04em không phải số mới — đúng bằng cái `t-label` vốn mang, nên caps ở mọi cỡ cùng một tỉ lệ.
+   KHÔNG đặt lên t-label-xs / t-label / t-mono* — bốn cái đó vốn dành cho chữ hoa. */
+.caps { letter-spacing:.04em; text-transform:uppercase; }
+
+body {
+  margin:0; background:var(--canvas); color:var(--ink); font-family:var(--font);
+  font-size:13px; line-height:20px; font-weight:400; letter-spacing:0;   /* = t-body, thừa kế */
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ==============================================================================================
+ * BỀ MẶT
+ * ============================================================================================== */
+
+/* Card: 20px bo góc, `shadow-resting`, KHÔNG viền. Một card trên canvas không cần viền —
+   nó tách ra bằng cách được nâng lên khỏi trang. */
+.ds-card { background:var(--surface); border-radius:var(--r-card); box-shadow:var(--shadow-resting), var(--rim); }
+
+/* Vùng canvas: trang giấy có chấm. LÚN XUỐNG, nên không bóng, không viền. */
+.ds-canvas {
+  background-color: var(--canvas);
+  background-image: radial-gradient(var(--dot-color) var(--dot-r), transparent var(--dot-r));
+  background-size: var(--dot-size) var(--dot-size);
+  border-radius: var(--r-card);
+}
+
+/* Cụm điều khiển NỔI ở góc vùng canvas. Nó nổi trên tác phẩm nên lấy `raised`, và nền phải ĐẶC —
+   phía dưới là ảnh, không phải canvas, nên bán trong suốt sẽ đọc không ra. */
+.ds-float { background:var(--surface); border-radius:var(--r-ctrl); box-shadow:var(--shadow-raised), var(--rim); }
+
+/* ==============================================================================================
+ * ĐIỀU KHIỂN — chiều cao 20 / 24 / 28 / 32 / 40, padding-x 6 / 8 / 10 / 12 / 16
+ * Mọi thứ đứng trên MỘT HÀNG phải cùng chiều cao, nếu không hàng đó trông vỡ.
+ * ============================================================================================== */
+.ds-btn {
+  height:32px; padding:0 12px; border:0; border-radius:var(--r-ctrl);
+  font-family:inherit; font-size:13px; line-height:20px; font-weight:500; letter-spacing:0;
+  cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  white-space:nowrap; transition:background-color .16s, color .16s, border-color .16s;
+  /* MẶC ĐỊNH = `secondary`. Nút trắng trên card trắng, và hairline ở đây đang LÀM VIỆC chứ không
+     trang trí: hai bề mặt trắng thật sự giáp nhau (1.000:1), và thứ duy nhất tách được chúng là
+     một cái bóng — mà nút thì không được có bóng. Đây là viền duy nhất còn lại trên một nút. */
+  border:1px solid var(--hairline); background:var(--surface); color:var(--ink);
+}
+.ds-btn:hover  { background:var(--sunken); }
+.ds-btn:active { background:var(--hairline); }
+.ds-btn:disabled { cursor:not-allowed; opacity:.5; }
+.ds-btn svg { width:16px; height:16px; flex:none; }
+
+/* Nút CHÍNH — mỗi màn hình chỉ nên có MỘT. Nhãn của nó là chữ hoa `t-label` do người gọi truyền,
+   không phải mặc định của primitive. */
+.ds-btn--primary { border-color:transparent; background:var(--brand); color:#fff; }
+.ds-btn--primary:hover, .ds-btn--primary:active { background:var(--brand-hover); }
+
+.ds-btn--ghost  { border-color:transparent; background:transparent; color:var(--ink-soft); }
+.ds-btn--ghost:hover { background:var(--sunken); color:var(--ink); }
+
+/* Không có sắc đỏ đậm hơn trong bảng màu, nên trạng thái nhấn lấy từ opacity chứ không bịa thêm màu. */
+.ds-btn--danger { border-color:transparent; background:var(--danger); color:#fff; }
+.ds-btn--danger:hover, .ds-btn--danger:active { opacity:.9; }
+
+/* Chiều cao đi LIỀN với padding, cỡ icon và khoảng cách icon. Không tách rời được — tách ra thì
+   sớm muộn cũng có hàng chứa nút 32px đứng cạnh nút 36px. */
+.ds-btn--sm { height:28px; padding:0 10px; gap:6px; }
+.ds-btn--sm svg { width:14px; height:14px; }
+.ds-btn--lg { height:40px; padding:0 16px; gap:8px; }
+
+.ds-ibtn {
+  width:32px; height:32px; padding:0; border:0; border-radius:999px;   /* TRÒN, không phải r-ctrl */
+  background:transparent; color:var(--ink-soft); cursor:pointer;
+  display:inline-grid; place-items:center; flex:none;
+  transition:background-color .16s, color .16s, border-color .16s;
+}
+.ds-ibtn:hover { background:var(--sunken); color:var(--ink); }
+.ds-ibtn:disabled { cursor:not-allowed; opacity:.5; }
+.ds-ibtn svg { width:16px; height:16px; }
+/* `secondary` là biến thể dùng trên thanh header: trắng, có hairline, đứng cạnh nút chính. */
+.ds-ibtn--secondary { border:1px solid var(--hairline); background:var(--surface); color:var(--ink); }
+.ds-ibtn--secondary:hover { background:var(--sunken); }
+.ds-ibtn--danger { border:1px solid var(--danger-line); background:var(--danger-tint); color:var(--danger); }
+.ds-ibtn--warn   { border:1px solid var(--warn-line);   background:var(--warn-tint);   color:var(--warn-ink); }
+.ds-ibtn--sm { width:28px; height:28px; }
+.ds-ibtn--sm svg { width:14px; height:14px; }
+.ds-ibtn--lg { width:40px; height:40px; }
+
+/* Chip: cao 24, KHÔNG viền — nền tint đã nói nó thuộc tone nào. */
+.ds-chip {
+  height:24px; padding:0 8px; border-radius:var(--r-chip);
+  display:inline-flex; align-items:center; gap:6px;
+  background:var(--sunken); color:var(--ink-soft);
+}
+.ds-chip--brand { background:var(--brand-tint); color:var(--brand-ink); }
+
+/* Segmented: track lún, một segment trắng đang chọn.
+   Track lót 2px → segment cao 32−4=28, bo góc control−2=chip. */
+.ds-seg { display:inline-flex; gap:2px; padding:2px; border-radius:var(--r-ctrl); background:var(--sunken); }
+.ds-seg button {
+  height:28px; padding:0 10px; border:0; border-radius:var(--r-chip); background:transparent;
+  color:var(--ink-soft); font-family:inherit; font-size:13px; line-height:20px; font-weight:500;
+  cursor:pointer; transition:background .16s, color .16s;
+}
+.ds-seg button:hover { color:var(--ink); }
+.ds-seg button[aria-selected="true"], .ds-seg button[aria-pressed="true"] {
+  background:var(--surface); color:var(--ink); box-shadow:var(--shadow-flat);
+}
+.ds-seg--sm button { height:24px; padding:0 8px; font-size:11px; line-height:16px; letter-spacing:.04em; }
+
+/* Switch: track 36×20, thumb 16 — tổng 28px nên đứng ngang hàng nút nhỏ.
+   Track tắt dùng `ink-mute`, và đó là hình duy nhất được phép dùng màu đó: nó là trang trí,
+   trạng thái đã được vị trí của thumb nói ra rồi (đọc được cả khi in trắng đen). */
+.ds-switch { width:36px; height:20px; padding:0; border:0; border-radius:999px;
+             background:var(--ink-mute); cursor:pointer; position:relative; transition:background .18s; }
+.ds-switch::after { content:""; position:absolute; top:2px; left:2px; width:16px; height:16px;
+                    border-radius:999px; background:#fff; box-shadow:var(--shadow-flat);
+                    transition:transform .18s; }
+.ds-switch[aria-checked="true"] { background:var(--brand); }
+.ds-switch[aria-checked="true"]::after { transform:translateX(16px); }
+
+/* Divider — hairline như một primitive: hai khối chia nhau một cạnh. */
+.ds-div { background:var(--hairline); border:0; }
+.ds-div--v { width:1px; height:16px; margin:0 4px; }
+.ds-div--h { height:1px; width:100%; margin:0; }
+
+/* ==============================================================================================
+ * HAIRLINE — bốn chỗ, và không chỗ nào khác
+ *   1. Nút phụ trắng trên card trắng            → đã nằm trong `.ds-btn--secondary`
+ *   2. Một card đặt trên một bề mặt trắng khác  → thêm tay `border:1px solid var(--hairline)`
+ *   3. `.ds-div`                                 → hai khối chia nhau một cạnh
+ *   4. Hàng đang chọn trong danh sách           → nếu không thì lựa chọn chỉ được nói bằng màu
+ * Định vẽ `border` vì lý do khác? Câu trả lời là một mảng nền hoặc một cái bóng.
+ *
+ * TUYỆT ĐỐI KHÔNG kẻ vạch giữa hai nhóm trong CÙNG một card — khoảng trống đã làm việc đó rồi.
+ * ============================================================================================== */
+
+/* FOCUS — vòng brand 2px cách một vành `surface` 2px, để nhìn thấy trên cả nền brand đặc lẫn card
+   trắng. Không được `outline:none` ở bất kỳ đâu: đây là thứ duy nhất người dùng bàn phím có. */
+:focus-visible { outline:2px solid var(--brand); outline-offset:2px; box-shadow:0 0 0 2px var(--surface); }
+:focus:not(:focus-visible) { outline:none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { transition-duration:.01ms !important; animation-duration:.01ms !important; }
+}

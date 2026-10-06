@@ -1,0 +1,3944 @@
+{
+ "$comment": "GENERATED — do not edit by hand. Regenerate with: npx tsx server/tests/fixtures/generate_argv_cases.ts (inputs in argv_cases.source.json). This is the parity contract between src/engine/ffmpegArgs.ts and server/scenesplitter/args.py: both are tested against this file, neither against the other. GET /health reports its SHA-256 as argvContract, and the app warns when the hash it was built against disagrees — so a studio running app v1.2 against server v1.0 finds out before the cut rather than from 31 files of the wrong length. || 24/08 (repo Retouch): ban sao fixture nay duoc THEM TAY mot case 'copy: nguon start_time > 0' de ghim cu bu -to theo probe.startTimeSec cua src/cut/engine/ffmpegArgs.ts — generator (App Cut Video Engine/server/tests/fixtures/generate_argv_cases.ts) va args.py ben ay chua biet luat nay, nen KHONG duoc chep de len ban nay truoc khi mirror mot dong bu do vao args.py va them case vao argv_cases.source.json. || 31/08 (repo Retouch): THEM TAY 4 case khu on theo clip (mui F4, afftdn) — `khuOn` la truong moi cua ClipAddIns ma generator ben «App Cut Video Engine» va server/scenesplitter/args.py CHUA BIET. NO: bon case nay chi song o ban sao nay cho toi khi mot dong ap afftdn vao nhanh tieng goc duoc mirror sang args.py va bon case duoc them vao argv_cases.source.json ben ay. || 31/08 (repo Retouch): THEM TAY 3 case LUT mau theo clip (mui F6, lut3d) — `lut` la truong moi cua ClipAddIns ma generator ben «App Cut Video Engine» va server/scenesplitter/args.py CHUA BIET. NO: ba case nay chi song o ban sao nay cho toi khi mot dong ap lut3d vao nhanh hinh (SAU [vbase], TRUOC vong caption) duoc mirror sang args.py va ba case duoc them vao argv_cases.source.json ben ay. Duong .cube trong ba case la duong DA QUA DON SAN (cut::stage_lut_cube) chu khong phai duong kho — ben ay muon mirror thi phai mirror ca luot don san, khong duoc noi thang duong kho vao filtergraph. || 04/09 (repo Retouch): THEM TAY 2 case fade tieng goc + am luong clip (spec §7.4 / P7, afade + volume tren nhanh [0:a]) — `fadeInSec`/`fadeOutSec`/`volume` la truong moi cua SourceAudioFx ma generator ben «App Cut Video Engine» va args.py CHUA BIET; hai case nay chi song o ban sao nay cho toi khi duoc mirror sang ben ay. || 04/09 (repo Retouch): THEM TAY 1 case fade HINH dip-to-black (`moHinh` cua ClipAddIns, `fade=t=in/out` cuoi nhanh hinh) — generator ben «App Cut Video Engine» va args.py CHUA BIET; case nay chi song o ban sao nay cho toi khi duoc mirror sang ben ay. || 12/09 (repo Retouch, mui G): SUA TAY 3 case HEVC (software/libx265, hevc_amf, hevc_qsv) de them `-tag:v hvc1` truoc `-pix_fmt`. KHONG phai noi nguỡng: mp4 mang tag mac dinh `hev1` thi AVFoundation (QuickTime, Finder, Quick Look, the <video> cua WKWebView) TU CHOI mo file — do 12/09 bang AVAssetImageGenerator: hev1 => «Cannot Open», hvc1 => giai duoc khung. Luat nay chua co ben generator «App Cut Video Engine» lan args.py, NO: phai mirror sang do truoc khi chep de len ban nay. Bang do hanh vi nam o scripts/cut/verify-xuat-chuan.ts. || 16/09 (SKY): ngan sach CPU cho precise: threads decoder/encoder va filter bang floor(8/concurrency), toi da 4. Copy giu nguyen. Can mirror chinh sach vao generator/server truoc khi tai sinh fixture. || 24/09 (SKY, TAY-A22 phuong an A): SUA TAY 2 case khu on — chuoi [0:a] nay bu tre afftdn: aresample=48000,apad=pad_len=1200,afftdn=…,atrim=start_sample=1200,asetpts=PTS-STARTPTS (tre 2*floor(sr/80) mau, do sidecar +1200 mau truoc sua). Hai case khu on con lai (tat tieng / nguon cam) khong co mat loc nen khong doi. Phai mirror sang generator/args.py truoc khi tai sinh fixture. || 26/09 (repo Retouch, TAY-A3): THEM TAY 3 case bo cuc kenh — nguon 5.1 giu 6 kenh AAC 512k (bang BITRATE_AAC_THEO_KENH), lo bat `haStereo` => `-ac 2` 192k, che do copy giu nguyen tieng. `haStereo` va bang kbps theo so kenh la luat moi ma generator ben «App Cut Video Engine» va args.py CHUA BIET; ca stereo/mono giu nguyen tung byte. NO: ba case nay chi song o ban sao nay cho toi khi duoc mirror sang ben ay.",
+ "probeArgs": {
+  "$comment": "ffprobe argv. SKY: the app runs Rust cut.rs probe_argv / keyframes_argv (cargo test argv_probe_va_keyframe_khop_fixture); the gate helper scripts/cut/ffprobe-gate.ts is asserted against this block by check:cut:args. The keyframe window MUST use -read_intervals: listing keyframes for the whole file reads all 6.5 GB, per cut point, while the operator watches.",
+  "probe": {
+   "path": "/Volumes/BCPP/master.mp4",
+   "expectedArgv": [
+    "-v",
+    "error",
+    "-print_format",
+    "json",
+    "-show_format",
+    "-show_streams",
+    "/Volumes/BCPP/master.mp4"
+   ]
+  },
+  "keyframes": {
+   "path": "/Volumes/BCPP/master.mp4",
+   "windowStart": 88,
+   "windowLength": 6,
+   "expectedArgv": [
+    "-v",
+    "error",
+    "-read_intervals",
+    "88.000%+6.000",
+    "-select_streams",
+    "v:0",
+    "-skip_frame",
+    "nokey",
+    "-show_entries",
+    "frame=pts_time",
+    "-print_format",
+    "csv=p=0",
+    "/Volumes/BCPP/master.mp4"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "name": "copy: the studio's real clip, overwrite off, mp4 out",
+   "why": "The plain cut path. This exact vector is what scripts/verify-real.ts ran against the 6.55 GB master: 31 clips in 43.4 s. Any change to it is a change to what the studio ships.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/2026-06-16/BCPP_16062026_L3_RAWSOURCE9'16_Glossy Eye Bunny.mp4",
+    "outputPath": "/Volumes/BCPP/2026-06-16/CUT/BCPP_16062026_L3 Close-up - Skincare - Thoa kem dưỡng - primer chuẩn bị nền.mp4",
+    "start": 90,
+    "end": 180,
+    "mode": "copy",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": false
+    },
+    "probe": {
+     "durationSec": 2129.594921,
+     "sizeBytes": 6965640828,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 26167007,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 2160,
+       "height": 3840,
+       "fps": 30
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 2,
+       "sampleRate": 44100
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 2160,
+      "height": 3840,
+      "fps": 30
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 2,
+      "sampleRate": 44100
+     }
+    }
+   },
+   "expectedArgv": [
+    "-n",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-copyts",
+    "-ss",
+    "90.000",
+    "-i",
+    "/Volumes/BCPP/2026-06-16/BCPP_16062026_L3_RAWSOURCE9'16_Glossy Eye Bunny.mp4",
+    "-to",
+    "180.000",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c",
+    "copy",
+    "-avoid_negative_ts",
+    "make_zero",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/2026-06-16/CUT/BCPP_16062026_L3 Close-up - Skincare - Thoa kem dưỡng - primer chuẩn bị nền.mp4"
+   ]
+  },
+  {
+   "name": "copy: overwrite on, mkv out — no faststart",
+   "why": "-y instead of -n, and an mkv gets no -movflags: faststart is an mp4 atom and mkv would fail on it.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mkv",
+    "outputPath": "/Volumes/BCPP/CUT/Intro.mkv",
+    "start": 0,
+    "end": 15.5,
+    "mode": "copy",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "probe": null
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-copyts",
+    "-ss",
+    "0.000",
+    "-i",
+    "/Volumes/BCPP/master.mkv",
+    "-to",
+    "15.500",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c",
+    "copy",
+    "-avoid_negative_ts",
+    "make_zero",
+    "/Volumes/BCPP/CUT/Intro.mkv"
+   ]
+  },
+  {
+   "name": "copy: the .partial-<jobId>.<ext> temp name keeps +faststart",
+   "why": "DESIGN.md §6.11. The service writes to a temp name and renames on success; isMp4Like tests the END of the path, so `clip.mp4.partial` would silently drop faststart. The extension must stay last.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/BCPP_16062026_L3 Intro.partial-a4f1.mp4",
+    "start": 0,
+    "end": 15,
+    "mode": "copy",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": false
+    },
+    "probe": null
+   },
+   "expectedArgv": [
+    "-n",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-copyts",
+    "-ss",
+    "0.000",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-to",
+    "15.000",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c",
+    "copy",
+    "-avoid_negative_ts",
+    "make_zero",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/BCPP_16062026_L3 Intro.partial-a4f1.mp4"
+   ]
+  },
+  {
+   "name": "copy: muteSource drops the audio map without leaving the copy path",
+   "why": "Silencing a clip needs no filter graph, so it must stay a lossless copy. -an replaces -map 0:a:0?, and the mode stays copy.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Silent.mp4",
+    "start": 12,
+    "end": 20,
+    "mode": "copy",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": false
+    },
+    "probe": null,
+    "addIns": {
+     "muteSource": true
+    }
+   },
+   "expectedArgv": [
+    "-n",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-copyts",
+    "-ss",
+    "12.000",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-to",
+    "20.000",
+    "-map",
+    "0:v:0",
+    "-an",
+    "-c",
+    "copy",
+    "-avoid_negative_ts",
+    "make_zero",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Silent.mp4"
+   ]
+  },
+  {
+   "name": "copy: no probe at all",
+   "why": "A job may arrive unprobed. Nothing in the copy path depends on the probe, so the vector must be identical to the probed one.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Outro.mov",
+    "start": 2040,
+    "end": 2129.594,
+    "mode": "copy",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": false
+    },
+    "probe": null
+   },
+   "expectedArgv": [
+    "-n",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-copyts",
+    "-ss",
+    "2040.000",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-to",
+    "2129.594",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c",
+    "copy",
+    "-avoid_negative_ts",
+    "make_zero",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Outro.mov"
+   ]
+  },
+  {
+   "name": "precise: software h264, fps from the probe",
+   "why": "-t <duration> not -to, no -copyts, and -r matched to the source so a variable-frame-rate recording does not drift.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Che khuyet diem.mp4",
+    "start": 390,
+    "end": 540,
+    "mode": "precise",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "probe": {
+     "durationSec": 2129.594921,
+     "sizeBytes": 6965640828,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 26167007,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 2160,
+       "height": 3840,
+       "fps": 30
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 2,
+       "sampleRate": 44100
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 2160,
+      "height": 3840,
+      "fps": 30
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 2,
+      "sampleRate": 44100
+     }
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "390.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-t",
+    "150.000",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-r",
+    "30",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Che khuyet diem.mp4"
+   ]
+  },
+  {
+   "name": "precise: fractional NTSC frame rate",
+   "why": "29.97 is 30000/1001 and must not be rounded to 30 — six decimals, trailing zeros stripped.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/ntsc.mp4",
+    "start": 1,
+    "end": 2,
+    "mode": "precise",
+    "settings": {
+     "encoder": "h264",
+     "quality": 18,
+     "overwrite": true
+    },
+    "probe": {
+     "durationSec": 60,
+     "sizeBytes": 1000,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 1000,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 1920,
+       "height": 1080,
+       "fps": 29.97002997002997
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 1920,
+      "height": 1080,
+      "fps": 29.97002997002997
+     }
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "1.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-t",
+    "1.000",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "18",
+    "-preset",
+    "medium",
+    "-r",
+    "29.97003",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/ntsc.mp4"
+   ]
+  },
+  {
+   "name": "precise: hevc, software, no probe",
+   "why": "libx265 and no -r when the frame rate is unknown — guessing one is worse than letting ffmpeg follow the source. | 12/09 (mũi G): HEVC vào họ mp4 PHẢI mang -tag:v hvc1 — thiếu nó thì mp4 mang tag hev1 và AVFoundation (QuickTime · Finder · Quick Look · WKWebView) TỪ CHỐI mở, đo bằng AVAssetImageGenerator ở check:cut:xuatchuan.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/hevc.mp4",
+    "start": 5,
+    "end": 10,
+    "mode": "precise",
+    "settings": {
+     "encoder": "hevc",
+     "quality": 24,
+     "overwrite": true
+    },
+    "probe": null
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "5.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-t",
+    "5.000",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "libx265",
+    "-crf",
+    "24",
+    "-preset",
+    "medium",
+    "-tag:v",
+    "hvc1",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/hevc.mp4"
+   ]
+  },
+  {
+   "name": "precise: videotoolbox inverts the CRF scale",
+   "why": "VideoToolbox has no CRF; it takes 1–100 where higher is better, so 20 becomes 72. Passing the CRF straight through would encode at near-worst quality.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/vt.mp4",
+    "start": 5,
+    "end": 10,
+    "mode": "precise",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "hwEncoder": "h264_videotoolbox",
+    "probe": null
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "5.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-t",
+    "5.000",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "h264_videotoolbox",
+    "-q:v",
+    "72",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/vt.mp4"
+   ]
+  },
+  {
+   "name": "precise: nvenc",
+   "why": "-rc vbr -cq <quality> -b:v 0 -preset p5, not -crf. Without -b:v 0 NVENC's VBR target overrides -cq and the clip is soft with nothing in the log to say so.",
+   "request": {
+    "inputPath": "/mnt/bcpp/master.mp4",
+    "outputPath": "/mnt/bcpp/CUT/nv.mp4",
+    "start": 5,
+    "end": 10,
+    "mode": "precise",
+    "settings": {
+     "encoder": "auto",
+     "quality": 22,
+     "overwrite": true
+    },
+    "hwEncoder": "h264_nvenc",
+    "probe": null
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "5.000",
+    "-threads",
+    "2",
+    "-i",
+    "/mnt/bcpp/master.mp4",
+    "-t",
+    "5.000",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "h264_nvenc",
+    "-rc",
+    "vbr",
+    "-cq",
+    "22",
+    "-b:v",
+    "0",
+    "-preset",
+    "p5",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/mnt/bcpp/CUT/nv.mp4"
+   ]
+  },
+  {
+   "name": "precise: qsv needs -b:v 0 before -global_quality is read",
+   "why": "Quick Sync only enters ICQ mode when no bitrate target remains, so without -b:v 0 the quality is silently ignored and the clip is written at roughly a megabit.",
+   "request": {
+    "inputPath": "/mnt/bcpp/master.mp4",
+    "outputPath": "/mnt/bcpp/CUT/qsv.mp4",
+    "start": 5,
+    "end": 10,
+    "mode": "precise",
+    "settings": {
+     "encoder": "auto",
+     "quality": 23,
+     "overwrite": true
+    },
+    "hwEncoder": "h264_qsv",
+    "probe": null
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "5.000",
+    "-threads",
+    "2",
+    "-i",
+    "/mnt/bcpp/master.mp4",
+    "-t",
+    "5.000",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "h264_qsv",
+    "-global_quality",
+    "23",
+    "-b:v",
+    "0",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/mnt/bcpp/CUT/qsv.mp4"
+   ]
+  },
+  {
+   "name": "precise: amf uses -rc cqp, never -global_quality",
+   "why": "AMD's AMF encoders do not read -global_quality at any level, so every AMD render was written at AMF's default bitrate while the app believed it had asked for a quality. -qp_i/-qp_p/-qp_b take the CRF number unchanged, and 0 is lossless here rather than unset.",
+   "request": {
+    "inputPath": "/mnt/bcpp/master.mp4",
+    "outputPath": "/mnt/bcpp/CUT/amf.mp4",
+    "start": 5,
+    "end": 10,
+    "mode": "precise",
+    "settings": {
+     "encoder": "auto",
+     "quality": 24,
+     "overwrite": true
+    },
+    "hwEncoder": "h264_amf",
+    "probe": null
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "5.000",
+    "-threads",
+    "2",
+    "-i",
+    "/mnt/bcpp/master.mp4",
+    "-t",
+    "5.000",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "h264_amf",
+    "-rc",
+    "cqp",
+    "-qp_i",
+    "24",
+    "-qp_p",
+    "24",
+    "-qp_b",
+    "24",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/mnt/bcpp/CUT/amf.mp4"
+   ]
+  },
+  {
+   "name": "precise: hevc_amf drops -qp_b, which AMD's HEVC encoder does not define",
+   "why": "HEVC on AMD has no B-frames, so -qp_b is not an ignored extra — FFmpeg rejects the unknown option and the clip fails. This is the case that made adding hevc_amf to the four encoder lists safe rather than merely possible. | 12/09 (mũi G): HEVC vào họ mp4 PHẢI mang -tag:v hvc1 — thiếu nó thì mp4 mang tag hev1 và AVFoundation (QuickTime · Finder · Quick Look · WKWebView) TỪ CHỐI mở, đo bằng AVAssetImageGenerator ở check:cut:xuatchuan.",
+   "request": {
+    "inputPath": "/mnt/bcpp/master.mp4",
+    "outputPath": "/mnt/bcpp/CUT/amf-hevc.mp4",
+    "start": 5,
+    "end": 10,
+    "mode": "precise",
+    "settings": {
+     "encoder": "hevc",
+     "quality": 24,
+     "overwrite": true
+    },
+    "hwEncoder": "hevc_amf",
+    "probe": null
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "5.000",
+    "-threads",
+    "2",
+    "-i",
+    "/mnt/bcpp/master.mp4",
+    "-t",
+    "5.000",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "hevc_amf",
+    "-rc",
+    "cqp",
+    "-qp_i",
+    "24",
+    "-qp_p",
+    "24",
+    "-tag:v",
+    "hvc1",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/mnt/bcpp/CUT/amf-hevc.mp4"
+   ]
+  },
+  {
+   "name": "precise: hevc_qsv takes the same ICQ pair as h264_qsv",
+   "why": "The branch is chosen on 'qsv' being in the name, so HEVC on Intel must land on -global_quality with -b:v 0 exactly as H.264 does. | 12/09 (mũi G): HEVC vào họ mp4 PHẢI mang -tag:v hvc1 — thiếu nó thì mp4 mang tag hev1 và AVFoundation (QuickTime · Finder · Quick Look · WKWebView) TỪ CHỐI mở, đo bằng AVAssetImageGenerator ở check:cut:xuatchuan.",
+   "request": {
+    "inputPath": "/mnt/bcpp/master.mp4",
+    "outputPath": "/mnt/bcpp/CUT/qsv-hevc.mp4",
+    "start": 5,
+    "end": 10,
+    "mode": "precise",
+    "settings": {
+     "encoder": "hevc",
+     "quality": 23,
+     "overwrite": true
+    },
+    "hwEncoder": "hevc_qsv",
+    "probe": null
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "5.000",
+    "-threads",
+    "2",
+    "-i",
+    "/mnt/bcpp/master.mp4",
+    "-t",
+    "5.000",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "hevc_qsv",
+    "-global_quality",
+    "23",
+    "-b:v",
+    "0",
+    "-tag:v",
+    "hvc1",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/mnt/bcpp/CUT/qsv-hevc.mp4"
+   ]
+  },
+  {
+   "name": "precise: prores keeps its own pixel format",
+   "why": "prores_ks profile 3 is 10-bit 4:2:2, so the yuv420p that every other path forces must not be appended.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/intermediate.mov",
+    "start": 5,
+    "end": 10,
+    "mode": "precise",
+    "settings": {
+     "encoder": "prores",
+     "quality": 20,
+     "overwrite": true
+    },
+    "hwEncoder": "h264_videotoolbox",
+    "probe": null
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "5.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-t",
+    "5.000",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "prores_ks",
+    "-profile:v",
+    "3",
+    "-pix_fmt",
+    "yuv422p10le",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/intermediate.mov"
+   ]
+  },
+  {
+   "name": "add-ins: a rasterised caption forces a re-encode and is composited like an overlay",
+   "why": "The clip asks for copy and gets precise, because pixels cannot be stream-copied. The caption is a PNG the client drew at the output's own resolution — no drawtext, no font, no filter-value escaping, and nothing to rescale.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Outro.mp4",
+    "start": 2040,
+    "end": 2129,
+    "mode": "copy",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "addIns": {
+     "text": [
+      {
+       "startSec": 2,
+       "endSec": 8,
+       "text": "BBIA Eau Glow Cushion: 23 Natural — mã 'BBIA10', 50% off",
+       "positionX": 50,
+       "positionY": 82,
+       "fontSize": 34,
+       "color": "#ffffff",
+       "opacity": 0.9,
+       "pngPath": "/var/folders/tmp/scene-splitter-captions/seg_e6b220_0.png"
+      }
+     ]
+    },
+    "probe": {
+     "durationSec": 2129.594921,
+     "sizeBytes": 6965640828,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 26167007,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 2160,
+       "height": 3840,
+       "fps": 30
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 2,
+       "sampleRate": 44100
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 2160,
+      "height": 3840,
+      "fps": 30
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 2,
+      "sampleRate": 44100
+     }
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "2040.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-threads",
+    "2",
+    "-i",
+    "/var/folders/tmp/scene-splitter-captions/seg_e6b220_0.png",
+    "-t",
+    "89.000",
+    "-filter_complex",
+    "[0:v]setpts=PTS-STARTPTS[vbase];[1:v]format=rgba[otxt0];[vbase][otxt0]overlay=x=(W*0.5-w/2):y=(H*0.82-h/2):enable='between(t,2,8)'[vtxt0]",
+    "-map",
+    "[vtxt0]",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-r",
+    "30",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Outro.mp4"
+   ]
+  },
+  {
+   "name": "add-ins: a caption that was never rasterised keeps the lossless copy",
+   "why": "No pngPath means there are no pixels to composite. Re-encoding to add nothing would cost a generation of quality for no caption, so the vector must stay byte-identical to the plain copy path — and the operator has to be told, on a channel that is not this one.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Outro.mp4",
+    "start": 2040,
+    "end": 2129,
+    "mode": "copy",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "addIns": {
+     "text": [
+      {
+       "startSec": 2,
+       "endSec": 8,
+       "text": "BBIA Eau Glow Cushion",
+       "positionX": 50,
+       "positionY": 82,
+       "fontSize": 34,
+       "color": "#ffffff",
+       "opacity": 0.9
+      }
+     ]
+    },
+    "probe": null
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-copyts",
+    "-ss",
+    "2040.000",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-to",
+    "2129.000",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c",
+    "copy",
+    "-avoid_negative_ts",
+    "make_zero",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Outro.mp4"
+   ]
+  },
+  {
+   "name": "add-ins: a caption with a PNG but no text produces no filter at all",
+   "why": "An empty caption row left on the timeline must not force a re-encode, even if something rasterised a blank image for it.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Blank.mp4",
+    "start": 0,
+    "end": 5,
+    "mode": "copy",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "addIns": {
+     "text": [
+      {
+       "startSec": 0,
+       "endSec": 5,
+       "text": "   \n  ",
+       "positionX": 50,
+       "positionY": 50,
+       "fontSize": 30,
+       "color": "#fff",
+       "opacity": 1,
+       "pngPath": "/tmp/blank.png"
+      }
+     ]
+    },
+    "probe": null
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-copyts",
+    "-ss",
+    "0.000",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-to",
+    "5.000",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c",
+    "copy",
+    "-avoid_negative_ts",
+    "make_zero",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Blank.mp4"
+   ]
+  },
+  {
+   "name": "add-ins: an overlay image, scaled and faded",
+   "why": "The overlay chain: scale to a percentage of the real frame height, force rgba so the opacity has an alpha channel to act on, then place the CENTRE at the previewed percentage.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Logo.mp4",
+    "start": 100,
+    "end": 130,
+    "mode": "precise",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "addIns": {
+     "images": [
+      {
+       "startSec": 0,
+       "endSec": 30,
+       "path": "/Volumes/BRAND/logo_bbia_white.png",
+       "positionX": 88,
+       "positionY": 8,
+       "opacity": 0.75,
+       "heightPercent": 9
+      }
+     ]
+    },
+    "probe": {
+     "durationSec": 2129.594921,
+     "sizeBytes": 6965640828,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 26167007,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 2160,
+       "height": 3840,
+       "fps": 30
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 2,
+       "sampleRate": 44100
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 2160,
+      "height": 3840,
+      "fps": 30
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 2,
+      "sampleRate": 44100
+     }
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "100.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BRAND/logo_bbia_white.png",
+    "-t",
+    "30.000",
+    "-filter_complex",
+    "[0:v]setpts=PTS-STARTPTS[vbase];[1:v]scale=w=756:h=346:force_original_aspect_ratio=decrease,format=rgba,colorchannelmixer=aa=0.75[oimg0];[vbase][oimg0]overlay=x=(W*0.88-w/2):y=(H*0.08-h/2):enable='between(t,0,30)'[vov0]",
+    "-map",
+    "[vov0]",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-r",
+    "30",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Logo.mp4"
+   ]
+  },
+  {
+   "name": "add-ins: a music bed mixed under a source that has audio",
+   "why": "atrim then rebase then fade then volume then adelay, in that order — adelay last so moving the track does not shift the fade windows. amix normalize=0 or the clip's own dialogue is halved.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Music.mp4",
+    "start": 2040,
+    "end": 2129,
+    "mode": "copy",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "addIns": {
+     "music": [
+      {
+       "startSec": 0,
+       "endSec": 89,
+       "path": "/Volumes/BRAND/bed_soft_pop.mp3",
+       "sourceOffsetSec": 12.5,
+       "volume": 0.35,
+       "fadeInSec": 1.5,
+       "fadeOutSec": 3
+      }
+     ]
+    },
+    "probe": {
+     "durationSec": 2129.594921,
+     "sizeBytes": 6965640828,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 26167007,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 2160,
+       "height": 3840,
+       "fps": 30
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 2,
+       "sampleRate": 44100
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 2160,
+      "height": 3840,
+      "fps": 30
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 2,
+      "sampleRate": 44100
+     }
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "2040.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BRAND/bed_soft_pop.mp3",
+    "-t",
+    "89.000",
+    "-filter_complex",
+    "[0:a]asetpts=PTS-STARTPTS,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[asrc];[1:a]atrim=start=12.5:end=101.5,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=1.5,afade=t=out:st=86:d=3,volume=0.35,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[amus0];[asrc][amus0]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[amix]",
+    "-map",
+    "0:v:0",
+    "-map",
+    "[amix]",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-r",
+    "30",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Music.mp4"
+   ]
+  },
+  {
+   "name": "add-ins: music on a source with no audio stream",
+   "why": "[0:a] on a silent source aborts the whole render, so the probe deciding there is no audio must leave the source out of the graph entirely — one label, no amix.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/silent.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/SilentPlusMusic.mp4",
+    "start": 0,
+    "end": 20,
+    "mode": "precise",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "addIns": {
+     "music": [
+      {
+       "startSec": 2,
+       "endSec": 18,
+       "path": "/Volumes/BRAND/bed.mp3",
+       "volume": 1
+      }
+     ]
+    },
+    "probe": {
+     "durationSec": 60,
+     "sizeBytes": 1000,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 1000,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 1080,
+       "height": 1920,
+       "fps": 25
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 1080,
+      "height": 1920,
+      "fps": 25
+     }
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "0.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/silent.mp4",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BRAND/bed.mp3",
+    "-t",
+    "20.000",
+    "-filter_complex",
+    "[1:a]atrim=start=0:end=16,asetpts=PTS-STARTPTS,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,adelay=2000:all=1[amus0]",
+    "-map",
+    "0:v:0",
+    "-map",
+    "[amus0]",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-r",
+    "25",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/SilentPlusMusic.mp4"
+   ]
+  },
+  {
+   "name": "add-ins: muteSource with music drops the source audio and follows the music",
+   "why": "duration=longest rather than first, because there is no source audio to follow.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/MusicOnly.mp4",
+    "start": 0,
+    "end": 20,
+    "mode": "precise",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "addIns": {
+     "muteSource": true,
+     "music": [
+      {
+       "startSec": 0,
+       "endSec": 20,
+       "path": "/Volumes/BRAND/bed.mp3",
+       "volume": 1
+      },
+      {
+       "startSec": 5,
+       "endSec": 15,
+       "path": "/Volumes/BRAND/sting.wav",
+       "volume": 0.8,
+       "fadeOutSec": 2
+      }
+     ]
+    },
+    "probe": null
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "0.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BRAND/bed.mp3",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BRAND/sting.wav",
+    "-t",
+    "20.000",
+    "-filter_complex",
+    "[1:a]atrim=start=0:end=20,asetpts=PTS-STARTPTS,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[amus0];[2:a]atrim=start=0:end=10,asetpts=PTS-STARTPTS,afade=t=out:st=8:d=2,volume=0.8,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,adelay=5000:all=1[amus1];[amus0][amus1]amix=inputs=2:duration=longest:dropout_transition=0:normalize=0[amix]",
+    "-map",
+    "0:v:0",
+    "-map",
+    "[amix]",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/MusicOnly.mp4"
+   ]
+  },
+  {
+   "name": "add-ins: all three on one clip, the DESIGN §2.5 outro",
+   "why": "Input indices are assigned images first, then caption PNGs, then music — but the picture chain composites captions first so an image still lands on top. Two different orders in one case, which is exactly where a port goes wrong.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/2026-06-16/BCPP_16062026_L3_RAWSOURCE9'16_Glossy Eye Bunny.mp4",
+    "outputPath": "/Volumes/BCPP/2026-06-16/CUT/BCPP_16062026_L3 Outro - Kêu gọi mua hàng.mp4",
+    "start": 2040,
+    "end": 2129,
+    "mode": "copy",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": false
+    },
+    "hwEncoder": "h264_videotoolbox",
+    "addIns": {
+     "text": [
+      {
+       "startSec": 2,
+       "endSec": 8,
+       "text": "BBIA Eau Glow Cushion — 23 Natural",
+       "positionX": 50,
+       "positionY": 82,
+       "fontSize": 34,
+       "color": "#ffffff",
+       "opacity": 0.9,
+       "pngPath": "/var/folders/tmp/scene-splitter-captions/seg_e6b220_0.png"
+      }
+     ],
+     "images": [
+      {
+       "startSec": 0,
+       "endSec": 89,
+       "path": "/Volumes/BRAND/logo_bbia_white.png",
+       "positionX": 88,
+       "positionY": 8,
+       "opacity": 0.75,
+       "heightPercent": 9
+      }
+     ],
+     "music": [
+      {
+       "startSec": 0,
+       "endSec": 89,
+       "path": "/Volumes/BRAND/bed_soft_pop.mp3",
+       "sourceOffsetSec": 12.5,
+       "volume": 0.35,
+       "fadeInSec": 1.5,
+       "fadeOutSec": 3
+      }
+     ],
+     "muteSource": false
+    },
+    "probe": {
+     "durationSec": 2129.594921,
+     "sizeBytes": 6965640828,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 26167007,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 2160,
+       "height": 3840,
+       "fps": 30
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 2,
+       "sampleRate": 44100
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 2160,
+      "height": 3840,
+      "fps": 30
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 2,
+      "sampleRate": 44100
+     }
+    }
+   },
+   "expectedArgv": [
+    "-n",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "2040.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/2026-06-16/BCPP_16062026_L3_RAWSOURCE9'16_Glossy Eye Bunny.mp4",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BRAND/logo_bbia_white.png",
+    "-threads",
+    "2",
+    "-i",
+    "/var/folders/tmp/scene-splitter-captions/seg_e6b220_0.png",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BRAND/bed_soft_pop.mp3",
+    "-t",
+    "89.000",
+    "-filter_complex",
+    "[0:v]setpts=PTS-STARTPTS[vbase];[2:v]format=rgba[otxt0];[vbase][otxt0]overlay=x=(W*0.5-w/2):y=(H*0.82-h/2):enable='between(t,2,8)'[vtxt0];[1:v]scale=w=756:h=346:force_original_aspect_ratio=decrease,format=rgba,colorchannelmixer=aa=0.75[oimg0];[vtxt0][oimg0]overlay=x=(W*0.88-w/2):y=(H*0.08-h/2):enable='between(t,0,89)'[vov0];[0:a]asetpts=PTS-STARTPTS,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[asrc];[3:a]atrim=start=12.5:end=101.5,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=1.5,afade=t=out:st=86:d=3,volume=0.35,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[amus0];[asrc][amus0]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[amix]",
+    "-map",
+    "[vov0]",
+    "-map",
+    "[amix]",
+    "-c:v",
+    "h264_videotoolbox",
+    "-q:v",
+    "72",
+    "-r",
+    "30",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/2026-06-16/CUT/BCPP_16062026_L3 Outro - Kêu gọi mua hàng.mp4"
+   ]
+  },
+  {
+   "name": "add-ins: two overlay images stack in order",
+   "why": "The second overlay reads the first's output label. A broken chain here shows up as a missing watermark, not as an error.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/TwoLogos.mp4",
+    "start": 0,
+    "end": 10,
+    "mode": "precise",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "addIns": {
+     "images": [
+      {
+       "startSec": 0,
+       "endSec": 10,
+       "path": "/Volumes/BRAND/a.png",
+       "positionX": 10,
+       "positionY": 10,
+       "opacity": 1
+      },
+      {
+       "startSec": 3,
+       "endSec": 7,
+       "path": "/Volumes/BRAND/b.png",
+       "positionX": 90,
+       "positionY": 90,
+       "opacity": 0.5,
+       "heightPercent": 25
+      }
+     ]
+    },
+    "probe": {
+     "durationSec": 60,
+     "sizeBytes": 1000,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 1000,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 1080,
+       "height": 1920,
+       "fps": 25
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 2,
+       "sampleRate": 48000
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 1080,
+      "height": 1920,
+      "fps": 25
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 2,
+      "sampleRate": 48000
+     }
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "0.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BRAND/a.png",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BRAND/b.png",
+    "-t",
+    "10.000",
+    "-filter_complex",
+    "[0:v]setpts=PTS-STARTPTS[vbase];[1:v]scale=w=378:h=346:force_original_aspect_ratio=decrease,format=rgba[oimg0];[vbase][oimg0]overlay=x=(W*0.1-w/2):y=(H*0.1-h/2):enable='between(t,0,10)'[vov0];[2:v]scale=w=378:h=480:force_original_aspect_ratio=decrease,format=rgba,colorchannelmixer=aa=0.5[oimg1];[vov0][oimg1]overlay=x=(W*0.9-w/2):y=(H*0.9-h/2):enable='between(t,3,7)'[vov1]",
+    "-map",
+    "[vov1]",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-r",
+    "25",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/TwoLogos.mp4"
+   ]
+  },
+  {
+   "name": "paths: Windows-shaped input, output and caption PNG",
+   "why": "Paths reach FFmpeg as argv elements, so nothing is escaped or rewritten — a backslash stays a backslash. This is also the case that would break if anyone reintroduced filter-value escaping for a path.",
+   "request": {
+    "inputPath": "C:\\Users\\studio\\BCPP\\master.mp4",
+    "outputPath": "C:\\Users\\studio\\BCPP\\CUT\\Close-up - Nền.mp4",
+    "start": 3,
+    "end": 9,
+    "mode": "precise",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "addIns": {
+     "text": [
+      {
+       "startSec": 0,
+       "endSec": 6,
+       "text": "a\\b 'c' d:e f,g h;i [j] 100% {k}",
+       "positionX": 50,
+       "positionY": 50,
+       "fontSize": 40,
+       "color": "orange",
+       "opacity": 1,
+       "pngPath": "C:\\Users\\studio\\AppData\\Local\\Temp\\caption 1.png"
+      }
+     ]
+    },
+    "probe": null
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "3.000",
+    "-threads",
+    "2",
+    "-i",
+    "C:\\Users\\studio\\BCPP\\master.mp4",
+    "-threads",
+    "2",
+    "-i",
+    "C:\\Users\\studio\\AppData\\Local\\Temp\\caption 1.png",
+    "-t",
+    "6.000",
+    "-filter_complex",
+    "[0:v]setpts=PTS-STARTPTS[vbase];[1:v]format=rgba[otxt0];[vbase][otxt0]overlay=x=(W*0.5-w/2):y=(H*0.5-h/2):enable='between(t,0,6)'[vtxt0]",
+    "-map",
+    "[vtxt0]",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "C:\\Users\\studio\\BCPP\\CUT\\Close-up - Nền.mp4"
+   ]
+  },
+  {
+   "name": "add-ins: an out-of-range position and a negative window are clamped, not passed through",
+   "why": "positionX 150 becomes 100% and a caption that starts before the clip starts at 0. An unclamped expression here is an ffmpeg parse error at render time, on clip 27 of 31.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Clamp.mp4",
+    "start": 0,
+    "end": 4,
+    "mode": "precise",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "addIns": {
+     "text": [
+      {
+       "startSec": -5,
+       "endSec": 2,
+       "text": "Nền",
+       "positionX": 150,
+       "positionY": -20,
+       "fontSize": 12,
+       "color": "#fF0",
+       "opacity": 3,
+       "pngPath": "/tmp/nen.png"
+      }
+     ]
+    },
+    "probe": null
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "0.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-threads",
+    "2",
+    "-i",
+    "/tmp/nen.png",
+    "-t",
+    "4.000",
+    "-filter_complex",
+    "[0:v]setpts=PTS-STARTPTS[vbase];[1:v]format=rgba[otxt0];[vbase][otxt0]overlay=x=(W*1-w/2):y=(H*0-h/2):enable='between(t,0,2)'[vtxt0]",
+    "-map",
+    "[vtxt0]",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Clamp.mp4"
+   ]
+  },
+  {
+   "name": "copy: nguon start_time > 0 (MTS/M2TS/mov dien thoai) — -to duoc bu dung start_time",
+   "why": "Sua 24/08, do bang sidecar dong goi: -ss truoc -i duoc FFmpeg TU cong start_time cua input, nhung -to duoi -copyts so tren dau thoi gian GOC — nguon start_time>0 thi duoi clip ngan dung chung ay giay (do: .ts start_time 1.4667, xin 3.0s ra 1.6s, exit 0). buildCutArgs bu probe.startTimeSec vao -to; startTimeSec==0 thi argv byte-identical nen 26 case cu giu nguyen. CASE NAY THEM TAY vao ban sao fixture cua repo nay (xem $comment); ban Python args.py cua App Cut Video Engine CHUA mang luat bu nay — dong bo truoc khi chep de fixture hai ben lai la mot.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/2026-06-16/AVCHD_00012.MTS",
+    "outputPath": "/Volumes/BCPP/2026-06-16/CUT/BCPP_16062026_L3 Step 4.mp4",
+    "start": 7,
+    "end": 12,
+    "mode": "copy",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "probe": {
+     "durationSec": 300,
+     "startTimeSec": 1.4,
+     "sizeBytes": 900000000,
+     "formatName": "mpegts",
+     "bitrateBps": 24000000,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 1920,
+       "height": 1080,
+       "fps": 29.97002997002997
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "ac3",
+       "channels": 2,
+       "sampleRate": 48000
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 1920,
+      "height": 1080,
+      "fps": 29.97002997002997
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "ac3",
+      "channels": 2,
+      "sampleRate": 48000
+     }
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-copyts",
+    "-ss",
+    "7.000",
+    "-i",
+    "/Volumes/BCPP/2026-06-16/AVCHD_00012.MTS",
+    "-to",
+    "13.400",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c",
+    "copy",
+    "-avoid_negative_ts",
+    "make_zero",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/2026-06-16/CUT/BCPP_16062026_L3 Step 4.mp4"
+   ]
+  },
+  {
+   "name": "khu on: nac vua tren clip TRON — cua planAddIns duoc noi, clip roi khoi -c copy",
+   "why": "Mui F4. Truoc 31/08 clip tron khong anh/khong nhac/khong caption tra null o planAddIns, nen bat khu on la hop kiem sang len va FILE RA Y HET FILE CU. Case nay ghim cua da noi: mot filtergraph chi co nhanh tieng goc, afftdn=nr=12:nf=-45, va che do bi ep sang precise (khong con -c copy).",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Loi the.mp4",
+    "start": 90,
+    "end": 120,
+    "mode": "copy",
+    "settings": {
+     "encoder": "h264",
+     "quality": 20,
+     "overwrite": true
+    },
+    "hwEncoder": null,
+    "probe": {
+     "durationSec": 2129.594921,
+     "sizeBytes": 6965640828,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 26167007,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 2160,
+       "height": 3840,
+       "fps": 30
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 2,
+       "sampleRate": 44100
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 2160,
+      "height": 3840,
+      "fps": 30
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 2,
+      "sampleRate": 44100
+     }
+    },
+    "addIns": {
+     "khuOn": "vua"
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "90.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-t",
+    "30.000",
+    "-filter_complex",
+    "[0:a]asetpts=PTS-STARTPTS,aresample=48000,apad=pad_len=1200,afftdn=nr=12:nf=-45,atrim=start_sample=1200,asetpts=PTS-STARTPTS,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[asrc]",
+    "-map",
+    "0:v:0",
+    "-map",
+    "[asrc]",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-r",
+    "30",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Loi the.mp4"
+   ]
+  },
+  {
+   "name": "khu on: nac manh + mot bed nhac — mat loc nam trong NHANH TIENG GOC, truoc amix",
+   "why": "Mui F4 dieu 4: tuyet doi khong dung musicSteps. Case nay ghim vi tri mat loc — afftdn nam trong chuoi [0:a], con chuoi [1:a] cua bed KHONG co no. Gate check:cut:hlnhac do tuong quan mau PCM cua bed; chen bat cu gi vao nhanh nhac la gate ay do, va lenh khi ay la di tim mat loc da lot vao nhanh nhac.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/San le.mp4",
+    "start": 2040,
+    "end": 2129,
+    "mode": "copy",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "probe": {
+     "durationSec": 2129.594921,
+     "sizeBytes": 6965640828,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 26167007,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 2160,
+       "height": 3840,
+       "fps": 30
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 2,
+       "sampleRate": 44100
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 2160,
+      "height": 3840,
+      "fps": 30
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 2,
+      "sampleRate": 44100
+     }
+    },
+    "addIns": {
+     "khuOn": "manh",
+     "music": [
+      {
+       "startSec": 0,
+       "endSec": 89,
+       "path": "/Volumes/BRAND/bed_soft_pop.mp3",
+       "sourceOffsetSec": 12.5,
+       "volume": 0.35,
+       "fadeInSec": 1.5,
+       "fadeOutSec": 3
+      }
+     ]
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "2040.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BRAND/bed_soft_pop.mp3",
+    "-t",
+    "89.000",
+    "-filter_complex",
+    "[0:a]asetpts=PTS-STARTPTS,aresample=48000,apad=pad_len=1200,afftdn=nr=24:nf=-40,atrim=start_sample=1200,asetpts=PTS-STARTPTS,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[asrc];[1:a]atrim=start=12.5:end=101.5,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=1.5,afade=t=out:st=86:d=3,volume=0.35,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[amus0];[asrc][amus0]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[amix]",
+    "-map",
+    "0:v:0",
+    "-map",
+    "[amix]",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-r",
+    "30",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/San le.mp4"
+   ]
+  },
+  {
+   "name": "khu on: nguon KHONG co luong tieng — khong dung filtergraph, clip giu -c copy",
+   "why": "PHEP NGHICH cua case dau. [0:a] trong mot filtergraph la loi CUNG khi file khong co luong tieng — cung bai hoc planAddIns da hoc mot lan o nhanh nhac. Khu on tren mot file cam khong lam gi duoc, nen no khong duoc lay di toc do dia cua clip ay.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/cam.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Cam.mp4",
+    "start": 5,
+    "end": 15,
+    "mode": "copy",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "probe": {
+     "durationSec": 600,
+     "sizeBytes": 1234567890,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 16000000,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 1920,
+       "height": 1080,
+       "fps": 30
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30
+     }
+    },
+    "addIns": {
+     "khuOn": "vua"
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-copyts",
+    "-ss",
+    "5.000",
+    "-i",
+    "/Volumes/BCPP/cam.mp4",
+    "-to",
+    "15.000",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c",
+    "copy",
+    "-avoid_negative_ts",
+    "make_zero",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Cam.mp4"
+   ]
+  },
+  {
+   "name": "khu on + muteSource: tat tieng THANG — van -an va van -c copy",
+   "why": "Tat tieng bo han tieng goc, nen loc no la tra tien nen lai de nhan dung cai file cam ma duong copy da cho khong. Cung luat o ba tang: resolveClipAddIns, planAddIns, va bang thuoc tinh clip (no noi thanh mot cau thay vi lang le vo hieu hoa).",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Cam nhung bat khu on.mp4",
+    "start": 12,
+    "end": 20,
+    "mode": "copy",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "probe": {
+     "durationSec": 2129.594921,
+     "sizeBytes": 6965640828,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 26167007,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 2160,
+       "height": 3840,
+       "fps": 30
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 2,
+       "sampleRate": 44100
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 2160,
+      "height": 3840,
+      "fps": 30
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 2,
+      "sampleRate": 44100
+     }
+    },
+    "addIns": {
+     "khuOn": "manh",
+     "muteSource": true
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-copyts",
+    "-ss",
+    "12.000",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-to",
+    "20.000",
+    "-map",
+    "0:v:0",
+    "-an",
+    "-c",
+    "copy",
+    "-avoid_negative_ts",
+    "make_zero",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Cam nhung bat khu on.mp4"
+   ]
+  },
+  {
+   "name": "LUT 100%: ten .cube CO DAU CACH, duong da qua don san",
+   "why": "Mui F6 bay (b): kho co `seoul/After Hours 01.cube`. Filtergraph unescape gia tri tuy chon HAI LAN, nen escape sai so lan lam ffmpeg BO CA CLIP. Chot cua spec §3.3 la DON SAN chu khong escape — case nay ghim rang argv mang duong da don (`lut_000000.cube`), khong mang duong kho.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Trao nhan.mp4",
+    "start": 300,
+    "end": 318,
+    "mode": "copy",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "probe": {
+     "durationSec": 2129.594921,
+     "sizeBytes": 6965640828,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 26167007,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 2160,
+       "height": 3840,
+       "fps": 30
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 2,
+       "sampleRate": 44100
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 2160,
+      "height": 3840,
+      "fps": 30
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 2,
+      "sampleRate": 44100
+     }
+    },
+    "hwEncoder": null,
+    "addIns": {
+     "lut": {
+      "id": "seoul/After Hours 01",
+      "cuongDo": 1,
+      "cubePath": "/var/folders/qk/tmp/scene-splitter-merge-4242/lut_000000.cube"
+     }
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "300.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-t",
+    "18.000",
+    "-filter_complex",
+    "[0:v]setpts=PTS-STARTPTS[vbase];[vbase]lut3d=file=/var/folders/qk/tmp/scene-splitter-merge-4242/lut_000000.cube[vlut]",
+    "-map",
+    "[vlut]",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-r",
+    "30",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Trao nhan.mp4"
+   ]
+  },
+  {
+   "name": "LUT 40%: split + blend, nhanh DA CAN MAU la lop TREN",
+   "why": "lut3d khong co tham so cuong do, nen tron voi chinh hinh goc la cach duy nhat co trong binary hom nay. Thu tu hai nhanh KHONG dao duoc: blend nhan nhanh THU NHAT lam lop TREN va all_opacity la do mo cua lop tren — dao lai thi thanh truot chay nguoc, va no chay nguoc mot cach kho thay vi 50% van ra dung.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Chan dung co dau.mp4",
+    "start": 900,
+    "end": 912,
+    "mode": "copy",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "probe": {
+     "durationSec": 2129.594921,
+     "sizeBytes": 6965640828,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 26167007,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 2160,
+       "height": 3840,
+       "fps": 30
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 2,
+       "sampleRate": 44100
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 2160,
+      "height": 3840,
+      "fps": 30
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 2,
+      "sampleRate": 44100
+     }
+    },
+    "hwEncoder": null,
+    "addIns": {
+     "lut": {
+      "id": "melanin/GB LUT_Caramel",
+      "cuongDo": 0.4,
+      "cubePath": "/var/folders/qk/tmp/scene-splitter-merge-4242/lut_000000.cube"
+     }
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "900.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-t",
+    "12.000",
+    "-filter_complex",
+    "[0:v]setpts=PTS-STARTPTS[vbase];[vbase]split=2[vlut_mau][vlut_goc];[vlut_mau]lut3d=file=/var/folders/qk/tmp/scene-splitter-merge-4242/lut_000000.cube[vlut_maug];[vlut_maug][vlut_goc]blend=all_mode=normal:all_opacity=0.4[vlut]",
+    "-map",
+    "[vlut]",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-r",
+    "30",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Chan dung co dau.mp4"
+   ]
+  },
+  {
+   "name": "LUT + caption: MAU truoc, CHU sau",
+   "why": "lut3d nhuom MOI pixel no nhan. Dat no sau vong caption/overlay la nhuom luon logo studio va chu trang cua caption — mot logo co ma mau thuong hieu co dinh se ra mot mau khac o moi clip. Case nay ghim thu tu: [vbase] -> lut3d -> overlay.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Loi the co mau.mp4",
+    "start": 90,
+    "end": 120,
+    "mode": "copy",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "probe": {
+     "durationSec": 2129.594921,
+     "sizeBytes": 6965640828,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 26167007,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 2160,
+       "height": 3840,
+       "fps": 30
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 2,
+       "sampleRate": 44100
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 2160,
+      "height": 3840,
+      "fps": 30
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 2,
+      "sampleRate": 44100
+     }
+    },
+    "hwEncoder": null,
+    "addIns": {
+     "lut": {
+      "id": "film-luts/negative_new/kodak_portra_400",
+      "cuongDo": 1,
+      "cubePath": "/var/folders/qk/tmp/scene-splitter-merge-4242/lut_000000.cube"
+     },
+     "text": [
+      {
+       "startSec": 2,
+       "endSec": 9,
+       "text": "Loi the",
+       "positionX": 50,
+       "positionY": 82,
+       "fontSize": 44,
+       "color": "#ffffff",
+       "opacity": 1,
+       "pngPath": "/var/folders/qk/tmp/scene-splitter-captions-99/caption-000000.png"
+      }
+     ]
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "90.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-threads",
+    "2",
+    "-i",
+    "/var/folders/qk/tmp/scene-splitter-captions-99/caption-000000.png",
+    "-t",
+    "30.000",
+    "-filter_complex",
+    "[0:v]setpts=PTS-STARTPTS[vbase];[vbase]lut3d=file=/var/folders/qk/tmp/scene-splitter-merge-4242/lut_000000.cube[vlut];[1:v]format=rgba[otxt0];[vlut][otxt0]overlay=x=(W*0.5-w/2):y=(H*0.82-h/2):enable='between(t,2,9)'[vtxt0]",
+    "-map",
+    "[vtxt0]",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-r",
+    "30",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Loi the co mau.mp4"
+   ]
+  },
+  {
+   "name": "fade tieng goc: vao 1 s + ra 2 s tren clip TRON — afade nam trong NHANH TIENG GOC, ra dung st = dai - d",
+   "why": "Spec 04/09 §7.4. `afade=t=in` dung SAU asetpts (va sau afftdn neu co), `afade=t=out` dung NGAY TRUOC aformat voi st = 30 - 2 = 28 tinh tren dong ho clip. Clip roi khoi -c copy vi day la mat loc that. Vang truong thi argv byte-identical (ca khu on ngay tren la doi chung).",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Nhan loi.mp4",
+    "start": 200,
+    "end": 230,
+    "mode": "copy",
+    "settings": {
+     "encoder": "h264",
+     "quality": 20,
+     "overwrite": true
+    },
+    "hwEncoder": null,
+    "probe": {
+     "durationSec": 2129.594921,
+     "sizeBytes": 6965640828,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 26167007,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 2160,
+       "height": 3840,
+       "fps": 30
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 2,
+       "sampleRate": 44100
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 2160,
+      "height": 3840,
+      "fps": 30
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 2,
+      "sampleRate": 44100
+     }
+    },
+    "addIns": {
+     "fadeInSec": 1,
+     "fadeOutSec": 2
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "200.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-t",
+    "30.000",
+    "-filter_complex",
+    "[0:a]asetpts=PTS-STARTPTS,afade=t=in:st=0:d=1,afade=t=out:st=28:d=2,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[asrc]",
+    "-map",
+    "0:v:0",
+    "-map",
+    "[asrc]",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-r",
+    "30",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Nhan loi.mp4"
+   ]
+  },
+  {
+   "name": "am luong clip 80 %: volume=0.8 tren nhanh tieng goc, khong afade nao",
+   "why": "P7 (04/09). `volume=` dung sau afftdn (o day khong co) va truoc aformat; `volume=1` KHONG duoc sinh mat loc (con dau o 16 cung coi 1 la vang).",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Trao nhan.mp4",
+    "start": 300,
+    "end": 320,
+    "mode": "copy",
+    "settings": {
+     "encoder": "h264",
+     "quality": 20,
+     "overwrite": true
+    },
+    "hwEncoder": null,
+    "probe": {
+     "durationSec": 2129.594921,
+     "sizeBytes": 6965640828,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 26167007,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 2160,
+       "height": 3840,
+       "fps": 30
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 2,
+       "sampleRate": 44100
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 2160,
+      "height": 3840,
+      "fps": 30
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 2,
+      "sampleRate": 44100
+     }
+    },
+    "addIns": {
+     "volume": 0.8
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "300.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-t",
+    "20.000",
+    "-filter_complex",
+    "[0:a]asetpts=PTS-STARTPTS,volume=0.8,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[asrc]",
+    "-map",
+    "0:v:0",
+    "-map",
+    "[asrc]",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-r",
+    "30",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Trao nhan.mp4"
+   ]
+  },
+  {
+   "name": "fade hinh dip-to-black: vao 1 s + ra 2 s tren clip TRON — fade= dung CUOI nhanh hinh, ra dung st = dai - d",
+   "why": "Lenh 04/09 «lam het transition». `fade=t=in` va `fade=t=out` dung SAU [vbase] (va sau overlay/normalise neu co) de chu + logo mo THEO hinh; st = 30 - 2 = 28 tren dong ho clip. Tieng khong bi dung: -map 0:a:0? nhu duong copy. Vang truong thi argv byte-identical.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Mo canh.mp4",
+    "start": 200,
+    "end": 230,
+    "mode": "copy",
+    "settings": {
+     "encoder": "h264",
+     "quality": 20,
+     "overwrite": true
+    },
+    "hwEncoder": null,
+    "probe": {
+     "durationSec": 2129.594921,
+     "sizeBytes": 6965640828,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 26167007,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 2160,
+       "height": 3840,
+       "fps": 30
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 2,
+       "sampleRate": 44100
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 2160,
+      "height": 3840,
+      "fps": 30
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 2,
+      "sampleRate": 44100
+     }
+    },
+    "addIns": {
+     "moHinh": {
+      "vaoSec": 1,
+      "raSec": 2
+     }
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "200.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-t",
+    "30.000",
+    "-filter_complex",
+    "[0:v]setpts=PTS-STARTPTS[vbase];[vbase]fade=t=in:st=0:d=1,fade=t=out:st=28:d=2[vfade]",
+    "-map",
+    "[vfade]",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-r",
+    "30",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Mo canh.mp4"
+   ]
+  },
+  {
+   "name": "thu tu chong: [B-roll, logo, chu] — overlay ghep theo thuTu (thu tu mang), -i giu thu tu ho",
+   "why": "Khung xem ve lop phu theo thu tu mang state.overlays; truoc 24/09 duong xuat ghep co dinh chu -> anh -> B-roll nen tha B-roll truoc roi go ten dau re thi file ra B-roll che chu. resolveClipAddIns ghi thuTu khi thu tu mang khac thu tu ho; planAddIns chi doi THU TU mat overlay (thuTuGhepLop), so hieu -i giu nguyen (anh 1, caption 2, B-roll 3). Case nay ghim: [obr0] duoi, [oimg0] giua, [otxt0] tren cung.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Ten dau re tren B-roll.mp4",
+    "start": 0,
+    "end": 10,
+    "mode": "precise",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "addIns": {
+     "text": [
+      {
+       "startSec": 1,
+       "endSec": 9,
+       "text": "Co dau & Chu re",
+       "positionX": 50,
+       "positionY": 50,
+       "fontSize": 44,
+       "color": "#ffffff",
+       "opacity": 1,
+       "pngPath": "/var/folders/qk/tmp/scene-splitter-captions-99/caption-000000.png",
+       "thuTu": 2
+      }
+     ],
+     "images": [
+      {
+       "startSec": 0,
+       "endSec": 10,
+       "path": "/Volumes/BRAND/logo.png",
+       "positionX": 50,
+       "positionY": 50,
+       "opacity": 1,
+       "thuTu": 1
+      }
+     ],
+     "videos": [
+      {
+       "startSec": 0,
+       "endSec": 10,
+       "path": "/Volumes/BCPP/broll.mp4",
+       "positionX": 50,
+       "positionY": 50,
+       "opacity": 1,
+       "thuTu": 0
+      }
+     ]
+    },
+    "probe": {
+     "durationSec": 60,
+     "sizeBytes": 1000,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 1000,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 1080,
+       "height": 1920,
+       "fps": 25
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 2,
+       "sampleRate": 48000
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 1080,
+      "height": 1920,
+      "fps": 25
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 2,
+      "sampleRate": 48000
+     }
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "0.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BRAND/logo.png",
+    "-threads",
+    "2",
+    "-i",
+    "/var/folders/qk/tmp/scene-splitter-captions-99/caption-000000.png",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/broll.mp4",
+    "-t",
+    "10.000",
+    "-filter_complex",
+    "[0:v]setpts=PTS-STARTPTS[vbase];[3:v]trim=start=0:end=10,setpts=PTS-STARTPTS+0/TB,scale=w=378:h=346:force_original_aspect_ratio=decrease,format=rgba[obr0];[vbase][obr0]overlay=x=(W*0.5-w/2):y=(H*0.5-h/2):enable='between(t,0,10)'[vbr0];[1:v]scale=w=378:h=346:force_original_aspect_ratio=decrease,format=rgba[oimg0];[vbr0][oimg0]overlay=x=(W*0.5-w/2):y=(H*0.5-h/2):enable='between(t,0,10)'[vov0];[2:v]format=rgba[otxt0];[vov0][otxt0]overlay=x=(W*0.5-w/2):y=(H*0.5-h/2):enable='between(t,1,9)'[vtxt0]",
+    "-map",
+    "[vtxt0]",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-r",
+    "25",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Ten dau re tren B-roll.mp4"
+   ]
+  },
+  {
+   "name": "hoa tron: light leak Screen tren clip + logo Normal — lop hoa tron thay mat overlay bang lut2 + alphamerge",
+   "why": "HM-FC-11 (24/09): lop anh/B-roll co che do hoa tron (OverlayItem.hoaTron, ten CSS mix-blend-mode) thay DUNG mat overlay cua lop bang chuoiGhepHoaTron (engine/chuoiHoaTron.ts): nen tach doi, nhanh tron doi gbrp bang scale tuong minh, lop dat len tam trong suot cung x/y/enable, lut2 cong thuc W3C (core/hoaTron.ts bieuThucLut2), alphamerge alpha cua lop roi overlay 0:0 len nen yuv420p goc. Lop Normal (logo) giu nguyen mat overlay cu. -i khong doi. Vang/normal = argv cu trung tung byte (38 ca truoc).",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Light leak Screen.mp4",
+    "start": 0,
+    "end": 10,
+    "mode": "precise",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "addIns": {
+     "images": [
+      {
+       "startSec": 0,
+       "endSec": 10,
+       "path": "/Volumes/STOCK/light-leak-01.png",
+       "positionX": 50,
+       "positionY": 50,
+       "opacity": 0.8,
+       "heightPercent": 100,
+       "luatCo": 2,
+       "hoaTron": "screen"
+      },
+      {
+       "startSec": 0,
+       "endSec": 10,
+       "path": "/Volumes/BRAND/logo.png",
+       "positionX": 85,
+       "positionY": 10,
+       "opacity": 1
+      }
+     ]
+    },
+    "probe": {
+     "durationSec": 60,
+     "sizeBytes": 1000,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 1000,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 1080,
+       "height": 1920,
+       "fps": 25
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 2,
+       "sampleRate": 48000
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 1080,
+      "height": 1920,
+      "fps": 25
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 2,
+      "sampleRate": 48000
+     }
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "0.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/STOCK/light-leak-01.png",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BRAND/logo.png",
+    "-t",
+    "10.000",
+    "-filter_complex",
+    "[0:v]setpts=PTS-STARTPTS[vbase];[1:v]scale=-1:1920,format=rgba,colorchannelmixer=aa=0.8[oimg0];[vbase]split=2[hti0_a][hti0_b];[hti0_b]scale=iw:ih,format=gbrp,split=2[hti0_nen][hti0_c];[hti0_c]format=gbrap,lutrgb=a=0[hti0_k];[hti0_k][oimg0]overlay=x=(W*0.5-w/2):y=(H*0.5-h/2):format=gbrp:enable='between(t,0,10)'[hti0_l];[hti0_l]split=2[hti0_l1][hti0_l2];[hti0_l2]alphaextract[hti0_m];[hti0_l1]format=gbrp[hti0_s];[hti0_nen][hti0_s]lut2=c0='clip(floor(x+y-x*y/255+0.5),0,255)':c1='clip(floor(x+y-x*y/255+0.5),0,255)':c2='clip(floor(x+y-x*y/255+0.5),0,255)':enable='between(t,0,10)',format=yuv420p[hti0_t];[hti0_t][hti0_m]alphamerge[hti0_u];[hti0_a][hti0_u]overlay=x=0:y=0:enable='between(t,0,10)'[vov0];[2:v]scale=w=378:h=346:force_original_aspect_ratio=decrease,format=rgba[oimg1];[vov0][oimg1]overlay=x=(W*0.85-w/2):y=(H*0.1-h/2):enable='between(t,0,10)'[vov1]",
+    "-map",
+    "[vov1]",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-r",
+    "25",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Light leak Screen.mp4"
+   ]
+  },
+  {
+   "name": "mat na tu do (Bezier): tam che PNG -i sau B-roll, truoc nhac — overlay khung den mang alpha che",
+   "why": "HM-FC-24 (24/09): mat na clip hinh tuDo di tam che PNG (stagePlanMatNaTuDo ve bang rasterCheTuDo cua core/matNaTuDo.ts, cung phep khung xem to) thay bieu thuc geq. -i tam che dung SAU B-roll, TRUOC nhac (nhac doi dung mot chi so); chuoi engine/chuoiMatNaTuDo.ts: split=2, MOT khung den (trim=end_frame=1 + drawbox), format=gray + scale=rw:rh, alphamerge, overlay 0:0. Thieu PNG (duong script) = argv nhu khong mat na; bon hinh cu giu maskedmerge (39 ca truoc trung tung byte).",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Mat na tu do.mp4",
+    "start": 0,
+    "end": 10,
+    "mode": "precise",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "addIns": {
+     "matNa": {
+      "hinh": "tuDo",
+      "x": 0.5,
+      "y": 0.45,
+      "rong": 0.28,
+      "cao": 0.35,
+      "feather": 0.02,
+      "diem": [
+       {
+        "x": 0.5,
+        "y": 0.1,
+        "vaoX": -0.1546,
+        "raX": 0.1546
+       },
+       {
+        "x": 0.78,
+        "y": 0.45,
+        "vaoY": -0.1933,
+        "raY": 0.1933
+       },
+       {
+        "x": 0.5,
+        "y": 0.8,
+        "vaoX": 0.1546,
+        "raX": -0.0773
+       },
+       {
+        "x": 0.302,
+        "y": 0.6975,
+        "vaoX": 0.0507,
+        "vaoY": 0.0633,
+        "raX": -0.0507,
+        "raY": -0.0633
+       },
+       {
+        "x": 0.22,
+        "y": 0.45,
+        "vaoY": 0.0966,
+        "raY": -0.1933
+       }
+      ],
+      "pngPath": "/private/var/folders/xx/T/scene-splitter-captions-1234/caption-7.png"
+     },
+     "videos": [
+      {
+       "startSec": 2,
+       "endSec": 6,
+       "path": "/Volumes/STOCK/broll.mp4",
+       "positionX": 50,
+       "positionY": 50,
+       "opacity": 1,
+       "heightPercent": 40
+      }
+     ],
+     "music": [
+      {
+       "startSec": 0,
+       "endSec": 10,
+       "path": "/Volumes/MUSIC/bed.mp3",
+       "volume": 0.5
+      }
+     ]
+    },
+    "probe": {
+     "durationSec": 60,
+     "sizeBytes": 1000,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 1000,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 1080,
+       "height": 1920,
+       "fps": 25
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 2,
+       "sampleRate": 48000
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 1080,
+      "height": 1920,
+      "fps": 25
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 2,
+      "sampleRate": 48000
+     }
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "0.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/STOCK/broll.mp4",
+    "-threads",
+    "2",
+    "-i",
+    "/private/var/folders/xx/T/scene-splitter-captions-1234/caption-7.png",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/MUSIC/bed.mp3",
+    "-t",
+    "10.000",
+    "-filter_complex",
+    "[0:v]setpts=PTS-STARTPTS[vbase];[vbase]split=2[mn_v][mn_ref];[mn_ref]trim=end_frame=1,drawbox=x=0:y=0:w=iw:h=ih:color=black@1:t=fill,split=2[mn_d1][mn_d2];[2:v]format=gray[mn_p];[mn_p][mn_d1]scale=rw:rh[mn_che];[mn_d2][mn_che]alphamerge[mn_phu];[mn_v][mn_phu]overlay=0:0[vmatna];[1:v]trim=start=0:end=4,setpts=PTS-STARTPTS+2/TB,scale=w=378:h=768:force_original_aspect_ratio=decrease,format=rgba[obr0];[vmatna][obr0]overlay=x=(W*0.5-w/2):y=(H*0.5-h/2):enable='between(t,2,6)'[vbr0];[0:a]asetpts=PTS-STARTPTS,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[asrc];[3:a]atrim=start=0:end=10,asetpts=PTS-STARTPTS,volume=0.5,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[amus0];[asrc][amus0]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[amix]",
+    "-map",
+    "[vbr0]",
+    "-map",
+    "[amix]",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-r",
+    "25",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Mat na tu do.mp4"
+   ]
+  },
+  {
+   "name": "mat na elip dao + feather: tam che geq tren MOT khung + gblur, cung chuoi ghep voi tu do",
+   "why": "HM-FC-24 (24/09): bon hinh cu bo maskedmerge (Cb=Cr=128 lam phai sac do 50 % ben trong; drawbox moi khung +10 ms/khung 1080p, +30-50 ms 4K) sang chuoi ghep tam che chung (engine/chuoiMatNa.ts): tam che = geq cua bieu thuc DAO nhanh tren mot khung, gblur sigma = feather·H nhu cu; alphamerge len mot khung den; overlay 0:0. Sau mau, truoc phu de.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Mat na elip.mp4",
+    "start": 12,
+    "end": 20,
+    "mode": "precise",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "addIns": {
+     "chinhMau": {
+      "phoiSang": 10
+     },
+     "matNa": {
+      "hinh": "elip",
+      "x": 0.5,
+      "y": 0.45,
+      "rong": 0.3,
+      "cao": 0.35,
+      "feather": 0.02,
+      "dao": true
+     }
+    },
+    "probe": {
+     "durationSec": 60,
+     "sizeBytes": 1000,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 1000,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 1080,
+       "height": 1920,
+       "fps": 25
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 2,
+       "sampleRate": 48000
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 1080,
+      "height": 1920,
+      "fps": 25
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 2,
+      "sampleRate": 48000
+     }
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "12.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-t",
+    "8.000",
+    "-filter_complex",
+    "[0:v]setpts=PTS-STARTPTS[vbase];[vbase]eq=brightness=0.03[vmau];[vmau]split=2[mn_v][mn_ref];[mn_ref]trim=end_frame=1,drawbox=x=0:y=0:w=iw:h=ih:color=black@1:t=fill,split=2[mn_d1][mn_d2];[mn_d1]format=gray,geq=lum='if(lte(pow((X-(0.5*W))/(0.3*W),2)+pow((Y-(0.45*H))/(0.35*H),2),1),255,0)',gblur=sigma=38.4[mn_che];[mn_d2][mn_che]alphamerge[mn_phu];[mn_v][mn_phu]overlay=0:0[vmatna]",
+    "-map",
+    "[vmatna]",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-r",
+    "25",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Mat na elip.mp4"
+   ]
+  },
+  {
+   "name": "precise: nguon 5.1 giu 6 kenh — AAC 512k (TAY-A3)",
+   "why": "Chot 26/09: giu bo cuc kenh; 5.1 => 512k (192k chia 6 kenh ~33 kbps/kenh). Chi -b:a doi so voi ca stereo cung hinh.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Che khuyet diem.mp4",
+    "start": 390,
+    "end": 540,
+    "mode": "precise",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true
+    },
+    "probe": {
+     "durationSec": 2129.594921,
+     "sizeBytes": 6965640828,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 26167007,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 2160,
+       "height": 3840,
+       "fps": 30
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 6,
+       "sampleRate": 48000
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 2160,
+      "height": 3840,
+      "fps": 30
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 6,
+      "sampleRate": 48000
+     }
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "390.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-t",
+    "150.000",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-r",
+    "30",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "512k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Che khuyet diem.mp4"
+   ]
+  },
+  {
+   "name": "precise: nguon 5.1 + lo bat haStereo — -ac 2 192k (TAY-A3)",
+   "why": "Ha stereo la LUA CHON tuong minh cua lo (RenderSettings.haStereo), khong bao gio im lang.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/master.mp4",
+    "outputPath": "/Volumes/BCPP/CUT/Che khuyet diem.mp4",
+    "start": 390,
+    "end": 540,
+    "mode": "precise",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": true,
+     "haStereo": true
+    },
+    "probe": {
+     "durationSec": 2129.594921,
+     "sizeBytes": 6965640828,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 26167007,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 2160,
+       "height": 3840,
+       "fps": 30
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 6,
+       "sampleRate": 48000
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 2160,
+      "height": 3840,
+      "fps": 30
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 6,
+      "sampleRate": 48000
+     }
+    }
+   },
+   "expectedArgv": [
+    "-y",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-filter_threads",
+    "2",
+    "-filter_complex_threads",
+    "2",
+    "-ss",
+    "390.000",
+    "-threads",
+    "2",
+    "-i",
+    "/Volumes/BCPP/master.mp4",
+    "-t",
+    "150.000",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "20",
+    "-preset",
+    "medium",
+    "-r",
+    "30",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "aac",
+    "-ac",
+    "2",
+    "-b:a",
+    "192k",
+    "-threads",
+    "2",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/CUT/Che khuyet diem.mp4"
+   ]
+  },
+  {
+   "name": "copy: nguon 5.1 + haStereo — tieng giu nguyen, -c copy (TAY-A3)",
+   "why": "Che do copy khong cham tieng: haStereo khong ep nen lai, argv trung ca copy stereo.",
+   "request": {
+    "inputPath": "/Volumes/BCPP/2026-06-16/BCPP_16062026_L3_RAWSOURCE9'16_Glossy Eye Bunny.mp4",
+    "outputPath": "/Volumes/BCPP/2026-06-16/CUT/BCPP_16062026_L3 Close-up - Skincare - Thoa kem dưỡng - primer chuẩn bị nền.mp4",
+    "start": 90,
+    "end": 180,
+    "mode": "copy",
+    "settings": {
+     "encoder": "auto",
+     "quality": 20,
+     "overwrite": false,
+     "haStereo": true
+    },
+    "probe": {
+     "durationSec": 2129.594921,
+     "sizeBytes": 6965640828,
+     "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+     "bitrateBps": 26167007,
+     "streams": [
+      {
+       "index": 0,
+       "codecType": "video",
+       "codecName": "h264",
+       "width": 2160,
+       "height": 3840,
+       "fps": 30
+      },
+      {
+       "index": 1,
+       "codecType": "audio",
+       "codecName": "aac",
+       "channels": 6,
+       "sampleRate": 48000
+      }
+     ],
+     "video": {
+      "index": 0,
+      "codecType": "video",
+      "codecName": "h264",
+      "width": 2160,
+      "height": 3840,
+      "fps": 30
+     },
+     "audio": {
+      "index": 1,
+      "codecType": "audio",
+      "codecName": "aac",
+      "channels": 6,
+      "sampleRate": 48000
+     }
+    }
+   },
+   "expectedArgv": [
+    "-n",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-stats",
+    "-copyts",
+    "-ss",
+    "90.000",
+    "-i",
+    "/Volumes/BCPP/2026-06-16/BCPP_16062026_L3_RAWSOURCE9'16_Glossy Eye Bunny.mp4",
+    "-to",
+    "180.000",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-c",
+    "copy",
+    "-avoid_negative_ts",
+    "make_zero",
+    "-movflags",
+    "+faststart",
+    "/Volumes/BCPP/2026-06-16/CUT/BCPP_16062026_L3 Close-up - Skincare - Thoa kem dưỡng - primer chuẩn bị nền.mp4"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,355 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>chụp một màn của app — công cụ đo, không phải một phần của app</title>
+<!--
+  CHỤP ẢNH MỘT MÀN CỦA APP BẰNG CHROME HEADLESS — công cụ của đợt tề chỉnh 29/08.
+
+  VÌ SAO PHẢI CÓ TRANG NÀY. `chrome --headless --screenshot <url>` chỉ chụp được cái app vẽ ra
+  NGAY KHI TẢI: workspace Retouch, chưa có ảnh. Nhưng thứ cần so trước/sau lại nằm ở những màn
+  phải BẤM MỚI TỚI (Download, Config Hub, section Design). Và app không nhận trạng thái qua URL —
+  đúng như vậy là tốt, một app không nên có cửa sau để người ngoài đặt trạng thái.
+
+  Nên trang này ngồi CÙNG NGUỒN GỐC với app (vite phục vụ mọi file dưới gốc dự án, nên nó ở
+  `http://localhost:PORT/scripts/chup-man.html`), nhúng app trong một `<iframe>` đúng cỡ cửa sổ
+  thật, rồi ĐI ĐÚNG ĐƯỜNG NGƯỜI DÙNG ĐI: `.click()` lên chính những cái nút trên Header. Không
+  đụng store, không cửa sau — cái chụp được là cái người dùng thấy.
+
+  CÁCH DÙNG:
+      chrome --headless --disable-gpu --hide-scrollbars \
+             --window-size=1512,950 --virtual-time-budget=20000 \
+             --screenshot=/duong/dan/anh.png \
+             'http://127.0.0.1:5199/scripts/chup-man.html?man=download&theme=light'
+
+  THAM SỐ `man`: retouch (mặc định) · cut · download · minimax · hub (Config Hub của Retouch).
+  THAM SỐ `hub=1`: mở Config Hub SAU khi đã sang workspace `man` — bốn workspace cho bốn Config Hub
+  khác nhau, vì ControlCenter lọc nội dung theo workspace đang đứng.
+  THAM SỐ `theme`: light | dark — ghi thẳng `data-theme` lên <html> của app, đúng cái mà nút chủ
+  đề trong app ghi, nên ảnh chụp không phụ thuộc chủ đề của MÁY đang chụp.
+
+  THAM SỐ `hop` (06/09, mũi BA HỘP THOẠI RETOUCH): mở MỘT hộp thoại của Retouch rồi dừng ở đó —
+  `xuat` (Xuất ảnh) · `taomoi` (Tài liệu mới) · `collage` (Ghép ảnh mới). Thêm 06/09 vòng 6 (mũi
+  TIÊU ĐIỂM): `render` (Xuất video của Fast Cut) — đi kèm `man=cut`, và là cái DUY NHẤT phải bơm
+  fixture vào store thay vì bấm nút, xem khối `hop === 'render'` bên dưới. Đi ĐÚNG đường người
+  dùng đi (bấm nút trên header, bấm mục trong popover «Bắt đầu»), không đụng state của App —
+  `newDocOpen`/`collageOpen` là state cục bộ của `App.tsx`, không có cửa nào khác vào chúng.
+  Cần `seed=N` cho hộp `xuat` và `collage`: lô rỗng thì hộp Xuất chỉ còn một callout, và ô
+  «Theo ảnh đầu» của hộp Ghép không mọc. `nangcao=1` mở luôn khối «Nâng cao» của hộp Xuất.
+  Sau khi mở xong, trang gắn `window.DO_HOP()` — trả SỐ ĐO của tấm hộp (cao × rộng, có cuộn
+  không, đếm control) để người lái CDP đọc.
+-->
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  iframe { display: block; width: 1512px; height: 950px; border: 0; }
+</style>
+<iframe id="app" src="/"></iframe>
+<script type="module">
+  const q = new URLSearchParams(location.search);
+  const man = q.get('man') || 'retouch';
+  const theme = q.get('theme') || 'light';
+  const khung = document.getElementById('app');
+  /* 05/09 (mũi Config Hub): `w`/`h` để chụp đúng cỡ cửa sổ Đại ca yêu cầu (1440×900) — iframe
+     vẫn 1512×950 khi không truyền, nên mọi ảnh cũ chụp lại vẫn ra đúng từng pixel. */
+  const rongKhung = Number(q.get('w')) || 1512;
+  const caoKhung = Number(q.get('h')) || 950;
+  khung.style.width = `${rongKhung}px`;
+  khung.style.height = `${caoKhung}px`;
+  const doi = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  /** Bấm nút ĐẦU TIÊN có chữ khớp — cùng cách người dùng tìm nút: bằng mắt, theo nhãn. */
+  function bam(doc, chu) {
+    const nut = [...doc.querySelectorAll('button, [role="button"], [role="tab"]')].find(
+      (b) => (b.textContent || '').trim().toLowerCase().includes(chu.toLowerCase()),
+    );
+    if (nut) nut.click();
+    return Boolean(nut);
+  }
+
+  /* 05/09 (mũi SHOOT & ALBUM): dưới `NGUONG_HEADER_HEP` hai nút «Buổi chụp»/«Album» rụng chữ
+     chỉ còn icon + `aria-label`, nên tìm theo chữ nhìn thấy là KHÔNG thấy gì ở 1024 px — cùng bài
+     học «chụp sai tên» của Config Hub bên dưới. Nhãn trợ năng là thứ app buộc phải có ở cả hai
+     hình dạng, và nó cũng là thứ VoiceOver đọc. */
+  function bamTheoNhan(doc, mau) {
+    /* Thử TỪNG tên một (aria-label · title · chữ nhìn thấy), không `||` gộp: nút «Album» ở bản
+       rộng có `title` dài («Album — xếp ảnh GIỮ…») mà chữ nhìn thấy vẫn là «Album» — gộp bằng
+       `||` là chỉ thử cái title dài rồi kết luận «không có nút», và ảnh 1440 chụp ra màn Retouch
+       trần mang tên `album` (đúng cái bẫy «chụp sai tên» ghi bên dưới). */
+    const nut = [...doc.querySelectorAll('button, [role="button"]')].find((b) =>
+      [b.getAttribute('aria-label') || '', b.title || '', (b.textContent || '').trim()].some((s) => s && mau.test(s)),
+    );
+    if (nut) nut.click();
+    return Boolean(nut);
+  }
+
+  khung.addEventListener('load', async () => {
+    const w = khung.contentWindow;
+    const d = khung.contentDocument;
+    await doi(1200);
+    d.documentElement.setAttribute('data-theme', theme);
+
+    /* `seed=N` (05/09, mũi SHOOT & ALBUM) — MỘT ngoại lệ có tên cho luật «không đụng store» ở
+       đầu file: màn EDITOR album chỉ tồn tại khi thư viện có ảnh, mà bản trình duyệt không mở
+       được file thật (không Tauri, không engine). Đây là đúng thứ gate `check:album` làm
+       (`addPhotos` với N đường dẫn) — một FIXTURE của công cụ đo, không phải một cửa của app; ô
+       ảnh sẽ xám vì không có engine trả thumb, và cái cần đo là BỐ CỤC chứ không phải pixel ảnh.
+       Lấy module qua chính realm của iframe để nhận ĐÚNG instance store app đang dùng (bẫy
+       `?t=` của HMR chỉ xuất hiện sau khi đã sửa file; trang này chạy trên server vừa lên). */
+    const seed = Number(q.get('seed')) || 0;
+    if (seed > 0) {
+      try {
+        /* BẪY `?t=` CỦA HMR (sổ tay 05/09, bẫy 5): sau một lượt HMR, app giữ instance
+           `useStore.ts?t=<stamp>` còn `import('/src/store/useStore.ts')` trần trả về MỘT INSTANCE
+           KHÁC — bơm gì cũng không vẽ (đo được: title XONG mà thư viện vẫn 0 ảnh). Lấy ĐÚNG URL
+           app đã tải qua `performance.getEntriesByType('resource')`. */
+        const daTai = w.performance.getEntriesByType('resource').map((e) => e.name)
+          .filter((n) => /\/src\/store\/useStore\.ts(\?|$)/.test(n));
+        const url = daTai.length ? (() => { const u = new URL(daTai[daTai.length - 1]); return u.pathname + u.search; })() : '/src/store/useStore.ts';
+        const mod = await w.Function('u', 'return import(u)')(url);
+        mod.useStore.getState().addPhotos(Array.from({ length: seed }, (_, i) => `/tmp/chup/anh-${String(i + 1).padStart(2, '0')}.jpg`));
+        await doi(300);
+        /* `hop=` cần một LÔ THẬT: `addPhotos` một mình để ba ô phạm vi của hộp Xuất đứng ở 0/0/0
+           và hộp rơi về callout «Lô này chưa có ảnh nào» — tức đo một hộp KHÁC hộp người dùng
+           thấy. Chọn hết là đúng thao tác người dùng làm trước khi bấm Xuất. */
+        if (q.get('hop')) { mod.useStore.getState().selectAll(); await doi(200); }
+        if (mod.useStore.getState().photoIds.length < seed) throw new Error('store khác instance');
+      } catch (e) {
+        w.document.title = 'LOI:seed-that-bai'; document.title = 'LOI:seed-that-bai';
+      }
+    }
+
+    if (man === 'cut') bam(d, 'Fast Cut');
+    else if (man === 'download') bam(d, 'Download');
+    else if (man === 'minimax') bam(d, 'MiniMax');
+    /* `man=album` — màn Album phủ dưới header (Retouch). `man=shoot` — popover «Buổi chụp» bung
+       từ header. Cả hai đi đúng cái nút người dùng bấm; không tìm thấy nút thì HÉT LÊN.
+       `tao=1` đi tiếp: bấm «Album mới» rồi «Dựng album» — chụp EDITOR (cần `seed`). */
+    else if (man === 'album') {
+      if (!bamTheoNhan(d, /^album$/i)) { w.document.title = 'LOI:khong-thay-nut-album'; document.title = 'LOI:khong-thay-nut-album'; }
+      if (q.get('tao') === '1') {
+        await doi(600);
+        if (!bamTheoNhan(d, /^(new album|album mới)$/i)) { w.document.title = 'LOI:khong-thay-nut-album-moi'; document.title = 'LOI:khong-thay-nut-album-moi'; }
+        await doi(600);
+        if (!bamTheoNhan(d, /^(create album|dựng album)$/i)) { w.document.title = 'LOI:khong-thay-nut-dung'; document.title = 'LOI:khong-thay-nut-dung'; }
+      }
+    } else if (man === 'shoot') {
+      if (!bamTheoNhan(d, /^(shoot|buổi chụp)$/i)) { w.document.title = 'LOI:khong-thay-nut-shoot'; document.title = 'LOI:khong-thay-nut-shoot'; }
+    }
+    await doi(900);
+
+    /* ── `dl=1` — HÀNG ĐỢI DOWNLOAD CÓ MỤC (11/09, mũi «bốn ô bento + thẻ tốc độ») ───────────
+       Cùng NGOẠI LỆ CÓ TÊN với `hop=render` ngay dưới: dải tóm tắt và dải tổng chỉ mọc khi hàng
+       đợi CÓ MỤC (brief §4.2), mà thêm mục thật thì phải có yt-dlp + mạng — Chrome headless
+       không có cái nào. Bơm ba mục vào store rồi chụp; mọi thứ vẽ ra là component thật đọc
+       state thật. `dl=2` bơm thêm số cho thẻ «Tốc độ Internet» (đang đo Upload) để chụp được
+       cả pha đang chạy. Đi qua ĐÚNG URL module app đã tải — cùng bẫy `?t=` của HMR. */
+    if (man === 'download' && q.get('dl')) {
+      try {
+        const urlModule = (re, macDinh) => {
+          const daTai = w.performance.getEntriesByType('resource').map((e) => e.name).filter((n) => re.test(n));
+          if (!daTai.length) return macDinh;
+          const x = new URL(daTai[daTai.length - 1]);
+          return x.pathname + x.search;
+        };
+        const mod = await w.Function('u', 'return import(u)')(
+          urlModule(/\/src\/download\/store\/useStore\.ts(\?|$)/, '/src/download/store/useStore.ts'),
+        );
+        const now = Date.now();
+        mod.useStore.setState({
+          items: [
+            { id: 'a1', url: 'https://youtu.be/aaa', state: 'downloading', title: 'LĂNG DU | MCK x Wren Evans - Live stage at WeChoice Awards 2023', uploader: 'WeChoice Awards', host: 'YouTube', durationSec: 556, ext: 'mp4', filesizeBytes: 516_600_000, percent: 45, speedBytesPerSec: 11_900_000, etaSec: 4, attemptId: 'a1#1', thumbnailUrl: null, formats: [], addedAt: now },
+            { id: 'a2', url: 'https://youtu.be/bbb', state: 'ready', title: 'Evanescence - Bring Me to Life', uploader: 'cnc24', host: 'YouTube', durationSec: 237, ext: 'mp4', filesizeBytes: 62_400_000, attemptId: 'a2#1', thumbnailUrl: null, formats: [], addedAt: now },
+            { id: 'a3', url: 'https://instagram.com/p/ccc', state: 'ready', title: 'Video by gitrend.io', uploader: 'Trending OpenSource Projects', host: 'Instagram', durationSec: 317, attemptId: 'a3#1', thumbnailUrl: null, formats: [], addedAt: now },
+          ],
+        });
+        if (q.get('dl') === '2') {
+          const st = await w.Function('u', 'return import(u)')('/src/download/speedtest/useSpeedtest.ts');
+          st.useSpeedtest.setState({ phase: 'upload', downloadMbps: 397.1, uploadMbps: null, pingMs: 57.6, mauDown: [120, 180, 150, 240, 310, 280, 350, 397], mauUp: [], doLuc: null });
+        }
+        await doi(500);
+      } catch (e) {
+        w.document.title = 'LOI:dl-seed';
+        document.title = 'LOI:dl-seed';
+      }
+    }
+
+    // `hub=1` ĐI KÈM `man=<workspace>` — Config Hub KHÔNG phải một màn: nội dung của nó lọc theo
+    // workspace đang đứng (`ControlCenter` props `workspace`), nên «chụp Config Hub» mà không nói
+    // đứng ở đâu là chụp một trong bốn màn khác nhau. `man=hub` cũ vẫn chạy: nó là Retouch + hub.
+    if (q.get('hub') === '1' || man === 'hub') {
+      // Bánh răng không có chữ — tìm theo nhãn trợ năng, thứ app buộc phải có sẵn.
+      const cua = () => [...d.querySelectorAll('button,[role="menuitem"]')].find((b) =>
+        /control|trung tâm|cấu hình|settings/i.test(
+          b.getAttribute('aria-label') || b.title || b.textContent || '',
+        ),
+      );
+      let br = cua();
+      /* ── DƯỚI 1280 PX CÁI CỬA ẤY KHÔNG CÒN Ở NGOÀI HÀNG (sửa 29/08 tối, mũi RÁP) ──────────
+         Header Retouch ở chế độ HẸP dồn bớt hành động vào một menu «Thêm hành động», và
+         «Control Center (⌘,)» là một trong số đó. Bản cũ của đoạn này chỉ quét nút ĐANG HIỆN,
+         nên ở 1280×800 nó KHÔNG tìm thấy gì, KHÔNG mở drawer, và vẫn chụp — ra một tấm ảnh
+         mang tên `hub-retouch-1280x800.png` mà thực chất là bản sao từng byte của
+         `ws-retouch-1280x800.png`. Lượt soát đợt ĐẸP 29/08 dính đúng lỗi này (hai file trùng
+         md5); nó im lặng vì không ai so hai tấm với nhau.
+         BÀI HỌC: một máy chụp không nói được «tôi không tới được màn ấy» thì nó không chụp
+         thiếu — nó chụp SAI TÊN, và cái sai đi thẳng vào bảng nghiệm thu.
+         Nên: mở menu tràn rồi tìm lại. Và nếu vẫn không thấy thì HÉT LÊN (tiêu đề `LOI:`), chứ
+         không chụp một tấm nói dối. */
+      if (!br) {
+        const them = [...d.querySelectorAll('button')].find((b) =>
+          /thêm hành động|more actions/i.test(b.getAttribute('aria-label') || b.title || ''),
+        );
+        if (them) { them.click(); await doi(700); br = cua(); }
+      }
+      if (br) br.click();
+      else {
+        w.document.title = 'LOI:khong-mo-duoc-hub';
+        document.title = 'LOI:khong-mo-duoc-hub';
+      }
+      await doi(1200);
+      /* `tab=<chữ trên tab>` (05/09): Config Hub nay có bốn tab; không truyền thì chụp tab mặc định
+         («Engine & model»). Bấm đúng cái nút trên thanh tab của drawer — đi đường người dùng đi. */
+      const tab = q.get('tab');
+      if (tab) {
+        const drawer = d.querySelector('[role="dialog"][aria-label="Control Center"]');
+        const nut = drawer && [...drawer.querySelectorAll('button')].find(
+          (b) => (b.textContent || '').trim().toLowerCase() === tab.toLowerCase(),
+        );
+        if (nut) nut.click();
+        else { w.document.title = 'LOI:khong-thay-tab'; document.title = 'LOI:khong-thay-tab'; }
+        await doi(900);
+      }
+    }
+    /* `mo=1` (05/09 vòng 4) — MỞ HẾT khối gập của drawer rồi mới chụp. CH-01 dời đường dẫn và
+       siêu dữ liệu kỹ thuật vào «Thư mục & kỹ thuật»; một bộ ảnh chỉ chụp lúc chúng ĐÓNG chứng
+       minh được nửa lệnh («mặt chính đã gọn») mà không chứng minh nửa còn lại («mở ra vẫn đọc và
+       chép được đường đầy đủ, vẫn đủ nút»). Bấm đúng dòng summary — đi đường người dùng đi. */
+    if (q.get('mo') === '1') {
+      const drawer = d.querySelector('[role="dialog"][aria-label="Control Center"]');
+      for (let vong = 0; vong < 3 && drawer; vong += 1) {
+        const dong = [...drawer.querySelectorAll('details:not([open]) > summary')];
+        if (dong.length === 0) break;
+        for (const sum of dong) sum.click();
+        await doi(400);
+      }
+      await doi(600);
+    }
+    /* ── `hop=` — MỞ MỘT HỘP THOẠI RETOUCH (06/09) ────────────────────────────────────────
+       Ba hộp, ba đường bấm khác nhau, đúng đường người dùng đi:
+         xuat     nút bánh-lưu trên header  (`aria-label` = «Export settings» / «Thiết lập xuất»)
+         taomoi   popover «Bắt đầu» → mục «Khung trống»
+         collage  popover «Bắt đầu» → mục «Ghép ảnh»
+       Không tìm thấy nút thì HÉT LÊN bằng tiêu đề `LOI:` — cùng luật với Config Hub ở trên:
+       một máy đo không nói được «tôi không tới được màn ấy» sẽ chụp SAI TÊN. */
+    const hop = q.get('hop');
+    if (hop) {
+      if (hop === 'render') {
+        /* ── `hop=render` — HỘP «XUẤT VIDEO» (`BulkRenderModal`), popup thứ TƯ của vòng 5 ────
+           Đây là popup DUY NHẤT trong bốn cái KHÔNG mở được bằng nút thật trên Chrome: nút
+           «Bắt đầu xuất» của Fast Cut đọc `useRenderBlockedReason()`, và câu chặn ĐẦU TIÊN là
+           `engine.capabilities.canCut` — cờ chỉ bật trong bản Tauri (Chrome không có FFmpeg
+           sidecar). Bấm một nút `disabled` là không mở được gì, và giả cờ engine là dựng một
+           app khác.
+           Nên ở đây dùng ĐÚNG NGOẠI LỆ CÓ TÊN mà `seed=` đã mở phía trên: bơm FIXTURE vào store
+           của Fast Cut (một nguồn + bốn clip + thư mục ra) rồi bật cờ mở hộp. Hộp dựng ra là hộp
+           THẬT — cùng `DialogShell`, cùng chân, cùng chấm «?» — chỉ có lý do «vì sao nút bị
+           khoá» là giả. Cái mũi tiêu điểm hỏi (Tab có ra khỏi hộp không) không phụ thuộc FFmpeg.
+           Đi qua ĐÚNG URL module app đã tải, cùng bẫy `?t=` của HMR đã ghi ở khối `seed`. */
+        try {
+          const daTai = w.performance.getEntriesByType('resource').map((e) => e.name)
+            .filter((n) => /\/src\/cut\/store\/useStore\.ts(\?|$)/.test(n));
+          const u = daTai.length ? (() => { const x = new URL(daTai[daTai.length - 1]); return x.pathname + x.search; })() : '/src/cut/store/useStore.ts';
+          const mod = await w.Function('u', 'return import(u)')(u);
+          const cs = () => mod.useStore.getState();
+          const CLIP = 6;
+          const SO = 4;
+          cs().setOutputDir('/tmp/chup-render');
+          /* `SourceRef` ĐÚNG HÌNH bản web dựng (`registerDroppedSource`): `path` là sentinel `web:`. Một `File`
+             trần ở đây là trái kiểu — `ref.path` undefined làm sập `VideoPlayer` ở effect đầu tiên đọc nó
+             (máy giữ khung HM-FC-07 gọi `applyMute` ngay lúc mount), trong khi app thật không bao giờ có ca ấy. */
+          cs().setSourceRef({ path: 'web:chup-render', name: 'nguon-01.mp4', sizeBytes: 1 });
+          cs().setProbe({ durationSec: SO * CLIP, startTimeSec: 0, sizeBytes: 1, formatName: 'mov,mp4', bitrateBps: 0, streams: [] });
+          cs().loadSourceClip('nguon-01.mp4', SO * CLIP);
+          await doi(300);
+          const sourceId = cs().sources[0].id;
+          mod.useStore.setState({
+            segments: Array.from({ length: SO }, (_, i) => ({
+              id: `seg-${i}`, tag: `Clip ${String(i + 1).padStart(3, '0')}`, product: '-',
+              startTime: i * CLIP, endTime: i * CLIP + CLIP, timelineStart: i * CLIP,
+              isRetained: true, color: '#4f46e5', sourceId, overlayIds: [], musicIds: [],
+            })),
+            undoStack: [], redoStack: [],
+          });
+          await doi(300);
+          cs().setIsBulkRenderOpen(true);
+        } catch (e) {
+          w.document.title = 'LOI:render-fixture'; document.title = 'LOI:render-fixture';
+        }
+      } else if (hop === 'xuat') {
+        if (!bamTheoNhan(d, /^(export settings|thiết lập xuất)/i)) {
+          w.document.title = 'LOI:khong-thay-nut-xuat'; document.title = 'LOI:khong-thay-nut-xuat';
+        }
+      } else {
+        if (!bamTheoNhan(d, /^(start from blank|tạo mới từ đầu)$/i)) {
+          w.document.title = 'LOI:khong-thay-nut-batdau'; document.title = 'LOI:khong-thay-nut-batdau';
+        }
+        await doi(500);
+        const muc = hop === 'collage' ? /^(collage|ghép ảnh)$/i : /^(blank canvas|khung trống)$/i;
+        const nut = [...d.querySelectorAll('[role="menuitem"]')].find((b) =>
+          muc.test((b.textContent || '').trim()),
+        );
+        if (nut) nut.click();
+        else { w.document.title = 'LOI:khong-thay-muc-' + hop; document.title = 'LOI:khong-thay-muc-' + hop; }
+      }
+      await doi(1000);
+      /* `nangcao=1` — mở khối «Nâng cao» của hộp Xuất. Ca xấu nhất về chiều cao nằm ở đây, và
+         luật §Q13 bắt hộp phải vừa 1024×700 CẢ KHI mở nó. */
+      if (q.get('nangcao') === '1') {
+        const sum = d.querySelector('[role="dialog"] details:not([open]) > summary');
+        if (sum) {
+          sum.click();
+          await doi(400);
+          /* Headless nuốt cú toggle mặc định của `<summary>` trong vài lượt — mở thẳng thuộc
+             tính khi cú bấm không ăn, để phép đo «mở Nâng cao có vừa 1024×700 không» không im
+             lặng trả về số của hộp ĐANG ĐÓNG. */
+          const chiTiet = sum.parentElement;
+          if (chiTiet && !chiTiet.open) { chiTiet.open = true; await doi(400); }
+        } else { w.document.title = 'LOI:khong-thay-nangcao'; document.title = 'LOI:khong-thay-nangcao'; }
+      }
+      await doi(400);
+    }
+
+    /* SỐ ĐO CỦA TẤM HỘP — người lái CDP gọi `DO_HOP()` sau khi trang báo XONG. Đo trên DOM THẬT
+       của iframe (jsdom mù với layout, §I-bis 15/16). «cuon» = thân hộp có phải cuộn không, tức
+       câu hỏi của §Q13 «hộp vừa màn chưa». */
+    window.DO_HOP = () => {
+      const tam = d.querySelector('[role="dialog"][aria-modal="true"]');
+      if (!tam) return { loi: 'khong-co-hop' };
+      const r = tam.getBoundingClientRect();
+      const than = tam.children[1];
+      const controls = tam.querySelectorAll(
+        'button,input,select,textarea,[role="radio"],[role="switch"],[role="slider"]',
+      ).length;
+      return {
+        w: Math.round(r.width),
+        h: Math.round(r.height),
+        controls,
+        cham: tam.querySelectorAll('[data-infodot],[aria-label*="?"]').length,
+        bodyScroll: than ? than.scrollHeight : 0,
+        bodyClient: than ? than.clientHeight : 0,
+        cuon: than ? than.scrollHeight > than.clientHeight + 1 : false,
+        vw: w.innerWidth,
+        vh: w.innerHeight,
+      };
+    };
+
+    await doi(600);
+    // Dấu hiệu cho người chạy biết trang đã dừng — chrome headless không đợi tín hiệu này, nó
+    // chỉ tiêu hết `--virtual-time-budget`; dòng này để soi khi chạy bằng mắt.
+    /* KHÔNG ĐÈ MỘT TIÊU ĐỀ `LOI:` — bản cũ ghi «XONG» lên trên nó, nên một lượt seed hỏng vẫn
+       báo xong và người lái đo một màn KHÁC màn nó tưởng (đo được 06/09: hộp «Tài liệu mới»
+       0×0 vì thư viện rỗng, mà bảng số vẫn nhận). */
+    if (!document.title.startsWith('LOI:')) {
+      w.document.title = 'XONG:' + man;
+      document.title = 'XONG:' + (hop || man);
+    }
+  });
+</script>
