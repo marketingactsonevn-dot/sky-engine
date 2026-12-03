@@ -1,19 +1,14 @@
-/**
+/*
  * MỘT LƯỢT «KIỂM BẢN APP MỚI», DÙNG CHUNG CHO BA KHỐI ENGINE ĐI-THEO-BẢN-CÀI (28/08, mũi UPDATE).
- *
- * VÌ SAO LÀ MỘT HOOK CHỨ KHÔNG PHẢI CHÉP BA LẦN: ba engine (Retouch Python · FFmpeg sidecar ·
- * MiniMax h3) không tải nóng được, nên câu trả lời cho «có bản mới chưa» của cả ba là MỘT câu
- * duy nhất — có bản cài SKY Engine nào mới hơn không. Ba bản chép của cùng một lượt hỏi là ba
- * chỗ sẽ lệch nhau ở lần sửa thứ hai (đúng bệnh mà `lib/phienBan.ts` đã phải đi dọn).
- *
+
  * KHÔNG dựng cơ chế kiểm thứ hai: hook này gọi ĐÚNG `checkUpdate()` của `lib/updates.ts`, tức
  * đúng lệnh `vongdoi::check_update` mà dải báo đầu cửa sổ và nút ở chân Control Center đang
  * dùng. Nó chỉ thêm phần *dịch bốn `state` ra bốn câu người đọc được* — phần mà trước 28/08
  * nằm chép tay trong JSX của Control Center.
- *
+
  * BỐN NGÃ, MỖI NGÃ MỘT CÂU, KHÔNG NGÃ NÀO IM: một nút bấm xong không thấy gì xảy ra là một nút
  * hỏng dưới mắt người dùng — kể cả ngã «chưa cấu hình URL» và ngã lỗi mạng.
- */
+  */
 import * as React from 'react';
 import { checkUpdate } from './updates';
 import { useT } from './i18n';

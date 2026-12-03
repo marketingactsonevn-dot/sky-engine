@@ -40,7 +40,7 @@
  * app đọc nó, nên không có nhánh thứ hai để quên.
  */
 
-import { redactLine } from '../download/core/redact';
+import { redactLine } from './redact';
 
 /* ══════════════════════════════════════════════════════════════════════════════════════════
    BỐN LOẠI SỰ CỐ — bốn thứ mà người dùng NHÌN THẤY app hỏng, không phải bốn chỗ trong mã

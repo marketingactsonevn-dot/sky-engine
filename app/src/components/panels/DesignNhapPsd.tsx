@@ -9,12 +9,10 @@
 import React from 'react';
 import { ClipboardCopy, FileInput } from 'lucide-react';
 
-import { giuAnhCuaDoc } from '../../lib/assetLibrary';
 import { useT } from '../../lib/i18n';
-import { chonFilePsd, chuyenPsd, cauLoiPsd, useNhapPsd } from '../../lib/psd/nhapPsd';
+import { chonFilePsd, useNhapPsd } from '../../lib/psd/nhapPsd';
 import { CAU_BAO_CAO, MA_THONG_TIN, type BaoCaoPsd, type MucBaoCao } from '../../lib/psd/psdSangDesign';
-import { useStore } from '../../store/useStore';
-import { BO_VE_PSD } from '../design/psdVe';
+import { nhapPsdVaoDuAn } from '../design/nhapPsdVaoStore';
 import { Button, Callout, DialogShell, Toolbar } from '../ui';
 
 type T = ReturnType<typeof useT>;
@@ -56,26 +54,11 @@ export function NutNhapPsd(): React.ReactElement {
   const t = useT();
   const dangNhap = useNhapPsd((s) => s.dangNhap);
   const nhap = async (): Promise<void> => {
-    const st = useNhapPsd.getState();
-    if (st.dangNhap) return;
-    let ten = '';
-    try {
-      // KHÔNG `await` gì trước lời gọi này — bản trình duyệt phải mở hộp chọn trong cử chỉ bấm.
-      const f = await chonFilePsd();
-      if (!f) return;
-      ten = f.ten;
-      st.datDangNhap({ ten, xong: 0, tong: 0 });
-      const kq = await chuyenPsd(f, BO_VE_PSD, (xong, tong) => useNhapPsd.getState().datDangNhap({ ten, xong, tong }));
-      // R03: lớp ảnh của PSD ghi qua `/import` TRƯỚC khi mở — tự-lưu phiên giữ được, mở lại app vẫn còn.
-      await giuAnhCuaDoc(kq.doc, 'psd');
-      useStore.getState().openProject(kq.spec, kq.doc);
-      useNhapPsd.getState().datBaoCao(kq.baoCao);
-    } catch (e) {
-      const { cau, ts } = cauLoiPsd(e, ten || 'PSD');
-      useStore.getState().pushToast('error', t(cau, ts));
-    } finally {
-      useNhapPsd.getState().datDangNhap(null);
-    }
+    if (useNhapPsd.getState().dangNhap) return;
+    // KHÔNG `await` gì trước lời gọi này — bản trình duyệt phải mở hộp chọn trong cử chỉ bấm.
+    const f = await chonFilePsd();
+    if (!f) return;
+    await nhapPsdVaoDuAn(f, t);
   };
   return (
     <Button

@@ -896,15 +896,9 @@ pub fn danh_sach_goi_log(engine_logs: &Path, sessions: Option<&Path>) -> Vec<(Pa
             let mut names: Vec<PathBuf> = items
                 .flatten()
                 .map(|e| e.path())
-                .filter(|p| p.extension().is_some_and(|e| e == "json"))
-                // minimax-history.json KHÔNG vào gói log (chính sách privacy):
-                // nó chứa PROMPT ĐẦY ĐỦ của người dùng — thứ mà bảng redact cấm mang ra khỏi
-                // máy. Phiên Retouch/Cut vào gói vì dev cần dựng lại lô ảnh; lịch sử MiniMax
-                // thì chẩn đoán bằng engine.log (phase timings + mã lỗi) là đủ.
-                // Sổ hàng chờ MiniMax (HM-AI-16) cũng chở prompt đầy đủ + đường ảnh khung đầu ⇒ cùng luật.
-                .filter(|p| {
-                    !matches!(p.file_name().and_then(|n| n.to_str()), Some("minimax-history.json" | "minimax-queue.json"))
-                })
+                // Only current session formats belong in a diagnostic export.
+                .filter(|p| matches!(p.file_name().and_then(|n| n.to_str()),
+                    Some("retouch-session.json" | "fastcut-session-v2.json" | "fastcut-session.json" | "buoi-chup.json" | "design-session.json" | "download-history.json")))
                 .collect();
             names.sort();
             for p in names {
@@ -1738,11 +1732,9 @@ mod tests {
         let ses = dir.join("sessions");
         fs::create_dir_all(&ses).unwrap();
         fs::write(ses.join("retouch-session.json"), "{}").unwrap();
+        fs::write(ses.join("fastcut-session-v2.json"), "{}").unwrap();
         fs::write(ses.join("thumb.jpg"), "x").unwrap();
-        // MiniMax history holds full prompts — it must NEVER go into the log bundle.
-        fs::write(ses.join("minimax-history.json"), r#"{"items":[{"prompt":"bí mật"}]}"#).unwrap();
-        // HM-AI-16: sổ hàng chờ cũng chở prompt + đường ảnh — cùng luật.
-        fs::write(ses.join("minimax-queue.json"), r#"{"items":[{"request":{"prompt":"bí mật"}}]}"#).unwrap();
+        fs::write(ses.join("unknown-history.json"), r#"{"prompt":"private"}"#).unwrap();
         let ds = danh_sach_goi_log(&dir.join("logs"), Some(&ses));
         let ten: Vec<&str> = ds.iter().map(|(_, n)| n.as_str()).collect();
         assert_eq!(
@@ -1755,6 +1747,7 @@ mod tests {
                 "engine.log.2",
                 "engine.log.3",
                 "engine.log.4",
+                "sessions/fastcut-session-v2.json",
                 "sessions/retouch-session.json",
             ]
         );

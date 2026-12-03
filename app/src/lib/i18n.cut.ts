@@ -12,6 +12,7 @@
  */
 
 export const VI_MANH_CUT: Record<string, string> = {
+  'Drop a video here to start editing.': 'Thả video vào đây để bắt đầu dựng.',
   'Transform': 'Biến đổi',
   'Reset transform': 'Đặt lại biến đổi',
   'B-roll colour preview is unavailable. Check the LUT and retry.': 'Chưa xem được màu B-roll. Kiểm tra LUT rồi thử lại.',
@@ -180,8 +181,6 @@ export const VI_MANH_CUT: Record<string, string> = {
   'Source': 'Nguồn',
   'Log': 'Nhật ký',
   'Open video': 'Mở video',
-  'Cut by hand': 'Cắt tay',
-  'Manual cut only': 'Chỉ cắt tay',
   'Deselect all': 'Bỏ chọn',
   'Merge': 'Gộp',
   'Merge ({n})': 'Gộp ({n})',
@@ -893,6 +892,7 @@ export const VI_MANH_CUT: Record<string, string> = {
     'Âm lượng đang theo {n} mốc trên thước. Thanh này chỉnh mốc tại đầu phát; {key}-bấm lên sóng để thêm mốc.',
   'Volume follows {n} keyframes on the timeline. Move the playhead into this track to change the one there.':
     'Âm lượng đang theo {n} mốc trên thước. Đưa đầu phát vào dải này để chỉnh mốc ở đó.',
+  Apply: 'Áp dụng',
 
   /* HM-FC-04 — hộp «tìm lại file bị thiếu» khi mở dự án / khôi phục phiên
      (`components/HopNoiLaiNguon.tsx`, `services/noiLaiService.ts`). */
@@ -928,6 +928,17 @@ export const VI_MANH_CUT: Record<string, string> = {
   'Relinked {count} of {total} missing file(s) - {clips} clip(s) use them.':
     'Đã nối lại {count}/{total} file bị thiếu — {clips} clip dùng chúng.',
   'The last session': 'Phiên trước',
+  'Pick file…': 'Chọn file…',
+  'Pick a replacement file for {name}': 'Chọn file thay thế cho {name}',
+  'Check and relink missing source, overlay, or music files':
+    'Kiểm tra và nối lại file nguồn, lớp phủ hoặc nhạc bị thiếu',
+  'A render batch is still writing clips - stop it or let it finish before relinking files.':
+    'Đang có lô xuất clip — dừng hoặc đợi xong trước khi nối lại file.',
+  'No external files in this project yet.': 'Dự án chưa có file ngoài nào trên đĩa.',
+  'Could not check project files: {error}': 'Không kiểm tra được file dự án: {error}',
+  'All project files are present on disk.': 'Mọi file của dự án đều còn đủ trên đĩa.',
+  'Current project': 'Dự án hiện tại',
+  'Relink missing files': 'Nối lại file bị thiếu',
   /* HM-FC-11 — chế độ hoà trộn của lớp ảnh/B-roll, inspector. Tên chế độ giữ chữ Photoshop (không
      dịch — cùng luật ô Hoà trộn tab Thiết kế); nhãn ô «Blend» và nhóm «Contrast» dùng khoá sẵn có ở i18n.ts. */
   'Darken modes': 'Làm tối',
@@ -1164,6 +1175,9 @@ export const VI_MANH_CUT: Record<string, string> = {
   'Paste at the playhead': 'Dán tại đầu phát',
   Paste: 'Dán',
   'Overlay copied. Press ⌘V to paste it at the playhead.': 'Đã chép lớp phủ. Bấm ⌘V để dán tại đầu phát.',
+  'Copied {count} overlay(s). Press ⌘V to paste at the playhead.':
+    'Đã chép {count} lớp phủ. Bấm ⌘V để dán tại đầu phát.',
+  'Delete overlays': 'Xoá các lớp phủ',
   'Copied {count} clip(s). Press ⌘V to paste at the playhead.': 'Đã chép {count} clip. Bấm ⌘V để dán tại đầu phát.',
   'Every overlay track is locked, so nothing was pasted. Unlock a track and paste again.':
     'Mọi hàng lớp phủ đang khoá nên chưa dán gì. Mở khoá một hàng rồi dán lại.',
@@ -1263,6 +1277,8 @@ export const VI_MANH_CUT: Record<string, string> = {
     'Bám mặt cho bản dọc cần engine, mà engine đang tắt hoặc là bản cũ — cửa sổ 9:16 đứng giữa khung ở mọi clip ngang.',
   'Faces could not be read in "{tag}", so its 9:16 window stays at the centre.':
     'Không dò được mặt trong «{tag}», cửa sổ 9:16 của clip này đứng giữa khung.',
+  'No face was detected in "{tag}", so its 9:16 window stays at the centre.':
+    'Không thấy khuôn mặt nào trong «{tag}», cửa sổ 9:16 của clip này đứng giữa khung.',
 
   /* HM-AI-20 · nút gợi ý chữ của ô chữ trong hộp Mẫu dựng (lát 1: trạng thái thật, chưa bấm được). */
   'Suggest text with local AI': 'Gợi ý chữ bằng AI trên máy',
@@ -1460,8 +1476,6 @@ export const VI_MANH_CUT: Record<string, string> = {
   'Suggest text for “{field}” with local AI': 'Gợi ý chữ cho «{field}» bằng AI trên máy',
   'Writing suggestions for “{field}”…': 'Đang viết gợi ý cho «{field}»…',
   'Suggestions for “{field}”': 'Gợi ý cho «{field}»',
-  'MiniMax is rendering a video — suggest text again when it finishes.':
-    'MiniMax đang render video — gợi ý chữ lại khi nó xong.',
   'A suggestion is already being written.': 'Đang viết một lượt gợi ý rồi.',
   'The local text runtime could not load the model.': 'Bộ chạy chữ trên máy không nạp được mô hình.',
   'The local text model took too long to load.': 'Mô hình chữ trên máy nạp quá lâu.',
@@ -1501,4 +1515,17 @@ export const VI_MANH_CUT: Record<string, string> = {
     'reel ghép chuẩn hoá tiếng các mảnh (nhiều nguồn, chuyển cảnh hay hiệu ứng tiếng ở một số mảnh)',
   'a merged reel has a music bed': 'reel ghép có nhạc nền',
   'a merged reel is loudness-levelled': 'reel ghép được chuẩn âm lượng',
+
+  /* ── Tự hạ nhạc khi có lời (Audio Ducking) ── */
+  'Auto-duck under speech': 'Tự hạ khi có lời',
+  'Generates smooth volume keyframes whenever subtitles, speech regions or detached dialogue overlap this track. You can drag or clear the keyframes afterwards.':
+    'Tạo các mốc giảm âm lượng mượt mỗi khi phụ đề, vùng lời nói hoặc tiếng tách ra chồng lên dải nhạc này. Sau đó vẫn kéo chỉnh hoặc xoá mốc được.',
+  'Duck depth': 'Mức hạ nhạc',
+  'No speech, subtitles or detached dialogue overlap this music track yet.':
+    'Chưa có phụ đề, vùng lời nói hay dải tiếng tách nào chồng lên dải nhạc này.',
+  'Ducked music across {n} speech section(s) ({db} dB).':
+    'Đã hạ nhạc theo {n} đoạn lời nói ({db} dB).',
+  'Clear keyframes': 'Xoá mốc âm lượng',
+  'Auto-duck music': 'Tự hạ nhạc theo lời',
+  'Clear volume curve': 'Xoá đường âm lượng',
 };

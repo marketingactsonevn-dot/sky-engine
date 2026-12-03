@@ -148,4 +148,4 @@ if (!HOP_LE.test(sau[0].v)) {
   console.error(`✗ «${sau[0].v}» không đúng khuôn X.Y.Z.`);
   process.exit(1);
 }
-console.log(`✓ Phiên bản: ${sau[0].v} — khớp ở cả ${NGUON.length} chỗ (app · tauri · cargo · engine · bốn workspace).`);
+console.log(`✓ Phiên bản: ${sau[0].v} — khớp ở cả ${NGUON.length} chỗ (app · tauri · cargo · engine · workspace).`);

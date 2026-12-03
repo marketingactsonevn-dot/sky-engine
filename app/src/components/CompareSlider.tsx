@@ -27,8 +27,6 @@
  * phải ở đây, vì §7 nói rõ chỉ có MỘT listener `keydown` trên `window` trong cả app. Hằng số bước
  * đó export ở dưới để hai nơi không tự chọn hai con số.
  */
-/* SỔ NEO «§»: «§N»/«§N.M» trơ trong file này trỏ vào bản mô tả màn hình cũ (xoá 02/08, không còn
-   bản đọc lại); sổ mục của nó — tấm bản đồ duy nhất còn lại — ở đầu `src/App.tsx`. */
 
 import React from 'react';
 import { ChevronsLeftRight } from 'lucide-react';
@@ -214,7 +212,7 @@ export function CompareSlider({
           aria-hidden="true"
           className={cn(
             'absolute top-1/2 -translate-y-1/2',
-            'flex h-control-sm w-control-sm items-center justify-center rounded-full',
+            'flex h-control-sm w-control-sm items-center justify-center rounded-control',
             'bg-surface text-ink-soft shadow-raised [&>svg]:size-3.5',
             dragging && 'text-ink',
           )}

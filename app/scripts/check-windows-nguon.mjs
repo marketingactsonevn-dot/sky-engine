@@ -1,20 +1,20 @@
 #!/usr/bin/env node
-/**
+/*
  * QUÉT GIẢ ĐỊNH macOS TRONG MÃ NGUỒN — `npm run check:windows`
- *
+
  * ==========================================================================================
  * VÌ SAO CÓ FILE NÀY, VÀ VÌ SAO NÓ KHÁC `check-windows.mjs`
  * ==========================================================================================
  * Đã có `app/scripts/check-windows.mjs`: nó KHÁM MÁY (Node, Rust, MSVC, WebView2, Python,
  * model nạp được chưa) và chỉ nói được sự thật khi đứng TRÊN máy Windows. File này khám
  * MÃ NGUỒN, và chạy được ngay hôm nay trên máy Mac — trước khi có máy Windows nào.
- *
+
  * Bẫy nó canh không phải bẫy biên dịch. Mã có `/Users/...` nướng cứng, `format!("{}/{}")` nối
  * đường dẫn bằng gạch chéo, `Command::new("open")`, hay `#[cfg(target_os = "macos")]` không có
  * nhánh nào khác — tất cả BIÊN DỊCH XANH. Chúng chỉ chết lúc chạy, ở nhà khách, dưới dạng
  * «bấm không thấy gì xảy ra»: `cube_for()` nuốt OSError trả None, `Popen(["open"])` ném rồi bị
  * nuốt, hàm `#[cfg(macos)]` không có bản Windows nên lệnh IPC trả «unknown command».
- *
+
  * ==========================================================================================
  * SÁU RỔ, VÀ CHỈ MỘT RỔ LÀM ĐỎ
  * ==========================================================================================
@@ -29,54 +29,33 @@
  *   · PHÉP THỬ      — trong `#[cfg(test)]`, cây `engine/tests`, các file `verify-…` / `test_…`.
  *                     Không đi theo bản cài nên không chặn đường hôm nay, NHƯNG phải chạy được
  *                     trên máy Windows khi tới lượt. In ra thành danh sách việc, không giấu.
- *
+
  * Bốn rổ giữa đến từ bảng `DA_XET` bên dưới — MỖI DÒNG MỘT LÝ DO, cấm ghi «biết rồi».
- *
+
  * THE REVIEWED TABLE MUST NOT ROT: a row that no longer matches any code line turns the gate RED.
  * That is the only way «reviewed» cannot silently become «forgotten», and a PAID debt cannot stay
  * in the table — same rule as `MIEN_TRU` in `check:tatca`. The key is (file + rule + TEXT SNIPPET),
  * never a line number: a ledger keyed on line numbers lies after the first code move (§P-16 of
  * `docs/BAY-CHUNG.md`).
- *
+
  * SELF-TEST ON EVERY RUN (`tuKiem()` at the end of the file): each of the seven scan rules is fed
  * one BAD line and one CLEAN line and must tell them apart. A regex gate without a negative
  * control can go completely mute — change one bracket and it stops matching while printing
  * «green» forever. A leaky net is more dangerous than a red one (§P-10 of `docs/BAY-CHUNG.md`).
- *
+
  * ==========================================================================================
  * CÁI GATE NÀY KHÔNG LÀM
  * ==========================================================================================
  * Nó không chứng minh app chạy trên Windows. Nó chứng minh mã KHÔNG CÒN chỗ nào giả định macOS
  * mà chưa ai nhìn tới. Việc cần máy Windows thật (binary .exe, shim Python, NSIS, kéo-thả, dây
  * sinh tử tiến trình) nằm ngoài tầm nó — xem `docs/BO-CAI-WINDOWS.md`.
- *
- * ==========================================================================================
- * ĐỢT 30/08 (mũi WINDOWS) — BA THỨ THÊM VÀO, MỖI THỨ VÌ MỘT CHỖ TRỐNG CÓ THẬT
- * ==========================================================================================
- * Bản Windows HOÃN có chủ đích từ 24/08, nhưng app không đứng yên: từ đó tới nay mọc thêm
- * workspace MiniMax + sidecar h3 native + watermark + chế độ tự kiểm. Rà lại thì gate cũ in
- * «xanh» trên một cái nền đã dịch khá xa:
- *
- *   ① LUẬT `thu-muc-macos` — quy ước thư mục Apple viết ở dạng ĐƯỜNG TƯƠNG ĐỐI
- *      (`home.join("Library/Application Support/…")`, `home.join("Movies/…")`). Không luật cũ
- *      nào chạm tới, mà đây đúng là hạng hỏng tệ nhất: xanh mọi nơi, sai lặng lẽ ở nhà khách.
- *      Bật lên: 16 chỗ hiện ra trong một lượt chạy.
- *   ② MỞ VÙNG QUÉT — `app/*.sh` (năm script `dong-goi-*`), `app/native` (sidecar h3 bằng C),
- *      `app/src-tauri/binaries/*.sh`, `.py`/`.js` trong `app/scripts`, `app/public/*.js`.
- *      Trớ trêu nhất: `docs/BO-CAI-WINDOWS.md` §7 (prompt mở phiên) bảo người kế nhiệm đọc `dong-goi-ffmpeg.sh` và
- *      `dong-goi-ytdlp.sh` — đúng hai file gate chưa từng mở. Bật lên: 22 chỗ nữa.
- *   ③ KHỐI **CẤU HÌNH ĐÓNG GÓI** (cuối file) — `tauri.conf.json` + `package.json`. Không phải
- *      mã, nhưng là hai chỗ CHẶN ĐƯỜNG SỚM NHẤT: `externalBin` có `sky-h3-bridge` (link Metal,
- *      không thể có bản Windows) làm `tauri build` dừng trước dòng Rust đầu tiên; tám npm
- *      script dùng cú pháp POSIX hoặc `.venv/bin/python` làm `npm run check:tatca` gãy trước
- *      khi nghiệm thu bắt đầu.
- *
+
  * Tổng: gate đi từ 497 phép (0 phải sửa) lên 623 phép — 38 chỗ mới lộ ra ở lượt đầu, phân loại
  * xong còn 0 phải sửa, 17 nợ ghi tên, 18 mục đóng gói đã khai. Xem phép nghịch ở `tuKiem()`.
- *
+
  * KHÔNG import gì ngoài Node chuẩn — cùng lý do với `check-windows.mjs`: gate này phải chạy
  * được trên một máy vừa giải nén mã, trước cả `npm install`.
- */
+  */
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -90,36 +69,18 @@ const ROOT = path.resolve(APP, '..');
    VÙNG QUÉT
    ──────────────────────────────────────────────────────────────────────────────────────── */
 
-/**
+/*
  * Cây mã thật của app. `app/scripts` có mặt vì tên sidecar darwin sống trong đó; `build.rs`
  * nằm NGOÀI `src-tauri/src` nhưng là mã chạy lúc dựng — nó từng giấu một lệnh `date` chỉ có trên
  * Unix, đúng loại bẫy gate này sinh ra để bắt.
- *
+
  * MỞ VÙNG 30/08 (mũi WINDOWS) — bốn vùng cũ bỏ sót ĐÚNG những chỗ người dựng bản Windows phải
  * đọc đầu tiên. Mỗi dòng thêm dưới đây là một chỗ trống có thật, không phải quét cho nhiều:
- *
- *   ① `app/*.sh` (NÔNG) — năm script `dong-goi-*.sh`. `docs/BO-CAI-WINDOWS.md` §7 bảo thẳng người
- *      kế nhiệm «xem cách macOS làm ở app/dong-goi-ffmpeg.sh và dong-goi-ytdlp.sh», mà vùng cũ
- *      chỉ lấy `.sh` DƯỚI `app/scripts` — nên đúng năm file được chỉ đường tới lại là năm file
- *      gate chưa từng đọc. `dong-goi-engine.sh` nướng cứng
- *      `/Library/Frameworks/Python.framework/…`, `dong-goi-*.sh` nướng cứng bộ ba
- *      `-aarch64-apple-darwin`: toàn thứ luật đã có bắt được, chỉ là chưa ai đưa file tới.
- *   ② `app/native` (.c/.h/Makefile) — sidecar `sky-h3-bridge` (28/08). Makefile của nó link
- *      `-framework Metal -framework MetalPerformanceShadersGraph`: KHÔNG THỂ có trên Windows.
- *      Đây là mã C thật đi theo bản cài, không phải công cụ dựng — im lặng về nó là để người
- *      dựng bản Windows tự phát hiện ở phút thứ 90.
- *   ③ `app/src-tauri/binaries/*.sh` (NÔNG) — các script dựng sidecar (ffmpeg LGPL cũ, ffmpeg GPL v3
- *      đầy đủ, whisper-cli), nướng cứng cả đường
- *      `/Users/nguyenle/…` của máy này.
- *   ④ `.py` + `.js` trong `app/scripts` — vùng cũ khai `.mjs/.ts/.tsx/.sh` và bỏ rơi bốn file
- *      `.py` (sinh LUT, vẽ nền DMG) cùng `do-khuon.js`. Một phần mở rộng bị quên là một lỗ
- *      lưới, không phải một quyết định.
- *   ⑤ `app/public/*.js` — trang tự kiểm (§L-6, 29/08) chạy TRONG webview của bản cài.
- *
+
  * Vẫn KHÔNG quét `app/src-tauri/engine-payload/**`: nó là BẢN CHÉP của `engine/` do
  * `dong-goi-engine.sh` sinh ra. Quét cả hai là mỗi phát hiện bị đếm hai lần và bảng DA_XET phải
  * nuôi hai dòng cho cùng một sự thật — sửa ở `engine/` mới là sửa.
- */
+  */
 const VUNG = [
   { goc: path.join(APP, 'src'), duoi: ['.ts', '.tsx'] },
   { goc: path.join(APP, 'src-tauri', 'src'), duoi: ['.rs'] },
@@ -222,7 +183,7 @@ const API_POSIX = /\b(os\.geteuid|os\.getuid|os\.fork|os\.statvfs|os\.killpg|os\
  * được IN RA thành danh sách việc mỗi lượt chạy, và số nợ nằm ngay dòng tổng kết.
  */
 const DA_XET = [
-  // ══ 27/09 · bàn tự kiểm native của lô sau 3.5 (nghiệm thu gom · ✦ · MiniMax bridge giả · Fast Cut) ══
+
   { file: 'app/scripts/tukiem/nang.sh', luat: '*', ket_luan: 'co-y',
     ly_do: 'khoá máy cho việc nặng/đo native (dời từ thư mục nháp 27/09): flock trên /tmp của máy dev macOS — công cụ điều phối lượt đo, không nằm trong bản cài' },
   { file: 'app/scripts/tukiem/tao-lan.sh', luat: '*', ket_luan: 'co-y',
@@ -230,8 +191,6 @@ const DA_XET = [
   { file: 'app/scripts/tukiem/cho-ranh.sh', luat: '*', ket_luan: 'co-y',
     ly_do: 'chờ máy rảnh trước lượt đo native (ioreg/pmset của macOS) — dời từ thư mục nháp 27/09, không nằm trong bản cài' },
   { file: 'app/scripts/tukiem/chay-do-chuai.mjs', luat: '*', ket_luan: 'co-y',
-    ly_do: 'người lái bản cài macOS (lô sau 3.5, 26/09): dựng hồ sơ/thư mục tạm, soi tiến trình, đọc `.app` — chỉ có nghĩa trên bản cài macOS đang đo; bộ cài Windows có người lái riêng khi mở lại nền ấy' },
-  { file: 'app/scripts/tukiem/chay-do-mmgia.mjs', luat: '*', ket_luan: 'co-y',
     ly_do: 'người lái bản cài macOS (lô sau 3.5, 26/09): dựng hồ sơ/thư mục tạm, soi tiến trình, đọc `.app` — chỉ có nghĩa trên bản cài macOS đang đo; bộ cài Windows có người lái riêng khi mở lại nền ấy' },
   { file: 'app/scripts/tukiem/chay-do-nghiemthu.mjs', luat: '*', ket_luan: 'co-y',
     ly_do: 'người lái bản cài macOS (lô sau 3.5, 26/09): dựng hồ sơ/thư mục tạm, soi tiến trình, đọc `.app` — chỉ có nghĩa trên bản cài macOS đang đo; bộ cài Windows có người lái riêng khi mở lại nền ấy' },
@@ -308,10 +267,10 @@ const DA_XET = [
   { file: 'app/scripts/check-ghi-nguon.mjs', luat: '*', mau: '${biChe.length}/${files.length}', ket_luan: 'no',
     ly_do: 'BẮT OAN rõ ràng: đây là một PHÂN SỐ trong câu thông báo («3/12 file bị che»), không phải phép nối đường dẫn. Luật «nối đường bằng dấu / thủ công» khớp nhầm vì hai vế đều là biểu thức ${}' },
   // ══ 04/09 · LỆNH MODEL (xoá/đổi/dời/tải) — Windows đang GÁC (TRANG-THAI §6), mỗi dòng một nợ thật ═
-  { file: 'app/src-tauri/src/minimax/models.rs', luat: '*', mau: '/usr/bin/shasum', ket_luan: 'no',
+  { file: 'app/src-tauri/src/model_files.rs', luat: '*', mau: '/usr/bin/shasum', ket_luan: 'no',
     ly_do: 'sha256_file dùng /usr/bin/shasum như sdcpp.rs (không kéo crate băm vào build). Khi mở lại Windows: nhánh cfg(windows) gọi `certutil -hashfile <f> SHA256` hoặc crate sha2 — ghi ở BO-CAI-WINDOWS §3' },
   { file: 'app/src-tauri/src/phude.rs', luat: '*', mau: '/Users/Shared/AI_LIBRARY/SKY_Engine/Whisper', ket_luan: 'no',
-    ly_do: 'gốc model chung của máy studio (cùng khuôn KHO_CHUNG của sdcpp.rs/minimax/paths.rs đã xét). Windows sẽ là %PUBLIC%\\AI_LIBRARY — chưa có máy để chọn, nợ cùng chỗ với hai KHO_CHUNG kia' },
+    ly_do: 'Use a platform-specific model directory or toolchain on Windows.' },
   { file: 'app/src-tauri/src/phude.rs', luat: '*', mau: '/usr/bin/curl', ket_luan: 'no',
     ly_do: 'tải model whisper bằng curl hệ thống qua lenh() với --continue-at (nối tiếp) — cùng khuôn máy tải chung `kho_model::tai`. Windows 10+ có curl.exe trong System32; nhánh cfg(windows) đổi đường khi mở lại Windows' },
   /* ── MÁY TẢI MODEL DÙNG CHUNG (12/09, gộp C43) — BA dòng dưới đây THAY 27 dòng cũ.
@@ -319,16 +278,14 @@ const DA_XET = [
         `/usr/bin/open` + đường file cài đặt riêng, và bảng này phải khai đủ bảy lần cùng một món
         nợ. Câu «MỘT nhánh cfg(windows) chữa cả bảy» viết trong những dòng ấy nay đúng theo nghĩa
         đen: chỉ còn MỘT chỗ để chữa. ── */
-  { file: 'app/src-tauri/src/kho_model.rs', luat: '*', mau: '/usr/bin/shasum', ket_luan: 'no',
-    ly_do: 'bam_sha256 kiểm trọng số của CẢ BẢY họ model sau khi tải. Cùng nợ với models.rs sha256_file — một nhánh cfg(windows) ở đây chữa cả bảy họ. Windows: `certutil -hashfile <f> SHA256` hoặc crate sha2, ghi ở BO-CAI-WINDOWS §3' },
   { file: 'app/src-tauri/src/kho_model.rs', luat: '*', mau: '/usr/bin/curl', ket_luan: 'no',
     ly_do: 'kho_model::tai tải trọng số của cả bảy họ bằng curl hệ thống có --continue-at (resume). Cùng nợ với phude.rs curl. Windows 10+ có curl.exe trong System32; nhánh cfg(windows) đổi đường ở ĐÚNG một chỗ này' },
   { file: 'app/src-tauri/src/kho_model.rs', luat: '*', mau: '/usr/bin/open', ket_luan: 'no',
     ly_do: 'kho_model::mo_kho hiện kho trong Finder — đã bọc cfg(target_os = "macos"). Windows: explorer.exe, một chỗ cho cả bảy thẻ model' },
   { file: 'app/src-tauri/src/phude.rs', luat: '*', mau: 'Library/Application Support/SKY Engine/whisper-settings.json', ket_luan: 'no',
-    ly_do: 'file cài đặt gốc model whisper đặt cạnh minimax-settings.json / sdcpp-settings.json (cùng thư mục đã xét). Windows: %APPDATA%\\SKY Engine — theo hai file kia' },
+    ly_do: 'Use a platform-specific model directory or toolchain on Windows.' },
   { file: 'app/src-tauri/src/esrgan.rs', luat: '*', mau: '/Users/Shared/AI_LIBRARY/SKY_Engine/ESRGAN', ket_luan: 'no',
-    ly_do: 'kho trọng số phóng to, cạnh SDCPP/MiniMax-H3 trong cùng gốc AI_LIBRARY đã xét. Windows sẽ là %PUBLIC%\\AI_LIBRARY — nợ cùng chỗ với ba KHO_CHUNG kia. LƯU Ý: chuỗi này còn nằm ở engine/retouch/upscale.py và app/src/lib/esrgan/model.ts, ba nơi phải đổi cùng lúc' },
+    ly_do: 'Use a platform-specific model directory or toolchain on Windows.' },
   { file: 'app/src/lib/esrgan/model.ts', luat: '*', mau: '/Users/Shared/AI_LIBRARY/SKY_Engine/ESRGAN', ket_luan: 'no',
     ly_do: 'BẢN SAO THỨ HAI của KHO_CHUNG ở esrgan.rs, cố ý: file này là phần THUẦN mà bộ kiểm nạp thẳng bằng tsx nên không được import Tauri để hỏi Rust. Cùng khuôn lib/sdcpp/model.ts đã xét. Windows: đổi CẢ BA nơi (esrgan.rs · model.ts · engine/retouch/upscale.py) trong một lượt' },
   { file: 'engine/retouch/upscale.py', luat: '*', mau: '/Users/Shared/AI_LIBRARY/SKY_Engine/ESRGAN', ket_luan: 'no',
@@ -339,7 +296,7 @@ const DA_XET = [
         Chuỗi `KHO_CHUNG` sống ở BA tầng (yolox.rs · lib/yolox/model.ts · engine/retouch/detect.py)
         và phải trùng từng ký tự; ngày mở Windows thì ba nơi đổi CÙNG LÚC, không nơi nào trước. */
   { file: 'app/src-tauri/src/yolox.rs', luat: '*', mau: '/Users/Shared/AI_LIBRARY/SKY_Engine/YOLOX', ket_luan: 'no',
-    ly_do: 'kho trọng số dò vật thể, cạnh ESRGAN/SDCPP/MiniMax-H3 trong cùng gốc AI_LIBRARY đã xét. Windows sẽ là %PUBLIC%\\AI_LIBRARY. LƯU Ý: chuỗi này còn nằm ở engine/retouch/detect.py và app/src/lib/yolox/model.ts, ba nơi phải đổi cùng lúc' },
+    ly_do: 'Use a platform-specific model directory or toolchain on Windows.' },
   { file: 'app/src/lib/yolox/model.ts', luat: '*', mau: '/Users/Shared/AI_LIBRARY/SKY_Engine/YOLOX', ket_luan: 'no',
     ly_do: 'BẢN SAO THỨ HAI của KHO_CHUNG ở yolox.rs, cố ý: file này là phần THUẦN mà bộ kiểm nạp thẳng bằng tsx nên không được import Tauri để hỏi Rust. Cùng khuôn lib/esrgan/model.ts đã xét. Windows: đổi CẢ BA nơi trong một lượt' },
   { file: 'engine/retouch/detect.py', luat: '*', mau: '/Users/Shared/AI_LIBRARY/SKY_Engine/YOLOX', ket_luan: 'no',
@@ -440,10 +397,6 @@ const DA_XET = [
     ly_do: 'thân `reveal_sync` — cùng lý do dòng trên; Finder là khái niệm của riêng macOS' },
   { file: 'app/src-tauri/src/download.rs', luat: 'duong-cung', mau: 'Command::new("/usr/bin/open")', ket_luan: 'co-y',
     ly_do: 'thân `reveal_sync` — cùng lý do dòng trên' },
-  { file: 'app/src-tauri/src/minimax/download.rs', luat: 'duong-cung', mau: 'lenh("/usr/bin/curl")', ket_luan: 'co-y',
-    ly_do: 'downloader model MiniMax (Plan 04, 28/08): /usr/bin/curl có mặt trên MỌI macOS, và path tuyệt đối là chủ ý — GUI app nhận PATH cụt nên «curl» trần có thể không thấy gì (đúng bẫy FFmpeg 15/08). Windows HOÃN 24/08; khi làm sẽ trỏ C:\\Windows\\System32\\curl.exe (có sẵn từ Win10 1803) qua hằng theo hệ' },
-  { file: 'app/src-tauri/src/minimax.rs', luat: 'duong-cung', mau: '"/usr/bin/open"', ket_luan: 'co-y',
-    ly_do: '`minimax_open_model_folder` — thân lệnh đã nằm trong `#[cfg(target_os = "macos")]` (luật lenh-macos vì thế đã tự xếp «có nhánh»), hệ khác rơi qua Ok(()); Finder là khái niệm riêng macOS, cùng lý do reveal_sync của download.rs' },
 
   // Engine: nhánh macOS có cổng `sys.platform` chặn trước, hệ khác đi đường sạch.
   { file: 'engine/server/service.py', luat: 'lenh-macos', mau: '"open"', ket_luan: 'co-y',
@@ -536,17 +489,11 @@ const DA_XET = [
   { file: 'engine/retouch/registry.py', luat: 'duong-cung', mau: '/Users/Shared/AI_LIBRARY/SKY_Engine/', ket_luan: 'no',
     ly_do: 'câu mô tả song ngữ hiện trên thẻ «Model AI» của Config Hub: nó NÓI cho Đại ca biết kho chung nằm đâu trên máy này. Mã chạy đọc kho qua `esrgan/depth/yolox/facerestore-settings.json` do Rust ghi, không đọc chuỗi này',
     viec: 'bản Windows đổi câu theo hệ (`C:\\ProgramData\\AI_LIBRARY\\SKY_Engine\\`) cùng lúc với `KHO_CHUNG` bên Rust — một chỗ chữ, một chỗ mã, sửa cùng lượt' },
-  // MiniMax workspace: its engine is h3-metal — Metal/MPSGraph on Apple Silicon only (target: macOS
-  // Apple Silicon; WS-MINIMAX.md). The workspace will NOT exist in a future Windows build, so the macOS
+
+
   // paths inside it are intentional, not debt.
-  { file: 'app/src/minimax/components/SettingsPanel.tsx', luat: '*', mau: 'DEFAULT_MODEL_ROOT', ket_luan: 'co-y',
-    ly_do: 'placeholder HIỂN THỊ default của spec §13 ở phase mock (nút đổi đang mờ, không có gì mở đường này); Plan 04 thay bằng modelRoot thật từ Rust — và MiniMax là workspace macOS-only vì h3-metal chạy Metal/Apple Silicon' },
-  { file: 'app/src/minimax/services/mockAdapter.ts', luat: '*', mau: '/Users/demo/Movies/SKY Engine/MiniMax/', ket_luan: 'khong-phai-loi',
-    ly_do: 'dữ liệu MẪU deterministic của mock dev-only (5 outputPath demo cho History/Library/completed) — chữ hiện trên UI duyệt, không bao giờ được mở/ghi, và mock bị khoá ngoài production bằng import.meta.env.DEV' },
   // 28/08 (mũi DỌN): kho model chung của máy. Hằng nằm ở đầu module nên luật không thấy nhánh,
   // nhưng CẢ HAI chỗ đọc nó đều vô hại ngoài macOS — xem lý do.
-  { file: 'app/src-tauri/src/minimax/paths.rs', luat: 'duong-cung', mau: 'pub const KHO_CHUNG', ket_luan: 'co-y',
-    ly_do: 'kho model dùng chung của máy (/Users/Shared là quy ước RIÊNG của macOS — Windows không có nó). Hằng khai ở đầu module nên luật không thấy nhánh, nhưng chỉ có hai chỗ đọc: `kho_mac_dinh` gọi `.is_dir()` (trên Windows trả false, sạch, không nổ) và `kho_mac_dinh_voi` dùng nó CHỈ trong nhánh `cfg!(target_os = "macos")` — hệ khác rơi xuống nhánh `.local/share/sky-engine`. Ngoài ra workspace MiniMax là macOS-only vì h3-metal chạy Metal/MPSGraph trên Apple Silicon (spec 01 §0), cùng lý do dòng SettingsPanel.tsx ở trên' },
 
   // ══════════════════════════════════════════════════════════════════════════════════════════
   // 30/08 (mũi WINDOWS) — MỞ VÙNG QUÉT + LUẬT `thu-muc-macos`. Bốn nhóm dưới đây KHÔNG phải nợ
@@ -561,8 +508,6 @@ const DA_XET = [
     ly_do: 'staging sidecar ffmpeg/ffprobe bộ ba `-aarch64-apple-darwin`. Windows cần `*-x86_64-pc-windows-msvc.exe` từ một bản GPL v3 dựng riêng cho Windows (BO-CAI-WINDOWS §3.2) — script khác, không phải nhánh if trong file này' },
   { file: 'app/dong-goi-ytdlp.sh', luat: '*', ket_luan: 'co-y',
     ly_do: 'tải yt-dlp + deno bản macOS arm64 từ GitHub release. Cùng lẽ dòng trên: tên tài sản tải về khác hẳn trên Windows (`yt-dlp.exe`, `deno-x86_64-pc-windows-msvc.zip`)' },
-  { file: 'app/dong-goi-h3.sh', luat: '*', ket_luan: 'co-y',
-    ly_do: 'build engine h3-metal từ pin, qua cache `~/Library/Caches/SKYEngine/h3-metal`. h3 là Metal/MPSGraph — KHÔNG TỒN TẠI trên Windows (xem Makefile của bridge ngay dưới)' },
   { file: 'app/dong-goi-sdcpp.sh', luat: '*', ket_luan: 'co-y',
     ly_do: 'dựng stable-diffusion.cpp bản Metal từ pin, qua cache `~/Library/Caches/SKYEngine/sdcpp`. Metal KHÔNG TỒN TẠI trên Windows — bản Windows lấy tài sản phát hành sẵn win-cuda12-x64 hoặc win-vulkan-x64, script khác, không phải nhánh if trong file này. Hậu tố `-aarch64-apple-darwin` của sidecar là khuôn Tauri BẮT BUỘC cho macOS, cùng lẽ bốn dòng dong-goi-* ngay trên' },
   { file: 'app/src-tauri/src/chu_llm.rs', luat: 'duong-cung', mau: '"/var/empty"', ket_luan: 'co-y',
@@ -570,23 +515,23 @@ const DA_XET = [
   { file: 'app/dong-goi-llama.sh', luat: '*', ket_luan: 'co-y',
     ly_do: 'dựng llama-server (llama.cpp) bản Metal tĩnh từ tag ghim, qua cache `~/Library/Caches/SKYEngine/llama`; soi `otool` (chỉ thư viện `/System`/`/usr/lib`). Metal KHÔNG TỒN TẠI trên Windows — bản Windows lấy bản phát hành chính thức win-cpu/win-vulkan cùng tag hoặc dựng CMake không cờ Metal, script khác. Hậu tố `-aarch64-apple-darwin` là khuôn Tauri BẮT BUỘC cho macOS, cùng lẽ dong-goi-sdcpp.sh ngay trên' },
   { file: 'app/src-tauri/src/kho_model.rs', luat: 'thu-muc-macos', mau: 'Library/Application Support/SKY Engine', ket_luan: 'co-y',
-    ly_do: '`duong_cai_dat` — file nhớ kho trọng số Boss chọn trong Config Hub. Từ 12/09 nó là MỘT hàm cho cả bảy họ, ghép thư mục chung với `HoModel::ten_cai_dat` (sdcpp-settings.json · yolox-settings.json …); trước đó bảy bản sao, bảy dòng trong bảng này. `~/Library/Application Support` là quy ước RIÊNG của macOS; đặt CẠNH `minimax-settings.json` là cố ý, mỗi kho một file vì mỗi kho dời được độc lập. Hàm trả `Option`, và mọi chỗ gọi đã có đường rơi về `HoModel::kho_chung` khi không lấy được home — ngoài macOS nó chỉ trỏ vào một đường không tồn tại rồi rơi về mặc định, không nổ. Bản Windows đổi thành `%APPDATA%\\SKY Engine\\`, cùng lượt với `minimax/paths.rs::duong_cai_dat` đã xét ở trên' },
+    ly_do: 'Use a platform-specific model directory or toolchain on Windows.' },
   { file: 'app/src-tauri/src/giong_doc.rs', luat: 'duong-cung', mau: 'const OSASCRIPT', ket_luan: 'co-y',
     ly_do: 'HM-AI-21 (24/09): giọng đọc tiếng Việt chạy bằng giọng của CHÍNH macOS (AVSpeechSynthesizer qua `/usr/bin/osascript -l JavaScript`) — không có bản Windows của bộ đọc này. Đường tuyệt đối là cố ý (không đi qua PATH, không ai thay được bằng một osascript khác). Hai lệnh đã có nhánh: `giong_doc_danh_sach` trả `hoTro: false` khi `!cfg!(target_os = "macos")` hoặc không có file ⇒ mục menu mờ kèm câu «máy này không phải Mac»; `giong_doc_tao` trả `khong-ho-tro`. Bản Windows cần bộ đọc khác (SAPI/OneCore hoặc model trong kho) — việc riêng, không phải nhánh if trong file này' },
   { file: 'app/src-tauri/src/sdcpp.rs', luat: 'duong-cung', mau: 'const KHO_CHUNG', ket_luan: 'co-y',
-    ly_do: 'BẢN RUST của cùng hằng kho trọng số đã xét ở `app/src/lib/sdcpp/model.ts` ngay dưới — `/Users/Shared` là quy ước RIÊNG của macOS. Hai bản phải khớp nhau (JS dựng đường để bày ra màn hình, Rust dựng đường để spawn `sd-cli`), nên sửa một bên mà quên bên kia là app bày một đường và chạy một đường khác. Bản Windows đổi CẢ HAI thành `%PROGRAMDATA%\\AI_LIBRARY`, cùng lượt với `minimax/paths.rs`' },
+    ly_do: 'Use a platform-specific model directory or toolchain on Windows.' },
   { file: 'app/scripts/sdcpp/do-sinh-that.ts', luat: '*', ket_luan: 'co-y',
     ly_do: 'phép ĐO tay của macOS: spawn chính `sd-cli-aarch64-apple-darwin` rồi nuôi khối byte vào `BoDocTienDo` để chứng minh đường sinh ảnh thông. Hậu tố `-aarch64-apple-darwin` là khuôn Tauri BẮT BUỘC cho sidecar macOS, và `pgrep` cũng là lệnh của Unix. Bản Windows cần phép đo riêng soi `sd-cli-x86_64-pc-windows-msvc.exe`, cùng lẽ với `app/dong-goi-sdcpp.sh` ngay trên' },
   { file: 'app/src/lib/sdcpp/model.ts', luat: '*', ket_luan: 'co-y',
-    ly_do: 'hằng KHO_CHUNG = kho trọng số dùng chung của máy (/Users/Shared là quy ước RIÊNG của macOS — Windows không có nó), xếp cạnh MiniMax-H3 theo đúng lệ `minimax/paths.rs` › `KHO_CHUNG` đã xét ở dòng trên. Giao diện chỉ BÀY nó (thẻ kho model); đường thật do Rust dựng (`sdcpp.rs` · `kho_model::kho_dang_dung`). Bản Windows đổi hằng thành `%PROGRAMDATA%\\AI_LIBRARY` cùng lượt với bản Rust' },
+    ly_do: 'Use a platform-specific model directory or toolchain on Windows.' },
   { file: 'app/scripts/sdcpp/check-huy.ts', luat: '*', ket_luan: 'khong-phai-loi',
     ly_do: 'dữ liệu MẪU của gate: sân tạm `/tmp/sky-ai/<id>` và một đường ảnh cưới giả để diễn phép che-ở-nguồn (§11.3). Không đường nào được mở hay ghi — gate chỉ so chuỗi. Cùng hạng mockAdapter.ts đã xét ở trên' },
   { file: 'app/scripts/sdcpp/check-model.ts', luat: '*', ket_luan: 'khong-phai-loi',
-    ly_do: 'gate chỉ SO CHUỖI kho mặc định `/Users/Shared/…` (trọng số sống ngoài .app, lệ MiniMax). Không đường nào được mở hay ghi' },
+    ly_do: 'Use a platform-specific model directory or toolchain on Windows.' },
   { file: 'app/scripts/sdcpp/check-tiendo.ts', luat: '*', ket_luan: 'khong-phai-loi',
     ly_do: 'một dòng log GIẢ của engine, dùng làm đầu vào cho bộ đọc tiến độ để chứng minh «dòng không phải tiến độ KHÔNG làm đổi pha». Chuỗi thuần, không phải đường được mở' },
   { file: 'app/scripts/sdcpp/check-bundle-sdcpp.mjs', luat: '*', ket_luan: 'co-y',
-    ly_do: 'gate soi bó cài macOS: `strings`/`otool -L` là dụng cụ Mach-O, và ba lớp soi Metal chỉ có nghĩa trên Apple Silicon. Cùng hạng check-bundle.mjs / check-bundle-minimax.mjs. Bản Windows cần gate riêng soi `dumpbin` + backend CUDA/Vulkan' },
+    ly_do: 'Use a platform-specific model directory or toolchain on Windows.' },
   { file: 'app/src-tauri/binaries/build-ffmpeg-lame-macos.sh', luat: '*', ket_luan: 'co-y',
     ly_do: 'biên dịch ffmpeg LGPL + libmp3lame CHO macOS (tên file tự khai `-macos`); `otool -L` soi phụ thuộc động là công cụ Mach-O. Windows dùng `dumpbin`/bản dựng khác' },
   { file: 'app/src-tauri/binaries/build-ffmpeg-sidecar-macos.sh', luat: '*', ket_luan: 'co-y',
@@ -596,22 +541,6 @@ const DA_XET = [
   { file: 'app/scripts/build_face_glyph_assets.py', luat: '*', ket_luan: 'co-y',
     ly_do: 'công cụ MỘT LẦN sinh asset glyph khuôn mặt từ `~/Downloads` của máy này; sản phẩm của nó (file asset) đã nằm trong repo và đi theo cả hai hệ. Không chạy trên máy khách, không đi theo bản cài' },
 
-  // ── ② Sidecar h3-bridge: mã C thật, nhưng link thẳng vào Metal ────────────────────────────
-  { file: 'app/native/h3-bridge/Makefile', luat: '*', ket_luan: 'co-y',
-    ly_do: 'CHỖ NÓI THẲNG NHẤT về giới hạn bản Windows: bridge link `-framework Metal -framework MetalPerformanceShaders -framework MetalPerformanceShadersGraph -framework Accelerate -licucore`. Bốn framework ấy là của Apple, KHÔNG có bản Windows và không có thứ thay thế nào dịch thẳng sang. Vì vậy `sky-h3-bridge` không thể tồn tại trên Windows, và workspace MiniMax đi theo nó — quyết định + hệ quả ghi ở docs/BO-CAI-WINDOWS.md §3.4' },
-  { file: 'app/scripts/minimax/verify-h3-engine-install.sh', luat: '*', ket_luan: 'co-y',
-    ly_do: 'nghiệm thu bản h3-metal đã cài trong cache Plan 02 — đo đúng cái thứ macOS-only ở trên. Không phải «phép thử chưa chạy trên Windows»: nó KHÔNG BAO GIỜ chạy trên Windows vì thứ nó đo không có ở đó' },
-  { file: 'app/src-tauri/src/minimax.rs', luat: 'thu-muc-macos', mau: 'Library/Caches/SKYEngine/h3-metal/src', ket_luan: 'co-y',
-    ly_do: 'ứng viên CUỐI của `minimax.rs::san_h3` — cache build h3 của bản dev. Ba ứng viên trước là env `SKY_H3_RESOURCES`, `Resources/h3` cạnh app, rồi `resources/h3` trong repo; nhánh này chỉ đỡ máy dev. Cùng lẽ Makefile: shader `.metal` không có nghĩa ngoài Metal' },
-  { file: 'app/src-tauri/src/minimax/models.rs', luat: 'thu-muc-macos', mau: 'Library/Caches/SKYEngine/h3-metal/src/h3', ket_luan: 'co-y',
-    ly_do: '`duong_h3()` — binary `h3` build ở Plan 02, env `SKY_H3_BIN` đè được. Binary ấy LÀ engine Metal; trên Windows `is_file()` trả false và `probe_h3` trả `KhongCo` sạch (không nổ), đúng hành vi mong muốn của một workspace bị ẩn' },
-  { file: 'app/src-tauri/src/minimax/paths.rs', luat: 'thu-muc-macos', mau: 'Library/Application Support/SKY Engine/Models/MiniMax-H3', ket_luan: 'co-y',
-    ly_do: '`kho_cu_mac_dinh` — kho model TRƯỚC đợt dời 28/08, còn là chỗ chứa thật trên máy đã tải sớm. Chỉ được đọc từ `kho_mac_dinh` (một `.is_dir()`, trên Windows trả false, sạch) và từ nhánh `cfg!(macos)` của `kho_mac_dinh_voi`. Cùng một lẽ với `KHO_CHUNG` ở trên: kho model của một workspace macOS-only' },
-  { file: 'app/src-tauri/src/minimax/paths.rs', luat: 'thu-muc-macos', mau: 'home.join("Movies/SKY Engine/MiniMax")', ket_luan: 'co-y',
-    ly_do: '`thu_muc_xuat_mac_dinh` (spec §21). `Movies` là tên thư mục media của macOS — Windows dùng `Videos`, và hàm này KHÔNG có nhánh cfg như `duong_cai_dat`/`nhatky::thu_muc` cạnh nó. Xếp `co-y` chứ không `phải sửa` vì nó chỉ được gọi để xuất video H3, mà H3 không chạy trên Windows. NGÀY NÀO WORKSPACE NÀY LÊN WINDOWS thì đây là dòng đầu tiên phải sửa — và nó sẽ lộ ra ngay, vì luật `thu-muc-macos` giữ nó trong sổ' },
-  { file: 'app/src/minimax/components/SettingsPanel.tsx', luat: 'thu-muc-macos', mau: 'DEFAULT_OUTPUT_DIR', ket_luan: 'no',
-    ly_do: 'chữ `~/Movies/SKY Engine/MiniMax/` HIỆN cho người dùng đọc (spec §21), cặp với DEFAULT_MODEL_ROOT dòng trên. Đây là chỗ móc CÂU HỎI LỚN của bản Windows, nên nó là NỢ chứ không phải «cố ý»',
-    viec: 'QUYẾT ĐỊNH ĐÃ ĐỀ NGHỊ 30/08 (mũi WINDOWS): bản Windows **ẨN HẲN** workspace MiniMax, không hiện tab rồi báo lỗi. Vì sao: engine h3 là Metal/MPSGraph (xem Makefile của bridge) — không có bản Windows, không có đường thay thế; một tab hiện ra chỉ để nói «máy bạn không chạy được» là 268 GB kỳ vọng đặt sai chỗ, và mọi nút trong đó đều là nút chết. Thi công thuộc mũi UI (`app/src/App.tsx` + `app/src/minimax/**`): cổng đăng ký workspace theo `cfg!/platform`, và bỏ luôn `binaries/sky-h3-bridge` khỏi `externalBin` của tauri.conf.json cho bản Windows (xem mục CẤU HÌNH ĐÓNG GÓI cuối gate này). Ghi lại ở docs/BO-CAI-WINDOWS.md §3.4' },
 
   // ── ③ Telemetry: cùng DANH SÁCH đường hệ thống đã xét, thêm ba mục sau khi vá lỗ `/bin/` ──
   { file: 'app/src/lib/telemetry.ts', luat: 'duong-cung', mau: "'/bin/'", ket_luan: 'no',
@@ -871,7 +800,7 @@ function laFilePhepThu(rel) {
   // Một file tên trần `tests.rs` trong cây Rust không có nghĩa nào khác.
   return /(?:^|\/)tests\.rs$/.test(rel)
     || /(?:^|\/)engine\/tests\//.test(rel)
-    || /(?:^|\/)scripts\/(?:cut|download|retouch|shell|minimax)\/[\w.-]+\.(?:ts|tsx|mjs)$/.test(rel)
+    || /(?:^|\/)scripts\/(?:cut|download|retouch|shell)\/[\w.-]+\.(?:ts|tsx|mjs)$/.test(rel)
     || /(?:^|\/)verify-[\w.-]+\.(?:ts|tsx|mjs)$/.test(rel)
     || /(?:^|\/)test_[\w]+\.py$/.test(rel)
     || /\.test\.(?:ts|tsx)$/.test(rel);
@@ -984,30 +913,23 @@ for (const { goc, duoi, nong } of VUNG) {
    CẤU HÌNH ĐÓNG GÓI — phần KHÔNG phải mã, nhưng chặn bản dựng Windows sớm nhất
    ──────────────────────────────────────────────────────────────────────────────────────── */
 
-/**
+/*
  * VÌ SAO PHẢI SOI HAI FILE JSON (mũi WINDOWS, 30/08).
- *
+
  * Mọi luật ở trên quét MÃ. Nhưng hai chỗ chặn đường bản Windows sớm nhất lại không phải mã:
- *
- *   ① `tauri.conf.json` → `bundle.externalBin`. Tauri đòi MỖI mục có một file mang đúng hậu tố
- *      target triple của máy đang dựng. Ngày 28/08 mục `binaries/sky-h3-bridge` được thêm vào —
- *      mà bridge ấy link `-framework Metal` (xem `app/native/h3-bridge/Makefile`), nên trên
- *      Windows KHÔNG THỂ có `sky-h3-bridge-x86_64-pc-windows-msvc.exe`. `tauri build` sẽ dừng
- *      trước cả dòng Rust đầu tiên, với một câu không nhắc chữ «Metal» nào. Người dựng bản
- *      Windows phải BIẾT TRƯỚC điều này, không phải phát hiện ở phút thứ 90.
- *
+
  *   ② `package.json` → `scripts`. npm trên Windows chạy thân script bằng **cmd.exe**, không
  *      phải sh. Tám script hiện dùng cú pháp POSIX (`if test -f …; then … fi`, `bash …`) hoặc
  *      nướng cứng `../engine/.venv/bin/python` (Windows là `.venv\Scripts\python.exe`). Chúng
  *      KHÔNG đỏ trên máy Mac và không có gate nào đọc `package.json`, nên chúng sẽ đỏ lần đầu
  *      tiên đúng vào lúc người bên kia chạy `npm run check:tatca` để nghiệm thu — tức lúc tệ
  *      nhất, khi không còn biết cái nào hỏng vì Windows và cái nào hỏng vì mình vừa sửa.
- *
+
  * CÁCH LÀM: cùng khuôn `DA_XET` — mỗi mục macOS-only phải có MỘT DÒNG khai nó, kèm việc Windows
  * sẽ làm gì. Mục nào KHÔNG được khai thì gate ĐỎ. Nghĩa là: thêm một sidecar thứ sáu, hay một
  * script `bash` mới, là gate bắt người thêm phải trả lời «trên Windows cái này thành gì» ngay
  * hôm ấy — chứ không để câu hỏi đó rơi vào người kế nhiệm sáu tháng sau.
- */
+  */
 
 /** Dấu hiệu một thân script npm chỉ chạy được dưới shell POSIX. */
 const VO_SHELL_POSIX = [
@@ -1031,13 +953,11 @@ const DONG_GOI_DA_XET = [
   { noi: 'externalBin', ten: 'binaries/deno',
     viec: '`deno-x86_64-pc-windows-msvc.exe` từ release deno' },
   { noi: 'externalBin', ten: 'binaries/whisper-cli',
-    viec: 'CÓ bản Windows — whisper.cpp dựng được bằng CMake trên Windows (CPU, hoặc CUDA/Vulkan nếu máy có). Bản Mac hiện tại dựng với Metal nhúng shader (`-DGGML_METAL_EMBED_LIBRARY=ON`), Windows phải bỏ cờ Metal và thay bằng backend khác — xem `app/src-tauri/binaries/build-whisper-macos.sh` để biết bộ cờ gốc rồi soạn bản `-windows`. Model `.bin` KHÔNG vào bộ cài (tải riêng, theo lệ MiniMax) nên không có gì phải chuyển. Đặt tên `whisper-cli-x86_64-pc-windows-msvc.exe`. BO-CAI-WINDOWS §3.2' },
+    viec: 'Use a platform-specific model directory or toolchain on Windows.' },
   { noi: 'externalBin', ten: 'binaries/sd-cli',
-    viec: 'CÓ bản Windows nhưng KHÁC BACKEND — stable-diffusion.cpp dựng được trên Windows, chỉ là Metal KHÔNG TỒN TẠI ở đó. Bản Mac hiện tại dựng bằng `app/dong-goi-sdcpp.sh` với `-DSD_METAL=ON -DGGML_METAL_EMBED_LIBRARY=ON`; bản Windows phải bỏ hai cờ ấy và lấy tài sản phát hành sẵn win-cuda12-x64 hoặc win-vulkan-x64 (hoặc dựng lại với `-DSD_CUDA=ON`/`-DSD_VULKAN=ON`). ⚠️ Cùng lượt phải soạn lại CỔNG METAL của gate `check:sdcpp:bundle`: nó soi `ggml_backend_metal_init` + `Metal.framework`, ba phép ấy sẽ đỏ oan trên Windows và phải đổi sang dấu vết backend tương ứng. Trọng số FLUX.2-klein-4B (6,97 GB) KHÔNG vào bộ cài (tải riêng, lệ MiniMax) nên không có gì phải chuyển. Đặt tên `sd-cli-x86_64-pc-windows-msvc.exe`. BO-CAI-WINDOWS §3.2' },
+    viec: 'Use a platform-specific model directory or toolchain on Windows.' },
   { noi: 'externalBin', ten: 'binaries/llama-server',
     viec: 'Windows build uses a different backend (CPU or Vulkan; no Metal). A stock release asset is not enough: build the pinned tag (`binaries/llama-server.lock.json`) plus `app/src-tauri/binaries/llama-server.patch`, which stops the server reading config.ini. `check:bundle` rejects an unpatched binary. Name it `llama-server-x86_64-pc-windows-msvc.exe`. The Qwen3-4B model is not in the installer (it lives in the image-generation store). BO-CAI-WINDOWS §3.2' },
-  { noi: 'externalBin', ten: 'binaries/sky-h3-bridge',
-    viec: 'KHÔNG THỂ CÓ TRÊN WINDOWS — bridge link Metal/MPSGraph/Accelerate (app/native/h3-bridge/Makefile). Bản Windows phải **BỎ HẲN** mục này khỏi externalBin, nếu không `tauri build` dừng ngay với lỗi «binary not found» không nhắc chữ Metal nào. Đi kèm: ẩn workspace MiniMax (xem dòng SettingsPanel.tsx trong DA_XET)' },
 
   // ── resources ─────────────────────────────────────────────────────────────────────────────
   { noi: 'resources', ten: 'engine-payload',
@@ -1050,8 +970,6 @@ const DONG_GOI_DA_XET = [
     viec: 'chỉ chứa LICENSE MIT của llama.cpp + nlohmann/json + cpp-httplib — thuần chữ, KHÔNG riêng hệ, chép nguyên sang bản Windows' },
   { noi: 'resources', ten: 'resources/whisper',
     viec: 'model VAD Silero dạng ggml (ggml-silero-v6.2.0.bin, 885 KB, 04/09) — file dữ liệu thuần, KHÔNG riêng hệ; chép nguyên sang bản Windows, whisper-cli bản Windows đọc cùng định dạng (--vad -vm)' },
-  { noi: 'resources', ten: 'resources/h3',
-    viec: 'chỉ chứa `h3_shaders.metal` (200 KB shader Metal) + LICENSE. Bỏ hẳn khỏi bản Windows cùng lượt với sky-h3-bridge' },
 
   // ── các khoá khác của bundle ──────────────────────────────────────────────────────────────
   { noi: 'bundle', ten: 'targets',
@@ -1062,8 +980,6 @@ const DONG_GOI_DA_XET = [
   // ── package.json scripts ──────────────────────────────────────────────────────────────────
   { noi: 'scripts', ten: 'desktop:dmg',
     viec: 'đường phát hành RIÊNG của macOS (make-dmg.sh). Bản Windows cần `desktop:nsis` riêng — không sửa script này cho chạy hai hệ' },
-  { noi: 'scripts', ten: 'check:minimax:h3-preflight',
-    viec: 'khám máy trước khi build h3-metal — macOS/Apple Silicon only, cùng lẽ với sky-h3-bridge. Bản Windows không có gate này' },
   { noi: 'scripts', ten: 'check:cut:args:sidecar',
     viec: 'ĐỔI SANG NODE: `if test -f … ; then … fi` chết dưới cmd.exe. Chuyển phần dò sidecar vào chính `verify-cut.ts` (nó tự bỏ qua khi thiếu file), rồi thân script chỉ còn một lệnh `tsx` — chạy được cả hai hệ' },
   { noi: 'scripts', ten: 'check:cut:render-that',
@@ -1311,7 +1227,7 @@ function tuKiem() {
      phải KHÔNG bị thấy. */
   const confGia = {
     bundle: {
-      externalBin: ['binaries/sky-h3-bridge', 'binaries/ffmpeg'],
+      externalBin: ['binaries/test-sidecar', 'binaries/ffmpeg'],
       targets: ['app'],
       resources: {},
     },
@@ -1322,7 +1238,7 @@ function tuKiem() {
     sach: 'node scripts/check-tokens.mjs && tsc --noEmit',
   } };
   const thay = soiDongGoi(confGia, pkgGia).map(([noi, ten]) => `${noi}:${ten}`);
-  for (const can of ['externalBin:binaries/sky-h3-bridge', 'bundle:targets', 'scripts:xau', 'scripts:xau2']) {
+  for (const can of ['externalBin:binaries/test-sidecar', 'bundle:targets', 'scripts:xau', 'scripts:xau2']) {
     if (!thay.includes(can)) hong.push(`đóng-gói: KHÔNG thấy mục phải thấy «${can}»`);
   }
   if (thay.includes('scripts:sach')) hong.push('đóng-gói: bắt OAN một script thuần node («node … && tsc --noEmit»)');

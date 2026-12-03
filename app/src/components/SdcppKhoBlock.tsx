@@ -1,20 +1,15 @@
-/**
+/*
  * KHỐI «SINH ẢNH (sd.cpp)» CỦA CONFIG HUB RETOUCH — engine + ModelCard FLUX.2-klein-4B + thư mục
  * model + thông tin kỹ thuật (31/08, sắp lại theo khuôn 04/09). Từ 05/09 phần «mặc định
  * sinh ảnh» là component riêng `SdcppMacDinhBlock` ở cuối file — nó thuộc tab «Mặc định» của hub.
- *
- * VÌ SAO Ở ĐÂY: lệnh Đại ca 31/08 — model sinh ảnh để chung chỗ với MiniMax (đã đúng:
- * `/Users/Shared/AI_LIBRARY/SKY_Engine/SDCPP` cạnh `MiniMax-H3`) và Config Hub phải có chỗ chọn
- * thư mục như bên MiniMax. Từ 04/09 khối này còn là NƠI DUY NHẤT có nút tải trọng số (chỉ
- * Trung tâm cấu hình tải/xoá/dời; tab AI chỉ chỉ đường về đây).
- *
+
  * MỘT CỬA: mọi `invoke` của đường sinh ảnh sống ở `lib/sdcpp/cuaSinhAnh.ts` (bốn gate
  * `check:sdcpp:*` nạp thẳng bốn file thuần bằng `tsx`). Ở đây chỉ gọi hàm đã bọc.
- *
+
  * 04/09 nối xong: xoá trọng số (`sdcpp_xoa_trong_so`, ba file) và dời kho (`sdcpp_doi_kho`,
  * chép→kiểm→xoá nguồn, tiến độ vào sổ toàn app). Tạm dừng vẫn là «Huỷ» giữ `.dangtai` để lần
  * sau nối tiếp — ModelCard KHÔNG vẽ nút cho thứ không có handler.
- */
+  */
 import { Cpu } from 'lucide-react';
 import React from 'react';
 
@@ -247,7 +242,7 @@ export function SdcppKhoBlock() {
               <ModelRootRow
                 path={duong}
                 wrap
-                info={t('The image-generation weights (~7 GB) live outside the app, next to the MiniMax packs, so an app update never re-downloads them.')}
+                info={t('The image-generation weights (~7 GB) live outside the app, so an app update never re-downloads them.')}
                 onChange={doi}
                 onMove={trong ? doiVaChuyen : undefined}
                 onOpen={() => void moKho()}

@@ -39,7 +39,7 @@
  * MỘT NGOẠI LỆ: Ô SOI 1:1. Vượt mức mà mỗi pixel màn hình còn một pixel proxy đứng sau thì
  * `scale()` thành cách BỊA (độ nét đo được kém ~5 lần pixel thật, đúng chỗ thợ ảnh soi kỹ nhất).
  * Từ ngưỡng đó, vùng ĐANG NHÌN được thay bằng một ô lấy từ `POST /tile`. Chi tiết và số đo ở
- * `hooks/useTile.ts`; file này chỉ đóng góp hình học và ba dòng JSX.
+ * `retouch/preview/useTile.ts`; file này chỉ đóng góp hình học và ba dòng JSX.
  *
  * TOÀN BỘ HÌNH HỌC RA TỪ MỘT PHÉP TÍNH, ở `geometry` bên dưới: kích thước khung ảnh sau khi fit,
  * góc trái-trên sau khi pan, và hệ số scale. Lớp phủ chứa đường chia đọc lại đúng ba số đó, nên
@@ -72,8 +72,6 @@
  * `split` thì KHÔNG bao giờ lên store (§2.1): nó đổi 60 lần/giây và mỗi `set()` của zustand kéo
  * theo một lượt render của panel 360px.
  */
-/* SỔ NEO «§»: «§N»/«§N.M» trơ trong file này trỏ vào bản mô tả màn hình cũ (không còn); sổ mục
-   dịch neo ra chủ đề ở đầu `src/App.tsx`. */
 
 import React from 'react';
 import { AlertTriangle, FileWarning, Flag, FlagOff, ImagePlus, ScanFace } from 'lucide-react';
@@ -145,16 +143,18 @@ import { ZOOM_MIN, ZoomControls, zoomCeil, zoomInFrom, zoomOutFrom } from './Zoo
    không phải một lời gọi `api` trần ở đây. Xem khối "ZOOM / PAN LÀ CHUYỆN CỦA DOM" ở đầu file:
    ngoại lệ này tồn tại vì `scale()` hết là cách hiển thị và thành cách bịa, ngay tại ngưỡng mà
    nút «100%» hứa hẹn ngược lại. */
-import { useTile } from '../hooks/useTile';
+import { useTile } from '../retouch/preview/useTile';
 import { useT } from '../lib/i18n';
 /* E4 — thả ảnh vào khung trống. Ba import này CHỈ chạy trên nhánh canvas (xem `dropOntoCanvas`);
    khung xem ảnh thường không đụng tới chúng, và không có hook store nào được đăng ký ở đây. */
 import { makeImage, placeAt } from '../lib/design';
 import { isProjectFile } from '../lib/projectFile';
+import { isPsdFile } from '../lib/pick';
 import { registerDropZone } from '../lib/dropRouter';
 import { useDesignStore } from '../store/useDesignStore';
 import { useStore } from '../store/useStore';
-import { laKhungTam } from '../hooks/usePreviewScheduler';
+import { useToolStore } from '../store/useToolStore';
+import { laKhungTam } from '../retouch/preview/usePreviewScheduler';
 import { clamp } from '../lib/clamp';
 import { LopLutKeo } from './LopLutKeo';
 import { LopCanhBaoClip } from './LopCanhBaoClip';
@@ -695,6 +695,11 @@ export function Viewer({
   const chonDomPhoto = useStore((s) =>
     chonDomBat && s.section === 'portrait' && s.photoId ? s.photos[s.photoId] ?? null : null,
   );
+  /* CHỌN MẶT TRỰC TIẾP KHI TRANG ĐIỂM (G2) — chỉ bật ở tab Makeup trên ảnh nhiều mặt khi
+     không có cây cọ/crop nào chiếm chuột; đồng bộ hai chiều với `FaceStrip` qua `useToolStore`. */
+  const makeupMode = useStore((s) => s.section === 'makeup');
+  const makeupFaceIndex = useToolStore((s) => s.makeupFaceIndex);
+  const setMakeupFaceIndex = useToolStore((s) => s.setMakeupFaceIndex);
 
   const [modeRaw, setMode] = useMaybeControlled<ViewMode>(viewMode, onViewModeChange, 'after');
   const [zoomLevel, setZoom] = useMaybeControlled<number>(zoom, onZoomChange, 1);
@@ -1058,7 +1063,7 @@ export function Viewer({
   /* ══════════════════════════════════════════════════════════════════════════════════════════
      Ô SOI 1:1 — hình học của nó, ba con số
      ══════════════════════════════════════════════════════════════════════════════════════════
-     Toàn bộ phần "đi hỏi engine" nằm ở `hooks/useTile.ts` (kèm số đo và ba cổng chặn). Ở đây
+     Toàn bộ phần "đi hỏi engine" nằm ở `retouch/preview/useTile.ts` (kèm số đo và ba cổng chặn). Ở đây
      chỉ có ba đại lượng mà DUY NHẤT file này biết:
 
        frameSize   khổ khung ở ĐỘ PHÂN GIẢI THẬT
@@ -1549,20 +1554,22 @@ export function Viewer({
             else if (files.length) onDropFiles?.(files);
             return;
           }
-          /* FILE DỰ ÁN thả lên một canvas ĐANG MỞ vẫn phải MỞ được: `dropOntoCanvas` chỉ ăn
+          /* FILE DỰ ÁN / PSD thả lên một canvas ĐANG MỞ vẫn phải MỞ được: `dropOntoCanvas` chỉ ăn
              ảnh nên không tách ra là cú thả chết im lặng — không lớp mới, không canvas mới,
              không một lời. Ảnh đi tiếp vào canvas như cũ. */
           if (paths.length) {
-            const projects = paths.filter((p) => isProjectFile(p));
-            const images = paths.filter((p) => !isProjectFile(p) && CANVAS_DROP_EXT.test(p));
+            const projects = paths.filter((p) => isProjectFile(p) || isPsdFile(p));
+            const images = paths.filter((p) => !isProjectFile(p) && !isPsdFile(p) && CANVAS_DROP_EXT.test(p));
             if (projects.length) onDropPaths?.(projects);
             if (images.length) {
               void dropOntoCanvas(images.map((p) => () => readDroppedPathImage(p)), client.x, client.y);
             }
             return;
           }
-          const projects = files.filter((f) => isProjectFile(f.name));
-          const images = files.filter((f) => !isProjectFile(f.name) && f.type.startsWith('image/'));
+          const projects = files.filter((f) => isProjectFile(f.name) || isPsdFile(f.name));
+          const images = files.filter(
+            (f) => !isProjectFile(f.name) && !isPsdFile(f.name) && f.type.startsWith('image/'),
+          );
           if (projects.length) onDropFiles?.(projects);
           if (images.length) {
             void dropOntoCanvas(images.map((f) => () => readDroppedImage(f)), client.x, client.y);
@@ -1958,6 +1965,74 @@ export function Viewer({
                 layers={overlayLayers}
                 activeSlider={activeSlider}
               />
+            ) : null}
+
+            {/* CHỌN MẶT TRỰC TIẾP TRÊN ẢNH (Makeup G2) — chỉ khi ở tab Makeup, ảnh có ≥2 khuôn
+                mặt và không có cọ/crop chiếm chuột. Lớp ngoài `pointer-events-none` để ngoài khung
+                mặt vẫn pan/zoom bình thường; bấm một mặt để chọn riêng, bấm lại để về bộ chung. */}
+            {makeupMode && geometry && faces && faces.length >= 2 && mode !== 'orig'
+              && !cropActive && !spotActive && !healTool && !liquifyActive && !maskGroup
+              && !wbPickActive && !tatActive ? (
+              <div
+                className="pointer-events-none absolute"
+                style={{
+                  left: `${geometry.left}px`,
+                  top: `${geometry.top}px`,
+                  width: `${geometry.drawW}px`,
+                  height: `${geometry.drawH}px`,
+                }}
+              >
+                {faces.map((face, index) => {
+                  const b = face.bbox;
+                  if (!Array.isArray(b) || b.length < 2 || !b[0] || !b[1]) return null;
+                  const x0 = clamp(Math.min(b[0][0], b[1][0]), 0, 1);
+                  const y0 = clamp(Math.min(b[0][1], b[1][1]), 0, 1);
+                  const x1 = clamp(Math.max(b[0][0], b[1][0]), 0, 1);
+                  const y1 = clamp(Math.max(b[0][1], b[1][1]), 0, 1);
+                  const w = (x1 - x0) * geometry.drawW;
+                  const h = (y1 - y0) * geometry.drawH;
+                  if (w < 8 || h < 8) return null;
+                  const selected = makeupFaceIndex === index;
+                  const tip = selected
+                    ? t('Editing person {n} — click to return to all faces', { n: index + 1 })
+                    : t('Click face to select person {n}', { n: index + 1 });
+                  return (
+                    <button
+                      key={index}
+                      type="button"
+                      aria-pressed={selected}
+                      aria-label={tip}
+                      title={tip}
+                      onPointerDown={(event) => event.stopPropagation()}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setMakeupFaceIndex(selected ? null : index);
+                      }}
+                      className={cn(
+                        'pointer-events-auto absolute cursor-pointer rounded-control transition-colors',
+                        selected
+                          ? 'border-2 border-brand bg-brand/5'
+                          : 'border border-dashed border-ink/35 hover:border-brand hover:bg-brand/10',
+                      )}
+                      style={{
+                        left: `${x0 * geometry.drawW}px`,
+                        top: `${y0 * geometry.drawH}px`,
+                        width: `${w}px`,
+                        height: `${h}px`,
+                      }}
+                    >
+                      <span
+                        className={cn(
+                          'absolute left-1 top-1 rounded-nub px-1 py-0.5 text-caption font-mono shadow-flat',
+                          selected ? 'bg-brand text-on-brand' : 'bg-surface/85 text-ink-soft',
+                        )}
+                      >
+                        #{index + 1}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             ) : null}
 
             {/* LỚP SOI VÙNG. Cùng hộp hình học, cùng lý do nằm ngoài `scale()` với khung mặt
@@ -2509,7 +2584,7 @@ function StagePlaceholder({ icon, title, detail, message, tone, actions }: Stage
   const t = useT();
   return (
     <div className="flex h-full w-full items-center justify-center">
-      <div className="flex max-w-80 flex-col items-center gap-3 text-center">
+      <div className="studio-placeholder flex max-w-96 flex-col items-center gap-3 text-center">
         {/* Cỡ glyph đặt trên bọc ngoài bằng `[&>svg]`, không đặt lên icon — cùng cách mọi primitive
             trong `components/ui` làm, nên chỗ gọi vẫn truyền icon TRẦN. */}
         <span className={cn('flex [&>svg]:size-10', ICON_TONES[tone])} aria-hidden="true">

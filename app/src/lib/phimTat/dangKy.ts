@@ -1,6 +1,6 @@
-/**
- * SỔ PHÍM TẮT CỦA CẢ APP — một hợp đồng, bốn workspace.
- *
+/*
+ * SỔ PHÍM TẮT CỦA CẢ APP — một hợp đồng, ba workspace.
+
  * ================================================================================================
  * VÌ SAO CÓ FILE NÀY (lệnh Boss 07/09)
  * ================================================================================================
@@ -8,15 +8,7 @@
  * lại; mỗi workspace đều cần có Shortcut và mục chỉnh Shortcut như vầy, ngoài các chức năng có
  * thể universal cho toàn app như copy, paste, ect... thì mỗi workspace sẽ có những phím tắt riêng
  * vì chức năng khác nhau».
- *
- * Trước hôm nay app có HAI bảng phím và MỘT nửa cơ chế:
- *   · Fast Cut — `cut/shortcuts/shortcutBindings.ts`: sổ thật, đổi được, lưu được.
- *   · Retouch  — `components/ShortcutsOverlay.tsx`: một danh sách CHẾT, chỉ để đọc, không đổi
- *                được một phím nào, và phải chép tay theo `hooks/useShortcuts.ts`.
- *   · Download · MiniMax — không có gì.
- * File này là sổ chung cho ba phạm vi còn lại + phạm vi «chung», và ĐỌC LẠI sổ Fast Cut thay vì
- * chép nó: hai bản sao của cùng một danh sách là hai bản sẽ lệch nhau ở lượt sửa thứ ba.
- *
+
  * ================================================================================================
  * LUẬT BẤT DI BẤT DỊCH: SỔ NÀY LÀ BẢN SAO CỦA SỰ THẬT
  * ================================================================================================
@@ -24,26 +16,15 @@
  * `ShortcutsOverlay` («bảng này là bản sao của sự thật, không phải danh sách ước mơ») và nó còn
  * nghiêm hơn ở đây, vì bảng này không chỉ KÊ phím — nó GÁN phím: một dòng không có handler là một
  * ô người dùng gán phím vào rồi bấm mãi không ra gì.
- *
- * Ai gỡ một handler thì phải gỡ dòng của nó ở đây. Cổng `check:cut:phimtat`
- * (`app/scripts/cut/verify-phimtat.ts`, dựng 12/09) canh chiều ngược lại — và nó canh HAI VẾ, vì
- * sổ có hai quyển và hai cách tra: 42 dòng chung/retouch/download/minimax phải grep ra ít nhất
- * một nơi đọc ngoài hai file sổ, còn 34 dòng Fast Cut (id sinh động bằng `cut.${d.id}`, không
- * chuỗi nào để grep) được so thẳng với nhãn `case '…'` trong switch của `useKeyboardShortcuts.ts`,
- * hai chiều. Trước 12/09 câu này khai một cổng KHÔNG TỒN TẠI: luật đứng sau cả bảng phím chỉ được
- * giữ bằng trí nhớ, trong khi chú thích thì bảo người sau rằng đã có người canh.
- *
+
  * ================================================================================================
  * BỐN PHẠM VI, VÀ VÌ SAO «CHUNG» KHÔNG PHẢI LÀ WORKSPACE THỨ NĂM
  * ================================================================================================
- * `chung` là những phím sống trong `Header` — component DUY NHẤT có mặt ở cả bốn workspace, nên
+ * `chung` là những phím sống trong `Header` — component DUY NHẤT có mặt ở cả ba workspace, nên
  * `hooks/useShortcuts.ts` gắn ở đó là cửa thật của chúng. Chúng KHÔNG bao giờ hiện một mình: bảng
  * phím của mỗi workspace luôn bày `chung` + phạm vi của workspace ấy, vì với người dùng đứng
  * trong Download thì «⌘, mở Trung tâm cấu hình» cũng là một phím tắt của Download.
- *
- * Xung đột cũng tính theo đúng cặp ấy: một phím của Retouch được phép trùng phím của MiniMax (hai
- * màn không bao giờ cùng nghe), nhưng KHÔNG được trùng một phím `chung`.
- *
+
  * ================================================================================================
  * FAST CUT ĐI CỬA RIÊNG, CÓ CHỦ Ý
  * ================================================================================================
@@ -54,7 +35,7 @@
  *      trong cùng lượt redesign giao diện là gộp hai rủi ro vào một cú.
  * Nên: sổ này ĐỌC Fast Cut qua adapter, GHI Fast Cut qua chính hàm của Fast Cut. Một sự thật,
  * hai kho — và mỗi kho vẫn chỉ có một người ghi.
- */
+  */
 
 import {
   SHORTCUT_DEFINITIONS,
@@ -70,7 +51,7 @@ import {
 } from '../../cut/shortcuts/shortcutBindings';
 import type { ShortcutActionId } from '../../cut/shortcuts/shortcutBindings';
 
-export type PhamVi = 'chung' | 'cut' | 'retouch' | 'download' | 'minimax';
+export type PhamVi = 'chung' | 'cut' | 'retouch' | 'download';
 
 /** Một hàng trong bảng. `nhom`, `nhan`, `ghiChu` là KHOÁ i18n, không phải chữ đã dịch. */
 export interface DinhNghiaPhim {
@@ -105,16 +86,16 @@ export interface DinhNghiaPhim {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════════════════════
-   PHẠM VI «CHUNG» — bốn workspace đều nghe, handler ở `hooks/useShortcuts.ts` (gắn trong Header)
+   PHẠM VI «CHUNG» — ba workspace đều nghe, handler ở `hooks/useShortcuts.ts` (gắn trong Header)
    ══════════════════════════════════════════════════════════════════════════════════════════════ */
 const CHUNG: readonly DinhNghiaPhim[] = [
   { id: 'chung.hub', phamVi: 'chung', nhom: 'App', nhan: 'Config Hub', macDinh: ['Mod+Comma'] },
   { id: 'chung.wsCut', phamVi: 'chung', nhom: 'App', nhan: 'Go to Fast Cut', macDinh: ['Mod+Digit1'] },
   { id: 'chung.wsRetouch', phamVi: 'chung', nhom: 'App', nhan: 'Go to Retouch', macDinh: ['Mod+Digit2'] },
   { id: 'chung.wsDownload', phamVi: 'chung', nhom: 'App', nhan: 'Go to Download', macDinh: ['Mod+Digit3'] },
-  { id: 'chung.wsMiniMax', phamVi: 'chung', nhom: 'App', nhan: 'Go to MiniMax', macDinh: ['Mod+Digit4'] },
   { id: 'chung.toHon', phamVi: 'chung', nhom: 'Interface', nhan: 'Make the whole interface larger', macDinh: ['Shift+Equal'] },
   { id: 'chung.nhoHon', phamVi: 'chung', nhom: 'Interface', nhan: 'Make the whole interface smaller', macDinh: ['Shift+Minus'] },
+  { id: 'chung.command', phamVi: 'chung', nhom: 'Interface', nhan: 'Command palette', macDinh: ['Mod+KeyK'] },
   { id: 'chung.bangPhim', phamVi: 'chung', nhom: 'Interface', nhan: 'This shortcut sheet', macDinh: ['Shift+Slash'] },
   {
     id: 'chung.esc', phamVi: 'chung', nhom: 'Fixed keys', nhan: 'Close the open dialog or panel',
@@ -197,17 +178,6 @@ const DOWNLOAD: readonly DinhNghiaPhim[] = [
   { id: 'download.danLink', phamVi: 'download', nhom: 'Clipboard', nhan: 'Take the link from the clipboard', macDinh: ['Mod+Shift+KeyV'] },
 ];
 
-/* ══════════════════════════════════════════════════════════════════════════════════════════════
-   MINIMAX — handler ở `minimax/hooks/usePhimTatMiniMax.ts`, gọi `services/generateService.ts`
-   ══════════════════════════════════════════════════════════════════════════════════════════════ */
-const MINIMAX: readonly DinhNghiaPhim[] = [
-  { id: 'minimax.oNhap', phamVi: 'minimax', nhom: 'Create', nhan: 'Jump to the prompt box', macDinh: ['Mod+KeyL'] },
-  { id: 'minimax.tao', phamVi: 'minimax', nhom: 'Create', nhan: 'Generate the video', macDinh: ['Mod+Enter'] },
-  { id: 'minimax.huy', phamVi: 'minimax', nhom: 'Create', nhan: 'Cancel the run', macDinh: ['Mod+Period'] },
-  { id: 'minimax.moKetQua', phamVi: 'minimax', nhom: 'Create', nhan: 'Open the finished video', macDinh: ['Mod+KeyO'] },
-  { id: 'minimax.nhaRam', phamVi: 'minimax', nhom: 'Engine', nhan: 'Release memory', macDinh: ['Mod+Shift+KeyR'] },
-  { id: 'minimax.khay', phamVi: 'minimax', nhom: 'Library', nhan: 'Open the library drawer', macDinh: ['Mod+KeyJ'] },
-];
 
 /** Sổ Fast Cut, đọc qua adapter — xem khối «FAST CUT ĐI CỬA RIÊNG» ở đầu file. */
 function cutDinhNghia(): DinhNghiaPhim[] {
@@ -256,8 +226,7 @@ export function dinhNghiaCua(pv: Exclude<PhamVi, 'chung'>): DinhNghiaPhim[] {
   const rieng =
     pv === 'cut' ? [...cutDinhNghia(), ...CUT_CO_DINH]
       : pv === 'retouch' ? [...RETOUCH]
-        : pv === 'download' ? [...DOWNLOAD]
-          : [...MINIMAX];
+        : [...DOWNLOAD];
   return [...CHUNG, ...rieng];
 }
 
@@ -277,9 +246,10 @@ function docGhiDe(): Record<string, string[]> {
   try {
     const raw = JSON.parse(window.localStorage.getItem(KHOA) ?? 'null') as KhoLuu | null;
     if (!raw || raw.version !== PHIEN_BAN || typeof raw.ghiDe !== 'object' || !raw.ghiDe) return {};
+    const known = new Set([...CHUNG, ...RETOUCH, ...DOWNLOAD].map((action) => action.id));
     const sach: Record<string, string[]> = {};
     for (const [id, hop] of Object.entries(raw.ghiDe)) {
-      if (!Array.isArray(hop) || !hop.every((c) => typeof c === 'string')) continue;
+      if (!known.has(id) || !Array.isArray(hop) || !hop.every((c) => typeof c === 'string')) continue;
       sach[id] = [...new Set(hop)];
     }
     return sach;
@@ -315,6 +285,9 @@ export function docPhim(pv: Exclude<PhamVi, 'chung'>): Record<string, readonly s
     if (cid && cut) ra[d.id] = cut[cid] ?? d.macDinh;
     else ra[d.id] = Object.prototype.hasOwnProperty.call(ghiDe, d.id) ? ghiDe[d.id]! : d.macDinh;
   }
+  // Preserve operator bindings saved before the console introduced its default shortcut.
+  if (!ghiDe['chung.command'] && Object.entries(ra).some(([id, keys]) =>
+    id !== 'chung.command' && keys.includes('Mod+KeyK'))) ra['chung.command'] = [];
   return ra;
 }
 

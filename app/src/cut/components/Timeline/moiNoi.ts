@@ -19,6 +19,7 @@
 import type { VideoSegment } from '../../types';
 import { exactTimelineDuration } from '../../core/segmentQueries';
 import { kepChuyenCanh } from '../../core/chuyenCanh';
+import { bangNhomGop } from '../../core/nhomGop';
 import type { KieuChuyenCanh } from '../../engine/types';
 
 export interface MoiNoi {
@@ -45,17 +46,11 @@ export function moiNoiCuaNhom(
   segments: readonly VideoSegment[],
   drawnEnd: (s: VideoSegment) => number,
 ): MoiNoi[] {
-  const theoNhom = new Map<string, VideoSegment[]>();
-  for (const seg of segments) {
-    if (seg.isSource || seg.isGroup || !seg.mergeGroupId) continue;
-    const bo = theoNhom.get(seg.mergeGroupId) ?? [];
-    bo.push(seg);
-    theoNhom.set(seg.mergeGroupId, bo);
-  }
+  const { nhom } = bangNhomGop(segments);
   const ra: MoiNoi[] = [];
-  for (const bo of theoNhom.values()) {
-    if (bo.length < 2) continue;
-    const xep = [...bo].sort((a, b) => a.timelineStart - b.timelineStart);
+  for (const bo of nhom.values()) {
+    const xep = bo.some((s) => s.isGroup) ? bo.filter((s) => !s.isGroup) : bo;
+    if (xep.length < 2) continue;
     for (let i = 0; i < xep.length - 1; i += 1) {
       const a = xep[i];
       const b = xep[i + 1];

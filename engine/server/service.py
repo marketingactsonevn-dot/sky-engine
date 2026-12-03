@@ -87,7 +87,7 @@ import ap_luc_ram  # noqa: E402 — TAY-A12: bậc áp lực bộ nhớ của m�
 
 API_VERSION = "1"
 APP = "retouch-engine"
-VERSION = "1.1.0"
+VERSION = "1.3.0"
 
 
 # =================================================================================================
@@ -1634,6 +1634,11 @@ class Handler(BaseHTTPRequestHandler):
             if method == "PUT" and path == "/logs/level":
                 return self._log_level_put()
             self._err(404, f"không có route {method} {path}")
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            # Client đã đóng kết nối (abort /preview, /landmarks khi kéo thanh trượt) —
+            # không log lỗi server và không cố ghi 500 lên socket đã đứt.
+            self.close_connection = True
+            return
         except Exception as exc:                          # noqa: BLE001
             log_err(f"lỗi {method} {path}: {exc!r}", exc)
             self._err(500, f"{type(exc).__name__}: {exc}")
@@ -1852,6 +1857,9 @@ class Handler(BaseHTTPRequestHandler):
                          # engine cũ `from_dict` bỏ qua khoá lạ ⇒ hai núm kéo được mà không đổi pixel —
                          # đúng loại «thanh câm» của `faceRestore`. Thuần numpy/cv2 ⇒ khai CỨNG.
                          "nrWavelet",
+                         # `defringe` (HM-RT-23): `params.noise.defringe` + `defringe_radius` —
+                         # khử viền màu tím/lục quanh mép tương phản cao, bảo vệ da và môi.
+                         "defringe",
                          # `wbPick` (HM-RT-01): `POST /wb/pick` — ống hút cân bằng trắng.
                          # Vắng cờ thì nút ống hút ở tab Màu MỜ: engine cũ trả 404.
                          "wbPick",
@@ -5115,8 +5123,18 @@ def _parent_watch(httpd: ThreadingHTTPServer) -> None:
     log("tiến trình cha đã đóng (stdin EOF) — tự tắt, trả cổng và RAM")
 
 
+class _RetouchHTTPServer(ThreadingHTTPServer):
+    """Im lặng với socket do client tự đóng (abort /preview lúc kéo thanh trượt)."""
+
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        exc = sys.exc_info()[1]
+        if isinstance(exc, (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)):
+            return
+        super().handle_error(request, client_address)
+
+
 def serve(bind: str = "127.0.0.1", port: int = 0, parent_watch: bool = False) -> None:
-    httpd = ThreadingHTTPServer((bind, port), Handler)
+    httpd = _RetouchHTTPServer((bind, port), Handler)
     host, real_port = httpd.socket.getsockname()[:2]
     # HAI LƯỚI TẮT MÁY đăng ký TRƯỚC dòng READY — READY là lời hứa «đã sẵn sàng», và tiến trình
     # cha được phép chết/ra lệnh tắt ngay ở micro-giây kế tiếp; đăng ký sau là một khe cửa cho

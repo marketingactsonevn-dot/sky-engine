@@ -47,7 +47,7 @@ import {
 import { buildDownloadArgs, buildProbeArgs } from '../engine/ytdlpArgs';
 import { stateForStage } from '../core/stage';
 import { warningLines } from '../core/logLines';
-import { redactLines } from '../core/redact';
+import { redactLines } from '../../lib/redact';
 import {
   clearDownloadHistory,
   loadDownloadHistory,
@@ -661,6 +661,7 @@ async function probeItem(id: string): Promise<void> {
        định của yt-dlp (DL-C14). Cùng nguồn với chip trên dòng: `core/nhanChon.ts`. */
     const chonLucProbe = chonCuaMuc(item, useStore.getState().settings);
     const nhanLucProbe = nhanChon(undefined, chonLucProbe.quality, chonLucProbe.audioFormat);
+    const probeSocketSec = item.source === 'web' ? 35 : 15;
     let result: ProbeResult;
     try {
       result = await native.probeUrl(
@@ -672,20 +673,33 @@ async function probeItem(id: string): Promise<void> {
           cookieBrowser,
           /* Website thường hay đi qua player/CDN chậm hơn API của các mạng xã hội. Chỉ nới cửa
              này; YouTube/Facebook/TikTok/Instagram vẫn giữ đúng timeout 15 giây cũ. */
-          item.source === 'web' ? 35 : 15,
+          probeSocketSec,
         ),
       );
     } catch (first) {
       /* CỬA RƠI VỀ #1 — PROBE: probe chết vì cookie thì mục không bao giờ có bảng format và đứng đó
          FAILED. `throw first` giữ nguyên lỗi GỐC cho ca không phải cookie — bọc lại là mất stack. */
       const raw = first instanceof Error ? first.message : String(first);
-      if (cookieBrowser === 'off' || !isCookieReadFailure(raw) || !stillIn(id, 'probing')) throw first;
-      noteCookieUnreadable(cookieBrowser);
-      fellBackFrom = cookieBrowser;
-      result = await native.probeUrl(
-        `probe:${luot}`,
-        buildProbeArgs(item.url, chonLucProbe.quality, { ffmpegPath }, 'off', item.source === 'web' ? 35 : 15),
-      );
+      if (cookieBrowser !== 'off' && isCookieReadFailure(raw) && stillIn(id, 'probing')) {
+        noteCookieUnreadable(cookieBrowser);
+        fellBackFrom = cookieBrowser;
+        result = await native.probeUrl(
+          `probe:${luot}`,
+          buildProbeArgs(item.url, chonLucProbe.quality, { ffmpegPath }, 'off', probeSocketSec),
+        );
+      } else if (isTransientDownloadError(raw) && stillIn(id, 'probing') && laLuot(id, luot)) {
+        /* Lỗi đường truyền thoáng qua lúc probe (reset kết nối, TLS EOF ngẫu nhiên, read timeout,
+           502/503/504): thử lại ĐÚNG 1 lần sau 600 ms để không đánh trượt oan các CDN chập chờn.
+           Kiểm lại lượt + trạng thái sau nhịp nghỉ để nút Huỷ/Xoá vẫn có tác dụng tức thì. */
+        await new Promise((resolve) => window.setTimeout(resolve, 600));
+        if (!laLuot(id, luot) || !stillIn(id, 'probing')) return;
+        result = await native.probeUrl(
+          `probe:${luot}`,
+          buildProbeArgs(item.url, chonLucProbe.quality, { ffmpegPath }, cookieBrowser, probeSocketSec),
+        );
+      } else {
+        throw first;
+      }
     }
     // Người dùng đã xoá dòng — hoặc huỷ nó — trong lúc probe chạy: kết quả không còn ai nhận.
     // `laLuot` là cửa CHẶT HƠN phép so trạng thái: huỷ-rồi-thử-lại cho ra một dòng đang `probing`

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fetch + ghim + build `sd-cli` (repo leejet/stable-diffusion.cpp, MIT) BẢN METAL cho tab AI.
-# Modelled on dong-goi-h3.sh, the other `dong-goi-*.sh` script that BUILDS FROM A PINNED SOURCE.
+# Builds the sidecar from pinned source.
 #
 # VÌ SAO KHÔNG BUILD TỪ master: release SKY phải tái lập được. Commit ghim nằm ở
 # app/vendor/sdcpp/PINNED_COMMIT.txt — muốn nâng engine thì đổi file đó CÓ CHỦ ĐÍCH rồi chạy lại
@@ -11,11 +11,11 @@
 # cũng dựng lại được bằng đúng script này. Trong repo chỉ giữ PIN + LICENSE + biên bản build.
 #
 # ⛔ NEVER DOWNLOAD MODELS HERE: this script only touches source code (<100 MB). The FLUX.2-klein-4B
-# weights (6.97 GB) live in /Users/Shared/AI_LIBRARY/SKY_Engine/SDCPP, as MiniMax's do. Weights NEVER
+# weights (6.97 GB) live in /Users/Shared/AI_LIBRARY/SKY_Engine/SDCPP. Weights NEVER
 # go into the .app: a signed .app is READ-ONLY, so a download there cannot resume and every install
 # would fetch them again (`docs/BAY-NATIVE.md` §K12 and §L-3).
 #
-# ⛔ VÌ SAO CÓ BƯỚC 9 — CỔNG METAL (bước dong-goi-h3.sh KHÔNG có):
+# ⛔ VÌ SAO CÓ BƯỚC 9 — CỔNG METAL:
 #   Bản phát hành sẵn cho Mac (sd-master-*-bin-Darwin-macOS-*-arm64.zip, 49,9 MB) được dựng bằng
 #   kịch bản KHÔNG bật cờ Metal. Ai tải thẳng file ấy bỏ vào cho nhanh thì tab AI chạy bằng CPU,
 #   và TRIỆU CHỨNG CHỈ LÀ «CHẬM QUÁ» — không một dòng lỗi đỏ nào, không ai truy ra nguyên nhân.
@@ -135,7 +135,7 @@ test "$SO_ARM" -ge 1
 echo "PASS SDCPP_BUILD"
 
 # ── 8. rm -f TRƯỚC KHI cp, rồi codesign ──────────────────────────────────────
-# ⚠️ BẪY ĐÃ BẮT ĐƯỢC MỘT LẦN (28/08, mũi H3). `cp` đè lên một binary đã từng chạy thì inode giữ
+# ⚠️ BẪY ĐÃ BẮT ĐƯỢC MỘT LẦN. `cp` đè lên một binary đã từng chạy thì inode giữ
 # nguyên, chữ ký mã đã cache của inode ấy không còn khớp nội dung mới, và macOS GIẾT tiến trình
 # ngay khi exec — «Killed: 9», mã thoát 137, KHÔNG MỘT DÒNG LỖI NÀO giải thích.
 OUT="$HERE/src-tauri/binaries/sd-cli-$TRIPLE"

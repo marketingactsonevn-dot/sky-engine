@@ -85,7 +85,10 @@ export async function main(): Promise<void> {
     const l = { ...D.makeShape('rectangle'), mask: P.makeMask('hien') };
     check('A5 mặt nạ bật ⇒ đi đường mới', P.coLopPro(l));
     const ve = { ...D.makePaint('Vẽ'), mask: P.makeMask('hien') };
-    check('A6 lớp VẼ không nhận đường mới (lát này) — kể cả có mặt nạ', !P.coLopPro(ve));
+    check('A6 lớp VẼ bật mặt nạ ⇒ đi đường mới', P.coLopPro(ve));
+    const veFx = D.makePaint('Vẽ');
+    veFx.fx = { ...veFx.fx, alphaStroke: P.makeAlphaStroke({ on: true }) };
+    check('A6b lớp VẼ bật viền theo hình ⇒ đi đường mới', P.coLopPro(veFx));
     const wm = { ...D.makeLogo('x', 1, 100, 100), watermark: true, mask: P.makeMask('hien') } as import('../../src/lib/design').DesignLayer;
     check('A7 watermark lưới không nhận đường mới', !P.coLopPro(wm));
   }
@@ -224,7 +227,9 @@ export async function main(): Promise<void> {
     check('D2 dán lên hình: viền theo hình + vát nổi về theo', dich.fx.alphaStroke?.on === true && dich.fx.bevel?.on === true);
     check('D3 mặt nạ KHÔNG đi theo style', dich.mask === undefined);
     const ve = D.applyStyle(D.makePaint('V'), st);
-    check('D4 lớp VẼ không nhận hiệu ứng mới', ve.fx.alphaStroke === undefined && ve.fx.bevel === undefined);
+    check('D4 lớp VẼ nhận bốn hiệu ứng theo hình khi dán style', ve.fx.alphaStroke?.on === true && ve.fx.bevel?.on === true);
+    const wm = D.applyStyle({ ...D.makeLogo('x', 1, 100, 100), watermark: true }, st);
+    check('D4b watermark lưới không nhận hiệu ứng mới', wm.fx.alphaStroke === undefined && wm.fx.bevel === undefined);
     const cu = D.styleOf(D.makeShape('rectangle'));
     const coFx = D.applyStyle(dich, cu);
     check('D5 dán style đời trước (không khoá mới) ⇒ gỡ hiệu ứng mới', coFx.fx.alphaStroke === undefined && coFx.fx.bevel === undefined);
@@ -285,6 +290,15 @@ export async function main(): Promise<void> {
     st.toggleSelect('A1');
     const ok2 = await taoMatNaTuChon('p1', chu);
     check('F8 khung chưa gắn (không bản đồ đối tượng) ⇒ false, doc nguyên', ok2 === false && dungAnhMatNaTuLop('T1', ['A1']) === null && useDesignStore.getState().docs.p1 === truoc7);
+    st.setBrush({ on: true });
+    st.setMatNaVe({ id: 'A1', an: true });
+    const sauMatNa = useDesignStore.getState();
+    st.setBrush({ on: true });
+    const sauCoVe = useDesignStore.getState();
+    check(
+      'F9 khoá chéo cọ vẽ nét ↔ cọ mặt nạ (bật một bên tự cất bên kia)',
+      sauMatNa.matNaVe?.id === 'A1' && sauMatNa.brush.on === false && sauCoVe.brush.on === true && sauCoVe.matNaVe === null,
+    );
   }
 
   console.log(`\n${passed} phép đạt, ${failures.length} hỏng.`);

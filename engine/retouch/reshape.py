@@ -4427,8 +4427,7 @@ def _grouped_protected_displacement(shape: tuple[int, int], face: Face,
 #:     feather 0.15 IPD → 285 fold · 0.22 IPD → 16 · k=2.2·|d|mép → 165 · k=3.0 → 13
 #: trong khi P0 (không mask) = 0 fold trên cả 3 ảnh thử — 100% fold do chính mask sinh ra.
 #: Vòng kín ăn đúng tiêu chí engine đang dùng (GUARD_MARGIN): 6/6 cấu hình {3 ảnh × trần,
-#: nửa trần} cho 0 fold / 0 quad / 0.000 px trong lõi vật
-#: (`engine/bench/OCCLUSION-AWARE-RESHAPE.md` §1.2).
+#: nửa trần} cho 0 fold / 0 quad / 0.000 px trong lõi vật (`docs/BAY-RETOUCH.md` §G).
 #:
 #: |d| đo TẠI MÉP VẬT (vành 3 px quanh mask), không phải max toàn ảnh: đo được max toàn ảnh
 #: lớn gấp 1.62–4.17× mép vật, và dải rộng thừa chính là thứ ăn biên độ khuôn mặt quanh vật.

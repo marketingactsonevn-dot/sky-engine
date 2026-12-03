@@ -19,14 +19,38 @@
  *   · mặt nạ điểm ảnh (+ mặt nạ vector nếu có) → MẶT NẠ LỚP HM-RT-29 (`LayerMask` nền raster `anh`) — sửa/đảo/
  *     tắt/vẽ tiếp được như mọi mặt nạ SKY;
  *   · lớp tô màu đặc (có/không đường vector) → vẽ lại từ màu + đường (không tin điểm ảnh lưu kèm);
- *   · lớp chỉnh màu → BỎ (tab Thiết kế không có lớp chỉnh), độ mờ thư mục → nhân vào từng lớp con (gần đúng),
- *     hiệu ứng lớp → bỏ — cả ba đều vào báo cáo.
+ *   · hiệu ứng lớp (`lfx2`/`lmfx`) đọc được tham số → giữ sống sang `LayerEffects` (bóng đổ `DrSh`, quầng ngoài `OrGl`,
+ *     viền theo hình `FrFX` màu đặc, bóng trong `IrSh`, phủ màu `SoFi`, vát nổi `ebbl`); hiệu ứng chưa hỗ trợ hoặc
+ *     trên thư mục → bỏ + vào báo cáo;
+ *   · lớp chỉnh màu → BỎ (tab Thiết kế không có lớp chỉnh), độ mờ thư mục → nhân vào từng lớp con (gần đúng) — vào báo cáo.
  */
-import { clipBaseOf, makeImage, nextGroupId, placeAt, type BlendMode, type DesignDoc, type DesignGroup, type DesignLayer, type ImageLayer } from '../design';
+import {
+  clipBaseOf,
+  makeGlow,
+  makeImage,
+  nextGroupId,
+  placeAt,
+  type BlendMode,
+  type DesignDoc,
+  type DesignGroup,
+  type DesignLayer,
+  type ImageLayer,
+} from '../design';
 import { apCay, type NutCay } from '../designCay';
-import type { LayerMask } from '../designLopPro';
+import { makeAlphaStroke, makeBevel, makeColorOverlay, makeInnerShadow, type LayerMask } from '../designLopPro';
 import type { CanvasSpec } from '../types';
-import { giaiAnhGhep, giaiDiemAnh, giaiMatNa, hopDuong, LoiPsd, type BanGhiPsd, type HopPsd, type MatNaVector, type TaiLieuPsd } from './docPsd';
+import {
+  giaiAnhGhep,
+  giaiDiemAnh,
+  giaiMatNa,
+  hopDuong,
+  LoiPsd,
+  type BanGhiPsd,
+  type HopPsd,
+  type MatNaVector,
+  type TaiLieuPsd,
+  type ThamSoHieuUngPsd,
+} from './docPsd';
 
 /* ================================================================================================
  * BỘ VẼ TIÊM VÀO
@@ -277,120 +301,137 @@ export async function psdSangDesign(t: TaiLieuPsd, ve: BoVePsd, tc: TuyChonNhap)
   /** id lớp SKY ↔ bản ghi — cho bước kiểm clipping. */
   const idTheoStt = new Map<number, string>();
 
+  const daTaoBlob: string[] = [];
+  const veTheoDoi: BoVePsd = {
+    ...ve,
+    anh: async (rgba, w, h) => {
+      const src = await ve.anh(rgba, w, h);
+      if (src.startsWith('blob:')) daTaoBlob.push(src);
+      return src;
+    },
+  };
+
   /* ── File phẳng: một lớp từ ảnh ghép ── */
   const coLop = t.coVungLop && t.lop.some((b) => !b.laNhom && !b.laDauDong);
   let cay: NutCay[] = [];
-  if (!coLop) {
-    const rgba = await giaiAnhGhep(t);
-    if (rgba) {
-      const src = await ve.anh(rgba, W, H);
-      const l = lopAnh(src, { x: 0, y: 0, w: W, h: H }, W, H, tenGoc(tc.tenFile));
-      cay = [{ loai: 'lop', id: l.id, layer: l }];
-      soLop = 1;
-      bao(null, 'phang');
-    }
-  } else {
-    const tam = dungCayPsd(t.lop);
-    const di = async (ds: readonly NutTam[], heSo: number): Promise<NutCay[]> => {
-      const ra: NutCay[] = [];
-      for (const n of ds) {
-        if (n.loai === 'nhom') {
-          const bg = n.tam.bg as BanGhiPsd;
-          if (bg.hoa !== 'pass' && bg.hoa !== 'norm') bao(bg, 'hoaNhom', { ten: TEN_HOA_PSD[bg.hoa] ?? trim(bg.hoa) });
-          if (bg.doMo < 255) bao(bg, 'doMoNhom', { pt: Math.round((bg.doMo / 255) * 100) });
-          if (bg.matNa || (bg.matNaVector && !bg.matNaVector.tat)) bao(bg, 'matNaNhom');
-          if (bg.hieuUng.length) bao(bg, 'hieuUng', undefined, bg.hieuUng.map((k) => TEN_HIEU_UNG[k] ?? k));
-          const g: DesignGroup = { id: nextGroupId(), name: bg.ten, collapsed: bg.nhomDong };
-          if (!bg.hien) g.visible = false;
-          if (bg.khoa.tatCa) g.locked = true;
-          const con = await di(n.tam.con, heSo * (bg.doMo / 255));
-          if (con.length) {
-            soNhom += 1;
-            ra.push({ loai: 'nhom', id: g.id, nhom: g, con });
+  try {
+    if (!coLop) {
+      const rgba = await giaiAnhGhep(t);
+      if (rgba) {
+        const src = await veTheoDoi.anh(rgba, W, H);
+        const l = lopAnh(src, { x: 0, y: 0, w: W, h: H }, W, H, tenGoc(tc.tenFile));
+        cay = [{ loai: 'lop', id: l.id, layer: l }];
+        soLop = 1;
+        bao(null, 'phang');
+      }
+    } else {
+      const tam = dungCayPsd(t.lop);
+      const di = async (ds: readonly NutTam[], heSo: number): Promise<NutCay[]> => {
+        const ra: NutCay[] = [];
+        for (const n of ds) {
+          if (n.loai === 'nhom') {
+            const bg = n.tam.bg as BanGhiPsd;
+            if (bg.hoa !== 'pass' && bg.hoa !== 'norm') bao(bg, 'hoaNhom', { ten: TEN_HOA_PSD[bg.hoa] ?? trim(bg.hoa) });
+            if (bg.doMo < 255) bao(bg, 'doMoNhom', { pt: Math.round((bg.doMo / 255) * 100) });
+            if (bg.matNa || (bg.matNaVector && !bg.matNaVector.tat)) bao(bg, 'matNaNhom');
+            if (bg.hieuUng.length) bao(bg, 'hieuUng', undefined, bg.hieuUng.map((k) => TEN_HIEU_UNG[k] ?? k));
+            const g: DesignGroup = { id: nextGroupId(), name: bg.ten, collapsed: bg.nhomDong };
+            if (!bg.hien) g.visible = false;
+            if (bg.khoa.tatCa) g.locked = true;
+            const con = await di(n.tam.con, heSo * (bg.doMo / 255));
+            if (con.length) {
+              soNhom += 1;
+              ra.push({ loai: 'nhom', id: g.id, nhom: g, con });
+            }
+            continue;
           }
-          continue;
+          const bg = n.bg;
+          const l = await motLop(t, bg, veTheoDoi, heSo, bao);
+          daXong += 1;
+          tc.tienDo?.(daXong, tongLop);
+          if (!l) {
+            soBo += 1;
+            continue;
+          }
+          idTheoStt.set(bg.stt, l.id);
+          soLop += 1;
+          ra.push({ loai: 'lop', id: l.id, layer: l });
         }
-        const bg = n.bg;
-        const l = await motLop(t, bg, ve, heSo, bao);
-        daXong += 1;
-        tc.tienDo?.(daXong, tongLop);
-        if (!l) {
-          soBo += 1;
-          continue;
-        }
-        idTheoStt.set(bg.stt, l.id);
-        soLop += 1;
-        ra.push({ loai: 'lop', id: l.id, layer: l });
-      }
-      return ra;
-    };
-    cay = await di(tam, 1);
+        return ra;
+      };
+      cay = await di(tam, 1);
 
-    /* Clipping: nền theo Photoshop = anh em gần nhất phía DƯỚI không bị cắt, CÙNG thư mục. Nền của SKY =
-       `clipBaseOf` trên mảng phẳng. Hai câu trả lời phải là MỘT lớp; khác (nền là thư mục, lớp rỗng, lớp chỉnh
-       đã bỏ, hay lớp bị cắt đứng đáy thư mục) ⇒ bỏ cắt + báo cáo. */
-    const nenPsd = new Map<string, number | null>();
-    const xetCat = (ds: readonly NutTam[]): void => {
-      let nen: BanGhiPsd | null = null;
-      for (const n of ds) {
-        if (n.loai === 'nhom') {
-          xetCat(n.tam.con);
-          nen = n.tam.bg;
-          continue;
+      /* Clipping: nền theo Photoshop = anh em gần nhất phía DƯỚI không bị cắt, CÙNG thư mục. Nền của SKY =
+         `clipBaseOf` trên mảng phẳng. Hai câu trả lời phải là MỘT lớp; khác (nền là thư mục, lớp rỗng, lớp chỉnh
+         đã bỏ, hay lớp bị cắt đứng đáy thư mục) ⇒ bỏ cắt + báo cáo. */
+      const nenPsd = new Map<string, number | null>();
+      const xetCat = (ds: readonly NutTam[]): void => {
+        let nen: BanGhiPsd | null = null;
+        for (const n of ds) {
+          if (n.loai === 'nhom') {
+            xetCat(n.tam.con);
+            nen = n.tam.bg;
+            continue;
+          }
+          const id = idTheoStt.get(n.bg.stt);
+          if (n.bg.cat) {
+            if (id) nenPsd.set(id, nen ? nen.stt : null);
+          } else {
+            nen = n.bg;
+          }
         }
-        const id = idTheoStt.get(n.bg.stt);
-        if (n.bg.cat) {
-          if (id) nenPsd.set(id, nen ? nen.stt : null);
-        } else {
-          nen = n.bg;
+      };
+      xetCat(tam);
+      if (nenPsd.size) {
+        const tamDoc = apCay({ layers: [] }, cay);
+        const sai = new Set<string>();
+        const khongNen = new Set<string>();
+        for (const [id, sttNen] of nenPsd) {
+          const nenSky = clipBaseOf(tamDoc.layers, id);
+          const muonId = sttNen === null ? undefined : idTheoStt.get(sttNen);
+          if (!nenSky || !muonId || nenSky.id !== muonId) sai.add(id);
+          /* Không có nền nào phía dưới trong thư mục: Photoshop vẽ lớp như thường — bỏ cờ, KHÔNG phải mất mát. */
+          if (sttNen === null) khongNen.add(id);
         }
-      }
-    };
-    xetCat(tam);
-    if (nenPsd.size) {
-      const tamDoc = apCay({ layers: [] }, cay);
-      const sai = new Set<string>();
-      const khongNen = new Set<string>();
-      for (const [id, sttNen] of nenPsd) {
-        const nenSky = clipBaseOf(tamDoc.layers, id);
-        const muonId = sttNen === null ? undefined : idTheoStt.get(sttNen);
-        if (!nenSky || !muonId || nenSky.id !== muonId) sai.add(id);
-        /* Không có nền nào phía dưới trong thư mục: Photoshop vẽ lớp như thường — bỏ cờ, KHÔNG phải mất mát. */
-        if (sttNen === null) khongNen.add(id);
-      }
-      /* Nền cắt HỢP LỆ mà độ mờ < 100%: Photoshop áp độ mờ của nền cho CẢ nhóm cắt; SKY vẽ mặt nạ cắt đặc (bản
-         mặt nạ không mang độ mờ) nên lớp bị cắt giữ độ mờ riêng — nói ra, một lần cho mỗi nền. */
-      const nenDaBao = new Set<number>();
-      for (const [id, sttNen] of nenPsd) {
-        if (sai.has(id) || sttNen === null || nenDaBao.has(sttNen)) continue;
-        const nen = t.lop[sttNen];
-        if (nen.doMo < 255) {
-          nenDaBao.add(sttNen);
-          bao(nen, 'catDoMo', { pt: Math.round((nen.doMo / 255) * 100) });
+        /* Nền cắt HỢP LỆ mà độ mờ < 100%: Photoshop áp độ mờ của nền cho CẢ nhóm cắt; SKY vẽ mặt nạ cắt đặc (bản
+           mặt nạ không mang độ mờ) nên lớp bị cắt giữ độ mờ riêng — nói ra, một lần cho mỗi nền. */
+        const nenDaBao = new Set<number>();
+        for (const [id, sttNen] of nenPsd) {
+          if (sai.has(id) || sttNen === null || nenDaBao.has(sttNen)) continue;
+          const nen = t.lop[sttNen];
+          if (nen.doMo < 255) {
+            nenDaBao.add(sttNen);
+            bao(nen, 'catDoMo', { pt: Math.round((nen.doMo / 255) * 100) });
+          }
         }
-      }
-      if (sai.size) {
-        const bgTheoId = new Map([...idTheoStt].map(([stt, id]) => [id, t.lop[stt]]));
-        const sua = (ds: NutCay[]): NutCay[] =>
-          ds.map((n) => {
-            if (n.loai === 'nhom') return { ...n, con: sua(n.con) };
-            if (!sai.has(n.id)) return n;
-            if (!khongNen.has(n.id)) bao(bgTheoId.get(n.id) ?? null, 'cat');
-            return { ...n, layer: { ...n.layer, clipped: false } };
-          });
-        cay = sua(cay);
+        if (sai.size) {
+          const bgTheoId = new Map([...idTheoStt].map(([stt, id]) => [id, t.lop[stt]]));
+          const sua = (ds: NutCay[]): NutCay[] =>
+            ds.map((n) => {
+              if (n.loai === 'nhom') return { ...n, con: sua(n.con) };
+              if (!sai.has(n.id)) return n;
+              if (!khongNen.has(n.id)) bao(bgTheoId.get(n.id) ?? null, 'cat');
+              return { ...n, layer: { ...n.layer, clipped: false } };
+            });
+          cay = sua(cay);
+        }
       }
     }
-  }
 
-  const doc = apCay({ layers: [] }, cay);
-  if (!doc.layers.length) bao(null, 'trong');
-  const t1 = typeof performance !== 'undefined' ? performance.now() : 0;
-  return {
-    spec: { w: W, h: H, background: { type: 'transparent' } },
-    doc,
-    baoCao: { tenFile: tc.tenFile, rong: W, cao: H, dpi: t.dpi, soLop, soNhom, soBo, muc, msDung: Math.round(t1 - t0) },
-  };
+    const doc = apCay({ layers: [] }, cay);
+    if (!doc.layers.length) bao(null, 'trong');
+    const t1 = typeof performance !== 'undefined' ? performance.now() : 0;
+    return {
+      spec: { w: W, h: H, background: { type: 'transparent' } },
+      doc,
+      baoCao: { tenFile: tc.tenFile, rong: W, cao: H, dpi: t.dpi, soLop, soNhom, soBo, muc, msDung: Math.round(t1 - t0) },
+    };
+  } catch (err) {
+    if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+      for (const u of daTaoBlob) URL.revokeObjectURL(u);
+    }
+    throw err;
+  }
 }
 
 function tenGoc(tenFile: string): string {
@@ -487,7 +528,9 @@ async function motLopTho(t: TaiLieuPsd, bg: BanGhiPsd, ve: BoVePsd, heSo: number
     bao(bg, 'rong');
     return null;
   }
-  if (bg.hieuUng.length) bao(bg, 'hieuUng', undefined, bg.hieuUng.map((k) => TEN_HIEU_UNG[k] ?? k));
+  const daChuyen = new Set(bg.thamSoHieuUng?.daChuyen ?? []);
+  const biBo = bg.hieuUng.filter((k) => !daChuyen.has(k));
+  if (biBo.length) bao(bg, 'hieuUng', undefined, biBo.map((k) => TEN_HIEU_UNG[k] ?? k));
 
   /* ── Mặt nạ: người dùng × vector (nếu chưa nướng) → MỘT mặt nạ HM-RT-29 phủ đúng hộp lớp ── */
   let mask: LayerMask | undefined;
@@ -550,7 +593,82 @@ async function motLopTho(t: TaiLieuPsd, bg: BanGhiPsd, ve: BoVePsd, heSo: number
   if (bg.khoa.diemAnh) l.lockPx = true;
   if (bg.cat) l.clipped = true;
   if (mask) l.mask = mask;
+  if (bg.thamSoHieuUng) apHieuUngPsd(l, bg.thamSoHieuUng);
   return l;
+}
+
+function rgbHex([r, g, b]: [number, number, number]): string {
+  const hex = (v: number) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+  return `#${hex(r)}${hex(g)}${hex(b)}`;
+}
+
+function bongDxDy(goc: number, khoangCach: number): { dx: number; dy: number } {
+  const rad = (goc * Math.PI) / 180;
+  const kep = (v: number) => Math.round(Math.max(-120, Math.min(120, v)) * 10) / 10;
+  return { dx: kep(-Math.cos(rad) * khoangCach), dy: kep(Math.sin(rad) * khoangCach) };
+}
+
+function lamTronPx(v: number, min: number, max: number): number {
+  return Math.round(Math.max(min, Math.min(max, v)) * 10) / 10;
+}
+
+/** Ánh xạ tham số hiệu ứng đọc từ `lfx2`/`lmfx` vào khối `fx` sống của lớp SKY Design. */
+function apHieuUngPsd(layer: ImageLayer, ts: ThamSoHieuUngPsd): void {
+  const fx = layer.fx;
+  if (ts.bongDo) {
+    const { dx, dy } = bongDxDy(ts.bongDo.goc, ts.bongDo.khoangCach);
+    fx.shadow = {
+      on: true,
+      color: rgbHex(ts.bongDo.mau),
+      dx,
+      dy,
+      blur: lamTronPx(ts.bongDo.nhoe, 0, 160),
+      opacity: Math.round(Math.max(0, Math.min(1, ts.bongDo.doMo)) * 1000) / 1000,
+    };
+  }
+  if (ts.quangNgoai) {
+    fx.glow = makeGlow({
+      on: true,
+      color: rgbHex(ts.quangNgoai.mau),
+      blur: lamTronPx(ts.quangNgoai.nhoe, 0, 160),
+      opacity: Math.round(Math.max(0, Math.min(1, ts.quangNgoai.doMo)) * 1000) / 1000,
+    });
+  }
+  if (ts.vien) {
+    fx.alphaStroke = makeAlphaStroke({
+      on: true,
+      color: rgbHex(ts.vien.mau),
+      width: lamTronPx(ts.vien.day, 1, 120),
+      pos: ts.vien.viTri,
+      opacity: Math.round(Math.max(0, Math.min(1, ts.vien.doMo)) * 1000) / 1000,
+    });
+  }
+  if (ts.bongTrong) {
+    const { dx, dy } = bongDxDy(ts.bongTrong.goc, ts.bongTrong.khoangCach);
+    fx.innerShadow = makeInnerShadow({
+      on: true,
+      color: rgbHex(ts.bongTrong.mau),
+      dx,
+      dy,
+      blur: lamTronPx(ts.bongTrong.nhoe, 0, 120),
+      opacity: Math.round(Math.max(0, Math.min(1, ts.bongTrong.doMo)) * 1000) / 1000,
+    });
+  }
+  if (ts.phuMau) {
+    fx.overlay = makeColorOverlay({
+      on: true,
+      color: rgbHex(ts.phuMau.mau),
+      opacity: Math.round(Math.max(0, Math.min(1, ts.phuMau.doMo)) * 1000) / 1000,
+    });
+  }
+  if (ts.vatNoi) {
+    fx.bevel = makeBevel({
+      on: true,
+      size: lamTronPx(ts.vatNoi.co, 1, 100),
+      angle: ((Math.round(ts.vatNoi.goc) % 360) + 360) % 360,
+      depth: Math.round(Math.max(0.05, Math.min(1, ts.vatNoi.doSau)) * 1000) / 1000,
+    });
+  }
 }
 
 function giao(a: HopPsd, b: HopPsd): HopPsd | null {

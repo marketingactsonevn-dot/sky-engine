@@ -232,7 +232,7 @@ await khoi('D · SỔ — ý định, chấm, cửa trần, xác nhận phiên',
 /* ══════════════════════════════════════════════════════════════════════════════════════════ */
 await khoi('E · CỬA ENGINE (fetch giả)', async () => {
   const api = await import('../../src/lib/api');
-  const H = await import('../../src/cut/host');
+  const H = await import('../../src/cut/engine/maskTracking');
   api.setBaseUrl('http://gia.local');
   const nhatKy: { url: string; method: string; body: unknown }[] = [];
   let features = ['matNaNguoi', 'matNaVat'];

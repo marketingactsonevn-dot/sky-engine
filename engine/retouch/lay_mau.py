@@ -92,6 +92,11 @@ def anh_nguon(path: str | Path, max_size: int | None = None,
         if giai_ma is None:
             s = next((pipeline._SESSIONS[k] for k in reversed(pipeline._SESSIONS)
                       if isinstance(k, tuple) and k[:3] == key), None)
+            # Khi app đổi khổ preview (hoặc nonce chẵn-lẻ +1), mượn đúng phiên xem trước
+            # mới nhất của ảnh thay vì đọc lại đĩa ở PREVIEW_MAX cố định.
+            if s is None and max_size is None:
+                s = next((pipeline._SESSIONS[k] for k in reversed(pipeline._SESSIONS)
+                          if isinstance(k, tuple) and len(k) >= 3 and k[0] == str(path) and k[2] is False), None)
         else:
             s = pipeline._SESSIONS.get(key + ((giai_ma,) if giai_ma else ()))
         bgr = None if s is None else s.bgr
@@ -124,7 +129,7 @@ def _o_tron(bgr: np.ndarray, x: float, y: float, r: float) -> np.ndarray | None:
     if x1 <= x0 or y1 <= y0:
         return None
     yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
-    trong = np.hypot(xx - cx, yy - cy) <= rp
+    trong = np.hypot((xx + np.float32(0.5)) - cx, (yy + np.float32(0.5)) - cy) <= rp
     px = np.asarray(bgr[y0:y1, x0:x1], dtype=np.float32)[trong]
     if px.shape[0] == 0:
         return None

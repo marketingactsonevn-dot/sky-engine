@@ -96,7 +96,7 @@ d.rounded_rectangle((646*2,10*2,686*2,29*2),radius=18,fill=(233,241,249,255))
 giua(d,666,19,f"v{VER}",font(9,True),(90,118,150))
 
 # Dùng đúng bộ Lucide của app, render tại 2×; nét tròn và hình học đồng nhất.
-for i,(x,label) in enumerate(zip((122,238,354,470),("Fast Cut","Retouch","Download","MiniMax"))):
+for i,(x,label) in enumerate(zip((180,296,412),("Fast Cut","Retouch","Download"))):
     card((x,96,x+106,123),radius=14,opacity=200)
     symbol=Image.open(GOC.parent/f'assets/dmg-workspace-{i}.png').convert('RGBA').resize((52,52),Image.Resampling.LANCZOS)
     im.alpha_composite(symbol,((x+11)*2,96*2))

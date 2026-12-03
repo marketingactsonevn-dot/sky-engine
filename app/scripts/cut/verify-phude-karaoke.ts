@@ -49,18 +49,17 @@ const trungVi = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); ret
  * OUTPUT HASHES OF THE TREE BEFORE THIS ITEM (after HM-FC-20), captured by running the cases below on the old code
  * before any edit. The default 'dong' style must reproduce them exactly: `.ass` byte-identical, stamp
  * character-identical, listen argv byte-identical when word timing is off.
- * RE-PINNED: the background-box fix (box painted with OutlineColour) intentionally changed the `.ass` and stamp of
- * every BOXED style (`day`, `hop`), so those eight hashes were re-captured with the same cases on a tree that had the
- * fix but not karaoke; unboxed styles keep their original hashes.
+ * RE-PINNED: the boxed-outline two-layer ASS fix (`k3v2`: Layer 0 box + Layer 1 outlined text when `box && strokeWidth > 0`)
+ * intentionally changed the `.ass` and stamp of boxed styles with outlines (`day`, `hop`); unboxed styles keep their original hashes.
  */
 const BAM_CU: Record<string, string> = {
   'ass/vang/vang': '8469fca6b8897512', 'ass/vang/ngang': '8469fca6b8897512', 'ass/vang/doc': '74d4007cdbcf9f13',
   'ass/co/vang': '183665c14da9285a', 'ass/co/ngang': '183665c14da9285a', 'ass/co/doc': 'd8e3f1ca745ffe87',
-  'ass/day/vang': '58823c6e943ea6b9', 'ass/day/ngang': '58823c6e943ea6b9', 'ass/day/doc': '43d7a86952b987af',
-  'ass/hop/vang': '394bc74b45e8f441', 'ass/hop/ngang': '394bc74b45e8f441', 'ass/hop/doc': '9de7471f0b3bede3',
+  'ass/day/vang': '37e8ad1ded1fb5ea', 'ass/day/ngang': '37e8ad1ded1fb5ea', 'ass/day/doc': 'c8ac7566179542b9',
+  'ass/hop/vang': '6e7a1cfd3dc41d43', 'ass/hop/ngang': '6e7a1cfd3dc41d43', 'ass/hop/doc': '3a38d81b83ff5d8e',
   'dau/vang/vang': '3c373cc11eca81ca', 'dau/vang/co': '61ebd8b7890a5f6c', 'dau/co/vang': '9f56c7ca44db0b69',
-  'dau/co/co': 'e76ace424d6a8861', 'dau/day/vang': 'a3376c6154eabfb5', 'dau/day/co': 'a3376c6154eabfb5',
-  'dau/hop/vang': '76eb1ea82c078eb0', 'dau/hop/co': '35dd8854e88b90a1', 'dau/rong': 'cbe5cfdf7c2118a9',
+  'dau/co/co': 'e76ace424d6a8861', 'dau/day/vang': 'be559293a75c6580', 'dau/day/co': 'be559293a75c6580',
+  'dau/hop/vang': 'e9d4ef7ec7533d59', 'dau/hop/co': '21e795fb08fec13d', 'dau/rong': 'cbe5cfdf7c2118a9',
   'nghe/0': '8908befc2601c89b', 'nghe/1': '92dbb666846cd194',
 };
 
@@ -257,9 +256,14 @@ async function main(): Promise<void> {
     const dH = hien.split('\n').find((l) => l.startsWith('Dialogue:'))!;
     check(`hiện dần (không hộp): mỗi từ trong suốt rồi \`\\t\` về alpha Style (1a 00 · 3a 00 · 4a 80): ${dH.slice(dH.lastIndexOf(',,') + 2)}`,
       dH.endsWith('{\\1a&HFF&\\3a&HFF&\\4a&HFF&\\t(200,350,\\1a&H00&\\3a&H00&\\4a&H80&)}Anh {\\1a&HFF&\\3a&HFF&\\4a&HFF&\\t(600,750,\\1a&H00&\\3a&H00&\\4a&H80&)}hứa'));
-    const hienHop = pd.sinhAss([{ batDau: 0, ketThuc: 2, chu: 'Anh hứa' }], { theoTu: 'hienDan', box: true });
-    check('hiện dần + hộp nền: CHỈ đè `\\1a` (libass tô hộp bằng kênh 3 — đè `\\3a` là hộp hiện từng mẩu, khung xem vẽ hộp trọn)',
-      /\{\\1a&HFF&\\t\(\d+,\d+,\\1a&H00&\)\}Anh /.test(hienHop) && !/\\3a/.test(hienHop));
+    const hienHopKhongVien = pd.sinhAss([{ batDau: 0, ketThuc: 2, chu: 'Anh hứa' }], { theoTu: 'hienDan', box: true, strokeWidth: 0 });
+    check('hiện dần + hộp nền (viền 0): CHỈ đè `\\1a` (hộp đứng yên, chữ hiện dần)',
+      /\{\\1a&HFF&\\t\(\d+,\d+,\\1a&H00&\)\}Anh /.test(hienHopKhongVien) && !/\\3a/.test(hienHopKhongVien));
+    const hienHopCoVien = pd.sinhAss([{ batDau: 0, ketThuc: 2, chu: 'Anh hứa' }], { theoTu: 'hienDan', box: true });
+    const d0 = hienHopCoVien.split('\n').find((l) => l.startsWith('Dialogue: 0,')) ?? '';
+    const d1 = hienHopCoVien.split('\n').find((l) => l.startsWith('Dialogue: 1,')) ?? '';
+    check('hiện dần + hộp nền + viền > 0: Layer 0 giữ hộp đứng yên trọn câu (không `\\3a`), Layer 1 hiện dần cả chữ lẫn viền',
+      d0.endsWith(',,Anh hứa') && /\\1a&HFF&\\3a&HFF&/.test(d1));
     const vaoKara = pd.sinhAss([{ batDau: 0, ketThuc: 2, chu: 'Anh hứa' }], { theoTu: 'karaoke' });
     check('kiểu karaoke mà cue không có mốc ⇒ vẫn tô, chia đều theo ký tự (không rơi về dòng tĩnh)', /\{\\kf\d+\}Anh \{\\kf\d+\}hứa/.test(vaoKara));
     const csLech: number[] = [];

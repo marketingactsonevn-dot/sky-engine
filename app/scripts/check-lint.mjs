@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * CỔNG `check:lint` — LUẬT HOOKS CHO CẢ BỐN WORKSPACE + TẦNG TĨNH CỦA `scripts/`
+ * CỔNG `check:lint` — LUẬT HOOKS CHO MỌI WORKSPACE + TẦNG TĨNH CỦA `scripts/`
  *
  * Câu hỏi nó canh ở `src/`, đúng một câu: «có `useMemo`/`useCallback`/`useEffect` nào kê mảng phụ
  * thuộc khác với thứ thân nó thật sự đọc không?» Một mảng thiếu là một closure đọc GIÁ TRỊ CŨ —

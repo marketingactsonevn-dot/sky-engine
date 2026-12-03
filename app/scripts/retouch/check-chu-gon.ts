@@ -113,31 +113,18 @@ export function quetVanXuoi(root: Element): { chu: string; noi: string }[] {
 
 const tongKy = (ds: { chu: string }[]) => ds.reduce((s, d) => s + d.chu.length, 0);
 
-/**
+/*
  * TRẦN KÝ TỰ MỖI MÀN — ghim ngay TRÊN số đo sau khi dọn, chừa ~10% cho chữ đổi theo trạng thái
  * (một dòng lỗi bật lên, một con số dài thêm). `truoc` là số đo TRƯỚC khi dọn, giữ lại để lần
  * sau còn đối chiếu chứ gate không dùng tới.
- *
- * ĐỢT 2 (mũi TEXT2, 29/08): Đại ca dùng bản 3.4 thật và nói «text giải thích vẫn còn hiện rất
- * nhiều, cần giảm nữa» — nên trần GHIM LẠI trên số đo sau đợt dọn thứ hai (PipelineBar rút về
- * trạng thái ngắn + chấm «?», AiPanel/Preset/MiniMaxFooter/hai dòng «tự lưu» rút gọn, câu engine
- * trùng nghĩa ở Config Hub Retouch bỏ). Số cũ của đợt 1 nằm trong lịch sử git của file này.
- *
+
  * VÌ SAO TRẦN KHÔNG THỂ THẤP HƠN NỮA, VÀ ĐÓ LÀ CHỦ ĐÍCH: phần còn lại phần lớn là thứ CẤM dời —
  * cảnh báo «bản build này không chạy được FFmpeg» (185+112 ký ở Config Hub Cut), «timeline mới
  * chỉ là kế hoạch, chưa gì chạm đĩa», lời chỉ đường của mọi màn rỗng, câu công bố quyền riêng tư
  * chỗ cookie trình duyệt (`DownloadSettingsSection` có ghi rõ VÌ SAO nó không được là tooltip),
  * và bảng cột CSV — vốn là NỘI DUNG tra cứu của cụm chứ không phải lời giảng. Máy đếm cũng nhận
  * nhầm vài NHÃN dài (`text-label` ≥25 ký) là văn xuôi; để nguyên, vì siết máy đếm cho khớp từng
- * ca là cách làm một cái trần đo chính nó thay vì đo màn hình.
- *
- * HAI TRẦN CÓ 80 KÝ «THỪA» SO VỚI BẢN NHÁP, VÀ ĐÓ LÀ MỘT LẦN LÙI CÓ CHỦ Ý: câu «engine này nằm
- * trong bản cài, cập nhật theo bản cài app» của `EngineBlock` từng được dời vào chấm «?», rồi
- * TRẢ LẠI chỗ thường trực khi `check:engineupdate` bắt được — câu ấy giải thích một control
- * VẮNG MẶT (hàng nút không có nút tải), mà không ai đi mở tooltip để hỏi về một cái nút họ
- * không biết là đáng có. Khối engine hiện ở cả Config Hub Retouch lẫn MiniMax, nên cả hai trần
- * cùng cộng 80. Xem khối ghi chú trong `components/EngineBlock.tsx`.
- */
+ * ca là cách làm một cái trần đo chính nó thay vì đo màn hình. */
 /* Trần đợt 2 = số đo 29/08 (sau TEXT2) + ~10% cho chữ đổi theo trạng thái. `truoc` vẫn là số đo
    TRƯỚC đợt dọn ĐẦU TIÊN — mốc để thấy cả quãng đường (8304 → 3551 tổng), gate không dùng tới. */
 const TRAN: Record<string, { tran: number; truoc: number }> = {
@@ -161,20 +148,12 @@ const TRAN: Record<string, { tran: number; truoc: number }> = {
   /* 04/09 (mũi hộp thoại & thân workspace): đo 266 sau khi rút callout rỗng RecentDownloads;
      câu playlist GIỮ thường trực vì UX-04 ghim. */
   'WORKSPACE download': { tran: 270, truoc: 251 },
-  'WORKSPACE minimax': { tran: 250, truoc: 704 },
-  /* 04/09 (chuẩn hoá Config Hub — năm section, primitive chung, văn xuôi vào chấm «?»): đo lại
-     bằng `CHU_DEBUG=1` rồi hạ trần sát số đo (+~4%); không trần nào nâng. Số đo: retouch 311 ·
-     cut 581 · download 443 · minimax 673. */
-  /* 05/09 (Config Hub design lại — bốn tab, chỉ vẽ tab đang mở): đo lại ở tab mặc định «Engine &
-     model» bằng `CHU_DEBUG=1`: retouch 276 · cut 293 · download 266 · minimax 602. Hạ trần sát số đo
-     (+~5%); không trần nào nâng. Ba tab kia mang ít chữ hơn tab này (Mặc định: câu cookie/⌘S; Hệ
-     thống: hàng bảo trì), nên trần đo ở tab nặng chữ nhất. */
+
+
   'CONFIG HUB retouch': { tran: 290, truoc: 337 },
   'CONFIG HUB cut': { tran: 310, truoc: 980 },
   'CONFIG HUB download': { tran: 280, truoc: 520 },
-  /* 05/09 vòng 4 (CH-01/CH-02): hai gói MiniMax về khuôn ② và thư mục model vào khối gập ⇒
-     602 ký. Trần ghim lại 615 theo đúng luật của bảng này — «ngay TRÊN số đo sau khi dọn». */
-  'CONFIG HUB minimax': { tran: 615, truoc: 1588 },
+
 };
 
 /** Câu PHẢI thường trực — cảnh báo an toàn và lời chỉ đường của màn rỗng. Không được vào chấm. */
@@ -261,13 +240,13 @@ export async function main() {
     check(`WORKSPACE retouch ≤ ${rRetouch.tran} ký`, kyRetouch <= rRetouch.tran,
       `${kyRetouch} ký (trước khi dọn ${rRetouch.truoc})`);
 
-    for (const ws of ['cut', 'download', 'minimax'] as const) {
+    for (const ws of ['cut', 'download'] as const) {
       await doMan(ws, false);
       const ky = tongKy(quetVanXuoi(win.document.body));
       const r = TRAN[`WORKSPACE ${ws}`];
       check(`WORKSPACE ${ws} ≤ ${r.tran} ký`, ky <= r.tran, `${ky} ký (trước khi dọn ${r.truoc})`);
     }
-    for (const ws of ['retouch', 'cut', 'download', 'minimax'] as const) {
+    for (const ws of ['retouch', 'cut', 'download'] as const) {
       await doMan(ws, true);
       const doanHub = quetVanXuoi(win.document.body);
       /* `CHU_DEBUG=1` in từng đoạn đếm được — để hạ trần theo số đo mà không phải đoán. */
@@ -294,8 +273,9 @@ export async function main() {
   console.log('TXT-02 · mở chấm «?» bằng chuột / bàn phím / cú bấm và ĐỌC được nội dung');
   {
     await doMan('cut', true);
-    /* Chấm «?» nhận diện bằng `aria-expanded` + glyph — không dựa vào một class trang trí nào. */
-    const chams = [...(win.document.querySelectorAll('button[aria-expanded]') as HTMLElement[])]
+    /* Chấm «?» trong Config Hub — quét trong `[role="dialog"]` để không bắt nhầm nút thu/mở ngăn
+       của workspace phía sau cũng mang `aria-expanded`. */
+    const chams = [...(win.document.querySelectorAll('[role="dialog"] button[aria-expanded]') as HTMLElement[])]
       .filter((b) => b.getAttribute('aria-label') && b.querySelector('svg') && b.children.length === 1);
     check('Config Hub Cut có chấm «?» để mở', chams.length > 0, `${chams.length} chấm`);
 
@@ -338,7 +318,7 @@ export async function main() {
     /* Mọi chấm của cả bốn Config Hub phải mở ra chữ THẬT — không chấm nào rỗng. */
     let tongCham = 0;
     const chamRong: string[] = [];
-    for (const ws of ['retouch', 'cut', 'download', 'minimax'] as const) {
+    for (const ws of ['retouch', 'cut', 'download'] as const) {
       await doMan(ws, true);
       const ds = [...(win.document.querySelectorAll('button[aria-expanded]') as HTMLElement[])]
         .filter((b) => b.getAttribute('aria-label') && b.querySelector('svg') && b.children.length === 1);

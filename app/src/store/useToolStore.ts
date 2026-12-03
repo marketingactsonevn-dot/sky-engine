@@ -190,6 +190,13 @@ export interface ToolState {
   levelsBan: boolean;
   levelsNote: LevelsNote | null;
 
+  /**
+   * NGƯỜI ĐANG TRANG ĐIỂM (G2 — chọn mặt nhiều người). `null` = bộ chung cho mọi khuôn mặt.
+   * Nằm ở store phiên (không vào undo/preset) để `MakeupPanel` (dãy chip) và `Viewer` (bấm thẳng
+   * vào khuôn mặt trên ảnh) đồng bộ hai chiều.
+   */
+  makeupFaceIndex: number | null;
+
   setLiquifyOn(on: boolean): void;
   setLiquifyMode(mode: LiquifyMode): void;
   setLiquifyRadius(r: number): void;
@@ -213,6 +220,7 @@ export interface ToolState {
   setLevelsOngHut(diem: 'den' | 'xam' | 'trang'): void;
   setLevelsBan(ban: boolean): void;
   setLevelsNote(note: LevelsNote | null): void;
+  setMakeupFaceIndex(index: number | null): void;
 }
 
 export const useToolStore = create<ToolState>((set) => ({
@@ -259,6 +267,7 @@ export const useToolStore = create<ToolState>((set) => ({
   levelsOngHut: 'den',
   levelsBan: false,
   levelsNote: null,
+  makeupFaceIndex: null,
 
   /* Cầm cọ Liquify thì NHẢ cọ mask, và ngược lại — hai lớp bắt nét cùng nằm đè lên ảnh, bật cả
      hai là cú bấm rơi vào lớp nào tuỳ thứ tự dựng cây, tức một hành vi không giải thích được cho
@@ -349,5 +358,8 @@ export const useToolStore = create<ToolState>((set) => ({
   },
   setLevelsNote(note) {
     set({ levelsNote: note });
+  },
+  setMakeupFaceIndex(index) {
+    set({ makeupFaceIndex: index });
   },
 }));

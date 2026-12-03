@@ -664,7 +664,7 @@ class ProtectField:
     #:
     #: VÌ SAO KHÔNG GẮN VÀO `keep_for`: bề rộng dải quanh vật phải chọn bằng VÒNG KÍN theo
     #: det_min@900 trên trường ĐÃ nhân (mọi hằng số tĩnh đã đo đều sinh fold: 0.15 IPD → 285,
-    #: k=2.2·|d|mép → 165 trên demo_train_7 — `engine/bench/OCCLUSION-AWARE-RESHAPE.md` §1.2), mà vòng kín thì
+    #: k=2.2·|d|mép → 165 trên demo_train_7 — xem `docs/BAY-RETOUCH.md` §G), mà vòng kín thì
     #: cần trường của NHÓM slider — thứ chỉ `reshape._grouped_protected_displacement` có. Ở đây
     #: chỉ giữ nguyên liệu bất biến theo slider: mask vật + khoảng cách.
     #:
@@ -1080,7 +1080,7 @@ def field(bgr: np.ndarray, face, t, *, revision=None, parse=None) -> ProtectFiel
     # `tests/test_reshape_regression.py` (tầng so mốc ấy) hiện BỎ QUA ra tiếng: mốc đo bằng thước
     # phiên bản 1, mã đã ở phiên bản 2 («THIẾU MỐC SO ĐƯỢC»). Tới khi mốc được đo lại, KHÔNG cổng
     # nào đỏ nếu kính hết bị bắt — giữ hành vi này là việc của người sửa, chưa phải của máy.
-    # Đầy đủ: `engine/bench/OCCLUSION-AWARE-RESHAPE.md` §5.6 · tóm tắt: `docs/BAY-RETOUCH.md` §G.
+    # Tóm tắt hợp đồng bảo vệ vật che: `docs/BAY-RETOUCH.md` §G.
     d_occl = None
     others_p = getattr(src.skin, "others", None) if src.has_hair else None
     if others_p is not None:

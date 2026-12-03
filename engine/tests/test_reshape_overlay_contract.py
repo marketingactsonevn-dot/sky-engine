@@ -13,7 +13,7 @@ def text(path: str) -> str:
 def run() -> None:
     overlay = text("app/src/components/FaceOverlay.tsx")
     types = text("app/src/lib/api.ts")
-    app = text("app/src/App.tsx")
+    app = text("app/src/retouch/RetouchWorkspace.tsx")
     viewer = text("app/src/components/Viewer.tsx")
     pipeline = text("engine/retouch/pipeline.py")
 

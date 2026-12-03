@@ -356,7 +356,7 @@ export function PaintSurface({
       {net.doiCo && cursor && doiCo ? (
         <foreignObject x={cursor.x - 110} y={cursor.y + rPx + 8} width={220} height={28} pointerEvents="none">
           <div className="flex h-7 w-full items-center justify-center">
-            <span className="rounded-full bg-black/70 px-2 py-0.5 text-label whitespace-nowrap text-white tabular-nums">
+            <span className="rounded-control bg-black/70 px-2 py-0.5 text-label whitespace-nowrap text-white tabular-nums">
               {`${t('Brush size')} ${doiCo.hienCo(brush.r)} · ${t('Edge softness')} ${Math.round(brush.soft * 100)}%`}
             </span>
           </div>
@@ -365,7 +365,7 @@ export function PaintSurface({
       {blockedLabel ? (
         <foreignObject x={0} y={Math.max(0, drawH / 2 - 20)} width={drawW} height={40}>
           <div className="flex h-10 w-full items-center justify-center">
-            <span className="rounded-full bg-black/70 px-3 py-1 text-label text-white">{blockedLabel}</span>
+            <span className="rounded-control bg-black/70 px-3 py-1 text-label text-white">{blockedLabel}</span>
           </div>
         </foreignObject>
       ) : null}

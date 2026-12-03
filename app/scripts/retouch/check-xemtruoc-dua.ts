@@ -243,7 +243,7 @@ async function choThat(dieuKien: () => boolean, hanMs: number): Promise<boolean>
 
 export async function main() {
   const { useStore, attachPreviewScheduler } = await import('../../src/store/useStore');
-  const { createPreviewScheduler } = await import('../../src/hooks/usePreviewScheduler');
+  const { createPreviewScheduler } = await import('../../src/retouch/preview/usePreviewScheduler');
 
   // Đúng cách <App> mount nó: MỘT instance, nối vào store. Gate lái store bằng action thật
   // (selectPhoto / setParam / cancelPreview) để đi qua đúng dây mà màn hình đi.
@@ -1735,7 +1735,7 @@ export async function main() {
     const { act } = React as any;
     const { createRoot } = await import('react-dom/client');
     const { Viewer } = await import('../../src/components/Viewer');
-    const { laKhungTam } = await import('../../src/hooks/usePreviewScheduler');
+    const { laKhungTam } = await import('../../src/retouch/preview/usePreviewScheduler');
     check('VIEW-TT-01 · (tiền đề) URL tạm/nét lấy từ TUONG-08 đúng loại trong sổ khung tạm',
       laKhungTam(urlTamR1) && !laKhungTam(urlNetR1), `${urlTamR1} · ${urlNetR1}`);
     const nonceCu = st().previewNonce;

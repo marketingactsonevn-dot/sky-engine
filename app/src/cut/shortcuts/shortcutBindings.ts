@@ -71,7 +71,7 @@ export const SHORTCUT_DEFINITIONS = [
   { id: 'zoomTimelineIn', group: 'View', label: 'Zoom in', defaults: ['Equal'] },
   { id: 'zoomTimelineOut', group: 'View', label: 'Zoom out', defaults: ['Minus'] },
   /* KHÔNG có dòng `showShortcuts` ở sổ này: bảng phím là của cả app (`lib/phimTat/dangKy.ts`, dòng
-     `chung.bangPhim`), một phím cho cả bốn workspace. Thêm một dòng ở đây là HAI listener cùng trả
+     `chung.bangPhim`), một phím cho mọi workspace. Thêm một dòng ở đây là HAI listener cùng trả
      lời một cú `?` (bản chung bật/tắt, bản Fast Cut mở) — bảng lúc mở được lúc không. Nút trên thanh
      công cụ timeline gọi thẳng `moBangPhimTat()`. */
 

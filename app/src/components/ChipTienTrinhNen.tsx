@@ -1,37 +1,31 @@
-/**
+/*
  * CHIP TIẾN TRÌNH NỀN trên header — «việc còn chạy sau khi panel đã đóng» (WM-02, 10/09; nhiều
  * việc cùng lúc từ HM-AI-02 + HM-KT-26).
- *
- * Vẽ ở `<Header>` vì đó là thứ duy nhất CẢ BỐN workspace cùng mount (cùng lý do với
- * `UpdateBanner`/`SuCoBanner`): Boss bấm Clean rồi nhảy sang Retouch vẫn thấy máy đang ghi file,
- * MiniMax render 15 phút mà đang đứng ở Fast Cut vẫn thấy phần trăm. Đọc `lib/tienTrinhNen.ts`;
- * không biết gì về watermark, MiniMax hay model — nhãn đã được người ghi dịch sẵn, hành động
- * `moLai` đã được người ghi đóng gói.
- *
+
  * HÌNH DẠNG: mỗi việc MỘT chip `micro` (cùng cỡ chip phiên bản cạnh wordmark) — spinner + nhãn khi
  * đang chạy, dấu ✓/✗ + nhãn khi xong; một thanh tiến độ MỎNG chỉ khi nguồn có phần trăm thật.
  * Tối đa `TOI_DA` chip (một khi thanh hẹp); phần còn lại gộp vào chip «+N», bấm mở danh sách đủ.
  * Nhãn cắt ở `max-w-40` (cùng trần với chip lỗi xuất cạnh đó) — bề ngang header là tài nguyên
  * khan hiếm đã từng đẩy nút XUẤT ra khỏi cửa sổ (`LUAT-GIAO-DIEN.md` §B4). Số việc đang hiện (`useSoViecNenHien`)
  * nằm trong khoá đo tràn của Header, nên thêm chip là thanh đo lại và tự gom khi thiếu chỗ — đo
- * 24/09 ở 1 024 px, ba việc, cả bốn workspace: một chip + «+2», nút XUẤT/RENDER vẫn trong cửa sổ.
- *
+ * 24/09 ở 1 024 px, ba việc, mọi workspace: một chip + «+2», nút XUẤT/RENDER vẫn trong cửa sổ.
+
  * BẤM CHIP = ĐỔI WORKSPACE QUA CỬA CÓ CANH rồi mới `moLai`. Cửa ấy là `switchWorkspace` của vỏ
  * app (qua prop `doiWorkspace` của Header): nó từ chối khi Fast Cut đang render hay Download đang
  * tải, vì đổi workspace lúc đó là unmount — tức GIẾT lô đang ghi. Cửa từ chối (toast đã nói lý do)
  * thì `moLai` KHÔNG chạy. Bản đầu (WM-02) gọi thẳng `setWorkspace` trong `moLai`, đi vòng qua cửa canh.
- *
+
  * `aria-live="polite"` CÓ GIỚI HẠN (brief §3.8): vùng live chỉ chứa NHÃN — đổi theo pha/số clip,
  * vài lần một lô — còn phần trăm chỉ vào thanh + `title`, không vào chữ, để trình đọc màn hình
  * không đọc «12 %… 13 %… 14 %» suốt ba phút.
- *
+
  * «CÓ VẺ ĐỨNG» (HM-AI-10 + HM-KT-09). Rust báo một việc im lâu hơn ngưỡng của pha nó đang
  * chạy (`giamsat.rs` → `lib/canhTreo.ts` → `tt.canh`) thì chip đổi sang `amber` + tam giác, nhãn
  * đổi thành «Có vẻ đứng»/«Có thể đã treo» (nhãn đổi vài lần một lượt — ĐÁNG được vùng live đọc).
  * Bấm chip lúc ấy KHÔNG nhảy workspace mà mở một ô hỏi: câu nói đã im bao lâu, và ba lựa chọn —
  * «Huỷ việc» (đúng lệnh huỷ sẵn có của nguồn, `tt.huy`), «Vẫn chạy bình thường» (hoãn lời báo cho
  * đợt im này — `hoanCanh`), «Mở» (đường bấm chip thường). App KHÔNG BAO GIỜ tự huỷ (quyết định 32c).
- */
+  */
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { AlertTriangle, Check, Loader2, Square, X } from 'lucide-react';
 
@@ -216,7 +210,7 @@ export function ChipTienTrinhNen({ workspace, doiWorkspace, hep = false }: ChipT
                   onClick={() => setMoCanh((k) => (k === tt.khoa ? null : tt.khoa))}
                   aria-expanded={moCanh === tt.khoa}
                   title={`${nhanChip(tt, t)} — ${tt.nhan}`}
-                  className="shrink-0 rounded-full"
+                  className="shrink-0 rounded-control"
                 >
                   <MatChip tt={tt} />
                 </button>
@@ -226,7 +220,7 @@ export function ChipTienTrinhNen({ workspace, doiWorkspace, hep = false }: ChipT
                 type="button"
                 onClick={() => moViec(tt)}
                 title={tt.chiTiet ?? tt.nhan}
-                className="shrink-0 rounded-full"
+                className="shrink-0 rounded-control"
               >
                 <MatChip tt={tt} />
               </button>
@@ -283,7 +277,7 @@ export function ChipTienTrinhNen({ workspace, doiWorkspace, hep = false }: ChipT
             aria-expanded={moDs}
             aria-label={t('Show all {n} background tasks', { n: hien.length })}
             title={t('Show all {n} background tasks', { n: hien.length })}
-            className="shrink-0 rounded-full"
+            className="shrink-0 rounded-control"
             data-them-viec-nen={conLai}
           >
             <Chip size="micro" tone="neutral">+{conLai}</Chip>

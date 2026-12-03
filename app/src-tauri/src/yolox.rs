@@ -158,7 +158,7 @@ pub async fn yolox_doi_kho(app: AppHandle, kho: String, chuyen_file: bool) -> Re
        `st_ino` — bộ chọn thư mục của macOS trả về cái nào là chuyện của macOS. Vào vòng dời với
        hai tên ấy là `doi_file` chép model đè lên chính nó rồi xoá nốt. `cung_thuc_the` hỏi
        filesystem thay vì đọc chữ; `doi_file` vẫn gác lại cửa này cho từng file. */
-    if chuyen_file && !crate::minimax::models::cung_thuc_the(&cu, &moi) {
+    if chuyen_file && !crate::model_files::cung_thuc_the(&cu, &moi) {
         kho_model::doi_kho_chuyen(app.clone(), &HO, cu, moi).await?;
     }
     yolox_dat_kho(app, kho)

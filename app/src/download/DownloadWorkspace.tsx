@@ -1,55 +1,11 @@
-/**
- * WORKSPACE DOWNLOAD — thân app của DOWNLOAD::ENGINE, dưới Header CHUNG.
- *
- * Không chui vào `<Shell>` của Retouch — cùng lý do với Cut (`Shell.tsx` ghi rõ): rail · viewer ·
- * panel · filmstrip là hình học của một app sửa ảnh; Download không có ảnh để xem. Thân tự vẽ,
- * HAI VÙNG + dải bento (10/09 tối — Boss xem bản ba vùng của gói B và ra lệnh BỎ HẲN rail trái
- * «Queue · History · Settings»; History đọc ngay trong nhóm «Đã tải gần đây» bằng nút «Xem cả N»,
- * Settings đã có bánh răng trên header):
- *
- *   ┌────────────────── header chung (prop `header`) ──────────────────┐
- *   │ ┌ UrlBar — dán link ─────────────────────┐ ┌─ OptionsPanel ────┐ │
- *   │ │ DaiTomTat — 4 ô bento: chờ·tải·xong·tốc│ │ Quality           │ │
- *   │ ├────────────────────────────────────────┤ │ Save to           │ │
- *   │ │ QueueCard (flex-1) — cuộn TRONG thẻ    │ │ Internet speed    │ │
- *   │ │                                        │ │ Extras            │ │
- *   │ ├────────────────────────────────────────┤ │ Formats           │ │
- *   │ │ TotalsBar — chỉ khi có việc chạy       │ │ Recent ≤ 5 / cả   │ │
- *   │ └────────────────────────────────────────┘ └──── 360 ──────────┘ │
- *   └──────────────────────────────────────────────────────────────────┘
- *
- * KHUNG HAI VÙNG CÓ MẶT Ở MỌI TRẠNG THÁI (ô link · thẻ · cột tuỳ chọn) — nhưng luật cũ «không ô
- * nào mọc ra hay biến mất» (§I-10) có NGOẠI LỆ do brief §4.2 đặt: dải bento chỉ khi có mục, dải
- * tổng chỉ khi có việc chạy, không số «0 / 0» nào ở màn rỗng. Hai dải ấy MỌC THÊM dưới ô link,
- * không đẩy hai vùng đi đâu — thẻ hàng đợi co lại đúng chiều cao của chúng.
- *
- * KHÔNG CÓ `overflow-y` Ở TẦNG THÂN: hai chỗ cuộn duy nhất nằm TRONG QueueCard và
- * TRONG OptionsPanel — một thanh cuộn ở tầng thân là cả app trôi mất header.
- *
- * `gap-5` (20px) giữa các thẻ là con số Cut đã SUY RA từ tầm với của `--shadow-resting`
- * (14 + 16 − 10 = 20px dưới thẻ — xem chú thích sidebar `CutWorkspace.tsx`), không phải con số
- * chọn theo mắt. `p-4` (16px) bọc ngoài cũng theo Cut: bóng chỉ với ngang 6px nên 16 là dư.
- *
- * Ba đường link đi VÀO workspace đều xử lý ở đây, vì cả ba cần sống bằng tuổi workspace chứ không
- * bằng tuổi một ô input:
- *   1. DÁN Ở BẤT CỨ ĐÂU — listener `paste` cấp window, đứng nhường khi tiêu điểm ở một ô nhập chữ
- *      (ô đó tự lo, kể cả ô của UrlBar).
- *   2. DRAG-AND-DROP FROM CHROME — goes through the shared router `lib/dropRouter.ts`.
- *      `dragDropEnabled` is ON, because dragging FILES into Cut/Retouch has no other route (see
- *      `docs/WS-DOWNLOAD.md` §1). Links still work: Tauri's `DragDropEvent` carries only
- *      `paths`, but another process can still read the text on the drag pasteboard — the Rust
- *      command `drag_text` fetches it, and the router calls it exactly when `paths` is empty. The
- *      drop target look is unchanged: UrlBar switches to a `brand-tint` BACKGROUND — not a new
- *      border (hairline rule §4) and not an overlay over the list (§I-10).
- *   3. GỢI Ý CLIPBOARD — focus cửa sổ thì nhìn clipboard và HỎI (Callout đầu danh sách), không
- *      bao giờ tự thêm.
- */
-import { useEffect, useState } from 'react';
+import { useWorkspaceCommands } from '../shell/workspaceCommands';
+import { O_LINK } from './hooks/usePhimTatDownload';
+import { useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useStore } from './store/useStore';
 import { dungSpeedtestKhiRoi } from './speedtest/useSpeedtest';
 import { notify } from './host';
-import { getLang, translate } from '../lib/i18n';
+import { getLang, translate, useT } from '../lib/i18n';
 import { usePhimTatDownload } from './hooks/usePhimTatDownload';
 import { registerDropZone } from '../lib/dropRouter';
 import { UrlBar } from './components/UrlBar';
@@ -57,6 +13,11 @@ import { QueueCard } from './components/QueueCard';
 import { OptionsPanel } from './components/OptionsPanel';
 import { TotalsBar } from './components/TotalsBar';
 import { DaiTomTat } from './components/DaiTomTat';
+
+import { Activity, History, List, SlidersHorizontal } from 'lucide-react';
+import { InternetSpeedCard } from './components/InternetSpeedCard';
+import { RecentDownloads } from './components/RecentDownloads';
+import type { QueueFilter } from './core/queueFilter';
 
 interface DownloadWorkspaceProps {
   /** Header CHUNG của app — `App.tsx` truyền vào, đã cắm wordmark + status + actions. */
@@ -85,12 +46,25 @@ function announceAddResult(added: number, duplicates: number): void {
 }
 
 export function DownloadWorkspace({ header, overlays }: DownloadWorkspaceProps) {
+  const t = useT();
+  const [view, setView] = useState<'queue' | 'history' | 'network'>('queue');
+  const [optionsOpen, setOptionsOpen] = useState(true);
+  const [filter, setFilter] = useState<QueueFilter>('all');
+  const revealQueue = useCallback(() => { setFilter('all'); setView('queue'); }, []);
   const initNative = useStore((s) => s.initNative);
   const addUrls = useStore((s) => s.addUrls);
   const checkClipboard = useStore((s) => s.checkClipboard);
   /* Cờ «đang rê link qua đây» nay do router bơm vào — hết phải tự đếm enter/leave: router chỉ
      sáng đúng MỘT vùng mỗi lúc, nên nền brand-tint không còn nhấp nháy theo từng lần con trỏ
      đổi phần tử con (đúng cái bẫy mà bộ đếm cũ sinh ra để đỡ). */
+  useWorkspaceCommands([
+    { label: t('Add link'), path: '/link.add', run: () => {
+      revealQueue();
+      requestAnimationFrame(() => document.querySelector<HTMLInputElement>('[' + O_LINK + ']')?.focus());
+    } },
+    { label: t('Recent downloads'), path: '/history', run: () => setView('history') },
+    { label: t('Network'), path: '/network', run: () => setView('network') },
+  ]);
   const [dragOver, setDragOver] = useState(false);
   /* Ba con số quyết «cái gì mọc dưới ô link» — PRIMITIVE, mỗi cái một selector (§I-bis-3): thân
      workspace không được vẽ lại theo từng nhịp tiến độ của một mục. */
@@ -126,10 +100,11 @@ export function DownloadWorkspace({ header, overlays }: DownloadWorkspaceProps) 
             return;
           }
           const { added, duplicates } = addUrls(text);
+          if (added) revealQueue();
           announceAddResult(added, duplicates);
         },
       }),
-    [addUrls],
+    [addUrls, revealQueue],
   );
 
   useEffect(() => {
@@ -138,6 +113,7 @@ export function DownloadWorkspace({ header, overlays }: DownloadWorkspaceProps) 
       const text = event.clipboardData?.getData('text') ?? '';
       if (!text) return;
       const { added, duplicates } = addUrls(text);
+      if (added) revealQueue();
       announceAddResult(added, duplicates);
     };
     const onFocus = () => {
@@ -152,7 +128,7 @@ export function DownloadWorkspace({ header, overlays }: DownloadWorkspaceProps) 
       window.removeEventListener('paste', onPaste);
       window.removeEventListener('focus', onFocus);
     };
-  }, [addUrls, checkClipboard]);
+  }, [addUrls, checkClipboard, revealQueue]);
 
   return (
     <div
@@ -165,14 +141,28 @@ export function DownloadWorkspace({ header, overlays }: DownloadWorkspaceProps) 
           chất là hai app đứng cạnh nhau. Các thẻ tự mang nền trắng của chúng. */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-dots">
         {header}
-        <main className="flex min-h-0 flex-1 gap-5 p-4">
-          <div className="flex min-w-0 flex-1 flex-col gap-5">
-            <UrlBar dragOver={dragOver} />
-            {coMuc ? <DaiTomTat /> : null}
-            <QueueCard />
-            {coViecChay ? <TotalsBar /> : null}
+        <main className="transfer-desk">
+          <div className="transfer-nav">
+            <nav aria-label={t('Download views')}>
+              {([{ id: 'queue', label: t('Download queue'), icon: List }, { id: 'history', label: t('Recent downloads'), icon: History },
+                 { id: 'network', label: t('Network'), icon: Activity }] as const).map(({ id, label, icon: Icon }) =>
+                <button type="button" key={id} aria-pressed={view === id} onClick={() => setView(id)}><Icon />{label}</button>)}
+            </nav>
+            {view === 'queue' && <button type="button" className="pane-trigger transfer-options-trigger" aria-controls="transfer-options"
+              aria-expanded={optionsOpen} onClick={() => setOptionsOpen(v => !v)}><SlidersHorizontal />{t('Download options')}</button>}
           </div>
-          <OptionsPanel />
+          <div className="transfer-body">
+            <div className="transfer-log">
+              <UrlBar dragOver={dragOver} onAdded={revealQueue} />
+              {view === 'queue' ? <QueueCard filter={filter} setFilter={setFilter} /> : view === 'history'
+                ? <section className="transfer-history bg-dots" data-download-recent=""><div className="transfer-stage-inner"><RecentDownloads /></div></section>
+                : <section className="transfer-network bg-dots" aria-label={t('Network')}>
+                    <div className="transfer-stage-inner"><InternetSpeedCard />{coMuc && <DaiTomTat />}</div>
+                  </section>}
+              {coViecChay && <TotalsBar />}
+            </div>
+            {view === 'queue' && optionsOpen && <aside id="transfer-options"><OptionsPanel /></aside>}
+          </div>
         </main>
       </div>
       {overlays}

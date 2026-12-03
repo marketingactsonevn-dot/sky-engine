@@ -1,27 +1,5 @@
 # WS-RETOUCH-THIETKE — Design tab, Shoot, client gallery and print album
 
-> **Last updated:** 2026-09-27.
-> **Open when** editing `components/design/**`, `components/panels/Design*.tsx`, `store/useDesignStore.ts`, `lib/design*.ts`,
-> `lib/psd/**`, `lib/buoiChup.ts`, `lib/gallery*.ts`, `components/album/**`, `lib/album*.ts`, `store/useAlbumStore.ts` or
-> `engine/retouch/albumpdf.py`. Paths are relative to `app/src/` unless stated.
-> **Elsewhere:** code map, gates, limits, pitfalls (B6 Brush in Design) → `WS-RETOUCH.md` §2 · §3 · §4 · §5; smoothing brush →
-> `WS-RETOUCH-ANH.md` §7; single and collage export → `WS-RETOUCH-ANH.md` §6; open debt → `TRANG-THAI.md` §4.2 (Design rows).
-
-<!-- muc-luc: generated from the ## / ### headings — rebuild with `node app/scripts/check-so.mjs --mucluc`, do not edit by hand -->
-**Contents** — read the section you need, not the whole file. Line numbers: `grep -n '^## \|^### ' docs/WS-RETOUCH-THIETKE.md`
-
-- 1 · Design tab
-- 2 · Shoot
-- 3 · Client gallery
-- 4 · Print album
-  - 4.1 · Book, geometry, photo cells
-  - 4.2 · PDF export
-  - 4.3 · Face scan — cancel is TWO things
-  - 4.4 · Navigation and save path
-<!-- /muc-luc -->
-
----
-
 ## 1 · Design tab
 
 **One renderer.** Everything is drawn by Fabric.js 7.4.0 (MIT) through **one `_render` for screen and file**
@@ -35,9 +13,10 @@ Assets point at original files. New features go through `_render`, never extra D
 - **Merge down keeps the look or refuses** with a reason: one decision, `designCay.lyDoKhongGop`. `gopXuongLop` merges as
   vector when pixel-identical, else bakes one Normal image; the merge is one undo step.
 - **Generated images get a file before entering the doc** (merge, cutout, PSD, `.retouchdesign`): `/import` first
-  (`giuAnhSinh` / `giuAnhCuaDoc`), and a failed write changes nothing (`BAY-RETOUCH.md` §H). A `.retouchdesign` with an
-  undecodable image does not open; the error names the layer. Known trade-off, not fixed: files saved by ≤ 2.6 with a
-  source-less layer are refused whole.
+  (`giuAnhSinh` / `giuAnhCuaDoc`); on any mid-import error, partial `originOf`/`sessionSrc` entries are rolled back and
+  temporary `blob:` URLs revoked so failed imports leave no leaked memory or half-open doc (`BAY-RETOUCH.md` §H). A
+  `.retouchdesign` with an undecodable image does not open; the error names the layer. `ExportDialog` computes compressed
+  size estimates (`≈`) for canvases, collages and mixed batches using exact output dimensions.
 
 Gates `check:design:layerpro` · `check:design:layerpro:that` · `check:design:gopben:app` (installed app).
 

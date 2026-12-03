@@ -51,7 +51,7 @@ export const SectionLabel = React.forwardRef<HTMLDivElement, SectionLabelProps>(
       ref={ref}
       {...rest}
       className={cn(
-        'flex min-w-0 items-center gap-1.5',
+        'studio-section flex min-w-0 items-center gap-1.5',
         nhanTheoChu(children, co, typeof className === 'string' ? className : undefined),
         'text-ink-soft',
         className,

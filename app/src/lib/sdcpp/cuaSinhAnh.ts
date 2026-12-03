@@ -45,16 +45,9 @@ export async function khoSanSang(): Promise<KhoSanSang> {
   return (await nap()).invoke<KhoSanSang>('sdcpp_kho_san_sang');
 }
 
-/**
- * BA CỬA CHỌN KHO TRỌNG SỐ (31/08) — cùng khuôn ba lệnh model-root của MiniMax.
- *
- * Kho mặc định (`KHO_CHUNG` ở `model.ts`) nằm CẠNH `MiniMax-H3` trong `AI_LIBRARY/SKY_Engine`,
- * đúng lệnh Đại ca «bỏ chung chỗ với MiniMax». Ba cửa này là vế thứ hai của lệnh ấy: một ô chọn
- * thư mục trong Config Hub, vì kho 7 GB không phải lúc nào cũng ở lại ổ trong.
- *
- * `chonKho` CHƯA persist gì — nó chỉ mở hộp thoại; `datKho` mới là cú ghi, và nó trả LUÔN trạng
+/* * `chonKho` CHƯA persist gì — nó chỉ mở hộp thoại; `datKho` mới là cú ghi, và nó trả LUÔN trạng
  * thái mới nên chỗ gọi không cần một roundtrip `khoSanSang` thứ hai.
- */
+  */
 export async function chonKho(): Promise<string | null> {
   return (await nap()).invoke<string | null>('sdcpp_chon_kho');
 }

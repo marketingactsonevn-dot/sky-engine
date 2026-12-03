@@ -11,17 +11,12 @@
  * CỘNG vs GÁN ĐỨNG CẠNH NHAU và cộng mang dòng xem trước ngay dưới («Exposure +0,3 · Temp +12»):
  * nhầm hai thứ là sai cả lô, nên chữ không được để hai mục trông như một.
  *
- * MENU DÙNG `ContextMenu` CỦA CUT (`cut/components/ui/ContextMenu.tsx`) — import thẳng như bảng Layer
- * của tab Thiết kế đang làm (§C2 of `LUAT-GIAO-DIEN-WS.md`: the context menu is one shared component). Ghi chú ở
- * `cut/components/ui/index.ts` nói có khách thứ hai thì dời nó về `components/ui/`; nay đã có hai khách
- * ngoài Fast Cut (menu này + bảng Layer) mà nó CHƯA dời — dời là đổi import ở cả ba nơi trong MỘT lượt.
- *
  * `data-menu-dai-phim` bọc nội dung: panel lưới của dải phim đóng khi bấm RA NGOÀI nó (`useDismiss`
  * pha capture), mà menu đi qua portal nên về DOM là «ngoài» — cú bấm một mục menu không được đóng
  * luôn panel lưới người dùng đang đứng trong.
  */
 import { ClipboardCopy, ClipboardPaste, Images, Layers, Plus } from 'lucide-react';
-import { ContextMenu, ContextMenuItem } from '../cut/components/ui/ContextMenu';
+import { ContextMenu, ContextMenuItem } from './ui/ContextMenu';
 import { useT } from '../lib/i18n';
 import { nhomDongLoat } from '../lib/danCong';
 import { useStore } from '../store/useStore';

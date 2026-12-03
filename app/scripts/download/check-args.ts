@@ -26,7 +26,7 @@ import {
   YOUTUBE_CLIENT_ARGS,
 } from '../../src/download/engine/ytdlpArgs';
 import { DEFAULT_SETTINGS, type DownloadSettings } from '../../src/download/core/types';
-import { REDACTED, redactArgs } from '../../src/download/core/redact';
+import { REDACTED, redactArgs } from '../../src/lib/redact';
 
 const URL = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
 const DIR = '/Users/nguyenle/Downloads';
@@ -566,7 +566,7 @@ check(
   'một giá trị lạ đi vào cờ này là một chuỗi do người dùng gõ đi thẳng vào dòng lệnh',
 );
 
-/* Bộ CHE dùng chung với `core/redact.ts` — phép thử đầy đủ nằm ở `check:download:core`; ở đây
+/* Bộ CHE dùng chung với `lib/redact.ts` — phép thử đầy đủ nằm ở `check:download:core`; ở đây
    kiểm đúng một điều mà chỉ file này chứng minh được: hàm che ăn được ARGV THẬT vừa sinh ra, chứ
    không chỉ ăn được một mảng viết tay trong test. */
 {

@@ -1,14 +1,14 @@
-/**
+/*
  * GATE `check:sdcpp:bundle` — engine ảnh AI (`sd-cli`) đã đóng gói ĐÚNG chưa.
- *
+
  * Chép khuôn `app/scripts/check-whisper-bundle.mjs` — cùng hạng việc, cùng loại bẫy:
  * «máy dev không bao giờ thấy sai».
- *
+
  * FIVE QUESTIONS:
- *
+
  *   1. **sd-cli có mặt trong `binaries/` không** — thiếu là tab AI chết «ENGINE_MISSING», mà app
  *      vẫn dựng xong bình thường. Kiểm cả bit thực thi: bẫy «mất bit +x khi stage» có thật.
- *
+
  *   2. ⛔ **Binary CÓ METAL không.** Đây là phép quan trọng nhất của gate này, và là lý do nó tồn
  *      tại. Upstream leejet/stable-diffusion.cpp CÓ phát hành sẵn bản Mac
  *      (`sd-master-*-bin-Darwin-macOS-*-arm64.zip`, 49,9 MB) nhưng kịch bản phát hành của họ
@@ -24,25 +24,21 @@
  *            CPU KHÔNG liên kết Metal.framework, chấm hết.
  *      Đo thật 31/08 trên bản dựng của `dong-goi-sdcpp.sh` (pin 6b3edaa, 58 196 648 byte):
  *      (a) 1 lần · (b) 1 lần · (c) có Metal.framework + MetalKit.framework.
- *
+
  *   3. **LICENSE MIT đi theo bản cài** — MIT thì notice PHẢI đi kèm. Soi cả nội dung, không chỉ
  *      tên file: một file tên LICENSE mà ruột là giấy phép phi thương mại thì notice đúng chỗ
  *      nhưng app sai luật.
- *
- *   4. **0 byte trọng số trong bản cài.** Lệ MiniMax, và ở đây nó không phải chuyện dung lượng:
- *      `.app` đã ký là vùng CHỈ ĐỌC (BAY-NATIVE §K12/§L-3) nên model nằm trong đó thì không
- *      tải thêm được, không resume được, và mỗi bản cài mới là tải lại 6,97 GB TỪ ĐẦU.
- *
+
  *   5. **Không một đường nào trong mã trỏ model vào `Resources/`** — lớp 2 của §N-bis-2. Phép 4
  *      canh hiện tại, phép 5 canh tương lai: người sau «cho chắc» thêm một dòng rsync là phép 4
  *      đỏ ở phút cuối của một lượt build một tiếng; phép 5 bắt ý định ấy từ lúc còn là mã.
- *
+
  * NEGATIVE CONTROLS — a gate that cannot prove it goes red does not guard what it claims to:
  *   · tải bản CPU 49,9 MB của upstream đè lên `binaries/sd-cli-aarch64-apple-darwin`
  *     ⇒ phép 2 ĐỎ ở cả ba lớp.
  *   · `chmod -x` binary ⇒ phép 1 đỏ ở nhánh bit thực thi.
  *   · `touch src-tauri/binaries/flux.gguf` ⇒ phép 4 đỏ.
- */
+  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
@@ -142,9 +138,9 @@ check(
   `externalBin đang có: ${ngoai.join(', ')}`,
 );
 
-console.log('\n─── Phép 4 · 0 byte trọng số trong bản cài (lệ MiniMax: weights sống NGOÀI .app)');
+console.log('\n─── Phép 4 · 0 byte trọng số trong bản cài');
 {
-  // Cùng danh sách cấm với check-bundle-minimax.mjs (`const CAM = [/\.safetensors$/i, /\.gguf$/i]`),
+
   // cộng `.ckpt` và hai khuôn tên thư mục model riêng của tab AI (`FLUX*`, `*klein*`). CỐ Ý KHÔNG
   // cấm tên `sdcpp`: `resources/sdcpp/` là chỗ ở của LICENSE MIT (phép 3), không phải chỗ trọng số.
   const CAM = [/\.safetensors$/i, /\.gguf$/i, /\.ckpt$/i, /^FLUX/i, /klein/i];

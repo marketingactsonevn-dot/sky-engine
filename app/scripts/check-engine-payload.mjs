@@ -94,12 +94,7 @@ if (missingDownload.length > 0) {
   process.exit(1);
 }
 
-/* BỘ NGHE CỦA MŨI PHỤ ĐỀ (31/08) — cùng khuôn hai khối trên, nhưng KHÁC MỘT ĐIỂM đáng ghi:
-   ở đây chỉ BINARY là bắt buộc, MODEL thì không. Model `large-v3-turbo-q5_0` nặng 547 MiB (31/08 đổi từ PhoWhisper-medium 1,43 GiB), gấp 20
-   lần ffmpeg; lệ MiniMax (weights sống ngoài .app) áp cho nó y nguyên, nên bản cài ra đời với
-   một bộ nghe CHƯA CÓ MODEL là trạng thái ĐÚNG, không phải trạng thái thiếu — app tự tải lần
-   dùng đầu. Gate `check:whisper:bundle` canh nốt chiều ngược lại: không byte model nào lọt vào
-   bó cài. Đối chứng âm: đổi tên whisper-cli là mục này đỏ. */
+
 const WHISPER_SIDECAR = tenSidecar('whisper-cli');
 if (!existsSync(join(APP, 'src-tauri', 'binaries', WHISPER_SIDECAR))) {
   console.error(`✗ Thiếu bộ nghe của mũi phụ đề: ${WHISPER_SIDECAR} — bản cài sẽ không «Nghe ra chữ» được.`);

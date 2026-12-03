@@ -128,5 +128,12 @@ def main() -> int:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def test_baseline_sets() -> None:
+    """Cửa pytest để `pytest tests/test_baseline_sets.py` thu thập đủ lưới an toàn hai chiều."""
+    OK.clear()
+    FAIL.clear()
+    assert main() == 0
+
+
 if __name__ == "__main__":
     raise SystemExit(main())

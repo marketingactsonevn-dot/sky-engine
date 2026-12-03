@@ -23,10 +23,10 @@ export function ChonChatLuong({ quality, audioFormat, onChange }: ChonChatLuongP
   const t = useT();
   const audioOnly = quality === 'audio';
   return (
-    <>
+    <div className="flex flex-col gap-2">
       <SegmentedControl
         fullWidth
-        className={cn('transition-colors', audioOnly && 'bg-sunken/50 hover:bg-sunken')}
+        className={cn('transition-colors', audioOnly && 'opacity-65 hover:opacity-100')}
         aria-label={t('Video quality level')}
         value={audioOnly ? '' : quality}
         onChange={(value) => onChange({ quality: value as QualityLevel, audioFormat })}
@@ -39,7 +39,7 @@ export function ChonChatLuong({ quality, audioFormat, onChange }: ChonChatLuongP
       />
       <SegmentedControl
         fullWidth
-        className={cn('transition-colors', !audioOnly && 'bg-sunken/50 hover:bg-sunken')}
+        className={cn('transition-colors', !audioOnly && 'opacity-65 hover:opacity-100')}
         aria-label={t('Audio only')}
         value={audioOnly ? audioFormat : ''}
         onChange={(value) => onChange({ quality: 'audio', audioFormat: value as AudioFormat })}
@@ -49,6 +49,6 @@ export function ChonChatLuong({ quality, audioFormat, onChange }: ChonChatLuongP
           { value: 'wav', label: 'WAV', title: t('Uncompressed — for editing') },
         ]}
       />
-    </>
+    </div>
   );
 }

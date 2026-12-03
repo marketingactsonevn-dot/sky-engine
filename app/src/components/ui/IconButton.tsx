@@ -1,35 +1,4 @@
-/**
- * A circular, icon-only button. Ported from FastCut's `src/components/ui/IconButton.tsx`.
- *
- * This app leans on it harder than FastCut does: the left rail is icon-only by design, and so is
- * every floating control at the corners of the canvas (zoom top-right, view mode bottom-left). That
- * makes the `aria-label` rule below load-bearing rather than a formality.
- *
- * `aria-label` is REQUIRED BY THE TYPE, not merely encouraged. An icon-only control with no label is
- * an unnamed button to a screen reader; making it a compile error is how it stays fixed. Keep
- * whatever label the caller already had — do not rewrite it while converting.
- *
- * Everything not consumed here is forwarded to the real <button>, ref included, so the caller's
- * onClick / disabled / title / onKeyDown survive the swap untouched.
- *
- * ITS BOX IS SQUARE AT EVERY SIZE, AND IT SHARES THE BUTTON HEIGHTS: 28 / 32 / 40. That is the whole
- * reason it exists as its own primitive — an icon button beside a text button is the commonest place
- * a row loses its baseline, so the two read from the same table. The glyph is sized here as well
- * (14px at 28, 16px at 32 and 40) so a caller pasting `<X className="h-3.5 w-3.5" />` from older
- * markup still lands on the right size.
- *
- * THE SQUARE BOX IS DRAWN AS A CIRCLE. 12px of radius on a 32px square is the shape of a small
- * button that happens to hold a glyph instead of a word. The reference boards do not draw that shape
- * once: every icon-only control on them is a full circle, and it is the most legible signal that a
- * control takes one click rather than reads as a labelled action.
- *
- * IT IS `rounded-full` AND NOT A RADIUS TOKEN, deliberately. A circle is not a step on the 10/12/20
- * ramp and must not become one: the ramp's job is to keep NESTED rectangles concentric, and a circle
- * has nothing nested in it. `rounded-full` stays correct at 24, 28, 32 and 40 with no arithmetic.
- *
- * A CALLER CAN STILL SQUARE IT OFF by passing `rounded-chip`. That wins — the two are the same
- * tailwind-merge group (see cn.ts), so the caller's class displaces this one rather than racing it.
- */
+/** Icon-only controls require an accessible name and use the shared button heights. */
 import React from 'react';
 import { cn } from './cn';
 
@@ -45,7 +14,7 @@ export interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEl
 }
 
 const BASE =
-  'inline-flex shrink-0 items-center justify-center rounded-full transition-colors select-none ' +
+  'inline-flex shrink-0 items-center justify-center rounded-control transition-colors select-none ' +
   'disabled:cursor-not-allowed disabled:opacity-50';
 
 /**

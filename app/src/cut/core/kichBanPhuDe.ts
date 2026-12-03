@@ -34,8 +34,8 @@ import { cueTuThuoc, dauCueCuaClip } from './phuDeLane';
 import { rateCuaClip } from './tocDo';
 import { doDaiDoanNguon } from './segmentQueries';
 import type { VideoSegment } from '../types';
-import type { CuePhuDe } from '../services/phuDeService';
-import { KY_TU_MOT_DONG_PHU_DE, SAN_THOI_LUONG_CUE, catBom, docSrt } from '../services/phuDeService';
+import type { CuePhuDe } from './srt';
+import { KY_TU_MOT_DONG_PHU_DE, SAN_THOI_LUONG_CUE, catBom, docSrt } from './srt';
 
 /* ═══════════════════════════════════════════════ HẰNG ═══════════════════════════════════════════════ */
 

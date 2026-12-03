@@ -12,6 +12,36 @@
  */
 
 export const VI_MANH_SHELL: Record<string, string> = {
+  'Hide tools': 'Ẩn công cụ',
+  'Show tools': 'Hiện công cụ',
+  'Image viewer': 'Khung xem ảnh',
+  'Source files': 'Tệp nguồn',
+  'Clip index': 'Danh sách clip',
+  'Find clip': 'Tìm clip',
+  'No matching clips': 'Không tìm thấy clip',
+  'No clips on timeline': 'Timeline chưa có clip',
+  'Close project pane': 'Đóng ngăn dự án',
+  'Project pane': 'Ngăn dự án',
+  'Program monitor': 'Màn xem dựng',
+  'Download views': 'Chế độ xem tải xuống',
+  'Transfers': 'Tác vụ tải',
+  'Filter transfers': 'Lọc tác vụ tải',
+  'Needs attention': 'Cần xử lý',
+  'No transfers in this view': 'Không có tác vụ khớp bộ lọc',
+  'Network': 'Mạng',
+  'Running': 'Đang chạy',
+  'Show more': 'Xem thêm',
+  'Settings': 'Cài đặt',
+  'New document': 'Tài liệu mới',
+  'Command palette': 'Bảng lệnh',
+  'Find a command…': 'Tìm lệnh…',
+  'Enter a video link': 'Nhập liên kết video',
+  'No matching commands': 'Không tìm thấy lệnh',
+  'Change appearance': 'Đổi giao diện sáng/tối',
+  'Switch language': 'Đổi ngôn ngữ',
+  '{n} photos in library': '{n} ảnh trong thư viện',
+  '{n} clips on timeline': '{n} clip trên timeline',
+  '{n} queue items': '{n} mục trong hàng đợi',
   /* ── Khung định dạng lưu (HM-KT-04): phiên của bản cài mới hơn + bản dự phòng `.prev`. */
   'The last session was saved by a newer version of Fast Cut (format {version}). This version did not open it and will not overwrite it - it was kept at {path}.':
     'Phiên lần trước do một bản Fast Cut mới hơn ghi (định dạng {version}). Bản này không mở nó và sẽ không ghi đè - đã cất nguyên vẹn ở {path}.',
@@ -78,20 +108,15 @@ export const VI_MANH_SHELL: Record<string, string> = {
   'This item is downloaded with the login cookies of {browser} — turn it off in the Config Hub.':
     'Mục này được tải kèm cookie đăng nhập của {browser} — tắt trong Trung tâm cấu hình.',
 
-  /* ── Thân MiniMax (minimax/components/*) — nhãn nhóm/nút câu thường. */
+
   'Prompt': 'Câu lệnh',
   'Duration': 'Độ dài',
   'Memory': 'Bộ nhớ',
   'Seed': 'Seed',
-  'References': 'Tham chiếu',
   'Start frame': 'Frame đầu',
-  'End frame': 'Frame cuối',
   'Source video': 'Video nguồn',
   'Scale': 'Mức phóng',
   'Generate': 'Tạo video',
-  'Generating…': 'Đang tạo…',
-  'Cancelling…': 'Đang huỷ…',
-  'H3 memory': 'RAM H3',
 
   /* ── Hộp «Vẫn còn chạy từ lần trước» (components/TienTrinhMoCoiDialog.tsx, HM-KT-25) —
      tiến trình con mồ côi sau một lần app sập. 'Stop all' · 'Stopping…' · 'Stopped' · 'Close' ·
@@ -128,14 +153,6 @@ export const VI_MANH_SHELL: Record<string, string> = {
   '{n} background tasks': '{n} việc nền',
   'Show all {n} background tasks': 'Xem cả {n} việc nền',
   'Rendering video': 'Đang tạo video',
-  'Video failed': 'Tạo video lỗi',
-  'Video stopped': 'Đã dừng tạo video',
-  'MiniMax is rendering a video. Click to go back to the run.': 'MiniMax đang tạo video. Bấm để quay lại lượt đang chạy.',
-  'Upscaling video': 'Đang phóng video',
-  'Upscale finished': 'Đã phóng xong',
-  'Upscale failed': 'Phóng to lỗi',
-  'Upscale stopped': 'Đã dừng phóng to',
-  'MiniMax is upscaling a video.': 'MiniMax đang phóng to một video.',
   'Loading image engine': 'Đang nạp engine',
   'Generating image': 'Đang sinh ảnh',
   'Image ready': 'Ảnh đã xong',

@@ -1,75 +1,47 @@
-/**
+/*
  * TIẾN TRÌNH NỀN — một sổ nhỏ cấp app cho «việc còn chạy sau khi panel đã đóng» (WM-02, 10/09;
  * mở thành sổ NHIỀU Ô ở HM-AI-02 + HM-KT-26).
- *
+
  * ═══════════════════════════════════════════════════════════════════════════════════════════
  * VÌ SAO Ở TẦNG APP CHỨ KHÔNG Ở TRONG WORKSPACE
  * ═══════════════════════════════════════════════════════════════════════════════════════════
  * Lô xoá watermark chạy trong Rust và sống lâu hơn cả panel lẫn workspace Fast Cut (xem đầu
  * `cut/services/watermarkService.ts`). Người dùng bấm Clean, đóng panel, nhảy sang Retouch —
  * và không còn một dấu hiệu nào trên màn rằng máy đang ghi file. Brief §6.2: *«hiện một chip
- * nhỏ ở vùng trạng thái chung»*, và vùng chung của app là `<Header>`, thứ cả bốn workspace
+ * nhỏ ở vùng trạng thái chung»*, và vùng chung của app là `<Header>`, thứ cả ba workspace
  * cùng vẽ. Header không được import từ `cut/` (host không phụ thuộc workspace), nên cầu là
  * sổ này: nguồn GHI, Header ĐỌC, không ai biết ai.
- *
- * ═══════════════════════════════════════════════════════════════════════════════════════════
- * NHIỀU Ô — vì sao một ô không đủ nữa
- * ═══════════════════════════════════════════════════════════════════════════════════════════
- * Bản đầu (WM-02) giữ MỘT biến `hienTai`: đúng khi chỉ có lô watermark ghi vào. Sổ nay nhận thêm
- * MiniMax (sinh + phóng to + tải gói model), sd-cli sinh ảnh, whisper nghe chữ và sổ tải model
- * của Config Hub — và hai việc chạy cùng lúc là chuyện thường (MiniMax render 15 phút trong lúc
- * Config Hub tải model). Một ô thì việc bắt đầu SAU đè mất chip của việc trước: người dùng
- * tưởng việc trước đã xong. Nay mỗi việc một Ô, khoá bằng `khoa` (mặc định = `loai`; MiniMax
- * sinh và phóng to là hai ô cùng loại). `check:shell:tientrinh` §5–§11 ghim điều này, và các
- * phép ấy ĐỎ trên bản một ô (đo 24/09, gate chạy trên sổ một ô: 12/34 đỏ — «watermark vẫn là W sau
- * khi MiniMax mở lô» thấy M, «cờ ẩn sd-cli giấu luôn watermark», «xoaNgay() xoá ô tải model»).
- *
+
  * API CŨ GIỮ NGUYÊN CHỮ KÝ (mặt tiền cho watermark): `batDau` · `capNhat` · `ketThuc` ·
  * `xoaNgay` · `datAn` · `tienTrinhNen` · `onTienTrinhNen`. Tham số mới đều TUỲ CHỌN và mặc định
  * là `'watermark'`, nên `watermarkSwap.ts` và bốn nhóm phép cũ của gate chạy không sửa một chữ.
- *
- * MÃ LÔ CHẶN CALLBACK CŨ. Mỗi lô một `id` tăng dần, DUY NHẤT TRÊN CẢ SỔ. Mỗi Ô chỉ nhận lời của
- * ĐÚNG mã lô nó đang giữ — tức «mã lô chặn callback cũ» chạy theo TỪNG ô, không theo một con số
- * «lô mới nhất» chung. Cái bẫy của bản một-bộ-đếm-một-mốc là: lô MiniMax mới mở làm lô watermark
- * đang chạy thành «cũ», mọi `capNhat` của watermark bị nuốt — gate §6 đỏ trên đúng khuôn ấy.
- * `ketThuc(id)` của một lô đã bị thay chỗ là no-op — không thì hẹn giờ 5 s của lô cũ ẩn mất chip
- * của lô mới (đúng ca brief nêu tên: «timer batch cũ không được ẩn chip của batch mới»).
- *
+
  * HAI MỐC ĐỘC LẬP của brief: chip kết quả tự ẩn sau **5 giây tính từ trạng thái terminal**;
  * model nhả sau 90 giây là chuyện của Rust, không liên quan sổ này.
- *
- * SỔ NÀY CHỈ HIỂN THỊ. «App có đang bận không» (hỏi trước khi thoát, chặn khởi động lại engine)
- * vẫn do `dang_ban()` bên Rust quyết — không đẻ nguồn sự thật thứ hai cho câu ấy. Mỗi nguồn ghi
- * là một GƯƠNG của trạng thái nguồn đã có (store MiniMax, sổ tải model, lượt sd-cli, lượt nghe),
- * không tự suy ra tiến độ: MiniMax đọc `genPercent` (đã qua `overallPercent`), không tính lại.
- *
+
  * NHỊP PHÁT (bất biến §A-13 + luật «không polling»): sổ không có vòng hỏi nào; nó chỉ PHÁT khi
  * nguồn ghi một giá trị KHÁC. Phần trăm làm tròn về số nguyên trước khi so, và một thay đổi CHỈ
  * phần trăm được gom tối đa `NHIP_PHAN_TRAM_MS` một lần mỗi ô (hẹn một lượt phát bù, một phát, để
  * con số cuối không bị kẹt). Cửa sổ BỊ CHE (`biChe()` của `nhipKhiHien.ts` — một tay cầm) thì
  * đổi-chỉ-phần-trăm không phát gì, chỉ ghi nợ; cửa sổ hiện lại là trả nợ một lần. Nhãn/pha đổi
  * thì phát ngay — vài lần một lô.
- *
+
  * CẢNH BÁO «CÓ VẺ ĐỨNG» (HM-AI-10 + HM-KT-09). Rust canh khoảng im giữa hai dòng tiến độ của
  * mỗi việc dài theo NGƯỠNG CỦA PHA (`src-tauri/src/giamsat.rs`) và chỉ phát khi mức đổi; người nghe
  * duy nhất là `lib/canhTreo.ts`, nó gắn `canh` vào ĐÚNG Ô qua `datCanh`. Sổ không tự đo gì. Việc
  * đang bị cảnh báo thì LUÔN hiện — kể cả khi loại của nó đang bị ẩn (`datAn`) hay đang đứng ở
  * workspace của nó (`anTrongWorkspace`): panel ở đó in phần trăm, không in «đã im 8 phút». Lô mới
  * / kết thúc ⇒ `canh` mất theo ô. Sổ KHÔNG giết gì (quyết định 32c): nút Huỷ trên chip gọi `huy`
- * của người ghi — đúng lệnh huỷ sẵn có của nguồn.
- *
- * FILE NÀY CHỈ NHẬP `nhipKhiHien.ts` (file ấy không nhập gì): gate `tsx` nạp thẳng nó (store
- * của vỏ app đọc `import.meta.env` lúc import và làm chết gate — cùng bẫy `minimax/hostShell.ts`).
- */
+ * của người ghi — đúng lệnh huỷ sẵn có của nguồn. */
 import { biChe as biCheThat } from './nhipKhiHien';
 
 export type PhaTienTrinh = 'chay' | 'xong';
 
 /** Các NHÓM việc nền. Thêm một loại = thêm một nguồn ghi THẬT; không khai loại chưa có người ghi. */
-export type LoaiViecNen = 'watermark' | 'minimax' | 'sdcpp' | 'phude' | 'model';
+export type LoaiViecNen = 'watermark' | 'sdcpp' | 'phude' | 'model';
 
 /** Workspace chứa panel của việc — trùng `Workspace` của `lib/types.ts` (sổ không import nó). */
-export type WorkspaceNen = 'retouch' | 'cut' | 'download' | 'minimax';
+export type WorkspaceNen = 'retouch' | 'cut' | 'download';
 
 export interface TienTrinhNen {
   /** Mã lô — tăng dần, duy nhất trên cả sổ, dùng để chặn callback/hẹn giờ của lô cũ. */
@@ -146,7 +118,7 @@ export const NHIP_PHAN_TRAM_MS = 1_000;
  * Header từ 24/08 (thêm vào đây là hai chỗ in cùng một phần trăm); render Fast Cut thì
  * `switchWorkspace` CẤM rời Cut khi đang ghi, và Cut đã có nút Dừng + thanh nổi ngay đó.
  */
-export const THU_TU_LOAI: readonly LoaiViecNen[] = ['watermark', 'minimax', 'sdcpp', 'phude', 'model'];
+export const THU_TU_LOAI: readonly LoaiViecNen[] = ['watermark', 'sdcpp', 'phude', 'model'];
 
 interface O {
   tt: TienTrinhNen;
@@ -432,14 +404,7 @@ export function xoaNgay(id?: number, loai: LoaiViecNen = 'watermark'): void {
   if (co) phatRa(loai);
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════════════════
- * NGƯỜI GHI KIỂU GƯƠNG — cho nguồn có TRẠNG THÁI (store MiniMax, sổ tải model, một lượt chạy)
- * ═══════════════════════════════════════════════════════════════════════════════════════════
- * Mỗi lần nguồn đổi, người ghi nói một trong ba câu: «đang chạy, trông thế này» (`chay`), «xong,
- * kết cục thế này» (`xong`), hoặc «không còn gì, không có câu kết» (`bo`). Nó tự giữ mã lô, tự
- * mở lô ở câu `chay` đầu tiên, và `chay` lặp lại cùng một khung là không phát gì (`capNhat` so
- * trước khi phát) — nên nguồn được phép gọi nó ở MỌI lần store đổi mà không lo vẽ thừa.
- */
+
 export type KhungViecNen = Omit<DauViecNen, 'loai' | 'khoa'>;
 
 export interface NguoiGhiNen {

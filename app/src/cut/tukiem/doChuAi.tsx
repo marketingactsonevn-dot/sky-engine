@@ -1,21 +1,7 @@
-/**
+/*
  * ═══════════════════════════════════════════════════════════════════════════════════════════
  * NÚT ✦ «GỢI Ý CHỮ BẰNG AI TRÊN MÁY» TRONG MẪU DỰNG — `?kichban=chuai` (L1, 27/09)
- * ═══════════════════════════════════════════════════════════════════════════════════════════
- *
- * Người lái: `scripts/tukiem/chay-do-chuai.mjs`. Gate `check:vlm:json` + phép cargo `chu_llm` đo hợp đồng và bộ chạy
- * từng mảnh; thứ chúng KHÔNG chạm là cả chuỗi trong bản cài: nút ✦ THẬT của màn LẤP (`ManLapMau`) → IPC `llm_san_sang`
- * / `llm_sinh` / `llm_huy` → `llama-server` trong `Contents/MacOS/` → Qwen3-4B của kho Sinh ảnh → dòng gợi ý → bấm gợi
- * ý điền ô. Trang mount `ManLapMau` THẬT với một mẫu ba ô chữ (`{{Tên cô dâu}} & {{Tên chú rể}}` + `{{Tiêu đề}}`),
- * gõ hai ô tên bằng input THẬT rồi:
- *   A · nút sáng (`data-llm-ly-do="san-sang"`, không disabled) · bấm ⇒ nút Dừng ⇒ gợi ý hiện (mỗi gợi ý qua lại
- *       `kiemGoiYChu`) · bấm gợi ý đầu ⇒ ô «Tiêu đề» nhận đúng chữ ấy.
- *   B · xoá ô «Tiêu đề», bấm ✦, 250 ms sau khi nút Dừng hiện (bộ chạy còn đang NẠP — đo 26/09: 412–1 169 ms) bấm Dừng
- *       ⇒ về trạng thái nghỉ: không gợi ý, không câu lỗi (lượt bị CẮT, không phải xong).
- *   C · ngồi yên 3 s để người lái thấy KHÔNG còn `llama-server` nào khi app vẫn sống.
- * Mốc là `Date.now()` (đồng hồ tường) — người lái đối chiếu với mẫu `ps` của chính nó. Chữ gợi ý là CHỮ, không có
- * đường nào tới MiniMax/h3. Không `console.log`; kết quả nộp qua `tu_kiem_ket_qua`.
- */
+ * ═══════════════════════════════════════════════════════════════════════════════════════════ */
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 

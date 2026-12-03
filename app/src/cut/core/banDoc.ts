@@ -311,6 +311,14 @@ export interface TuyChonQuyDao {
 }
 
 /**
+ * Có ít nhất một mẫu thấy mặt hợp lệ (`vungGiu`) không — dùng để phân biệt clip đã bám mặt thật
+ * với clip bộ dò chạy xong nhưng không thấy mặt nào (cắt giữa khung cố ý).
+ */
+export function coMatTrongMau(mau: readonly MauMat[]): boolean {
+  return mau.some((m) => vungGiu(m.mat) !== null);
+}
+
+/**
  * QUỸ ĐẠO của cửa sổ bám mặt — mốc (giây từ đầu clip, % của khoảng trượt 0 = sát trái, 100 = sát phải).
  * `[]` khi nguồn không ngang (không có khoảng trượt) hay không có mẫu nào ⇒ người gọi dùng giữa khung.
  */

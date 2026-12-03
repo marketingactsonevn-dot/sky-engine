@@ -57,9 +57,13 @@ pub async fn extract_waveform(running: State<'_, Running>, path: String, task_id
 }
 
 fn extract(running: &Running, path: &str, task_id: &str) -> Result<Peaks, String> {
+    // Chặn huỷ sớm (R08): mỗi lượt sóng mang task_id duy nhất, nên kiểm bia mộ trước và sau probe
+    // để không spawn ffmpeg khi người dựng đóng dự án/huỷ ngay lúc probe đang chạy.
+    running.mo_chang(task_id, true, None)?;
     let ffmpeg = find_binary("ffmpeg").ok_or("FFmpeg is not available")?;
     let probe: serde_json::Value = serde_json::from_str(&crate::cut::probe_source_blocking(path.to_owned())?)
         .map_err(|e| format!("Could not read waveform channel count: {e}"))?;
+    running.mo_chang(task_id, true, None)?;
     let channels = probe["streams"].as_array().and_then(|streams| streams.iter()
         .find(|s| s["codec_type"].as_str() == Some("audio")))
         .and_then(|s| s["channels"].as_u64()).filter(|n| (1..=64).contains(n))

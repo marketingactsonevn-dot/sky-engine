@@ -761,6 +761,118 @@ fn as_u64(value: Option<&serde_json::Value>) -> Option<u64> {
 /// (dùng `.output()` không giữ handle): (1) một probe treo trên trang chậm là mục KHÔNG huỷ,
 /// KHÔNG xoá được cho tới khi nó tự chán; (2) thoát app giữa lúc probe là một yt-dlp mồ côi.
 /// Cùng khoá đó, `cancel_download("probe:<id>")` và `kill_all` phủ luôn cả probe.
+/// Tính hạn tổng (wall-clock) cho một lượt `probe_url` từ cờ `--socket-timeout` trong `args`.
+/// `--socket-timeout` của yt-dlp chỉ áp cho từng thao tác socket đơn lẻ; một trang chuyển hướng
+/// vòng lặp hoặc nhỏ giọt từng byte có thể chiếm làn probe vô hạn nếu không có trần tổng.
+fn probe_deadline(args: &[String]) -> Duration {
+    let sock_secs = args
+        .windows(2)
+        .find_map(|pair| {
+            if pair[0] == "--socket-timeout" {
+                pair[1].parse::<u64>().ok()
+            } else {
+                None
+            }
+        })
+        .unwrap_or(15);
+    Duration::from_secs(sock_secs.saturating_mul(4).clamp(60, 180))
+}
+
+/// Chạy tiến trình probe với trần tổng `timeout`, vẫn giữ đủ đọc song song stdout/stderr và huỷ
+/// tức thì qua sổ `ledger`. Tách thành hàm thuần-độc-lập để `cargo test` kiểm trực tiếp trần treo.
+fn run_probe_process(
+    mut cmd: Command,
+    ledger: &Arc<Mutex<Ledger>>,
+    key: &str,
+    timeout: Duration,
+) -> Result<ProbeRaw, String> {
+    cmd.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        cmd.process_group(0);
+    }
+    let mut child = cmd.spawn().map_err(|e| format!("Could not start yt-dlp: {e}"))?;
+    // SỔ TIẾN TRÌNH TRÊN ĐĨA (HM-KT-25) — xem `spawn_and_track` bên dưới.
+    let _ve = crate::so_nhom::ghi(&child, "doc-link", "");
+
+    let stdout = child.stdout.take();
+    let stderr = child.stderr.take();
+    // Tra mộ + vào sổ trong MỘT khoá — huỷ đến trước lúc đăng ký thì giết ngay tại đây.
+    if let Err(mut child) = Running::admit(ledger, key, child) {
+        kill_group(child.id());
+        let _ = child.kill();
+        let _ = child.wait();
+        return Err("Cancelled".to_string());
+    }
+
+    // Cả stdout lẫn stderr đọc ở luồng riêng để (1) không bao giờ deadlock ống 64KB khi stderr nói
+    // nhiều, và (2) luồng chính có thể canh hạn tổng bằng `rx_out.recv_timeout(timeout)` mà không
+    // tốn vòng lặp polling.
+    let stderr_thread = stderr.map(|mut pipe| {
+        std::thread::spawn(move || {
+            use std::io::Read;
+            let mut raw = Vec::new();
+            let _ = pipe.read_to_end(&mut raw);
+            String::from_utf8_lossy(&raw).into_owned()
+        })
+    });
+    let (tx_out, rx_out) = std::sync::mpsc::channel::<Vec<u8>>();
+    let stdout_thread = std::thread::spawn(move || {
+        use std::io::Read;
+        let mut raw = Vec::new();
+        if let Some(mut pipe) = stdout {
+            let _ = pipe.read_to_end(&mut raw);
+        }
+        let _ = tx_out.send(raw);
+    });
+
+    let out_bytes = match rx_out.recv_timeout(timeout) {
+        Ok(bytes) => bytes,
+        Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
+            let timed_out_child = ledger
+                .lock()
+                .ok()
+                .and_then(|mut led| led.children.remove(key));
+            if let Some(mut child) = timed_out_child {
+                kill_group(child.id());
+                let _ = child.kill();
+                let _ = child.wait();
+                let _ = stdout_thread.join();
+                if let Some(handle) = stderr_thread {
+                    let _ = handle.join();
+                }
+                return Err(format!(
+                    "Probe timed out after {}s — the site did not finish responding in time.",
+                    timeout.as_secs().max(1)
+                ));
+            }
+            let _ = stdout_thread.join();
+            if let Some(handle) = stderr_thread {
+                let _ = handle.join();
+            }
+            return Err("Cancelled".to_string());
+        }
+        Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => Vec::new(),
+    };
+
+    let _ = stdout_thread.join();
+    let err_text = stderr_thread
+        .and_then(|handle| handle.join().ok())
+        .unwrap_or_default();
+
+    // Huỷ đã rút child khỏi sổ → coi như lượt probe không tồn tại nữa.
+    let mut child = ledger
+        .lock()
+        .map_err(|_| "internal lock error".to_string())?
+        .children
+        .remove(key)
+        .ok_or_else(|| "Cancelled".to_string())?;
+    let status = child.wait().map_err(|e| format!("yt-dlp did not exit cleanly: {e}"))?;
+
+    Ok(ProbeRaw { status, stdout: out_bytes, stderr: err_text })
+}
+
 #[tauri::command]
 pub async fn probe_url(
     app: AppHandle,
@@ -770,6 +882,7 @@ pub async fn probe_url(
 ) -> Result<ProbeResult, String> {
     let key = format!("probe:{task_id}");
     let ledger = running.ledger.clone();
+    let timeout = probe_deadline(&args);
     // Bia mộ còn sót từ một cú huỷ của LƯỢT TRƯỚC (huỷ đến khi chưa kịp spawn) — dọn trước, nếu
     // không lần thử-lại này bị giết oan ngay lúc đăng ký.
     if let Ok(mut led) = ledger.lock() {
@@ -778,57 +891,8 @@ pub async fn probe_url(
 
     tauri::async_runtime::spawn_blocking(move || {
         let mut cmd = ytdlp_command(&app)?;
-        cmd.args(&args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
-        #[cfg(unix)]
-        {
-            use std::os::unix::process::CommandExt;
-            cmd.process_group(0);
-        }
-        let mut child = cmd.spawn().map_err(|e| format!("Could not start yt-dlp: {e}"))?;
-        // SỔ TIẾN TRÌNH TRÊN ĐĨA (HM-KT-25) — xem `spawn_and_track` bên dưới.
-        let _ve = crate::so_nhom::ghi(&child, "doc-link", "");
-
-        let stdout = child.stdout.take();
-        let stderr = child.stderr.take();
-        // Tra mộ + vào sổ trong MỘT khoá — huỷ đến trước lúc đăng ký thì giết ngay tại đây.
-        if let Err(mut child) = Running::admit(&ledger, &key, child) {
-            kill_group(child.id());
-            let _ = child.kill();
-            let _ = child.wait();
-            return Err("Cancelled".to_string());
-        }
-
-        // stderr đọc ở LUỒNG RIÊNG, không tuần tự sau stdout: đọc stdout đến EOF trước rồi mới
-        // đụng stderr nghĩa là một yt-dlp nói nhiều vào stderr (lỗi mạng in cả trăm dòng) sẽ làm
-        // đầy ống 64KB, đứng lại chờ, và không bao giờ đóng stdout — hai bên chờ nhau đến chết.
-        // Cùng lý do `spawn_and_track` đã tách luồng cho stderr của lệnh tải.
-        let stderr_thread = stderr.map(|mut pipe| {
-            std::thread::spawn(move || {
-                use std::io::Read;
-                let mut raw = Vec::new();
-                let _ = pipe.read_to_end(&mut raw);
-                String::from_utf8_lossy(&raw).into_owned()
-            })
-        });
-        let mut out_bytes: Vec<u8> = Vec::new();
-        if let Some(mut pipe) = stdout {
-            use std::io::Read;
-            let _ = pipe.read_to_end(&mut out_bytes);
-        }
-        let err_text = stderr_thread
-            .and_then(|handle| handle.join().ok())
-            .unwrap_or_default();
-
-        // Huỷ đã rút child khỏi sổ → coi như lượt probe không tồn tại nữa.
-        let mut child = ledger
-            .lock()
-            .map_err(|_| "internal lock error".to_string())?
-            .children
-            .remove(&key)
-            .ok_or_else(|| "Cancelled".to_string())?;
-        let status = child.wait().map_err(|e| format!("yt-dlp did not exit cleanly: {e}"))?;
-
-        let output = ProbeRaw { status, stdout: out_bytes, stderr: err_text };
+        cmd.args(&args);
+        let output = run_probe_process(cmd, &ledger, &key, timeout)?;
         if !output.status.success() {
             // Lời cuối của yt-dlp, nguyên văn. Tầng trên dịch nó sang một câu tiếng người; giữ bản
             // thô ở đây vì `logTail` là toàn bộ manh mối lúc lỗi.
@@ -892,9 +956,7 @@ pub struct Running {
     temp_dirs: Arc<Mutex<HashMap<String, PathBuf>>>,
 }
 
-/* `kill_group` — bản cục bộ ĐÃ GỠ 30/08, dời nguyên văn sang `lenh.rs` cùng với bản trùng
-   từng byte của `minimax/bridge.rs`. Import ở đầu file; lý do gộp và điều kiện `process_group(0)`
-   ghi ở chỗ khai mới. */
+
 
 impl Running {
     /// Rút child ra HOẶC ghi mộ — một critical section, không còn khe hở giữa hai thao tác.
@@ -2759,5 +2821,32 @@ mod tests {
         assert!(age_in_days("2026.13.01").is_none(), "tháng 13 không tồn tại");
         let age = age_in_days("2026.01.01").expect("phải đọc được");
         assert_eq!(age, today - days_from_civil(2026, 1, 1));
+    }
+
+    #[test]
+    fn probe_deadline_va_giet_tien_trinh_treo() {
+        assert_eq!(probe_deadline(&[]), Duration::from_secs(60));
+        assert_eq!(
+            probe_deadline(&["--socket-timeout".into(), "35".into()]),
+            Duration::from_secs(140)
+        );
+        assert_eq!(
+            probe_deadline(&["--socket-timeout".into(), "999".into()]),
+            Duration::from_secs(180)
+        );
+
+        #[cfg(unix)]
+        {
+            let ledger = Arc::new(Mutex::new(Ledger::default()));
+            let mut cmd = command("/bin/sleep");
+            cmd.arg("10");
+            let t0 = Instant::now();
+            let err = run_probe_process(cmd, &ledger, "probe:hang", Duration::from_millis(250))
+                .err()
+                .expect("tiến trình ngủ 10s phải bị cắt bởi deadline 250ms");
+            assert!(err.contains("Probe timed out"), "nhận {err}");
+            assert!(t0.elapsed() < Duration::from_secs(3), "chờ quá lâu: {:?}", t0.elapsed());
+            assert!(ledger.lock().unwrap().children.is_empty(), "sổ tiến trình phải sạch sau timeout");
+        }
     }
 }

@@ -127,7 +127,7 @@ export async function main() {
   const T = await import('../../src/lib/types');
   const { useStore, attachPreviewScheduler } = await import('../../src/store/useStore');
   const { useSoSanhStore } = await import('../../src/store/useSoSanhStore');
-  const { createPreviewScheduler } = await import('../../src/hooks/usePreviewScheduler');
+  const { createPreviewScheduler } = await import('../../src/retouch/preview/usePreviewScheduler');
   const sp = await import('../../src/lib/sessionPersist');
   const { setBaseUrl } = await import('../../src/lib/api');
   setBaseUrl('http://127.0.0.1:9');

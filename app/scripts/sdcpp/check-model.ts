@@ -61,9 +61,9 @@ console.log('\n─── Bảng Rust thật sự tải (`sdcpp.rs` · TRONG_SO)'
   }
 }
 
-console.log('\n─── Trọng số sống NGOÀI .app (lệ MiniMax)');
+console.log('\n─── Trọng số sống NGOÀI .app');
 check('kho mặc định nằm dưới /Users/Shared, không dưới Resources/', KHO_CHUNG.startsWith('/Users/Shared/'), KHO_CHUNG);
-check('kho mặc định xếp cạnh MiniMax-H3 trong AI_LIBRARY/SKY_Engine', KHO_CHUNG.includes('/AI_LIBRARY/SKY_Engine/'), KHO_CHUNG);
+check('kho mặc định trong AI_LIBRARY/SKY_Engine', KHO_CHUNG.includes('/AI_LIBRARY/SKY_Engine/'), KHO_CHUNG);
 
 console.log('');
 if (truot > 0) {

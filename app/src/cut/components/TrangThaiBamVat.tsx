@@ -12,7 +12,7 @@ import { useT } from '../../lib/i18n';
 import type { MatNa } from '../core/matNa';
 import { phuDoan } from '../core/matNaNguoi';
 import { goiYTrongClip } from '../core/matNaVat';
-import type { NangLucBamVat } from '../host';
+import type { NangLucBamVat } from '../engine/maskTracking';
 import { batDauChamVat, dungTachNguoi, thuLaiTachNguoi, useTachNguoi, xongChamVat } from '../store/tachNguoi';
 import type { VideoSegment } from '../types';
 

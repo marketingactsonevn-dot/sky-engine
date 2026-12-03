@@ -59,6 +59,13 @@ export interface DesignSessionCanvas {
   collage: CollageDoc | null;
 }
 
+/** Một phương án (snapshot layout) lưu kèm trong `design-session.json` — cùng hình dạng `PhuongAn`. */
+export interface PersistedPhuongAn {
+  id: string;
+  so: number;
+  doc: DesignDoc;
+}
+
 /** Hình dạng `design-session.json` v1. */
 export interface DesignSessionDoc {
   format: 'design-session';
@@ -69,6 +76,8 @@ export interface DesignSessionDoc {
   canvases: DesignSessionCanvas[];
   /** photoId (đường dẫn ảnh thường, hoặc id tổng hợp của canvas) → doc thiết kế. */
   docs: Record<string, DesignDoc>;
+  /** Các phương án (snapshot) đã lưu của từng ảnh/canvas — tuỳ chọn để giữ tương thích v1. */
+  phuongAn?: Record<string, PersistedPhuongAn[]>;
   /** Tài liệu đang mở khi nó là canvas — `retouch-session.json` chỉ biết ảnh CÓ đường dẫn. */
   photoId: string | null;
 }
@@ -79,6 +88,7 @@ export interface DesignSessionSnapshot {
   photoIds: string[];
   photoId: string | null;
   docs: Record<string, DesignDoc>;
+  phuongAn?: Record<string, PersistedPhuongAn[]>;
 }
 
 /* ================================================================================================
@@ -210,12 +220,26 @@ export function buildDesignSessionDoc(state: DesignSessionSnapshot): DesignSessi
     docs[photoId] = dehydrateDoc(doc);
   }
 
+  const phuongAn: Record<string, PersistedPhuongAn[]> = {};
+  if (state.phuongAn) {
+    for (const [photoId, ds] of Object.entries(state.phuongAn)) {
+      if (!state.photos[photoId] || !Array.isArray(ds) || ds.length === 0) continue;
+      const sach: PersistedPhuongAn[] = [];
+      for (const pa of ds) {
+        if (!pa?.doc || pa.doc.layers.length === 0) continue;
+        sach.push({ id: pa.id, so: pa.so, doc: dehydrateDoc(pa.doc) });
+      }
+      if (sach.length > 0) phuongAn[photoId] = sach;
+    }
+  }
+
   const open = state.photoId;
   return {
     format: DESIGN_FORMAT,
     version: DESIGN_VERSION,
     canvases,
     docs,
+    ...(Object.keys(phuongAn).length ? { phuongAn } : {}),
     // Chỉ nhớ tài liệu đang mở KHI nó là canvas — ảnh thường đã có `retouch-session.json` lo,
     // hai file cùng khai một thứ là hai nguồn sự thật cãi nhau lúc khôi phục.
     photoId: open && state.photos[open]?.kind === 'canvas' ? open : null,
@@ -291,11 +315,31 @@ export function parseDesignSessionDoc(text: string): DesignSessionDoc {
     }
   }
 
+  const phuongAn: Record<string, PersistedPhuongAn[]> = {};
+  if (isRecord(raw.phuongAn)) {
+    for (const [photoId, list] of Object.entries(raw.phuongAn)) {
+      if (!Array.isArray(list)) continue;
+      const sach: PersistedPhuongAn[] = [];
+      const daCo = new Set<string>();
+      for (const item of list) {
+        if (!isRecord(item)) continue;
+        const { id, so, doc } = item;
+        if (typeof id !== 'string' || !id || daCo.has(id)) continue;
+        if (typeof so !== 'number' || !Number.isInteger(so) || so < 1) continue;
+        if (!isRecord(doc) || !Array.isArray(doc.layers) || doc.layers.length === 0) continue;
+        daCo.add(id);
+        sach.push({ id, so, doc: migrateDoc(doc as unknown as DesignDoc) });
+      }
+      if (sach.length > 0) phuongAn[photoId] = sach;
+    }
+  }
+
   return {
     format: DESIGN_FORMAT,
     version: DESIGN_VERSION,
     canvases,
     docs,
+    ...(Object.keys(phuongAn).length ? { phuongAn } : {}),
     photoId: typeof raw.photoId === 'string' && seen.has(raw.photoId) ? raw.photoId : null,
   };
 }

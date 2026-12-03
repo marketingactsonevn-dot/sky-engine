@@ -682,6 +682,129 @@ export async function main(): Promise<void> {
     useNhapPsd.getState().datBaoCao(baoCao);
     check('F2 store hộp báo cáo giữ báo cáo tới khi đóng', useNhapPsd.getState().baoCao === baoCao);
     useNhapPsd.getState().datBaoCao(null);
+
+    const { droppedPaths, importDropped, isPsdFile } = await import('../../src/lib/pick');
+    const dir = tmpdir();
+    const pAlbum = join(dir, 'album.PSD');
+    const pHiddenAlbum = join(dir, '._album.psd');
+    const pJpg = join(dir, 'a.jpg');
+    const pTpl = join(dir, 'template.psd');
+    const pHiddenTpl = join(dir, '._hidden.psd');
+    check(
+      'F3a `isPsdFile` nhận .psd/.psb và bỏ file ẩn ._*',
+      isPsdFile(pAlbum) && isPsdFile('big.psb') && !isPsdFile(pHiddenAlbum) && !isPsdFile('a.jpg'),
+    );
+    const dropRes = await droppedPaths([pJpg, pTpl, pHiddenTpl]);
+    check(
+      'F3b `droppedPaths` tách riêng file .psd sang `psds`, không đưa vào `paths` và bỏ file ẩn',
+      dropRes.paths.length === 1 && dropRes.paths[0] === pJpg && dropRes.psds?.length === 1 && dropRes.psds[0] === pTpl,
+      JSON.stringify(dropRes),
+    );
+    const psdFile = new File([new Uint8Array([0x38, 0x42, 0x50, 0x53])], 'drop-web.psd', { type: 'image/vnd.adobe.photoshop' });
+    const webDrop = await importDropped([psdFile]);
+    check(
+      'F3c `importDropped` (bản web) giữ nguyên File .psd vào `psds` thay vì cố đẩy qua /import',
+      webDrop.paths.length === 0 && webDrop.projects.length === 0 && webDrop.psds?.length === 1 && webDrop.psds[0] === psdFile,
+    );
+
+    const bFx = await G.ghiPsd({
+      rong: 200,
+      cao: 100,
+      gocSang: 90,
+      lop: [
+        {
+          ten: 'Đủ 6 hiệu ứng',
+          hop: { x: 20, y: 10, w: 60, h: 40 },
+          rgba: G.dac(60, 40, 200, 120, 40),
+          them: [
+            [
+              'lfx2',
+              G.khoiLfx2ChiTiet([
+                { khoa: 'DrSh', mau: [17, 34, 51], opct: 60, dungGocChung: true, goc: 120, khoangCach: 10, blur: 14 },
+                { khoa: 'OrGl', mau: [255, 238, 136], opct: 80, blur: 18 },
+                { khoa: 'FrFX', mau: [255, 255, 255], opct: 100, size: 6, viTri: 'InsF', kieuTo: 'SClr' },
+                { khoa: 'IrSh', mau: [0, 0, 0], opct: 50, goc: 180, khoangCach: 8, blur: 10 },
+                { khoa: 'SoFi', mau: [255, 51, 102], opct: 40 },
+                { khoa: 'ebbl', blur: 10, goc: 135, srgR: 60 },
+              ]),
+            ],
+          ],
+        },
+        {
+          ten: 'Hỗn hợp + chưa hỗ trợ',
+          hop: { x: 10, y: 10, w: 40, h: 30 },
+          rgba: G.dac(40, 30, 80, 90, 100),
+          them: [
+            [
+              'lfx2',
+              G.khoiLfx2ChiTiet([
+                { khoa: 'DrSh', mau: [0, 0, 0], opct: 50, goc: 120, khoangCach: 5, blur: 8 },
+                { khoa: 'FrFX', mau: [255, 0, 0], opct: 100, size: 4, kieuTo: 'GrFl' },
+                { khoa: 'IrGl', mau: [255, 255, 255], opct: 70, blur: 12 },
+              ]),
+            ],
+          ],
+        },
+        {
+          ten: 'Nhóm mang bóng',
+          them: [['lfx2', G.khoiLfx2ChiTiet([{ khoa: 'DrSh', mau: [0, 0, 0], opct: 75, goc: 120, khoangCach: 6, blur: 10 }])]],
+          nhom: {
+            con: [{ ten: 'Con trong nhóm', hop: { x: 0, y: 0, w: 20, h: 20 }, rgba: G.dac(20, 20, 10, 20, 30) }],
+          },
+        },
+      ],
+    });
+    const tFx = R.docPsd(bFx);
+    const kqFx = await S.psdSangDesign(tFx, boVeGia, { tenFile: 'fx-live.psd' });
+    const l6 = kqFx.doc.layers.find((x) => x.name === 'Đủ 6 hiệu ứng');
+    const lMix = kqFx.doc.layers.find((x) => x.name === 'Hỗn hợp + chưa hỗ trợ');
+    check(
+      'F4a giữ sống Drop Shadow (dùng Global Light 90°) + Outer Glow từ `lfx2` vào `layer.fx`',
+      !!l6 &&
+        l6.fx.shadow.on &&
+        l6.fx.shadow.color === '#112233' &&
+        l6.fx.shadow.dx === 0 &&
+        l6.fx.shadow.dy === 10 &&
+        l6.fx.shadow.blur === 14 &&
+        Math.abs(l6.fx.shadow.opacity - 0.6) < 1e-3 &&
+        l6.fx.glow?.on === true &&
+        l6.fx.glow.color === '#ffee88' &&
+        l6.fx.glow.blur === 18 &&
+        Math.abs(l6.fx.glow.opacity - 0.8) < 1e-3,
+      JSON.stringify({ shadow: l6?.fx.shadow, glow: l6?.fx.glow }),
+    );
+    check(
+      'F4b giữ sống Stroke (inside) + Inner Shadow + Color Overlay + Bevel từ `lfx2` vào `layer.fx`',
+      !!l6 &&
+        l6.fx.alphaStroke?.on === true &&
+        l6.fx.alphaStroke.color === '#ffffff' &&
+        l6.fx.alphaStroke.width === 6 &&
+        l6.fx.alphaStroke.pos === 'inside' &&
+        l6.fx.innerShadow?.on === true &&
+        l6.fx.innerShadow.dx === 8 &&
+        l6.fx.innerShadow.dy === 0 &&
+        l6.fx.innerShadow.blur === 10 &&
+        l6.fx.overlay?.on === true &&
+        l6.fx.overlay.color === '#ff3366' &&
+        Math.abs(l6.fx.overlay.opacity - 0.4) < 1e-3 &&
+        l6.fx.bevel?.on === true &&
+        l6.fx.bevel.size === 10 &&
+        l6.fx.bevel.angle === 135 &&
+        Math.abs(l6.fx.bevel.depth - 0.6) < 1e-3,
+      JSON.stringify({ st: l6?.fx.alphaStroke, is: l6?.fx.innerShadow, ov: l6?.fx.overlay, bv: l6?.fx.bevel }),
+    );
+    const bao6 = kqFx.baoCao.muc.filter((m) => m.lop === 'Đủ 6 hiệu ứng' && m.ma === 'hieuUng');
+    const baoMix = kqFx.baoCao.muc.find((m) => m.lop === 'Hỗn hợp + chưa hỗ trợ' && m.ma === 'hieuUng');
+    const baoNhom = kqFx.baoCao.muc.find((m) => m.lop === 'Nhóm mang bóng' && m.ma === 'hieuUng');
+    check(
+      'F4c lớp chuyển đủ 6 hiệu ứng không bị báo bỏ; lớp hỗn hợp chỉ báo bỏ Gradient Stroke + Inner Glow; thư mục vẫn báo bỏ Drop Shadow',
+      bao6.length === 0 &&
+        lMix?.fx.shadow.on === true &&
+        lMix?.fx.alphaStroke === undefined &&
+        baoMix?.ds?.join(',') === 'Inner Glow,Stroke' &&
+        baoNhom?.ds?.join(',') === 'Drop Shadow',
+      JSON.stringify({ bao6, baoMix: baoMix?.ds, baoNhom: baoNhom?.ds }),
+    );
   }
 
   console.log(`\n${failures.length ? '✗' : '✓'} check:design:psd — ${passed} phép xanh, ${failures.length} đỏ`);

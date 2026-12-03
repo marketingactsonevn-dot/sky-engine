@@ -1,3 +1,4 @@
+import { useWorkspaceCommands } from '../../shell/workspaceCommands';
 /**
  * The four steps of the job, in the order the operator actually works.
  *
@@ -86,8 +87,6 @@
 
 import React from 'react';
 import { Check, FileSpreadsheet, Loader2, Lock, Scissors, Video, Wand2 } from 'lucide-react';
-import { Chip } from './ui';
-import { cn } from './ui/cn';
 import { lopPhuHienThi, nhacNgheDuoc } from '../core/track';
 import { useStore } from '../store/useStore';
 import { pendingSegments } from '../core/fingerprint';
@@ -125,18 +124,6 @@ interface StepSpec {
   detail: string;
   /** The whole sentence, for the strip under the bar and for the chip's tooltip. */
   instruction: string;
-  /** UPPERCASE_SNAKE verb, shown on the live step. */
-  action: string;
-  /**
-   * The badge in the top-right of a step that is NOT live — OPTIONAL, SKIPPED — or `null`.
-   *
-   * A field rather than a hardcoded "Optional" because the two steps that can carry one need
-   * different words: a CUSTOM you have not needed yet and a LOG you deliberately went around are
-   * not the same fact, and "Optional" on the second one describes the step instead of the project.
-   * It shares the `ml-auto` slot with the action chip, so a live step must leave this null — which
-   * the render enforces rather than trusts.
-   */
-  tag: string | null;
 }
 
 export const PipelineBar: React.FC<{
@@ -261,7 +248,6 @@ export const PipelineBar: React.FC<{
       label: t('Source'),
       Icon: Video,
       state: hasSource ? 'done' : 'active',
-      tag: null,
       detail: hasSource
         ? // Mũi M: nhiều nguồn thì con số đứng trước cái tên — «đang mở mấy file» là điều bước
           // này phải nói được ngay trên chip. Đợt 2 (mũi TEXT2, 29/08): rút về trạng thái ngắn —
@@ -292,7 +278,6 @@ export const PipelineBar: React.FC<{
           t(
             'Open the long video you want to cut up — it lands on the timeline as one bar, and nothing is ever written back to it.',
           ),
-      action: t('Open video'),
     },
     {
       n: 2,
@@ -306,9 +291,6 @@ export const PipelineBar: React.FC<{
       state: logLockedByMulti
         ? 'locked'
         : handCut ? 'optional' : hasClips ? 'done' : atFork ? 'active' : 'locked',
-      // SKIPPED, not OPTIONAL: this step was gone around, and the operator who comes back to this
-      // bar wants to read which route they are on, not how obligatory the step was.
-      tag: logLockedByMulti ? t('Manual cut only') : handCut ? t('Skipped') : null,
       detail: logLockedByMulti
         ? t('A CSV log matches ONE source - {n} are open', { n: sourceCount })
         : // Đợt 2 (mũi TEXT2, 29/08): chip chỉ còn TRẠNG THÁI — «Skipped» đã có tag nói, «planned
@@ -357,7 +339,6 @@ export const PipelineBar: React.FC<{
               t(
                 'Two ways to get clips, and you only need one. With a shooting log, import it here and the whole video splits into clips in one go — the fast route. Without one, skip this step and cut by hand in CUSTOM. Neither writes a file.',
               ),
-      action: t('Import log'),
     },
     {
       n: 3,
@@ -367,7 +348,6 @@ export const PipelineBar: React.FC<{
       // enough, because splitting that bar IS the manual route. `hasClips` first so that a log
       // imported before any video (which the importer allows) still leaves this step available.
       state: hasClips ? 'optional' : atFork ? 'active' : 'locked',
-      tag: hasClips ? t('Optional') : null,
       // ONE STEP, TWO JOBS, AND THE LINE HAS TO NAME BOTH — reshaping the clips and hanging add-ins
       // on them. When add-ins exist the count replaces the invitation, because what is attached is
       // the more useful thing to see; the trimming half is then carried by the full sentence below.
@@ -399,10 +379,6 @@ export const PipelineBar: React.FC<{
           : t(
               'Optional. On the timeline below: press SPLIT to cut the clip under the playhead in two, drag a clip edge to make it longer or shorter, rename a clip with the pencil beside its name, drag it to reorder it or delete it — and drop music on the Audio track or an image on the Overlay track. Still nothing written.',
             ),
-      // The verb of the manual route, and it is only ever shown at the fork, which is the only time
-      // this step is live. The card cannot split anything itself — SPLIT is on the timeline toolbar
-      // — so it names the button it is sending the operator to.
-      action: t('Cut by hand'),
     },
     {
       n: RENDER_STEP,
@@ -415,7 +391,6 @@ export const PipelineBar: React.FC<{
           anythingWritten && staleCount === 0
           ? 'done'
           : 'active',
-      tag: null,
       detail: !hasClips
         ? // NOT "Import the log first" any more: that was this bar telling the operator the log was
           // the only way to fill the timeline, on the one card that cannot be pressed to fix it.
@@ -476,7 +451,6 @@ export const PipelineBar: React.FC<{
                     'This is the only step that writes files. Check the list, press CONFIRM_LIST, and it writes {count} file(s) into {folder}; the source files are not changed.',
                     { count: keepCount, folder: outputDir || t('a folder you choose') },
                   ),
-      action: canCut ? (anythingWritten ? t('Render again') : t('Render')) : t('Export script'),
     },
   ];
 
@@ -500,196 +474,20 @@ export const PipelineBar: React.FC<{
   const liveSteps = steps.filter((s) => s.state === 'active');
   const focus = liveSteps[0] ?? steps[steps.length - 1];
 
+  const commandPaths = ['/source.open', '/log.import', '/timeline.edit', '/render.open'];
+  useWorkspaceCommands(steps.map((step, index) => ({
+    label: step.label, path: commandPaths[index], run: handlers[index], available: !busy && step.state !== 'locked',
+  })));
   return (
-    /* NO `border-b`. It used to draw a hairline between this block and the workspace's `bg-canvas`
-       below — two different colours, so the line was restating a step the eye already had. Three
-       hairlines were stacked across the top of this app and every one sat on a tone change. All
-       three are gone; separation here is colour and lift, which is the rule the rest of the design
-       already ran on. */
-    <div className="shrink-0">
-      {/*
-        `gap-3 p-3` — MƯỜI HAI Ở MỌI PHÍA, và đó là cả câu chuyện lề của vỏ Fast Cut (mũi VỎ 04/09).
-        Lệnh Đại ca: «padding của bên Fast Cut vẫn chưa đồng đều». Đo lại: thanh này `px-3 py-2`
-        (12/8), sân khấu `p-4` (16), cột phải `p-3` (12) — ba khối cạnh nhau, ba con số, và mép trái
-        của thẻ bước lệch mép trái của sân khấu đúng 4 px. Nay CẢ VỎ dùng MỘT bậc: 12 px (`*-3`)
-        ngoài thẻ, 16 px trong thẻ. Thanh này là 12 quanh bốn thẻ; sân khấu và cột phải cũng 12 tới
-        mép cửa sổ và 12 tới nhau; tay cầm kéo 12. Không chỗ 8 chỗ 20.
-
-        12 giữa hai thẻ, không phải 8: `--shadow-resting` là blur 32 kéo vào −10 spread, với tới
-        ~6 px qua mỗi mép đứng của thẻ; ở `gap-2` hai bóng gặp nhau giữa rãnh 8 px và bốn thẻ nổi
-        đọc thành một dải xám liền. Ở 12 còn nền trần dọc mọi khe.
-
-        CAO 86 px = thẻ 62 (hàng tên 20 + dòng phụ 18 = 38, cộng 24 đệm) + 12 trên + 12 dưới —
-        cố định ở mọi trạng thái vì không nhánh nào xuống dòng. `CHROME_PX` ở CutWorkspace dự phòng
-        92 (dư 6, đúng chiều an toàn). THANH NÀY BỊ SỬA LẠI LẦN NỮA THÌ PHẢI ĐO LẠI.
-      */}
-      <nav aria-label={t('Cut pipeline')} className="flex items-stretch gap-3 p-3">
-        {steps.map((spec, index) => {
-          const { state } = spec;
-          const locked = state === 'locked';
-          const active = state === 'active';
-          const spinning = spec.n === RENDER_STEP && rendering;
-
-          return (
-            <button
-              key={spec.n}
-              type="button"
-              onClick={handlers[index]}
-              disabled={locked || busy}
-              // EXACTLY ONE `aria-current` IN THE NAV, EVER. Two steps are live at the fork and both
-              // are drawn live, but "current" is a set of one by definition and a screen reader that
-              // announces two current steps has described a queue, not a choice. It goes on the step
-              // the strip is reading out, and that step's own `title` — the fork sentence — is the
-              // accessible description that names the other route in words.
-              aria-current={active && spec.n === focus.n ? 'step' : undefined}
-              // The tooltip is the full sentence; the chip shows as much of it as it has room for.
-              title={spec.instruction}
-              className={cn(
-                // 12px between the badge and the two lines beside it — the gap ListRow puts between
-                // its own leading glyph and its text, so a step card and a sidebar row are built to
-                // one rhythm rather than to two people's guesses.
-                //
-                // `p-3` — TWELVE ON ALL FOUR SIDES, and the equality is the point. It was `px-3 py-1`
-                // (12/4/12/4), which was the only card in the app whose padding was not square, and
-                // an asymmetric box is exactly what makes a bar read as hand-assembled: the number
-                // badge sat 8px closer to the top edge than to the side of the card it was in. 12 is
-                // what <ListRow> uses, which is what this step card was already built to imitate in
-                // every other respect, and ListRow's 12 deliberately did NOT follow card padding up
-                // to 16 this round: padding inside a repeated row is paid once per row, and this bar
-                // is four of them across the top of a window that has a timeline to fit underneath.
-                //
-                // NO BORDER ON ANY STATE. The four states are told apart by fill and by lift — the
-                // rule the whole round is built on: surfaces are lifted, and four rectangles outlined
-                // across the top of the window was the busiest line-work on the screen.
-                //
-                // `rounded-card` is 20px and stays there. It is the top of the radius ramp, and on a
-                // 62px-tall card 20 is already most of the way to a lozenge — the straight part of
-                // the left edge is only 22px long. Rounder means `rounded-full`, which is off the
-                // ramp for anything that is not a pill and would bend the active step's 4px blue
-                // edge into a crescent. This is as round as a card in this app gets.
-                'relative flex min-w-0 flex-1 items-center gap-3 overflow-hidden rounded-card p-3 text-left transition-colors',
-                active
-                  ? // THE LIVE STEP IS THE CARD IN FRONT, so it takes the top tier of lift. `raised`
-                    // is otherwise the dialog/floating-menu shadow, and that is the right reading:
-                    // of the four, this is the one being offered to you. It already had the tint,
-                    // the blue edge, the filled badge and the action chip; what it did not have was
-                    // any more height off the page than the step behind it, which is why the row
-                    // read as four painted rectangles rather than a stack.
-                    'bg-brand-tint text-ink shadow-raised'
-                  : state === 'done'
-                    ? 'bg-surface text-ink shadow-resting hover:bg-sunken'
-                    : state === 'optional'
-                      ? // Lifted, but least of the three. It is a real card you can press and it is
-                        // NOT part of the lifted spine of required steps — a side door, not a gate
-                        // standing between the log and the render. It used to say that with NO
-                        // shadow at all, and "no shadow" is not a quieter card, it is a hole in the
-                        // row: a white rectangle on an off-white page with nothing holding it up.
-                        // `flat` keeps the whole point (visibly less lift than the spine) while
-                        // still putting the card on the page — 6px of blur against resting's 32.
-                        'bg-surface text-ink shadow-flat hover:bg-sunken'
-                      : // Recessed, and therefore casting NOTHING — a hole in the page does not
-                        // throw a shadow, it receives one. That is what makes this read as locked
-                        // without a border doing the work: it is the one card of the four that is
-                        // below the surface rather than above it, and the three lifted ones on
-                        // either side are what you measure it against. The Lock glyph and the
-                        // sunken fill say it twice more, so it is never colour alone. Muted, but
-                        // the label and its unlock line stay readable ink-soft, not decoration
-                        // grey — a step nobody can read is a step nobody can act on.
-                        'cursor-not-allowed bg-sunken text-ink-soft',
-              )}
-            >
-              {/* The live step's blue left edge. Drawn inside the card — and clipped by the card's
-                  own radius — so that every real border in the app stays a 1 px hairline. */}
-              {active && (
-                <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-brand" />
-              )}
-
-              {/* 24px, the chip height — the badge is a marker, so it matches the chips on the row
-                  beside it rather than the 32px of a control. Its glyph is 14px, the icon size the
-                  table pairs with 24. Filled, never outlined, exactly like a <Chip>: the locked one
-                  is white because its card is sunken, and the rest are sunken on a white card.
-
-                  A FULL PILL AT 24px, and lifted off its card by `shadow-flat` — 24 is well inside
-                  the "does it repeat, and is it under about 40px" line that picks `flat` over
-                  `resting`, and there are four of these. It is what turns the number from a coloured
-                  patch printed on the card into a disc lying on it, which is what the reference
-                  boards do with every small round control. Not on the LOCKED one: that card is a
-                  recess, and a disc floating inside a hole is a contradiction — the locked badge is
-                  white on sunken precisely so it reads as sitting IN the tray. */}
-              <span
-                className={cn(
-                  'flex h-control-chip w-control-chip shrink-0 items-center justify-center rounded-full text-label',
-                  !locked && 'shadow-flat',
-                  active
-                    ? 'bg-brand text-on-brand'
-                    : state === 'done'
-                      ? 'bg-brand-tint text-brand-ink'
-                      : locked
-                        ? 'bg-surface text-ink-mute'
-                        : 'bg-sunken text-ink-soft',
-                )}
-              >
-                {spinning ? (
-                  <Loader2 className="size-3.5 animate-spin" />
-                ) : state === 'done' ? (
-                  <Check className="size-3.5" />
-                ) : locked ? (
-                  <Lock className="size-3.5" />
-                ) : (
-                  spec.n
-                )}
-              </span>
-
-              <span className="min-w-0 flex-1">
-                {/*
-                  A FIXED 20px NAME ROW — the micro-control height, which is exactly what a `micro`
-                  chip is. Only two of the four steps ever carry a chip, and letting the row be as
-                  tall as whatever is in it put the detail lines of those two 4px lower than the
-                  other two. Pinning the height lands all four detail lines on one baseline
-                  across the bar, which is most of what makes the row read as designed.
-                  Icon 14px, gap 6px: the pair the table gives for a 20-28px row.
-                */}
-                <span className="flex h-control-micro items-center gap-1.5">
-                  <spec.Icon
-                    className={cn('size-3.5 shrink-0', active ? 'text-brand-ink' : 'text-ink-soft')}
-                  />
-                  <span className="text-label uppercase">{spec.label}</span>
-                  {/* ONE SLOT, ONE CHIP. Both of these are `ml-auto` and they used to be two
-                      independent `&&`s, which was fine only for as long as no step could be live
-                      and tagged at once — a guarantee held by the specs and by nothing else. A
-                      ternary makes two chips in one 20px row structurally impossible.
-                      `uppercase` stays on both: the wording is fixed, and dropping the transform
-                      would change what the operator actually reads. */}
-                  {/* KHÔNG CÒN `hidden lg:inline-flex` (04/09, «xoá breakpoint chết»):
-                      cửa sổ Tauri có `minWidth 1024` = đúng ngưỡng `lg`, nên chip luôn hiện và
-                      hai class ấy chỉ là một lời hứa «ẩn khi hẹp» không ai đo. */}
-                  {active ? (
-                    <Chip tone="blue" size="micro" className="ml-auto shrink-0 bg-surface uppercase">
-                      {spec.action}
-                    </Chip>
-                  ) : spec.tag ? (
-                    <Chip size="micro" className="ml-auto shrink-0 uppercase">
-                      {spec.tag}
-                    </Chip>
-                  ) : null}
-                </span>
-                {/* The grey second line under a name is `text-caption`, everywhere in the app. No
-                    margin above it: the 20px and 18px line boxes already give the optical gap. */}
-                <span
-                  className={cn(
-                    'block truncate text-caption',
-                    active ? 'text-brand-ink' : 'text-ink-soft',
-                  )}
-                >
-                  {spec.detail}
-                </span>
-              </span>
-            </button>
-          );
-        })}
-      </nav>
-      {/* Dải «STEP n · …» + chấm «?» + chip «No file written yet» từng đứng đây (29/08) — BỎ 04/09
-          theo lệnh Đại ca, lý do ở đầu file. Câu đầy đủ của từng bước sống ở `title` của thẻ. */}
-    </div>
+    <nav aria-label={t('Cut pipeline')} className="studio-pipeline workflow-commands">
+      {steps.map((spec, index) => {
+        const locked = spec.state === 'locked';
+        return <button key={spec.n} type="button" disabled={locked || busy} title={spec.instruction}
+          data-state={spec.state} onClick={handlers[index]} aria-current={spec.state === 'active' && spec.n === focus.n ? 'step' : undefined}>
+          <spec.Icon aria-hidden="true" /><span><strong>{spec.label}</strong><small>{spec.detail}</small></span>
+          {spec.n === RENDER_STEP && rendering ? <Loader2 aria-hidden="true" className="animate-spin" /> : locked ? <Lock aria-hidden="true" /> : spec.state === 'done' ? <Check aria-hidden="true" /> : null}
+        </button>;
+      })}
+    </nav>
   );
 };

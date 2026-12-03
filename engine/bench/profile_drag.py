@@ -52,7 +52,7 @@ PHÂN LOẠI (a) / (b) / (c) — Ở CUỐI FILE, TRONG `VERDICT`
 =================================================================================================
 KẾT QUẢ ĐO NGÀY 29/07 — bốn ảnh, preview 1600px, preset `realistic()`, min qua 5 lần
 =================================================================================================
-Bảng đầy đủ + kế hoạch hành động: **`bench/GPU-PLAN.md`**. Tóm tắt để không phải mở file đó:
+Hợp đồng cờ GPU và bộ đệm hiện hành nằm trong `docs/BAY-RETOUCH.md` §K13.
 
     ảnh          IPD  hộp mặt    DRAG   chuỗi màu   MLS solve   TRẦN nếu (a)→0
     _03062026   329.5     74%   1024.7    292.5       220.3          291.6

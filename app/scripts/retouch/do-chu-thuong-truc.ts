@@ -125,14 +125,14 @@ export async function main() {
     gom('WORKSPACE retouch (9 section)', luot);
   }
 
-  for (const ws of ['cut', 'download', 'minimax'] as const) {
+  for (const ws of ['cut', 'download'] as const) {
     st().setWorkspace(ws);
     st().setControlCenterOpen(false);
     await act(async () => {});
     gom(`WORKSPACE ${ws}`, [quet()]);
   }
 
-  for (const ws of ['retouch', 'cut', 'download', 'minimax'] as const) {
+  for (const ws of ['retouch', 'cut', 'download'] as const) {
     st().setWorkspace(ws);
     await act(async () => {});
     st().setControlCenterOpen(true);

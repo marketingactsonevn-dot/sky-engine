@@ -21,7 +21,7 @@
  * không nổi bị bỏ, recap dựng bằng phần còn lại, và tổng kết ở cuối nói tên từng ảnh. Lỗi «cả máy»
  * (bản web · engine không trả lời · engine cũ) thì dừng ngay sau MỘT câu.
  */
-import { chuanHoaAnhQuaEngine, doMatQuaEngine } from '../host';
+import { chuanHoaAnhQuaEngine, doMatQuaEngine } from '../engine/imageAnalysis';
 import { buildAnhClipArgs, CLIP_ANH, type KieuNen } from '../engine/nenMo';
 import { buildConcatArgs } from '../engine/ffmpegArgs';
 import { droppedSourceRefFromPath, engine, isDesktop, sourcePlaybackUrl } from '../engine';
@@ -56,13 +56,7 @@ import { docThamSoHighlight } from './highlightSettings';
 /** Nhãn bước hoàn tác — khoá i18n tiếng Anh như mọi nhãn lịch sử của store. */
 export const NHAN_DUNG_RECAP = 'Build recap';
 
-/**
- * BƯỚC CÓ TÊN + TRỌNG SỐ (khuôn `minimax/core/phases.ts`: trọng số là TỈ LỆ THỜI GIAN ĐO ĐƯỢC). Đo 24/09
- * trên ảnh thật 13 MP của bộ thử, khung 1080×1920 nền mờ, bài 113 s / 28 s (máy đang tải 6–30 — giây tuyệt đối
- * là số TẠM, trọng số chỉ dùng TỈ LỆ): chuẩn hoá 0,34 s/ảnh (lượt đầu; dùng lại 0,07) ·
- * dựng khe 0,6–1,4 s/ảnh · nối copy 0,07 s/ảnh · dò mặt 0,18–0,33 s/ảnh (kể cả dựng bộ dò) · hạ xuống
- * timeline < 3 ms cho cả lô. Tỉ lệ ≈ 20 : 60 : 4 : 15 : 1.
- */
+
 export type BuocRecap = 'chuanHoa' | 'dungKhe' | 'noiMaster' | 'doMat' | 'haXuong';
 const TRONG_SO: Record<BuocRecap, number> = { chuanHoa: 0.2, dungKhe: 0.6, noiMaster: 0.04, doMat: 0.15, haXuong: 0.01 };
 const THU_TU_BUOC: BuocRecap[] = ['chuanHoa', 'dungKhe', 'noiMaster', 'doMat', 'haXuong'];

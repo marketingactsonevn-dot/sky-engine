@@ -420,7 +420,7 @@ const OAnhHangXuat: React.FC<{
             đúng theme studio đang dùng. */}
         <span
           data-badge-dodai=""
-          className="pointer-events-none absolute right-0.5 bottom-0.5 rounded-full bg-black/70 px-1 text-mono-sm text-white"
+          className="pointer-events-none absolute right-0.5 bottom-0.5 rounded-control bg-black/70 px-1 text-mono-sm text-white"
         >
           {doDai}
         </span>
@@ -1171,7 +1171,7 @@ export const BulkRenderModal: React.FC = () => {
         gap="between"
         /* A pill floating over the app: full round ends, `shadow-raised`, and NO outline — a white pill on the
            lavender canvas is separated by its lift already, and an outline makes it look stuck to the page. */
-        className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-surface py-2 pr-2 pl-4 shadow-raised"
+        className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-control bg-surface py-2 pr-2 pl-4 shadow-raised"
       >
         <Toolbar>
           <Loader2 className="size-3.5 shrink-0 animate-spin text-brand" />
@@ -1192,7 +1192,7 @@ export const BulkRenderModal: React.FC = () => {
             size="sm"
             variant="secondary"
             onClick={() => setIsBulkRenderOpen(true)}
-            className="rounded-full"
+            className="rounded-control"
           >
             {t('Show')}
           </Button>
@@ -1201,7 +1201,7 @@ export const BulkRenderModal: React.FC = () => {
             size="sm"
             variant="danger"
             onClick={stopBatch}
-            className="rounded-full"
+            className="rounded-control"
             icon={<Ban />}
             title={t('Stop the batch and kill the clip being written. Finished clips are kept.')}
           >

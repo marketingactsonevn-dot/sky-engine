@@ -29,5 +29,3 @@ src-tauri/binaries/sd-cli-*
 # bộ chạy Chữ AI (llama-server, llama.cpp ghim) — dựng bằng: bash app/dong-goi-llama.sh;
 # sổ llama-server.lock.json (tag + commit + sha256) thì VÀO git (dòng `!*.lock.json` ở trên).
 src-tauri/binaries/llama-server-*
-native/h3-bridge/*.o
-native/h3-bridge/sky-h3-bridge

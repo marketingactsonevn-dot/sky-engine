@@ -1,30 +1,26 @@
-/**
+/*
  * MỘT TAY CHUNG DỰNG VITE DEV CHO MỌI BÀN ĐO — thay ba lần `spawn('npx', ['vite', …])` chép tay.
- *
+
  * ============================================================================================
  * CON BUG ĐÃ DỰNG LẠI ĐƯỢC (12/09, mũi L) — VITE TỰ NẠP LẠI TRANG GIỮA LÚC ĐANG ĐO
  * ============================================================================================
  * `check:retouch:crop:that` đỏ với `TypeError: Cannot read properties of undefined (reading
  * 'result')` ở `chrome/chay-ban-can.mjs:215`. Chạy người lái trực tiếp với `DO_CHROME_ON=1` in ra
  * nguyên văn thủ phạm:
- *
- *     san sang — goi `await BC.chay()`
- *     3:58:10 AM [vite] (client) page reload scripts/minimax/verify-layout.ts
- *     [CDP] {"id":7,"error":{"code":-32000,"message":"Inspected target navigated or closed"}}
- *
+
  * Tức: một người khác LƯU MỘT FILE trong kho, cái canh file của vite thấy, vite bắt trang NẠP
  * LẠI, và mục tiêu CDP mà bàn đo đang gọi `Runtime.evaluate` lên đó biến mất giữa chừng. Bảng đo
  * chết trước khi có một con số nào. Không phải lỗi của app; không phải một phép sai.
- *
+
  * VÌ SAO ĐÂY LÀ LỖI KIẾN TRÚC, KHÔNG PHẢI XUI: một bàn đo mà BẤT KỲ cú lưu file nào trong kho
  * cũng giật đổ được thì nó không đo được gì chắc chắn — ngày thường nó xanh vì không ai gõ phím
  * đúng lúc ấy, chứ không vì mã đúng. Cổng cha chạy hàng chục phút trong khi Boss vẫn đang làm việc
  * trên cùng cái máy ấy. Bàn đo phải MÙ với mọi thay đổi file: nó đo
  * cái cây đang có trên đĩa lúc nó khởi động, hết.
- *
+
  * Nên ở đây: `hmr: false` (không có kênh nạp nóng) + `watch: null` (không canh file luôn).
  * `run-vite.mjs` đã làm đúng thế từ trước — file này chỉ kéo ba người lái Chrome về cùng luật.
- *
+
  * ============================================================================================
  * BA THỨ NỮA ĐƯỢC GOM VỀ MỘT CHỖ
  * ============================================================================================
@@ -36,7 +32,7 @@
  * 3. A SEPARATE DEP CACHE PER PORT for EVERY driver (§C-35 of `docs/BAY-NATIVE.md`): a driver
  *    without its own `SKY_VITE_CACHE` shares `node_modules/.vite` with the open dev build and can
  *    break an unrelated gate.
- */
+  */
 import { createServer } from 'vite';
 import { chonCongMangRoi } from './cong-mang.mjs';
 

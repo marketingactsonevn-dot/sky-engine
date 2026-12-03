@@ -193,6 +193,8 @@ import { BlendOptions, DesignLayers } from './DesignLayers';
 import { DesignLichSu } from './DesignLichSu';
 import { HieuUngTheoHinh, MatNaLop } from './DesignLopPro';
 import { BienDoiLop, LuoiVaHit } from './DesignBienDoi';
+import { isPsdFile } from '../../lib/pick';
+import { nhapPsdVaoDuAn } from '../design/nhapPsdVaoStore';
 import { HopBaoCaoPsd, NutNhapPsd } from './DesignNhapPsd';
 import { ThanhLamMuot } from './ThanhLamMuot';
 import { canhHop, type MocCanh } from '../../lib/designBienDoi';
@@ -1103,8 +1105,17 @@ function AssetLibrarySection({
   const onDropRef = React.useRef<(p: DropPayload) => void>(() => {});
   onDropRef.current = ({ paths, files }) => {
     setError(null);
-    if (paths.length) void addDroppedPaths(paths);
-    else if (files.length) void addDropped(files);
+    if (paths.length) {
+      const psds = paths.filter((p) => isPsdFile(p));
+      const rest = paths.filter((p) => !isPsdFile(p));
+      if (psds.length) void (async () => { for (const p of psds) await nhapPsdVaoDuAn(p, t); })();
+      if (rest.length) void addDroppedPaths(rest);
+    } else if (files.length) {
+      const psds = files.filter((f) => isPsdFile(f.name));
+      const rest = files.filter((f) => !isPsdFile(f.name));
+      if (psds.length) void (async () => { for (const f of psds) await nhapPsdVaoDuAn(f, t); })();
+      if (rest.length) void addDropped(rest);
+    }
   };
   React.useEffect(
     () =>
@@ -1286,7 +1297,7 @@ type AlignKey = (typeof ALIGN_ACTIONS)[number]['k'];
 
 /**
  * HAI PROP DUY NHẤT CỦA PANEL NÀY, và chúng chỉ sống ở MÀN RỖNG (chưa mở ảnh) — R-16 · 08/09.
- * Tuỳ chọn + `= {}` ở destructure là CỐ Ý: `PANELS` bên `App.tsx` là bảng tra một kiểu chung
+ * Tuỳ chọn + `= {}` ở destructure là CỐ Ý: `PANELS` bên `retouch/panels.tsx` là bảng tra một kiểu chung
  * (prop bắt buộc ⇒ tsc đỏ), và mọi chỗ đang mount `<DesignPanel />` trần (gate, đối chứng âm)
  * phải còn chạy được — thiếu dây thì màn rỗng lui về đúng câu chữ cũ, không nổ.
  */
@@ -1570,7 +1581,7 @@ export function DesignPanel({ onPickPhotos, onStartBlank }: {
        Hai cửa lấy Y HỆT màn rỗng của `Viewer` (Viewer.tsx ~1663-1673), không đẻ cửa thứ ba:
        «Chọn ảnh» primary + «Tạo mới từ đầu» là popover secondary.
        `placement="down"` ÉP mở XUỐNG chứ không để `auto` tự đo: cụm này nằm ĐẦU cột panel
-       `[data-cuon-mo]` (App.tsx) — một cột `overflow-y-auto`, mà phép đo của StartPopover chỉ
+       `[data-cuon-mo]` (RetouchWorkspace.tsx) — một cột `overflow-y-auto`, mà phép đo của StartPopover chỉ
        biết `window.innerHeight`, không biết mép cột cuộn, nên `auto` ở đây dễ lật lên rồi bị
        chính cột xén. Đứng đầu cột thì bên dưới luôn dư chỗ.
        KHÔNG truyền `onCollage`: `StartPopover` tự cho mục Collage `disabled` kèm title «sắp có»
@@ -2151,39 +2162,42 @@ export function DesignPanel({ onPickPhotos, onStartBlank }: {
       {/* BIEN-DOI — «Canh theo» (Photoshop Align To) + chia đều KHOẢNG TRỐNG. Mốc chỉ có nghĩa khi chọn ≥ 2
           lớp (một lớp luôn canh vào khung — vùng chọn của một lớp là chính nó); hai nút khoảng trống cùng
           điều kiện mờ với hai nút chia đều tâm. */}
-      <div className="flex items-center gap-1">
-        <span className="min-w-0 flex-1 truncate text-body text-ink-soft">{t('Align to')}</span>
-        <SegmentedControl
-          size="sm"
-          aria-label={t('Align to')}
-          options={[
-            { value: 'vungchon', label: t('Selection'), title: t('Several layers line up with the edges of the whole selection') },
-            { value: 'khung', label: t('Photo frame'), title: t('Every selected layer lines up with the photo frame on its own') },
-          ]}
-          value={mocCanh}
-          onChange={(v) => setMocCanh(v as MocCanh)}
-        />
-        <div className="mx-1 h-4 w-px bg-hairline" />
-        <IconButton
-          aria-label={t('Distribute horizontal spacing')}
-          title={`${t('Distribute horizontal spacing')} — ${t('equal gaps between the layers, the two outermost stay put')}`}
-          variant="ghost"
-          size="sm"
-          disabled={!canDistribute}
-          onClick={() => distribute(photoId, 'h', 'khoang')}
-        >
-          <AlignHorizontalSpaceBetween />
-        </IconButton>
-        <IconButton
-          aria-label={t('Distribute vertical spacing')}
-          title={`${t('Distribute vertical spacing')} — ${t('equal gaps between the layers, the two outermost stay put')}`}
-          variant="ghost"
-          size="sm"
-          disabled={!canDistribute}
-          onClick={() => distribute(photoId, 'v', 'khoang')}
-        >
-          <AlignVerticalSpaceBetween />
-        </IconButton>
+      <div className="flex items-center justify-between gap-1.5">
+        <span className="shrink-0 text-caption text-ink-soft">{t('Align to')}</span>
+        <div className="flex items-center gap-1">
+          <SegmentedControl
+            size="sm"
+            className="text-caption [&>button]:px-1.5"
+            aria-label={t('Align to')}
+            options={[
+              { value: 'vungchon', label: t('Selection'), title: t('Several layers line up with the edges of the whole selection') },
+              { value: 'khung', label: t('Photo frame'), title: t('Every selected layer lines up with the photo frame on its own') },
+            ]}
+            value={mocCanh}
+            onChange={(v) => setMocCanh(v as MocCanh)}
+          />
+          <div className="mx-0.5 h-4 w-px bg-hairline" />
+          <IconButton
+            aria-label={t('Distribute horizontal spacing')}
+            title={`${t('Distribute horizontal spacing')} — ${t('equal gaps between the layers, the two outermost stay put')}`}
+            variant="ghost"
+            size="sm"
+            disabled={!canDistribute}
+            onClick={() => distribute(photoId, 'h', 'khoang')}
+          >
+            <AlignHorizontalSpaceBetween />
+          </IconButton>
+          <IconButton
+            aria-label={t('Distribute vertical spacing')}
+            title={`${t('Distribute vertical spacing')} — ${t('equal gaps between the layers, the two outermost stay put')}`}
+            variant="ghost"
+            size="sm"
+            disabled={!canDistribute}
+            onClick={() => distribute(photoId, 'v', 'khoang')}
+          >
+            <AlignVerticalSpaceBetween />
+          </IconButton>
+        </div>
       </div>
 
       {/* ── CÔNG TẮC ĐƯỜNG GIÓNG THÔNG MINH ───────────────────────────────────────────────
@@ -2299,7 +2313,7 @@ export function DesignPanel({ onPickPhotos, onStartBlank }: {
             reflection={selected.kind !== 'paint'}
           />
           {/* HM-RT-29 — viền theo hình · phủ màu · bóng trong · vát nổi, rồi MẶT NẠ LỚP. Cùng khuôn
-              hàng công tắc với FxRows; lớp vẽ/watermark không có (xem `DesignLopPro.tsx`). */}
+              hàng công tắc với FxRows; chỉ watermark lưới đứng ngoài (xem `DesignLopPro.tsx`). */}
           <HieuUngTheoHinh layer={selected} set={set} />
           <MatNaLop photoId={photoId} layer={selected} set={set} />
 

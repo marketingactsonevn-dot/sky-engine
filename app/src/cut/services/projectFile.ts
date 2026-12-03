@@ -292,6 +292,8 @@ export async function applyProjectDocument(
     previewFraming: doc.previewFraming,
     selectedSegmentId: null,
     selectedOverlayId: null,
+    selectedOverlayIds: [],
+    overlaySelectionAnchorId: null,
     selectedMusicTrackId: null,
     cutConfirmed: false,
     cutCompletedAt: null,

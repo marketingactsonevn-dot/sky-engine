@@ -94,15 +94,17 @@ function schedule(): void {
 }
 
 async function writeNow(): Promise<void> {
+  const designState = useDesignStore.getState();
   const doc = buildDesignSessionDoc({
     ...useStore.getState(),
-    docs: useDesignStore.getState().docs,
+    docs: designState.docs,
+    phuongAn: designState.phuongAn,
   });
   /* Tiêu thụ cờ xoá NGAY ĐẦU, bất kể rẽ nhánh nào — cùng phép với `writeRetouchSessionNow`:
      cú xoá không làm trống phiên (gỡ 1 trong 2 canvas) đi đường ghi thường và cờ phải hạ theo,
      không được nằm chờ một trạng thái trống về sau mượn danh. */
   const deliberate = consumeDesignDeliberateClear();
-  if (doc.canvases.length === 0 && Object.keys(doc.docs).length === 0) {
+  if (doc.canvases.length === 0 && Object.keys(doc.docs).length === 0 && !doc.phuongAn) {
     /* Không còn gì để lưu. CHỈ xoá bản lưu khi trống là do NGƯỜI DÙNG: hoặc một action xoá ảnh
        chủ động vừa xưng danh (`deliberate`), hoặc lượt khôi phục đã ngã ngũ nên trạng thái RAM
        là sự thật (dọn bằng cách xoá hết layer cũng phải wipe được — xem `restoreConcluded`).
@@ -179,7 +181,7 @@ async function restoreDesignSession(): Promise<void> {
     );
     return;
   }
-  if (doc.canvases.length === 0 && Object.keys(doc.docs).length === 0) {
+  if (doc.canvases.length === 0 && Object.keys(doc.docs).length === 0 && !doc.phuongAn) {
     restoreConcluded = true; // file rỗng tương đương không có file — RAM là sự thật từ đây
     return;
   }
@@ -196,13 +198,19 @@ async function restoreDesignSession(): Promise<void> {
     return;
   }
 
-  // 4. Canvas/collage TRƯỚC (chúng là chủ của doc), rồi mới gắn doc.
+  // 4. Canvas/collage TRƯỚC (chúng là chủ của doc), rồi mới gắn doc + phương án.
   useStore.getState().restoreDesignSession(doc.canvases, doc.photoId);
 
   const convert = await makeConverter();
   const docs: Record<string, DesignDoc> = {};
   for (const [photoId, d] of Object.entries(doc.docs)) docs[photoId] = rehydrateDoc(d, convert);
-  useDesignStore.getState().restoreDocs(docs);
+  const phuongAn: Record<string, import('./useDesignStore').PhuongAn[]> = {};
+  if (doc.phuongAn) {
+    for (const [photoId, ds] of Object.entries(doc.phuongAn)) {
+      phuongAn[photoId] = ds.map((pa) => ({ ...pa, doc: rehydrateDoc(pa.doc, convert) }));
+    }
+  }
+  useDesignStore.getState().restoreDocs(docs, Object.keys(phuongAn).length ? phuongAn : undefined);
   /* Nội dung file đã nằm trọn trong RAM (`restoreDesignSession` của store GHÉP chứ không bỏ
      qua khi thư viện có việc — đã đọc mã) — từ giờ «trống» là do người dùng dọn, wipe được. */
   restoreConcluded = true;
@@ -228,9 +236,9 @@ export function initDesignSessionPersistence(): void {
   if (inited || !canPersistSessions()) return;
   inited = true;
 
-  // Doc thiết kế đổi (vẽ, thêm layer, xoá doc theo ảnh bị gỡ).
+  // Doc thiết kế hoặc phương án (snapshot) đổi.
   useDesignStore.subscribe((state, previous) => {
-    if (state.docs === previous.docs) return;
+    if (state.docs === previous.docs && state.phuongAn === previous.phuongAn) return;
     dirty = true;
     schedule();
   });

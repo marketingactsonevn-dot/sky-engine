@@ -1,8 +1,8 @@
-/**
+/*
  * ════════════════════════════════════════════════════════════════════════════════════════════════
  * GATE ANIMATION — «app RẢNH thì phải ĐỨNG YÊN» (mũi S5-ANIMATION, 08/09) · `npm run check:animation`
  * ════════════════════════════════════════════════════════════════════════════════════════════════
- *
+
  * VÌ SAO PHẢI CÓ GATE NÀY KHI ĐÃ CÓ `check:pin`.
  * `check:pin` đếm `setInterval`/`setTimeout`/`rAF` trong **jsdom**, và chính nó thú nhận vùng mù
  * ở đầu `scripts/retouch/do-pin.ts`: jsdom không chạy cascade Tailwind nên `animate-spin` /
@@ -11,12 +11,12 @@
  * nay (08/09) bằng `grep -rno "animate-spin" app/src | wc -l` ra **20**, `animate-pulse` ra **6
  * chỗ mã thật**. Tức 5 chỗ mới lặng lẽ vào trong mười ngày, đúng thứ sổ đã cảnh báo: «ai thêm một
  * spinner thường trực sẽ không bị ai chặn».
- *
+
  * Một animation CSS vô hạn lúc rảnh KHÔNG rẻ hơn một `setInterval`: nó bắt compositor thức dậy
  * mỗi khung hình, và trên máy pin nó là một cái quạt chạy suốt. Nên câu hỏi «lúc rảnh còn cái gì
  * đang quay» phải được hỏi ở nơi DUY NHẤT trả lời được: một trình duyệt thật, bằng
  * `document.getAnimations()`.
- *
+
  * ────────────────────────────────────────────────────────────────────────────────────────────────
  * BỐN PHÉP, VÀ VÌ SAO ĐÚNG BỐN PHÉP ẤY
  * ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -32,14 +32,7 @@
  *           Phép này còn in `reduceMotion`: nếu môi trường tự khai `prefers-reduced-motion:
  *           reduce` thì khối `src/index.css` ép mọi animation về `0.01ms` + 1 vòng, và mồi sẽ
  *           `finished` chứ không `running` ⇒ ĐỎ ngay, không kịp sinh ra một bảng số xanh giả.
- *
- *   ANI-01  BỐN WORKSPACE RẢNH ⇒ 0 ANIMATION ĐANG CHẠY. `retouch` · `cut` · `download` ·
- *           `minimax` (KHÔNG phải 'design' — design là một SECTION trong retouch, xem
- *           `Workspace` ở `src/lib/types.ts`), cộng một chốt thứ năm là retouch§design vì bảng
- *           Thiết kế có spinner riêng. Mỗi hàng in kèm SỐ NODE DOM của workspace ấy: một
- *           workspace không mount được sẽ «im» một cách hoàn hảo, và không có cột node thì cái
- *           im ấy đội lốt màu xanh.
- *
+
  *   ANI-02  NGOẠI LỆ PHẢI CÓ TÊN, KHÔNG ĐƯỢC LỌC THEO CLASS. Danh sách miễn trừ lúc rảnh là
  *           RỖNG — kể cả `.progress-indeterminate`, animation duy nhất được phép sống qua
  *           `prefers-reduced-motion` (`src/index.css`, khối «Reduced motion»): nó chỉ được sống
@@ -48,24 +41,19 @@
  *           Download báo khi yt-dlp thiếu): phép này ĐẶT store về «hai công cụ có mặt» trước khi
  *           ANI-01 đo, và in ra đã đặt được hay chưa. Lọc thầm theo class là cách một gate tự
  *           làm mình mù ba tháng sau.
- *
+
  *   ANI-03  ĐỐI CHỨNG DƯƠNG Ở TẦNG APP — BẬN THÌ PHẢI CÓ. Lật một cờ bận THẬT của store
  *           (một mục hàng chờ Download ở trạng thái `downloading` ⇒ `QueueItemRow` vẽ
  *           `<Loader2 className="animate-spin">`) rồi đòi đếm được ≥ 1. Thiếu phép này thì một
  *           bộ lọc viết sai thành «luôn rỗng» sẽ xanh vĩnh viễn — cùng cái bẫy PIN-04 đã tả.
  *           ANI-00 chứng minh MÁY ĐO thấy được mồi của chính nó; ANI-03 chứng minh nó thấy được
  *           animation do MÃ APP đẻ ra, đi qua React + Tailwind thật. Hai câu khác nhau.
- *
+
  * ────────────────────────────────────────────────────────────────────────────────────────────────
  * BA ĐỐI CHỨNG ĐỎ ĐÃ CHẠY THẬT (08/09, cùng lệnh, Chrome `--headless=new`, cửa sổ 1440×900)
  * ────────────────────────────────────────────────────────────────────────────────────────────────
  * Một cổng phải ĐỎ ĐƯỢC ở cả ba đường nó có thể hỏng, không phải chỉ ở đường dễ nhất.
- *
- *   0 · MÃ SẠCH → 8 hàng XANH, exit 0. Node: retouch 1125 · retouch§design 439 · cut 481 ·
- *       download 224 · minimax 232; `dangChay` = 0 ở cả năm; ANI-03 = 4 (hai `spin`, hai
- *       `indeterminate`); `reduceMotion = false`, `tongAnim = 2` (đúng hai con mồi, tức app
- *       thật sự IM lúc ANI-00 chạy).
- *
+
  *   1 · APP MỌC MỘT SPINNER THƯỜNG TRỰC → ANI-01 phải đỏ.
  *       `PipelineBar.tsx:625` sửa `{spinning ? (` thành `{(spinning || true) ? (` (bốn chip
  *       bước của Fast Cut quay vĩnh viễn) ⇒ hàng `ANI-01 ranh · cut` ĐỎ: `dangChay 4`,
@@ -75,18 +63,18 @@
  *       (Lượt đầu thử ở `Header.tsx:992` KHÔNG đỏ và đó là một bài học đáng giữ: nút «Kiểm tra
  *       lại» của engine không mount lúc rảnh, nên một đối chứng đỏ đặt ở đó chỉ chứng minh
  *       được rằng nó không chứng minh gì. Cột `node` là thứ nói ra điều ấy — 1125 y nguyên.)
- *
+
  *   2 · MÔI TRƯỜNG NÓI DỐI (`prefers-reduced-motion: reduce`) → ANI-00 phải đỏ TRƯỚC khi kịp in
  *       một bảng xanh. Chạy `CHROME_BIN=<bọc --force-prefers-reduced-motion>` ⇒ hàng duy nhất
  *       in ra là ANI-00 với `moiTailwind: khong-thay`, `moiThuan: khong-thay`,
  *       `reduceMotion: true`, `tongAnim: 0`, exit 1. Đây cũng là câu trả lời ĐO ĐƯỢC cho câu
  *       hỏi để ngỏ của kế hoạch: headless Chrome mặc định KHÔNG tự khai `reduce`.
- *
+
  *   3 · BỘ LỌC CỦA CHÍNH MÁY ĐO MÙ → ANI-03 phải đỏ. Sửa `dangChay()` thành
  *       `.filter(() => false)` ⇒ năm hàng ANI-01 vẫn XANH (xanh giả, đúng như dự đoán) nhưng
  *       `ANI-03 doi-chung-ban` ĐỎ với `dangChay 0` · `chiTiet '(rỗng)'`, exit 1. Đây là bằng
  *       chứng bằng số rằng năm ô xanh kia không phải xanh vì một `filter` viết sai.
- *
+
  * ────────────────────────────────────────────────────────────────────────────────────────────────
  * VÌ SAO FILE NÀY NẰM TRONG `scripts/` CHỨ KHÔNG TRONG `src/` (khác `src/tukiem/coveThat.ts`)
  * ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -94,9 +82,9 @@
  * Bộ câu hỏi ở đây thì không: nó hỏi về cascade CSS + compositor, và cả hai đã trả lời đủ trong
  * Chrome. Để nó ngoài `src/` là giữ cho bản cài không mọc thêm một byte nào vì một cái gate —
  * `tsconfig.json` vẫn hút `scripts` vào `npm run typecheck`, nên nó không mất người canh.
- *
+
  * CHẠY:  npm run check:animation        (Chrome thật, ~1 phút)
- */
+  */
 import { useStore } from '../../src/store/useStore';
 import { useStore as useCutStore } from '../../src/cut/store/useStore';
 import { useStore as useDownloadStore } from '../../src/download/store/useStore';
@@ -306,17 +294,16 @@ function datCongCuCoMat(): Hang {
 }
 
 /* ════════════════════════════════════════════════════════════════════════════════════════════════
- * ANI-01 · BỐN WORKSPACE RẢNH
+ * ANI-01 · CÁC MÀN HÌNH RẢNH
  * ══════════════════════════════════════════════════════════════════════════════════════════════ */
 
-type Cho = { ten: string; ws: 'retouch' | 'cut' | 'download' | 'minimax'; section?: 'design' };
+type Cho = { ten: string; ws: 'retouch' | 'cut' | 'download'; section?: 'design' };
 
 const CHO_RANH: Cho[] = [
   { ten: 'retouch', ws: 'retouch' },
   { ten: 'retouch§design', ws: 'retouch', section: 'design' },
   { ten: 'cut', ws: 'cut' },
   { ten: 'download', ws: 'download' },
-  { ten: 'minimax', ws: 'minimax' },
 ];
 
 async function doMotCho(c: Cho, goc: HTMLElement): Promise<Hang> {

@@ -99,11 +99,6 @@ impl BoMa {
 
 /// Cách xử luồng tiếng.
 ///
-/// Bản sao có chủ đích của `minimax::phongto::XuTieng` (cùng danh sách codec, cùng lý lẽ). Hai
-/// bản vì mũi này thi công SONG SONG với một workflow đang sửa `minimax/*` — kéo `use` sang đó
-/// là buộc hai mũi vào nhau ở đúng lúc không nên. Khi cả hai mũi đã hạ cánh thì gộp về một chỗ
-/// (đúng khuôn `lenh.rs` 27/08 đã gộp ba bản `command()`), và cái test dưới cuối file này là
-/// thứ giữ cho hai bản chưa gộp không kể hai chuyện khác nhau.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum XuTieng {
     /// Nguồn câm — `-an`.
@@ -235,20 +230,6 @@ pub fn chuoi_loc(mat_na: &Path, vung: &[Vung], w: u32, h: u32, ts: &ThamSoXoa) -
 /// BỘ ĐỐI SỐ FFMPEG của MỘT lượt xoá. Đường ra đứng CUỐI — `cut::spawn_and_track` đọc phần tử
 /// cuối làm output path (nó cần biết để tạo thư mục cha và để so «file có đổi không»).
 ///
-/// Vì sao từng cờ:
-///   `-nostdin`               ffmpeg không được cướp stdin của app.
-///   `-loglevel error -stats` ĐÚNG bộ mà `buildCutArgs` đã chứng minh là có dòng `time=` — đó
-///                            là nguồn DUY NHẤT của thanh tiến độ (xem `spawn_and_track`).
-///   `-n`                     NEVER overwrite: Rust picks the output path and has made sure it
-///                            does not exist; a collision here is abnormal.
-///   `-c:a copy`              the original audio passes through unchanged — see `xu_tieng`.
-///   `-pix_fmt yuv420p`       ra yuv444 thì QuickTime/Preview không mở.
-///   `-movflags +faststart`   index lên đầu file — cùng quyết định đã đo của Fast Cut
-///                            (`docs/BAY-FAST-CUT.md` §I-bis mục 13).
-/// Chín tham số, và gom chúng vào một struct sẽ KHÔNG làm hàm này dễ hiểu hơn: cả chín đều là
-/// dữ liệu độc lập của một lượt chạy (hai đường dẫn, mặt nạ, vùng, khổ, tham số, cách xử tiếng,
-/// bộ mã), và một struct trung gian chỉ thêm một chỗ nữa để điền thiếu một trường. Cùng lẽ với
-/// `#[allow]` ở `minimax/download.rs`.
 #[allow(clippy::too_many_arguments)]
 pub fn doi_so_xoa(
     nguon: &Path,
@@ -393,25 +374,13 @@ mod tests {
         assert_eq!(xu_tieng(Some("aac"), false), XuTieng::Khong);
     }
 
-    /// Danh sách codec «chép thẳng được» ở đây phải TRÙNG với bản của `minimax::phongto` — hai
-    /// bản chưa gộp thì ít nhất phải kể cùng một chuyện (xem chú thích ở `enum XuTieng`).
     #[test]
-    fn danh_sach_codec_trung_ban_phong_to() {
+    fn audio_copy_and_transcode_codecs() {
         for c in ["aac", "mp3", "alac"] {
             assert_eq!(xu_tieng(Some(c), true), XuTieng::Chep, "{c} phải chép được");
-            assert_eq!(
-                crate::minimax::phongto::xu_tieng(Some(c)),
-                crate::minimax::phongto::XuTieng::Chep,
-                "{c}: hai bản XuTieng đã trôi khỏi nhau — gộp lại đi"
-            );
         }
         for c in ["opus", "vorbis", "pcm_s16le"] {
             assert_eq!(xu_tieng(Some(c), true), XuTieng::MaLai, "{c} phải mã lại");
-            assert_eq!(
-                crate::minimax::phongto::xu_tieng(Some(c)),
-                crate::minimax::phongto::XuTieng::MaLai,
-                "{c}: hai bản XuTieng đã trôi khỏi nhau — gộp lại đi"
-            );
         }
     }
 

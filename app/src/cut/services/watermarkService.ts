@@ -97,14 +97,8 @@ export function onWatermarkChange(cb: (anh: AnhChupHangCho) => void): () => void
   };
 }
 
-/**
- * Cắm tai nghe MỘT LẦN cho cả đời tiến trình webview.
- *
- * Gọi từ `CutWorkspace` lúc mount. Không huỷ khi unmount, và đó là chủ ý: lô vẫn chạy trong Rust
- * khi người dùng nhảy sang workspace khác, và một tai nghe bị gỡ giữa lô là một bảng trạng thái
- * chết lặng lúc quay lại. Đổi lại nó tốn đúng một listener — cùng đánh đổi mà
- * `initGenerateService` bên MiniMax đã chọn và đã đo (§C tầng của `verify-ketcuc`).
- */
+/*
+ * Cắm tai nghe MỘT LẦN cho cả đời tiến trình webview. */
 export function initWatermarkService(): void {
   if (daCamTai || !coEngineWatermark()) return;
   daCamTai = true;

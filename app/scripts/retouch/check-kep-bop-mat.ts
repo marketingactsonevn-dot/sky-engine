@@ -91,7 +91,7 @@ export async function main() {
   const { docKep, ghiKepBopMat, datHangCham, useKepBopMat } = await import('../../src/lib/kepBopMat');
   const { ReshapePanel } = await import('../../src/components/panels/ReshapePanel');
   const { useStore, attachPreviewScheduler } = await import('../../src/store/useStore');
-  const { createPreviewScheduler } = await import('../../src/hooks/usePreviewScheduler');
+  const { createPreviewScheduler } = await import('../../src/retouch/preview/usePreviewScheduler');
 
   console.log('\n══ GATE KẸP BÓP MẶT RA MÀN HÌNH — check:retouch:kep (TAY-A18) ══');
   console.log('KEP-01 · docKep');

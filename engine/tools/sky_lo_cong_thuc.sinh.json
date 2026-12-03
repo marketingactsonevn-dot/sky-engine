@@ -254,7 +254,9 @@
    "grain_kind": "film",
    "grain_amount": 0,
    "grain_size": 25,
-   "grain_roughness": 50
+   "grain_roughness": 50,
+   "defringe": 0,
+   "defringe_radius": 1.5
   },
   "vignette": {
    "amount": 0,
@@ -709,6 +711,8 @@
    "noise.grain_amount",
    "noise.grain_size",
    "noise.grain_roughness",
+   "noise.defringe",
+   "noise.defringe_radius",
    "vignette.amount",
    "vignette.midpoint",
    "vignette.roundness",

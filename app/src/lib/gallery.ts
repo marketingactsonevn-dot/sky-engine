@@ -295,6 +295,17 @@ export const KB_MOI_ANH: Readonly<Record<number, number>> = {
   1600: 214,
 };
 
+/**
+ * KB/ẢNH khi engine hỗ trợ `exifOut: 'sach'` (bỏ ~29 KB MakerNote/seri, giữ ~2–3 KB EXIF sạch + ICC).
+ * Đo thật 23/08 trên cùng bộ 16 ảnh RAW Canon R5m2 (ghi ở `galleryXuat.ts`): thumb 320 từ 42 414 → 12 294 B
+ * (~12 KB, −72%); ảnh xem 1200/1600 nhẹ đi đúng phần MakerNote (~28 KB mỗi tấm).
+ */
+const KB_MOI_ANH_SACH: Readonly<Record<number, number>> = {
+  320: 12,
+  1200: 118,
+  1600: 186,
+};
+
 /** Cạnh dài của ảnh xem mà hộp thoại cho chọn. 1600 mặc định, 1200 là «bản nhẹ» cho khách 3G. */
 export const KHO_XEM: readonly number[] = [1200, 1600];
 /** Cạnh dài ô lưới. KHÔNG cho chọn: nó không phải chỗ để tiết kiệm (xem bảng trên). */
@@ -304,10 +315,12 @@ export const KHO_THUMB = 320;
  * Tổng MB ước tính của cả thư mục gallery. Trả MỘT con số để đặt thẳng vào câu «khách sẽ phải tải
  * về {n} MB» — con số đó quyết định khách có mở nổi bằng 3G hay không, và nó phải nằm trên màn
  * hình TRƯỚC nút Xuất chứ không phải trong một file log.
+ * `coExifSach = true` khi engine xác nhận cờ `'exifOut'` (đã gỡ MakerNote ở cả ảnh xem lẫn thumb).
  */
-export function uocTinhMb(soAnh: number, khoXem: number): number {
-  const xem = KB_MOI_ANH[khoXem] ?? KB_MOI_ANH[1600]!;
-  const thumb = KB_MOI_ANH[KHO_THUMB]!;
+export function uocTinhMb(soAnh: number, khoXem: number, coExifSach = false): number {
+  const bang = coExifSach ? KB_MOI_ANH_SACH : KB_MOI_ANH;
+  const xem = bang[khoXem] ?? bang[1600]!;
+  const thumb = bang[KHO_THUMB]!;
   // +1 MB cho HTML/JS/README: trang tự chứa dữ liệu 300 ảnh vẫn dưới 100 KB, nhưng làm tròn LÊN là
   // cách duy nhất để con số trên màn hình không bao giờ nhỏ hơn sự thật.
   return Math.round(((soAnh * (xem + thumb)) / 1024 + 1) * 10) / 10;

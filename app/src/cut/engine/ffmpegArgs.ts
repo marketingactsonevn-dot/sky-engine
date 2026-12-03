@@ -1227,9 +1227,11 @@ function chuoiLopDieuChinh(
   rate: number,
   /** Chiều cao khung — định cỡ mọi σ của nhánh MỊN DA (cùng tham số `chuoiMinDa` của clip nhận). */
   chieuCaoKhung?: number | null,
+  /** Chỉ số `-i` của PNG mặt nạ tự do (`tuDo`) khi lớp dùng mặt nạ Bezier đã dọn sân. */
+  chiSoMaskPng?: number,
 ): { chains: string[]; nhan: string } {
   const mask = matNaCuaClip(lop.matNa);
-  if (mask) {
+  if (mask && (mask.hinh !== 'tuDo' || chiSoMaskPng !== undefined)) {
     const p = `dcMask${i}`;
     const adjusted = chuoiLopDieuChinh({ ...lop, matNa: undefined }, `${p}_src`, i, rate, chieuCaoKhung);
     if (!adjusted.chains.length) return { chains: [], nhan: vao };
@@ -1241,12 +1243,22 @@ function chuoiLopDieuChinh(
        4:4:4 ⇒ Y, Cb, Cr trộn cùng một trọng số — đúng phép trộn YCbCr của lớp xem thử cho lớp có mặt nạ.
        ĐỔI CHUỖI NÀY (định dạng ghim, cách dựng mặt nạ, thứ tự đầu vào) ⇒ TĂNG `PHIEN_BAN_TRON_MAT_NA_LOP` (engine/types.ts):
        con dấu của lớp mang số ấy, nên clip đã xuất theo chuỗi cũ mới hiện «cần render lại» (A3, 25/09). */
+    const dungMask =
+      mask.hinh === 'tuDo' && chiSoMaskPng !== undefined
+        ? [
+            `[${p}_ref]trim=end_frame=1,setpts=PTS-STARTPTS[${p}_r1]`,
+            `[${chiSoMaskPng}:v]format=gray[${p}_mp]`,
+            `[${p}_mp][${p}_r1]scale=rw:rh,loop=-1:size=1:start=0,setpts=N/FRAME_RATE/TB,split=3[${p}_m1][${p}_m2][${p}_m3]`,
+          ]
+        : [
+            `[${p}_ref]trim=end_frame=1,setpts=PTS-STARTPTS,format=gray,geq=lum='${bieuThucAlphaMatNaLop(mask)}',loop=-1:size=1:start=0,setpts=N/FRAME_RATE/TB,split=3[${p}_m1][${p}_m2][${p}_m3]`,
+          ];
     return { chains: [
       `[${vao}]split=3[${p}_src][${p}_goc][${p}_ref]`,
       ...adjusted.chains,
       `[${p}_goc]format=yuv444p[${p}_raw]`,
       `[${adjusted.nhan}]format=yuv444p[${p}_adj]`,
-      `[${p}_ref]trim=end_frame=1,setpts=PTS-STARTPTS,format=gray,geq=lum='${bieuThucAlphaMatNaLop(mask)}',loop=-1:size=1:start=0,setpts=N/FRAME_RATE/TB,split=3[${p}_m1][${p}_m2][${p}_m3]`,
+      ...dungMask,
       `[${p}_m1][${p}_m2][${p}_m3]mergeplanes=0x001020:yuv444p[${p}_mask]`,
       `[${p}_raw][${p}_adj][${p}_mask]maskedmerge[${p}_out]`,
     ], nhan: `${p}_out` };
@@ -1364,11 +1376,21 @@ function chuoiLopCoDa(
 }
 
 /** Overlay masks retain the source alpha and reveal lower layers. Shape work runs once. */
-function chuoiMatNaLop(m: MatNa, vao: string, ra: string): string[] {
+function chuoiMatNaLop(m: MatNa, vao: string, ra: string, chiSoMaskPng?: number): string[] {
+  const shapeChain =
+    m.hinh === 'tuDo' && chiSoMaskPng !== undefined
+      ? [
+          `[${ra}_s]trim=end_frame=1,setpts=PTS-STARTPTS[${ra}_r1]`,
+          `[${chiSoMaskPng}:v]format=gray[${ra}_mp]`,
+          `[${ra}_mp][${ra}_r1]scale=rw:rh,loop=loop=-1:size=1:start=0,setpts=N/FRAME_RATE/TB[${ra}_shape]`,
+        ]
+      : [
+          `[${ra}_s]trim=end_frame=1,setpts=PTS-STARTPTS,format=gray,geq=lum='${bieuThucAlphaMatNaLop(m)}',loop=loop=-1:size=1:start=0,setpts=N/FRAME_RATE/TB[${ra}_shape]`,
+        ];
   return [
     `[${vao}]format=rgba,split=3[${ra}_v][${ra}_a][${ra}_s]`,
     `[${ra}_a]alphaextract[${ra}_alpha]`,
-    `[${ra}_s]trim=end_frame=1,setpts=PTS-STARTPTS,format=gray,geq=lum='${bieuThucAlphaMatNaLop(m)}',loop=loop=-1:size=1:start=0,setpts=N/FRAME_RATE/TB[${ra}_shape]`,
+    ...shapeChain,
     `[${ra}_alpha][${ra}_shape]blend=all_mode=multiply:shortest=1[${ra}_merged]`,
     `[${ra}_v][${ra}_merged]alphamerge[${ra}]`,
   ];
@@ -1637,7 +1659,35 @@ function planAddIns(request: CutRequest): AddInPlan | null {
    * Caption KHÔNG cộng từ hằng này, cố ý — nó nằm TRƯỚC B-roll trong thứ tự `-i`, nên công thức
    * `1 + images.length + index` của nó vẫn đúng và không đổi một byte.
    */
-  const SO_INPUT_DA_DUNG = 1 + images.length + captions.length + videos.length + (coAnhMatNa || chuoiNguoi ? 1 : 0);
+  /* PNG mặt nạ tự do (`tuDo`) của lớp điều chỉnh · ảnh · B-roll — đứng sau mặt nạ clip nên dự án
+     chưa dùng mặt nạ tự do trên lớp giữ nguyên từng chỉ số `-i` cũ. */
+  let chiSoMaskLop = 1 + images.length + captions.length + videos.length + (coAnhMatNa || chuoiNguoi ? 1 : 0);
+  const maskLopDc = new Map<number, number>();
+  lopDieuChinh.forEach((lop, idx) => {
+    const m = matNaCuaClip(lop.matNa);
+    if (m?.hinh === 'tuDo' && lop.matNa?.pngPath) {
+      extraInputs.push('-i', lop.matNa.pngPath);
+      maskLopDc.set(idx, chiSoMaskLop++);
+    }
+  });
+  const maskLopAnh = new Map<number, number>();
+  images.forEach((img, idx) => {
+    const m = matNaCuaClip(img.matNa);
+    if (m?.hinh === 'tuDo' && img.matNa?.pngPath) {
+      extraInputs.push('-i', img.matNa.pngPath);
+      maskLopAnh.set(idx, chiSoMaskLop++);
+    }
+  });
+  const maskLopBroll = new Map<number, number>();
+  videos.forEach((br, idx) => {
+    const m = matNaCuaClip(br.matNa);
+    if (m?.hinh === 'tuDo' && br.matNa?.pngPath) {
+      extraInputs.push('-i', br.matNa.pngPath);
+      maskLopBroll.set(idx, chiSoMaskLop++);
+    }
+  });
+
+  const SO_INPUT_DA_DUNG = chiSoMaskLop;
 
   // ── Picture ────────────────────────────────────────────────────────────────
   let videoLabel: string | null = null;
@@ -1815,7 +1865,7 @@ function planAddIns(request: CutRequest): AddInPlan | null {
    */
   if (videoLabel) {
     lopDieuChinh.forEach((lop, i) => {
-      const cum = chuoiLopDieuChinh(lop, videoLabel as string, i, rate, frameHeight);
+      const cum = chuoiLopDieuChinh(lop, videoLabel as string, i, rate, frameHeight, maskLopDc.get(i));
       if (cum.chains.length === 0) return;
       chains.push(...cum.chains);
       videoLabel = cum.nhan;
@@ -2020,8 +2070,9 @@ function planAddIns(request: CutRequest): AddInPlan | null {
     }
 
     const maskImage = matNaCuaClip(image.matNa);
-    const nguonAnh = maskImage ? `imgmask${index}` : `${inputIndex}:v`;
-    if (maskImage) chains.push(...chuoiMatNaLop(maskImage, `${inputIndex}:v`, nguonAnh));
+    const dungMaskImage = maskImage && (maskImage.hinh !== 'tuDo' || maskLopAnh.has(index));
+    const nguonAnh = dungMaskImage ? `imgmask${index}` : `${inputIndex}:v`;
+    if (dungMaskImage && maskImage) chains.push(...chuoiMatNaLop(maskImage, `${inputIndex}:v`, nguonAnh, maskLopAnh.get(index)));
     chains.push(`[${nguonAnh}]${prepare.join(',')}[oimg${index}]`);
 
     const next = `vov${index}`;
@@ -2137,9 +2188,9 @@ function planAddIns(request: CutRequest): AddInPlan | null {
       nguonBroll = daMau;
     }
     const maskBroll = matNaCuaClip(broll.matNa);
-    if (maskBroll) {
+    if (maskBroll && (maskBroll.hinh !== 'tuDo' || maskLopBroll.has(index))) {
       const masked = `brmask${index}`;
-      chains.push(...chuoiMatNaLop(maskBroll, nguonBroll, masked));
+      chains.push(...chuoiMatNaLop(maskBroll, nguonBroll, masked, maskLopBroll.get(index)));
       nguonBroll = masked;
     }
     chains.push(`[${nguonBroll}]${prepare.join(',')}[obr${index}]`);
@@ -2914,15 +2965,41 @@ function chuoiDoMoDong(diem: readonly DiemMoc[], batDauNen: number, ketThucNen: 
   const ra: string[] = [];
   const moc2 = moc;
   const mep: number[] = [batDauNen];
+  // Pin exact step-jump boundaries for `hold` keyframes inside (batDauNen, ketThucNen)
+  // so opacity transitions land on the exact keyframe time rather than quantising to BUOC_LAT_GIAY.
+  const mocNhayHold: number[] = [];
+  for (let k = 1; k < moc2.length; k += 1) {
+    if (moc2[k - 1].kieu === 'hold') {
+      const tJump = moc2[k].tSec;
+      if (tJump > batDauNen + 1e-6 && tJump < ketThucNen - 1e-6) mocNhayHold.push(tJump);
+    }
+  }
   let neo = batDauNen;
   let gtNeo = giaTriTaiMoc(moc2, neo, 1);
+  let holdIdx = 0;
   for (let t = batDauNen + BUOC_LAT_GIAY; t < ketThucNen - 1e-9; t += BUOC_LAT_GIAY) {
+    while (holdIdx < mocNhayHold.length && mocNhayHold[holdIdx] <= t + 1e-9) {
+      const tJump = mocNhayHold[holdIdx++];
+      if (tJump > neo + 1e-6 && mep.length < TRAN_LAT) {
+        mep.push(tJump);
+        neo = tJump;
+        gtNeo = giaTriTaiMoc(moc2, Math.min(ketThucNen, tJump + 1e-6), 1);
+      }
+    }
+    if (t <= neo + 1e-6) continue;
     const gt = giaTriTaiMoc(moc2, t, 1);
     if (Math.abs(gt - gtNeo) >= NGUONG_ALPHA || t - neo >= LAT_DAI_NHAT_GIAY) {
       mep.push(t);
       neo = t;
       gtNeo = gt;
       if (mep.length >= TRAN_LAT) break;
+    }
+  }
+  while (holdIdx < mocNhayHold.length && mep.length < TRAN_LAT) {
+    const tJump = mocNhayHold[holdIdx++];
+    if (tJump > neo + 1e-6) {
+      mep.push(tJump);
+      neo = tJump;
     }
   }
   mep.push(ketThucNen);
@@ -3531,7 +3608,7 @@ export function bitrateAacTheoKenh(kenhRa?: number): number {
   return BITRATE_AAC_THEO_KENH[Math.min(kenhRa, 8)];
 }
 
-/**
+/*
  * ══════════════════════════════════════════════════════════════════════════════════════════
  * HEVC VÀO HỌ MP4 PHẢI MANG `-tag:v hvc1` — MỘT VẬT DUY NHẤT MANG LUẬT NÀY BÊN TS
  * ══════════════════════════════════════════════════════════════════════════════════════════
@@ -3540,15 +3617,9 @@ export function bitrateAacTheoKenh(kenhRa?: number): number {
  * đều đi qua — KHÔNG mở nổi `hev1`: file đúng từng byte theo ffprobe, mọi trình phát trên máy
  * im lặng từ chối. Đo bằng AVAssetImageGenerator: cả `hevc_videotoolbox` lẫn `libx265` ra `hev1`
  * ⇒ «Cannot Open»; cùng argv + `-tag:v hvc1` ⇒ mở được.
- *
+
  * KHÔNG đẩy cho mkv: Matroska không có ô tag kiểu mp4, cờ này ở đó là thừa (và làm argv của
- * container khác nhích vô cớ). KHÔNG đẩy cho H.264/ProRes: chúng có tag riêng đã đúng.
- *
- * ⚠️ CÙNG MỘT SỰ THẬT CÒN NẰM Ở MỘT VẬT NỮA, BÊN RUST: `src-tauri/src/minimax/phongto.rs`
- * (`bo_ma_hinh` trả cặp `(tên, Some("hvc1"))`, có cargo test canh). Hai ngôn ngữ nên không gộp
- * được thành một vật; bù lại cổng `check:cut:xuatchuan` (phần A) đo luật ấy bằng PHÉP THỬ HÀNH VI
- * trên FILE RA, nên nó đỏ cho BẤT KỲ đường nào ghi HEVC vào mp4 mà quên tag.
- */
+ * container khác nhích vô cớ). KHÔNG đẩy cho H.264/ProRes: chúng có tag riêng đã đúng. */
 function hevcTagArgs(videoCodec: string, outputPath: string): string[] {
   const laHevc = videoCodec.startsWith('hevc') || videoCodec === 'libx265';
   return laHevc && isMp4Like(outputPath) ? ['-tag:v', 'hvc1'] : [];
@@ -3727,6 +3798,9 @@ export function buildXemThuMauArgs(request: {
     '[vout]',
     // PNG chứ không JPEG: ô mẫu này để CHẤM MÀU, và nhiễu nén của JPEG rơi đúng vào vùng chuyển
     // sắc — chỗ mà một LUT gắt tự tố cáo mình. Một khung 480 px thì PNG cũng chỉ vài trăm KB.
+    // `-update 1` ngăn image2 muxer hiểu nhầm `%d` trong tên file thành mẫu chuỗi ảnh.
+    '-update',
+    '1',
     '-c:v',
     'png',
     outputPath,

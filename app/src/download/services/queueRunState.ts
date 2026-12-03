@@ -22,3 +22,5 @@ export function isDownloadQueueRunning(): boolean {
   if (waitingIds.length > 0) return true;
   return batchArmed && items.some((item) => item.state === 'queued' || item.state === 'probing');
 }
+
+export const downloadBusyMessage = 'A download is still running — stop it or let it finish before switching workspace.';

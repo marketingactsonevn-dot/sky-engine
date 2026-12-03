@@ -1,21 +1,16 @@
-/**
+/*
  * MỘT ĐƯỜNG DẪN THƯ MỤC — nhãn nhỏ, ô đọc-chỉ (mono, cắt đuôi, rê chuột thấy đủ) và hàng nút nhỏ.
- *
+
  *   <PathField label={t('Output folder')} path={thuMucRa} placeholder={t('Not chosen')}
  *              info={t('Clips are written here.')}
  *              onChange={chonThuMuc} changeLabel={t('Change…')}
  *              onOpen={moThuMuc} openLabel={t('Open folder')} />
  *   <PathField … onMove={doiChoModel} moveLabel={t('Move…')} busyReason={t('Downloading…')} />
- *
- * VÌ SAO CÓ (chuẩn hoá 04/09): `PathBox` (MiniMax), `OPath` (sd.cpp) và cụm nút đường dẫn của
- * Cut là ba cách vẽ cùng một thứ. Ba nút có tên cố định — «Đổi…» · «Dời…» (chỉ khi
- * `onMove`) · «Mở thư mục» — nhưng CHỮ đến qua prop vì primitive không gọi `t()`; nút chỉ vẽ khi
- * có handler tương ứng.
- *
+
  * `onChange` là «người dùng bấm Đổi…» — người gọi mở hộp chọn thư mục gốc rồi tự ghi đường mới;
  * primitive không giữ trạng thái. `busyReason` khoá cả ba nút và làm `title` của chúng: đang tải
  * model thì không được dời thư mục model đi.
- */
+  */
 import React from 'react';
 import { Button } from './Button';
 import { SectionLabel } from './SectionLabel';

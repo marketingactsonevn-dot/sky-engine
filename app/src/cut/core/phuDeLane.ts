@@ -22,8 +22,9 @@
  */
 
 import type { VideoSegment } from '../types';
-import type { CuePhuDe, KieuPhuDe } from '../services/phuDeService';
-import { SAN_THOI_LUONG_CUE } from '../services/phuDeService';
+import type { KieuPhuDe } from '../services/phuDeService';
+import type { CuePhuDe } from './srt';
+import { SAN_THOI_LUONG_CUE } from './srt';
 import { timelineClipStartOf } from './addInCoverage';
 import { giayClipTaiGiayNguon, giayNguonTaiGiayClip, giayNguonTheoDuong, giayRaTheoDuong, rateCuaClip, type DiemTocDo } from './tocDo';
 import { doDaiDoanNguon } from './segmentQueries';

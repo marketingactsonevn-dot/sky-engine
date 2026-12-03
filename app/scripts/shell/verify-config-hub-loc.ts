@@ -14,7 +14,7 @@
  * cờ về cùng một khuôn, chứ không chồng thêm `if`.
  *
  * PHÉP THỬ ĐI ĐƯỜNG THẬT, VÀ CỐ TÌNH BƠM DƯ: mọi lượt render ở đây truyền CẢ BỐN slot
- * (cut · download · minimax · overlay) vào ControlCenter, ở CẢ BỐN workspace. Đó chính là điều
+ * (cut · download ·  overlay) vào ControlCenter, ở CẢ BA workspace. Đó chính là điều
  * kiện «cắm một nhóm của Fast Cut vào rồi mở ở Retouch»: nếu ControlCenter chỉ trông vào việc
  * `App.tsx` bơm đúng slot thì gate này đỏ ngay. Lọc phải nằm TRONG màn hình.
  *
@@ -49,8 +49,8 @@ const check = (label: string, ok: boolean, detail = '') => {
   if (!ok) failures.push(label);
 };
 
-type Workspace = 'retouch' | 'cut' | 'download' | 'minimax';
-const BON_WS: Workspace[] = ['retouch', 'cut', 'download', 'minimax'];
+type Workspace = 'retouch' | 'cut' | 'download';
+const WORKSPACES: Workspace[] = ['retouch', 'cut', 'download'];
 
 /* Mục CHUNG — cũng đọc mã mà xếp: `StorageCard` đo cả `library/`, `imported/` lẫn thư mục tải
    của Download; «Bảo trì & nhật ký» là năm hành động cấp APP (log, bản mới, báo sự cố). */
@@ -64,7 +64,7 @@ const MUC_CHUNG = ['maintenance', 'storage'] as const;
    một mục không làm gì ở đó. */
 const MUC_RETOUCH = ['face-overlay', 'ai-models', 'sdcpp-defaults', 'knobs', 'luat-exif'] as const;
 /* Workspace nào có tab «Nâng cao» — Retouch (bảng núm) · Cut (ba khối gập). Không tab trống. */
-const CO_NANG_CAO: Record<Workspace, boolean> = { retouch: true, cut: true, download: false, minimax: false };
+const CO_NANG_CAO: Record<Workspace, boolean> = { retouch: true, cut: true, download: false };
 
 moMoiTruong();
 /* Engine ảnh «tắt» ở mục 1–2: /tuning 404 nên không có nhóm núm nào. Mục 3 tự cắm fetch riêng. */
@@ -93,7 +93,6 @@ const bomDu = {
   overlaySlot: React.createElement('div', { 'data-slot': 'overlay' }, 'overlay'),
   cutSlot: React.createElement('div', { 'data-slot': 'cut' }, 'cut'),
   downloadSlot: React.createElement('div', { 'data-slot': 'download' }, 'download'),
-  minimaxSlot: React.createElement('div', { 'data-slot': 'minimax' }, 'minimax'),
 };
 
 const render = async (workspace: Workspace) => {
@@ -144,10 +143,10 @@ function soSanh(q: KetQuaQuet, workspace: Workspace) {
   return { lot, thieu, mucLot };
 }
 
-/* ── 1. Bốn workspace, mỗi nơi đúng nhóm của mình + nhóm chung, cùng một bộ tab ────────────── */
-console.log('1. Bốn Config Hub — mỗi nơi CHỈ slot/mục của mình + mục dùng chung (bơm dư cả bốn slot)');
+/* ── 1. Ba workspace, mỗi nơi đúng nhóm của mình + nhóm chung, cùng một bộ tab ────────────── */
+console.log(`1. Kiểm tra mục riêng và mục chung của ${WORKSPACES.length} workspace`);
 const doDuoc: Record<Workspace, KetQuaQuet> = {} as Record<Workspace, KetQuaQuet>;
-for (const ws of BON_WS) {
+for (const ws of WORKSPACES) {
   await render(ws);
   const q = await quetHub();
   doDuoc[ws] = q;
@@ -445,34 +444,13 @@ console.log('4. Mọi control của hub nối tới một setting/lệnh/đườ
 }
 
 
-/* ── 5. BỐN WORKSPACE × MỌI TAB — NỘI DUNG BÊN TRONG, KHÔNG CHỈ VỎ HỘP (05/09 vòng 4, CH-02) ──
- *
+/* ── 5. BA WORKSPACE × MỌI TAB — NỘI DUNG BÊN TRONG, KHÔNG CHỈ VỎ HỘP (05/09 vòng 4, CH-02) ──
+
  * BUG NÓ CANH (Đại ca, test bản cài 2.5, nguyên văn): *«Session trước chỉ chỉnh một phần Config
  * Hub của Retouch. Chưa đồng bộ Config Hub của các workspace khác; cũng chưa thiết kế nội dung
  * các tab còn lại ngoài Engine & model.»* Kèm một câu dặn thẳng vào cách nghiệm thu: *«Không đánh
- * dấu xong CH-02 chỉ bằng ảnh tab Engine & model của Retouch.»*
- *
- * VÌ SAO MỤC 1 KHÔNG ĐỦ. Mục 1 bơm bốn slot GIẢ (`<div data-slot="cut">`) — đúng cho câu hỏi nó
- * đặt ra («slot của ai lọt vào hub của ai»), nhưng nó chưa bao giờ nhìn thấy MỘT DÒNG nội dung
- * thật của Fast Cut / Download / MiniMax. Mục này bơm SECTION THẬT, rồi đi hết mọi tab của mọi
- * workspace và soi cái bên trong.
- *
- *   5a · BẢNG WORKSPACE × TAB LÀ THẬT — mỗi ô phải bày ít nhất một mục có tên (`data-hub-muc`).
- *        Một tab mở ra trống, hay mở ra một khối trần không tiêu đề, là ô chưa được thiết kế.
- *        ĐỐI CHỨNG ÂM: một ô kỳ vọng bịa ra phải ĐỎ và phải gọi tên đúng ô ấy.
- *   5b · ĐƯỜNG DẪN KHÔNG Ở MẶT CHÍNH CỦA MỘT THẺ MODEL, VÀ KHÔNG LẶP Ở DÒNG SUMMARY (CH-01) —
- *        hai chỗ, đúng hai chỗ mà bản vòng 3 in thừa. Đo trên chữ ĐÃ VẼ, không đọc mã.
- *        VÌ SAO KHÔNG CẤM TRẦN MỌI ĐƯỜNG DẪN Ở MẶT CHÍNH: «Thư mục xuất» của MiniMax và «Thư mục
- *        nhật ký engine» của tab Hệ thống là GIÁ TRỊ của một setting — một hàng setting giấu giá
- *        trị của chính nó là một hàng nói dối. Lệnh CH-01 nhắm vào thẻ model (ảnh S5), nơi đường
- *        dẫn là siêu dữ liệu chứ không phải nội dung. Gate phải cấm đúng cái bị chỉ ra.
- *        ĐỐI CHỨNG ÂM: tiêm một đường vào mặt chính một thẻ ⇒ máy quét phải sủa.
- *   5c · MỞ RA THÌ ĐỌC VÀ CHÉP ĐƯỢC — trong khối gập, đường dẫn phải xuống dòng (`break-all`),
- *        không `truncate`: một đường bị cắt là một đường không bôi đen chép được phần đuôi.
- *   5d · MỘT THẺ MODEL, MỘT CHIP — mọi `[data-model-card]` của cả bốn workspace đúng một chip
- *        trạng thái (luật ③ của §Q10), và không thẻ nào phơi đường dẫn ở mặt chính.
- */
-console.log('5. Bốn workspace × mọi tab — nội dung bên trong, cùng một ngôn ngữ thiết kế');
+ * dấu xong CH-02 chỉ bằng ảnh tab Engine & model của Retouch.»* */
+console.log('5. Ba workspace × mọi tab — nội dung bên trong, cùng một ngôn ngữ thiết kế');
 {
   /* Engine ảnh TẮT ở mục này (fetch 404): tab Nâng cao của Retouch rơi về nhánh lỗi có nút «Thử
      lại» — vẫn là một tab có nội dung, và mục 3 đã đo bảng núm bằng một engine sống rồi. */
@@ -480,14 +458,12 @@ console.log('5. Bốn workspace × mọi tab — nội dung bên trong, cùng m�
 
   const { CutSettingsSection } = await vite.ssrLoadModule('/src/cut/components/CutSettingsSection.tsx');
   const { DownloadSettingsSection } = await vite.ssrLoadModule('/src/download/components/DownloadSettingsSection.tsx');
-  const { MiniMaxSettingsSection } = await vite.ssrLoadModule('/src/minimax/components/MiniMaxSettingsSection.tsx');
 
   /* SLOT THẬT — đây là toàn bộ điểm khác biệt giữa mục này và mục 1. */
   const bomThat = {
     overlaySlot: React.createElement('div', { 'data-slot': 'overlay' }, 'overlay'),
     cutSlot: React.createElement(CutSettingsSection),
     downloadSlot: React.createElement(DownloadSettingsSection),
-    minimaxSlot: React.createElement(MiniMaxSettingsSection),
   };
 
   const host5 = document.createElement('div');
@@ -518,7 +494,6 @@ console.log('5. Bốn workspace × mọi tab — nội dung bên trong, cùng m�
     retouch: ['engine', 'macdinh', 'nangcao', 'hethong'],
     cut: ['engine', 'macdinh', 'nangcao', 'hethong'],
     download: ['engine', 'macdinh', 'hethong'],
-    minimax: ['engine', 'macdinh', 'hethong'],
   };
 
   const oTrong: string[] = [];
@@ -534,11 +509,6 @@ console.log('5. Bốn workspace × mọi tab — nội dung bên trong, cùng m�
      name `text-body-md` + mono code on one row). All NINE call sites use the new layout, so the old
      branch became dead code — and dead code gets deleted, not kept.
 
-     VÌ SAO PHẢI ĐO Ở ĐÂY, KHÔNG TIN CỔNG CŨ: ba phép thẻ gói của `minimax/verify-ui-shell.ts` chỉ hỏi
-     `text.includes(...)`. Cả hai khuôn đều in ra đúng những chữ ấy, nên hai cổng MiniMax
-     (62 ✓ và 98 ✓) xanh y hệt dù thẻ vẽ theo khuôn nào. Chúng đo CHỮ, không đo KHUÔN — đúng
-     cái lỗ ấy.
-
      BẪY MÀ PHÉP NÀY CHẶN: `capability` nay là prop BẮT BUỘC, nên `tsc` gác được chỗ gọi nào
      QUÊN nó. Nhưng tsc KHÔNG gác nổi CHUỖI RỖNG — `capability=""` (một khoá `t()` gõ sai, một
      biến chưa nạp) vẫn là `string` hợp lệ, và sau khi nhánh dự phòng `capability ?? name` bị
@@ -547,7 +517,7 @@ console.log('5. Bốn workspace × mọi tab — nội dung bên trong, cùng m�
      `text-body-md` nào (dấu vân tay duy nhất của khuôn cũ).
 
      Đọc DOM ĐÃ VẼ chứ không đọc mã: một `grep` trong `ModelCard.tsx` xanh cả khi một chỗ gọi
-     mới ở đâu đó dựng lại khuôn cũ bằng tay. */
+     mới ở đâu đó dựng lại khuôn cũ bằng tay.  */
   const theSaiKhuon: string[] = [];
   const lopCua = (el: Element) => (typeof (el as any).className === 'string' ? (el as any).className : '');
   /** `null` = thẻ đúng khuôn; chuỗi = câu nói RÕ thẻ nào sai và sai ở đâu. */
@@ -566,7 +536,7 @@ console.log('5. Bốn workspace × mọi tab — nội dung bên trong, cùng m�
     return null;
   };
   /* ── 5e · MỘT NGÔN NGỮ CHO ĐẦU MỤC (06/09 v7) ────────────────────────────────────────────
-     Lệnh Boss: «redesign lại toàn bộ UX/UI cho các mục trong Config Hub của TẤT CẢ 4 workspace,
+     Lệnh Boss: «redesign lại toàn bộ UX/UI cho các mục trong Config Hub của tất cả workspace,
      không chỉ mục engine và model». Đo trước khi sửa: 24 đầu mục đều là `SectionLabel` 10–11 px
      MỜ, tức nhỏ và nhạt HƠN chính nội dung chúng gom.
 
@@ -581,7 +551,7 @@ console.log('5. Bốn workspace × mọi tab — nội dung bên trong, cùng m�
   const mucThieuDau: string[] = [];
   let mucDaSoi = 0;
 
-  for (const ws of BON_WS) {
+  for (const ws of WORKSPACES) {
     await act(async () => {
       root5.render(React.createElement(ControlCenter, {
         open: true, onClose: () => undefined, ipd: 100, onSaved: () => undefined,
@@ -638,14 +608,9 @@ console.log('5. Bốn workspace × mọi tab — nội dung bên trong, cùng m�
         for (const chu of chuMatChinh(the)) {
           if (KHUON_DUONG.test(` ${chu}`)) loDuong.push(`${o} thẻ «${the.getAttribute('data-model-card')}»: ${chu.slice(0, 50)}`);
         }
-        /* Chip là con TRỰC TIẾP của hàng đầu — chấm tròn bên trong một Chip cũng mang
-           `rounded-full`, nên phải hỏi con trực tiếp chứ không quét cả cây. */
-        const dau = the.firstElementChild;
-        const soChip = dau
-          ? [...dau.children].filter((c) => /rounded-(?:full|chip)/.test(
-              typeof (c as any).className === 'string' ? (c as any).className : '')).length
-          : 0;
-        if (soChip !== 1) theSaiChip += 1;
+        // The card heading owns one visible, labelled state. Its corner radius can change with the skin.
+        const chips = the.firstElementChild?.querySelectorAll(':scope > .studio-chip');
+        if (chips?.length !== 1 || !chips[0].textContent?.trim()) theSaiChip += 1;
         /* 5f — xem khối khai `khuonSai` ở trên: thẻ này vẽ bằng MỘT khuôn hay còn khuôn cũ. */
         const loiKhuon = khuonSai(the);
         if (loiKhuon) theSaiKhuon.push(`${o} ${loiKhuon}`);
@@ -661,8 +626,8 @@ console.log('5. Bốn workspace × mọi tab — nội dung bên trong, cùng m�
     }
   }
 
-  check('5a · bảng workspace × tab: 14 ô, ô nào cũng bày ít nhất một mục CÓ TÊN',
-    oTrong.length === 0 && oDaQuet.length === 14, `quét ${oDaQuet.length} ô · trống: ${oTrong.join(', ') || 'không'}`);
+  check('5a · bảng workspace × tab: 11 ô, ô nào cũng bày ít nhất một mục CÓ TÊN',
+    oTrong.length === 0 && oDaQuet.length === 11, `quét ${oDaQuet.length} ô · trống: ${oTrong.join(', ') || 'không'}`);
   console.log(`     (bảng đã quét: ${oDaQuet.join(' · ')})`);
 
   /* ĐỐI CHỨNG ÂM 5a: một ô kỳ vọng bịa phải làm vị từ đỏ VÀ gọi đúng tên ô. */
@@ -677,8 +642,13 @@ console.log('5. Bốn workspace × mọi tab — nội dung bên trong, cùng m�
 
   /* ĐỐI CHỨNG ÂM 5b: máy quét phải BẮT được một đường vừa tiêm vào mặt chính của một thẻ. */
   {
-    /* Về đúng ô có thẻ: vòng quét kết thúc ở minimax·hethong, nơi không thẻ model nào. Một đối
-       chứng âm chạy trên một cây KHÔNG có vật cần bắt là một đối chứng âm nói dối. */
+
+    await act(async () => {
+      root5.render(React.createElement(ControlCenter, {
+        open: true, onClose: () => undefined, ipd: 100, onSaved: () => undefined,
+        workspace: 'retouch', ...bomThat,
+      }));
+    });
     const thanhCuoi = caHaiNgu('Config Hub sections')
       .map((nhan) => cc5()?.querySelector(`[aria-label="${nhan}"]`))
       .find((el) => !!el) as HTMLElement | undefined;
@@ -696,10 +666,10 @@ console.log('5. Bốn workspace × mọi tab — nội dung bên trong, cùng m�
   check('5c · đường dẫn trong khối chi tiết XUỐNG DÒNG, không cắt cụt (đọc và chép được)',
     soPathFieldGap > 0 && pathFieldCatCut === 0, `${soPathFieldGap} ô đường · cắt cụt: ${pathFieldCatCut}`);
 
-  check('5d · mọi thẻ model của bốn workspace đúng MỘT chip trạng thái',
+  check('5d · mọi thẻ model của ba workspace đúng MỘT chip trạng thái',
     soThe > 0 && theSaiChip === 0, `${soThe} thẻ · sai: ${theSaiChip}`);
 
-  check('5e · mọi đầu mục của cả bốn hub là một <h3> `text-heading` (HubMuc), không phải nhãn 10px',
+  check('5e · mọi đầu mục của cả ba hub là một <h3> `text-heading` (HubMuc), không phải nhãn 10px',
     mucDaSoi > 0 && mucThieuDau.length === 0,
     `soi ${mucDaSoi} mục · thiếu: ${[...new Set(mucThieuDau)].join(' · ')}`);
 
@@ -847,4 +817,4 @@ if (failures.length > 0) {
   for (const f of failures) console.error(`  · ${f}`);
   process.exit(1);
 }
-console.log('XANH — bốn Config Hub mỗi nơi đúng bộ mục của mình, cùng một bộ tab, 14 ô đều có nội dung, không ô nào phơi đường dẫn ở mặt chính.');
+console.log(`✓ Config Hub của ${WORKSPACES.length} workspace hiển thị đúng mục và giữ đường dẫn trong phần chi tiết.`);

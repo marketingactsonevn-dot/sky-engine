@@ -419,7 +419,7 @@ export function WatermarkBar() {
                     aria-pressed={dangDuyet}
                     title={nhanClip.get(c.id)?.day ?? c.name}
                     onClick={() => chonClip(c.id)}
-                    className={cn('shrink-0 rounded-full', dangDuyet && 'ring-2 ring-brand')}
+                    className={cn('shrink-0 rounded-control', dangDuyet && 'ring-2 ring-brand')}
                   >
                     <Chip
                       size="micro"
@@ -643,7 +643,7 @@ export function WatermarkBar() {
                 failed: dem.failed,
                 left: dem.pending + dem.running,
               })}
-              className="shrink-0 rounded-full"
+              className="shrink-0 rounded-control"
             >
               <Chip size="micro" tone={dem.failed > 0 || tuChoi.length > 0 ? 'red' : conViec ? 'blue' : 'green'}>
                 {nhanTacVu}
@@ -821,7 +821,7 @@ export function WatermarkBar() {
             aria-pressed={thamSo.xoa.keepAudio}
             onClick={() => ghiXoa({ keepAudio: !thamSo.xoa.keepAudio })}
             title={t('Off writes a silent clip')}
-            className="inline-flex rounded-full"
+            className="inline-flex rounded-control"
           >
             <Switch name={t('Keep audio')} on={thamSo.xoa.keepAudio} />
           </button>

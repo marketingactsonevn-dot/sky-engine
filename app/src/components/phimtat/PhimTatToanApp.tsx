@@ -1,5 +1,5 @@
 /**
- * BỘ NỐI BẢNG PHÍM VÀO CẢ BỐN WORKSPACE (07/09).
+ * BỘ NỐI BẢNG PHÍM VÀO MỌI WORKSPACE (07/09).
  *
  * `HopPhimTat` là cái hộp; đây là sợi dây. Một component nhỏ, gắn ở lớp overlay của MỖI workspace,
  * lo đúng ba việc:
@@ -8,7 +8,7 @@
  *      phím khác. Bản `ShortcutsOverlay` cũ so thẳng `event.key === '?'` — một phím kê trong bảng
  *      mà chính nó không sửa được là một ngoại lệ không ai giải thích nổi.
  *   3. Nghe `MO_BANG_PHIM` để một nút ở Trung tâm cấu hình mở được bảng mà không phải kéo một sợi
- *      state xuyên bốn nhánh của `App.tsx` — hub và bảng phím không có quan hệ cha con nào.
+ *      state xuyên các nhánh của `app shell` — hub và bảng phím không có quan hệ cha con nào.
  *
  * BA CỬA NHẢ PHÍM giữ nguyên của `ShortcutsOverlay` (đã đo và ghi lại từ Đợt 9): đang gõ trong ô
  * nhập thì `?` là một KÝ TỰ; IME đang ghép vần thì nhả; và một hộp thoại khác đang mở thì im —
@@ -39,7 +39,7 @@ export function moBangPhimTat(): void {
    dụng phụ. Trước 07/09 cờ ấy là state cục bộ của `CutWorkspace` vì hộp cũng là của nó; nay hộp
    là của app, nên cờ phải đi cùng hộp.
    `useSyncExternalStore` chứ không Context: một Provider chỉ để mang một boolean là một tầng cây
-   thêm cho cả bốn workspace, trong khi đúng MỘT nơi đọc nó. */
+   thêm cho mọi workspace, trong khi đúng MỘT nơi đọc nó. */
 let dangMoBang = false;
 const nguoiNghe = new Set<() => void>();
 
@@ -84,7 +84,14 @@ export function PhimTatToanApp(): React.ReactElement {
     const onKey = (e: KeyboardEvent): void => {
       if (e.defaultPrevented || e.isComposing) return;
       if (isTypingTarget(e.target)) return;
-      if (khopPhim(e, phamVi, bangRef.current) !== 'chung.bangPhim') return;
+      const command = khopPhim(e, phamVi, bangRef.current);
+      if (command !== 'chung.bangPhim' && command !== 'chung.command') return;
+      if (command === 'chung.command') {
+        if (document.querySelector('[aria-modal="true"]')) return;
+        e.preventDefault();
+        window.dispatchEvent(new Event('sky:open-commands'));
+        return;
+      }
       /* Hộp KHÁC đang mở thì im. Bảng ĐANG mở thì hộp modal duy nhất là chính nó, nên `?` vẫn
          đóng được — cùng cửa `aria-modal` mà `useShortcuts`/`Viewer`/`DesignPanel` đang soi. */
       if (!moRef.current && document.querySelector('[role="dialog"][aria-modal="true"]')) return;

@@ -27,8 +27,6 @@ export const VI_MANH_DOWNLOAD: Record<string, string> = {
 
   /* ── Màn rỗng + lịch sử trong cột tuỳ chọn ──────────────────────────────────────────────── */
   'Paste a link to start': 'Dán link để bắt đầu',
-  'Show every finished download, across sessions': 'Xem mọi file đã tải, qua các phiên',
-  'Show all {count}': 'Xem cả {count}',
 
   /* ── Cột tuỳ chọn: mặc định vs mục đang chọn ────────────────────────────────────────────── */
   'Applies to items that have not started': 'Áp cho các mục chưa bắt đầu',
@@ -73,4 +71,10 @@ export const VI_MANH_DOWNLOAD: Record<string, string> = {
     'Mở một lượt tải mới cho link này — file lượt trước không bị đụng',
   'Kept from the last run: {file}': 'Giữ từ lượt trước: {file}',
   'Show the previous file in Finder': 'Hiện file lượt trước trong Finder',
+
+  /* ── Phân biệt lỗi TLS và quá hạn phản hồi khỏi lỗi mất mạng chung ──────────────────────── */
+  'The site failed a secure (TLS) handshake — the provider may be blocked, misconfigured, or unreachable on this network.':
+    'Trang web lỗi bắt tay bảo mật (TLS) — nhà cung cấp có thể đang bị chặn, cấu hình sai hoặc không truy cập được từ mạng này.',
+  'The site timed out — the server is too slow or not responding on this network; try again later.':
+    'Trang web phản hồi quá hạn — máy chủ quá chậm hoặc không phản hồi trên mạng này; thử lại sau.',
 };

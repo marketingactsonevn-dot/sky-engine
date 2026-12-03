@@ -280,6 +280,7 @@ function reorderedSegments(
   segments: VideoSegment[],
   startIndex: number,
   endIndex: number,
+  pack = true,
 ): VideoSegment[] | null {
   if (
     startIndex < 0 ||
@@ -295,8 +296,9 @@ function reorderedSegments(
   const [removed] = result.splice(startIndex, 1);
   result.splice(endIndex, 0, removed);
 
-  // Mảng mới là ý định — dồn theo nó, không theo `timelineStart` cũ (xem packTimelineByArrayOrder).
-  return packTimelineByArrayOrder(result);
+  // Mảng mới là ý định — chỉ dồn khít khi `pack` bật (magnet bật); khi magnet tắt giữ nguyên vị trí
+  // tự do như nhánh nhiều clip trong `endSegmentDrag` để xem trước và cú thả không lệch nhau.
+  return pack ? packTimelineByArrayOrder(result) : result;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1243,6 +1245,15 @@ interface AppState {
     moi: { path: string; sizeBytes: number; probe: ProbeResult | null; url: string | null },
   ) => boolean;
   /**
+   * Nối lại đường dẫn các file đã bị di chuyển giữa phiên (nguồn, lớp phủ, dải nhạc) trong một bước
+   * lịch sử ⌘Z duy nhất; dọn cache thumbnail/sóng của đường cũ và cập nhật gương preview. Trả về
+   * danh sách `id` các nguồn đã đổi đường để caller chạy probe lại.
+   */
+  relinkPaths: (
+    moi: ReadonlyMap<string, string>,
+    urls: ReadonlyMap<string, string>,
+  ) => string[];
+  /**
    * DÙNG TRỌN VIDEO: biến thanh master thành MỘT clip nguyên (startTime 0 → hết
    * file) — cùng `masterBecomesClip` với trim/split, cùng tên `Clip NN` cùng màu đầu bảng. Ca dùng
    * phổ biến nhất của multi-source là ghép trọn nhiều file máy quay, không bắt ai «kéo mép 1 px rồi
@@ -1483,6 +1494,10 @@ interface AppState {
    */
   selectionAnchorId: string | null;
   selectedOverlayId: string | null;
+  /** Vùng chọn nhiều lớp phủ (⌘/Ctrl-click, Shift-click, dán nhiều lớp); luôn đồng bộ với `selectedOverlayId`. */
+  selectedOverlayIds: string[];
+  /** Mỏ neo Shift-click cho lớp phủ. */
+  overlaySelectionAnchorId: string | null;
   /**
    * KHUNG BIẾN ĐỔI TRÊN KHUNG XEM CÓ ĐƯỢC VẼ KHÔNG.
    *
@@ -1822,6 +1837,11 @@ interface AppState {
    */
   doiMocAmLuong: (id: string, chiSo: number, tSec: number, giaTri: number) => void;
   /**
+   * GHI TRỌN bộ mốc âm lượng cho dải nhạc `id` trong MỘT bước undo (dùng cho «Tự hạ khi có lời» /
+   * «Bỏ mốc» về âm lượng phẳng). `diem === null` ⇒ gỡ kênh `amLuong`. Đi qua cửa khoá hàng tiếng.
+   */
+  datDuongAmLuong: (id: string, diem: DiemMoc[] | null, label?: string) => void;
+  /**
    * ĐỔI KIỂU NỐI của đoạn chứa giây `tSec` (tính từ đầu lớp phủ) — đều / giữ / êm / năm đường bezier
    * dựng sẵn (HM-FC-09). Không có đoạn ở đó, hay kiểu không đổi ⇒ không ghi gì (không bước undo rỗng).
    */
@@ -1981,6 +2001,12 @@ interface AppState {
   /** Gỡ nhóm gộp — các clip trở lại mỗi clip một file. */
   unmergeGroup: (groupId: string) => void;
   setSelectedOverlayId: (id: string | null) => void;
+  /** Cmd/Ctrl-click trên lớp phủ: thêm/bớt một lớp phủ khỏi vùng chọn nhiều. */
+  toggleOverlayInSelection: (id: string) => void;
+  /** Shift-click trên lớp phủ: chọn dải lớp phủ liên tiếp từ mỏ neo tới lớp vừa bấm. */
+  selectOverlayRangeTo: (id: string) => void;
+  /** Xoá toàn bộ lớp phủ đang chọn (trừ hàng bị khoá) trong một bước undo. */
+  deleteSelectedOverlays: () => boolean;
   /** Double-click overlay trên stage: chọn overlay VÀ đòi CutWorkspace bung sidebar cho Inspector. */
   requestOverlayInspect: (id: string) => void;
   setSelectedMusicTrackId: (id: string | null) => void;
@@ -2501,6 +2527,75 @@ export const useStore = create<AppState>((set, get) => ({
     return true;
   },
 
+  relinkPaths: (moi, urls) => {
+    if (moi.size === 0) return [];
+    const state = get();
+    const relinkedSourceIds: string[] = [];
+    let previewChanged = false;
+    let nextPreviewEntry: SourceEntry | null = null;
+
+    const sources = state.sources.map((entry) => {
+      const newPath = moi.get(entry.ref.path);
+      if (!newPath) return entry;
+      clearThumbsFor(entry.ref.path);
+      xoaSongCua(khoaNguonNhac(entry.ref.path, entry.url ?? ''));
+      relinkedSourceIds.push(entry.id);
+      const nextUrl = urls.get(newPath) ?? entry.url;
+      const next: SourceEntry = {
+        ...entry,
+        ref: { ...entry.ref, path: newPath },
+        url: nextUrl,
+      };
+      if (entry.id === state.previewSourceId) {
+        previewChanged = true;
+        nextPreviewEntry = next;
+      }
+      return next;
+    });
+
+    const overlays = state.overlays.map((ov) => {
+      if (!ov.sourcePath) return ov;
+      const newPath = moi.get(ov.sourcePath);
+      if (!newPath) return ov;
+      const nextUrl = urls.get(newPath);
+      return {
+        ...ov,
+        sourcePath: newPath,
+        ...(nextUrl ? { contentUrl: nextUrl } : {}),
+      };
+    });
+
+    const musicTracks = state.musicTracks.map((m) => {
+      if (!m.sourcePath) return m;
+      const newPath = moi.get(m.sourcePath);
+      if (!newPath) return m;
+      xoaSongCua(khoaNguonNhac(m.sourcePath, m.audioUrl));
+      const nextUrl = urls.get(newPath);
+      return {
+        ...m,
+        sourcePath: newPath,
+        ...(nextUrl ? { audioUrl: nextUrl } : {}),
+      };
+    });
+
+    resetCoalescing();
+    set(
+      recordHistory(
+        state,
+        {
+          sources,
+          overlays,
+          musicTracks,
+          ...(previewChanged && nextPreviewEntry
+            ? { ...previewMirrorsOf(nextPreviewEntry), isPlaying: false }
+            : {}),
+        },
+        'Relink missing files',
+      ),
+    );
+    return relinkedSourceIds;
+  },
+
   removeSource: (id) => {
     const state = get();
     const entry = state.sources.find((e) => e.id === id);
@@ -2685,8 +2780,10 @@ export const useStore = create<AppState>((set, get) => ({
 
   selectedSegmentId: null,
   selectedSegmentIds: [],
-      selectionAnchorId: null,
+  selectionAnchorId: null,
   selectedOverlayId: null,
+  selectedOverlayIds: [],
+  overlaySelectionAnchorId: null,
   khungOverlayHien: false,
   overlayVuaThemId: null,
   selectedMusicTrackId: null,
@@ -2788,7 +2885,9 @@ export const useStore = create<AppState>((set, get) => ({
     const startIndex = commit ? state.segments.findIndex((s) => s.id === drag.id) : -1;
     // A clip deleted mid-drag, or dropped back where it started, reorders nothing.
     const relaid =
-      startIndex < 0 ? null : reorderedSegments(state.segments, startIndex, drag.targetIndex);
+      startIndex < 0
+        ? null
+        : reorderedSegments(state.segments, startIndex, drag.targetIndex, state.mainTrackMagnet);
 
     if (!relaid) {
       /* THẢ TẠI CHỖ VỚI MAGNET BẬT VẪN DỒN KHÍT. Một khe có sẵn trên track (dự án cũ, phiên v1, hay
@@ -3494,10 +3593,7 @@ export const useStore = create<AppState>((set, get) => ({
   xoaVungChon: () => {
     const state = get();
     if (state.deleteSelectedSegments()) return true;
-    if (state.selectedOverlayId) {
-      state.deleteOverlay(state.selectedOverlayId);
-      return true;
-    }
+    if (state.deleteSelectedOverlays()) return true;
     if (state.selectedMusicTrackId) {
       state.deleteMusicTrack(state.selectedMusicTrackId);
       return true;
@@ -4027,6 +4123,26 @@ export const useStore = create<AppState>((set, get) => ({
     if (vaNhac) set(vaNhac);
   },
 
+  datDuongAmLuong: (id, diem, label) => {
+    const vaNhac = suaMocNhac(
+      get(),
+      id,
+      'amLuong',
+      (m) => {
+        const cong = { ...(m.duongCong ?? {}) };
+        if (diem && diem.length >= 2) {
+          cong.amLuong = chuanHoaMoc(diem);
+        } else {
+          if (!cong.amLuong) return null;
+          delete cong.amLuong;
+        }
+        return Object.keys(cong).length > 0 ? cong : undefined;
+      },
+      label ?? (diem && diem.length >= 2 ? 'Auto-duck music' : 'Clear volume curve'),
+    );
+    if (vaNhac) set(vaNhac);
+  },
+
   doiKieuMoc: (id, kenh, tSec, chon) => {
     const state = get();
     const ov = state.overlays.find((o) => o.id === id);
@@ -4200,6 +4316,8 @@ export const useStore = create<AppState>((set, get) => ({
             s.overlayIds?.includes(id) ? { ...s, overlayIds: [...s.overlayIds, idMoi] } : s,
           ),
           selectedOverlayId: idMoi,
+          selectedOverlayIds: [idMoi],
+          overlaySelectionAnchorId: idMoi,
         },
         'Duplicate adjustment layer',
       ),
@@ -4208,11 +4326,19 @@ export const useStore = create<AppState>((set, get) => ({
   },
 
   chepVungChon: () => {
-    const bo = chepTuVungChon(get());
+    const state = get();
+    const bo = chepTuVungChon({
+      ...state,
+      selectedOverlayIds: state.selectedOverlayId ? state.selectedOverlayIds : [],
+    });
     if (!bo) return false;
     set({ boChep: bo });
-    if (bo.loai === 'lop') storeNotice('info', 'Overlay copied. Press ⌘V to paste it at the playhead.');
-    else storeNotice('info', 'Copied {count} clip(s). Press ⌘V to paste at the playhead.', { count: bo.clip.length });
+    if (bo.loai === 'lop') {
+      if (bo.lop.length === 1) storeNotice('info', 'Overlay copied. Press ⌘V to paste it at the playhead.');
+      else storeNotice('info', 'Copied {count} overlay(s). Press ⌘V to paste at the playhead.', { count: bo.lop.length });
+    } else {
+      storeNotice('info', 'Copied {count} clip(s). Press ⌘V to paste at the playhead.', { count: bo.clip.length });
+    }
     return true;
   },
 
@@ -4231,8 +4357,10 @@ export const useStore = create<AppState>((set, get) => ({
       set({
         /* MỘT bước undo cho cả lượt dán: lớp mới + các clip vừa nhận id của chúng vào `overlayIds`. */
         ...recordHistory(state, { overlays: kq.overlays, segments: kq.segments }, 'Paste'),
-        // Chọn lớp TRÊN CÙNG vừa dán, bật khung — người vừa dán thường kéo nó ngay.
+        // Chọn mọi lớp vừa dán (mỏ neo trên cùng là lớp trên cùng), bật khung.
         selectedOverlayId: kq.idMoi[kq.idMoi.length - 1],
+        selectedOverlayIds: kq.idMoi,
+        overlaySelectionAnchorId: kq.idMoi[0] ?? null,
         selectedSegmentId: null,
         selectedSegmentIds: [],
         selectionAnchorId: null,
@@ -4271,6 +4399,8 @@ export const useStore = create<AppState>((set, get) => ({
           selectedSegmentIds: kq.idMoi,
           selectionAnchorId: kq.idMoi[0],
           selectedOverlayId: null,
+          selectedOverlayIds: [],
+          overlaySelectionAnchorId: null,
           selectedMusicTrackId: null,
         },
         'Paste',
@@ -4301,6 +4431,9 @@ export const useStore = create<AppState>((set, get) => ({
       (state.boChep?.loai === 'lop' && state.boChep.lop.some(cungTaiSan));
     if (!conNguoiGiu) releaseAddInMedia(overlay?.contentUrl, overlay?.sourcePath);
 
+    const remainingIds = state.selectedOverlayIds.filter((x) => x !== id);
+    const nextSelected =
+      state.selectedOverlayId === id ? (remainingIds[remainingIds.length - 1] ?? null) : state.selectedOverlayId;
     set(
       recordHistory(
         state,
@@ -4313,11 +4446,74 @@ export const useStore = create<AppState>((set, get) => ({
               ? { ...s, overlayIds: s.overlayIds.filter((x) => x !== id) }
               : s,
           ),
-          selectedOverlayId: state.selectedOverlayId === id ? null : state.selectedOverlayId,
+          selectedOverlayId: nextSelected,
+          selectedOverlayIds: nextSelected ? remainingIds : [],
+          overlaySelectionAnchorId:
+            state.overlaySelectionAnchorId === id ? nextSelected : state.overlaySelectionAnchorId,
         },
         'Delete overlay',
       ),
     );
+  },
+
+  deleteSelectedOverlays: () => {
+    const state = get();
+    if (!state.selectedOverlayId) return false;
+    const rawIds = new Set(
+      state.selectedOverlayIds.length > 0 ? state.selectedOverlayIds : [state.selectedOverlayId],
+    );
+    rawIds.add(state.selectedOverlayId);
+    const doomed = state.overlays.filter(
+      (ov) => rawIds.has(ov.id) && !trackKhoa(state.tracks, ov.trackId, 'overlay'),
+    );
+    if (doomed.length === 0) return false;
+    if (doomed.length === 1) {
+      state.deleteOverlay(doomed[0].id);
+      return true;
+    }
+
+    const doomedIds = new Set(doomed.map((ov) => ov.id));
+    const surviving = state.overlays.filter((ov) => !doomedIds.has(ov.id));
+    const releasedKeys = new Set<string>();
+    for (const overlay of doomed) {
+      const key = `${overlay.contentUrl ?? ''}|${overlay.sourcePath ?? ''}`;
+      if (key === '|' || releasedKeys.has(key)) continue;
+      const cungTaiSan = (o: OverlayItem): boolean =>
+        (!!overlay.contentUrl && o.contentUrl === overlay.contentUrl) ||
+        (!!overlay.sourcePath && o.sourcePath === overlay.sourcePath);
+      const conNguoiGiu =
+        surviving.some(cungTaiSan) ||
+        (state.boChep?.loai === 'lop' && state.boChep.lop.some(cungTaiSan));
+      if (!conNguoiGiu) {
+        releaseAddInMedia(overlay.contentUrl, overlay.sourcePath);
+        releasedKeys.add(key);
+      }
+    }
+
+    const remainingSelected = state.selectedOverlayIds.filter((id) => !doomedIds.has(id));
+    const nextSelected = remainingSelected[remainingSelected.length - 1] ?? null;
+    set(
+      recordHistory(
+        state,
+        {
+          overlays: surviving,
+          segments: state.segments.map((s) =>
+            s.overlayIds?.some((x) => doomedIds.has(x))
+              ? { ...s, overlayIds: s.overlayIds.filter((x) => !doomedIds.has(x)) }
+              : s,
+          ),
+          selectedOverlayId: nextSelected,
+          selectedOverlayIds: nextSelected ? remainingSelected : [],
+          overlaySelectionAnchorId:
+            state.overlaySelectionAnchorId && !doomedIds.has(state.overlaySelectionAnchorId)
+              ? state.overlaySelectionAnchorId
+              : nextSelected,
+          khungOverlayHien: nextSelected !== null,
+        },
+        'Delete overlays',
+      ),
+    );
+    return true;
   },
 
   /**
@@ -4820,6 +5016,8 @@ export const useStore = create<AppState>((set, get) => ({
       selectedSegmentIds: id === null ? [] : [id],
       selectionAnchorId: id,
       selectedOverlayId: null,
+      selectedOverlayIds: [],
+      overlaySelectionAnchorId: null,
       selectedMusicTrackId: null,
     }),
 
@@ -4837,6 +5035,8 @@ export const useStore = create<AppState>((set, get) => ({
         // Neo là clip VỪA BẤM kể cả khi cú bấm đó bỏ chọn — cùng nết với Finder.
         selectionAnchorId: id,
         selectedOverlayId: null,
+        selectedOverlayIds: [],
+        overlaySelectionAnchorId: null,
         selectedMusicTrackId: null,
       };
     }),
@@ -4865,6 +5065,8 @@ export const useStore = create<AppState>((set, get) => ({
         selectedSegmentId: neo,
         selectionAnchorId: neo,
         selectedOverlayId: null,
+        selectedOverlayIds: [],
+        overlaySelectionAnchorId: null,
         selectedMusicTrackId: null,
       };
     }),
@@ -4882,6 +5084,8 @@ export const useStore = create<AppState>((set, get) => ({
         selectedSegmentId: neo,
         selectionAnchorId: neo,
         selectedOverlayId: null,
+        selectedOverlayIds: [],
+        overlaySelectionAnchorId: null,
         selectedMusicTrackId: null,
       };
     }),
@@ -4911,6 +5115,8 @@ export const useStore = create<AppState>((set, get) => ({
           selectedSegmentIds: [id],
           selectionAnchorId: id,
           selectedOverlayId: null,
+          selectedOverlayIds: [],
+          overlaySelectionAnchorId: null,
           selectedMusicTrackId: null,
         };
       }
@@ -4921,6 +5127,8 @@ export const useStore = create<AppState>((set, get) => ({
         // GIỮ NGUYÊN neo: Shift-click tiếp theo phải nới/thu CÙNG một dải.
         selectionAnchorId: anchorId,
         selectedOverlayId: null,
+        selectedOverlayIds: [],
+        overlaySelectionAnchorId: null,
         selectedMusicTrackId: null,
       };
     }),
@@ -4984,6 +5192,8 @@ export const useStore = create<AppState>((set, get) => ({
           selectedSegmentId: selectedIds.at(-1) ?? null,
           selectionAnchorId: selectedIds[0] ?? null,
           selectedOverlayId: null,
+          selectedOverlayIds: [],
+          overlaySelectionAnchorId: null,
           selectedMusicTrackId: null,
         },
         'Merge all sources',
@@ -5013,6 +5223,8 @@ export const useStore = create<AppState>((set, get) => ({
   setSelectedOverlayId: (id) =>
     set((state) => ({
       selectedOverlayId: id,
+      selectedOverlayIds: id === null ? [] : [id],
+      overlaySelectionAnchorId: id,
       selectedSegmentId: null,
       selectedMusicTrackId: null,
       /* Cú chọn NGAY SAU một cú thêm là hệ quả của cú thêm, không phải một cú chọn chủ
@@ -5021,11 +5233,69 @@ export const useStore = create<AppState>((set, get) => ({
       overlayVuaThemId: null,
       ...(id ? { selectedSegmentIds: [], selectionAnchorId: null } : {}),
     })),
+  toggleOverlayInSelection: (id) =>
+    set((state) => {
+      if (!state.overlays.some((o) => o.id === id)) return {};
+      const current =
+        state.selectedOverlayIds.length > 0
+          ? state.selectedOverlayIds
+          : state.selectedOverlayId
+            ? [state.selectedOverlayId]
+            : [];
+      const has = current.includes(id);
+      const ids = has ? current.filter((x) => x !== id) : [...current, id];
+      const nextSelected = has ? (ids[ids.length - 1] ?? null) : id;
+      return {
+        selectedOverlayIds: ids,
+        selectedOverlayId: nextSelected,
+        overlaySelectionAnchorId: id,
+        selectedSegmentId: null,
+        selectedSegmentIds: [],
+        selectionAnchorId: null,
+        selectedMusicTrackId: null,
+        khungOverlayHien: nextSelected !== null,
+        overlayVuaThemId: null,
+      };
+    }),
+  selectOverlayRangeTo: (id) =>
+    set((state) => {
+      const to = state.overlays.findIndex((o) => o.id === id);
+      if (to < 0) return {};
+      const anchorId = state.overlaySelectionAnchorId ?? state.selectedOverlayId;
+      const from = anchorId ? state.overlays.findIndex((o) => o.id === anchorId) : -1;
+      if (from < 0) {
+        return {
+          selectedOverlayId: id,
+          selectedOverlayIds: [id],
+          overlaySelectionAnchorId: id,
+          selectedSegmentId: null,
+          selectedSegmentIds: [],
+          selectionAnchorId: null,
+          selectedMusicTrackId: null,
+          khungOverlayHien: true,
+          overlayVuaThemId: null,
+        };
+      }
+      const [lo, hi] = from <= to ? [from, to] : [to, from];
+      return {
+        selectedOverlayIds: state.overlays.slice(lo, hi + 1).map((o) => o.id),
+        selectedOverlayId: id,
+        overlaySelectionAnchorId: anchorId,
+        selectedSegmentId: null,
+        selectedSegmentIds: [],
+        selectionAnchorId: null,
+        selectedMusicTrackId: null,
+        khungOverlayHien: true,
+        overlayVuaThemId: null,
+      };
+    }),
   // Cùng phép chọn ở trên + tăng nonce để CutWorkspace bung sidebar — hai việc một action, vì
   // «double-click để SỬA» mà Inspector không hiện ra là cái cửa vừa mở vào một bức tường.
   requestOverlayInspect: (id) =>
     set((state) => ({
       selectedOverlayId: id,
+      selectedOverlayIds: [id],
+      overlaySelectionAnchorId: id,
       selectedSegmentId: null,
       selectedSegmentIds: [],
       selectionAnchorId: null,
@@ -5043,6 +5313,8 @@ export const useStore = create<AppState>((set, get) => ({
       selectedMusicTrackId: id,
       selectedSegmentId: null,
       selectedOverlayId: null,
+      selectedOverlayIds: [],
+      overlaySelectionAnchorId: null,
       ...(id ? { selectedSegmentIds: [], selectionAnchorId: null } : {}),
     }),
   /**
@@ -5220,6 +5492,8 @@ export const useStore = create<AppState>((set, get) => ({
       selectedSegmentIds: [],
       selectionAnchorId: null,
       selectedOverlayId: null,
+      selectedOverlayIds: [],
+      overlaySelectionAnchorId: null,
       selectedMusicTrackId: null,
       // A gesture cannot outlive the clips it was moving.
       dragState: null,

@@ -195,7 +195,7 @@ function BrushTool({
       {needSource && (
         <foreignObject x={0} y={Math.max(0, drawH / 2 - 20)} width={drawW} height={40}>
           <div className="flex h-10 w-full items-center justify-center">
-            <span className="rounded-full bg-black/70 px-3 py-1 text-label text-white">
+            <span className="rounded-control bg-black/70 px-3 py-1 text-label text-white">
               {t('Alt + click a clean area to set the source')}
             </span>
           </div>
@@ -433,7 +433,7 @@ function PatchTool({
       {!shown && (
         <foreignObject x={0} y={Math.max(0, drawH - 40)} width={drawW} height={40}>
           <div className="flex h-10 w-full items-center justify-center">
-            <span className="rounded-full bg-black/70 px-3 py-1 text-label text-white">
+            <span className="rounded-control bg-black/70 px-3 py-1 text-label text-white">
               {isNen
                 ? t('Draw a loop around the object — release, and AI repaints what is inside')
                 : isMove
@@ -448,7 +448,7 @@ function PatchTool({
       {shown === poly && poly && !drag && (
         <foreignObject x={0} y={Math.max(0, drawH - 40)} width={drawW} height={40}>
           <div className="flex h-10 w-full items-center justify-center">
-            <span className="rounded-full bg-black/70 px-3 py-1 text-label text-white">
+            <span className="rounded-control bg-black/70 px-3 py-1 text-label text-white">
               {isMove
                 ? t('Drag the object to where it should go · feather {pct}%', { pct: (radius * 100).toFixed(1) })
                 : t('Drag the selection onto clean skin · feather {pct}%', { pct: (radius * 100).toFixed(1) })}

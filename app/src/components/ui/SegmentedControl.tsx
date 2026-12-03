@@ -144,7 +144,7 @@ export function SegmentedControl<T extends string>({
     <div
       {...rest}
       className={cn(
-        'inline-flex shrink-0 items-center rounded-control bg-sunken text-body-md',
+        'inline-flex shrink-0 items-center rounded-control border border-hairline bg-sunken text-body-md',
         TRACKS[size],
         fullWidth && 'flex w-full',
         className,

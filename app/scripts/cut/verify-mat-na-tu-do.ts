@@ -213,8 +213,10 @@ await khoi('C · LƯU-MỞ', async () => {
   const m = doc.segments[0].matNa;
   check('C1 · mặt nạ tự do sống qua lưu-mở: hình, feather, đảo, ĐỦ 5 điểm từng số', m?.hinh === 'tuDo' && m.feather === 0.03 && m.dao === true &&
     JSON.stringify(m.diem) === JSON.stringify(diem), JSON.stringify(m).slice(0, 120));
-  check('C2 · lớp PHỦ mang `tuDo` (file sửa tay) ⇒ bỏ lúc đọc; lớp phủ elip giữ nguyên',
-    !doc.overlays.find((o) => o.id === 'o1')?.matNa && doc.overlays.find((o) => o.id === 'o2')?.matNa?.hinh === 'elip');
+  check('C2 · lớp PHỦ mang `tuDo` sống qua lưu-mở đủ điểm Bezier; lớp phủ elip giữ nguyên',
+    doc.overlays.find((o) => o.id === 'o1')?.matNa?.hinh === 'tuDo' &&
+    JSON.stringify(doc.overlays.find((o) => o.id === 'o1')?.matNa?.diem) === JSON.stringify(diem) &&
+    doc.overlays.find((o) => o.id === 'o2')?.matNa?.hinh === 'elip');
   useStore.getState().clearAll();
 });
 
@@ -315,6 +317,49 @@ await khoi('F · DỌN SÂN', async () => {
   const nguon = readFileSync(join(APP, 'src/cut/services/mediaExportService.ts'), 'utf8');
   check('F8 · `runBulkExport` gọi dọn sân tấm che TRƯỚC `onPlan` và dọn sân caption khi có tấm che',
     /stagedMatNa = await stagePlanMatNaTuDo\([^)]*\);[\s\S]*request\.onPlan\?\.\(plan\)/.test(nguon) && nguon.includes('if (stagedCaptions || stagedMatNa) await clearStagedCaptions()'));
+  // F9 · mặt nạ tự do (`tuDo`) trên lớp điều chỉnh & ảnh overlay đi qua dọn sân + sinh -i đúng trong argv
+  {
+    const { buildCutArgs } = await import('../../src/cut/engine/ffmpegArgs');
+    const planLop = {
+      items: [
+        muc('L', {
+          dieuChinh: [{ startSec: 0, endSec: 2, opacity: 1, mau: { phoiSang: 20 }, matNa: tuDo }],
+          images: [{ path: '/tmp/logo.png', startSec: 0, endSec: 2, positionX: 50, positionY: 50, opacity: 1, matNa: tuDo }],
+        }, probe(1280, 720)),
+      ],
+      excluded: [], copyCount: 0, reencodeCount: 1, addInClipCount: 1, addInNotes: [], totalSeconds: 2,
+    } as never as Parameters<typeof M.stagePlanMatNaTuDo>[0];
+    const goiLop: string[] = [];
+    const stLop = await M.stagePlanMatNaTuDo(
+      planLop,
+      new Map(),
+      'precise',
+      null,
+      async () => '/tmp/unused.png',
+      async (m, p) => { const k = S.khoTamChe(p); goiLop.push(`${m.hinh}@${k.w}x${k.h}`); return `/tmp/lop-${goiLop.length}.png`; },
+    );
+    const add = (planLop as never as { items: { addIns: { dieuChinh: { matNa?: { pngPath?: string } }[]; images: { matNa?: { pngPath?: string } }[] } }[] }).items[0].addIns;
+    const argv = buildCutArgs({
+      inputPath: '/tmp/in.mp4',
+      outputPath: '/tmp/out.mp4',
+      start: 0,
+      end: 2,
+      mode: 'precise',
+      settings: await settings(),
+      addIns: add as never,
+    });
+    const fc = argv[argv.indexOf('-filter_complex') + 1] ?? '';
+    check('F9 · mặt nạ tự do trên lớp điều chỉnh & ảnh overlay nhận pngPath và đi nhánh scale=rw:rh (không rơi vào geq chữ nhật)',
+      stLop === true &&
+      add.dieuChinh[0].matNa?.pngPath === '/tmp/lop-1.png' &&
+      add.images[0].matNa?.pngPath === '/tmp/lop-2.png' &&
+      argv.includes('/tmp/lop-1.png') &&
+      argv.includes('/tmp/lop-2.png') &&
+      fc.includes('[dcMask0_mp][dcMask0_r1]scale=rw:rh') &&
+      fc.includes('[imgmask0_mp][imgmask0_r1]scale=rw:rh') &&
+      !fc.includes('geq=lum='),
+      `${goiLop.join(', ')} · fc=${fc.slice(0, 180)}`);
+  }
 });
 
 /* ══════════════════════════════════════════════════════════════════════════════════════════ */

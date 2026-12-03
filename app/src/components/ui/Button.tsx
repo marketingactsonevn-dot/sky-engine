@@ -1,32 +1,4 @@
-/**
- * The one text button in the app. Ported from FastCut's `src/components/ui/Button.tsx` — same API,
- * same sizes, same variants, so a control moved between the two workspaces is a copy and nothing
- * more.
- *
- * THE CONTRACT THAT MAKES CONVERSION SAFE: everything this component does not consume is forwarded
- * to the real <button>, and the ref goes there too. `onClick`, `disabled`, `title`, `aria-label`,
- * `type`, `onKeyDown`, `data-*` — all of them keep working byte-for-byte after a caller swaps a
- * hand-rolled `<button>` for `<Button>`. Nothing about when a button fires, or whether it is
- * disabled, is decided in here.
- *
- * `type` is forwarded UNTOUCHED and is not defaulted to "button". Defaulting it would be the
- * conventional design-system choice, but it is a behaviour change, and behaviour is not this file's
- * to change.
- *
- * SIZE IS FOUR DECISIONS AT ONCE, AND THAT IS THE POINT. Choosing `sm` chooses the 28px height, the
- * 10px horizontal padding, the 14px icon and the 6px icon gap together, because the design table
- * pairs them — and a caller able to pick them separately eventually will, which is how a row ends up
- * with a 32px button beside a 36px one. There is no prop for padding, icon size or gap.
- *
- * THE TYPE IS THE SAME AT EVERY SIZE: `text-body-md`, 13px / 500. A smaller button is a shorter
- * button, not a button with smaller writing. Caps action labels (BATCH_EXPORT, AI_EDIT) are the
- * caller's own string with the caller's own `className="text-label"`, which cleanly displaces this
- * token because cn.ts files both as font sizes.
- *
- * NO `font-*`, `tracking-*` OR `leading-*` UTILITY LIVES HERE. All three arrive with the type token.
- * A `font-medium` beside `text-body-md` would set `--tw-font-weight` and silently beat the token's
- * own weight, in any order — see the long note in cn.ts.
- */
+/** Text buttons forward native props and share size tokens with IconButton. */
 import React from 'react';
 import { cn } from './cn';
 import { trackingChoCaps } from './capsTracking';
@@ -93,11 +65,6 @@ const ICON_SIZES: Record<ButtonSize, string> = {
  * a 32px control can separate white from white. The line is doing work there, not decorating. It is
  * the only border in this file.
  *
- * THE RADIUS NESTS. `rounded-control` is 12 and a <Card> insets its content by 16 / 20 / 24 — every
- * step at least half the card's 20px radius — so a button's corner never enters the card's arc.
- * Note that <IconButton> is NOT on this ramp: an icon-only control is a full circle. A text button
- * must not be — `rounded-control` is shared with every input and select on the screen, and a pill
- * button beside a 12px input is the ragged row the table exists to prevent.
  */
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-brand text-on-brand hover:bg-brand-hover active:bg-brand-hover',

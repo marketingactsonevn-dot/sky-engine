@@ -15,9 +15,5 @@ app/src/components/Logo.tsx           ← what the app draws
 assets/icons/                         ← 16 generated PNG/ICO/ICNS files
 ```
 
-The header of `app/src/components/Logo.tsx` states this chain. Keeping this folder keeps the **head of the
+The header of `app/src/components/Logo.tsx` states this chain. Keeping `favicon.svg` here keeps the **head of the
 chain**, so every later copy can still be compared against the original.
-
-The folder holds only `favicon.svg` and this note. The rest of the studio set came from an old web build the
-app never used (`manifest.webmanifest`, `release-manifest.json`, `pwa-192.png`, `pwa-512.png`,
-`favicon-32.png`); those files were removed at project close on 2026-10-06.

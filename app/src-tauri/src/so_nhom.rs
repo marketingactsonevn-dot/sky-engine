@@ -8,14 +8,6 @@
 //! sidecar THẬT theo ĐÚNG cấu hình stdio của app (ống nào app đọc thì cha giả đọc), rồi `kill -9`
 //! cha, theo dõi con 22 s:
 //!
-//! ```text
-//!   curl tải model   (stdout/stderr null — `kho_model`, MiniMax)   SỐNG > 22 s · ppid 1 · vẫn ghi `.part`
-//!   curl bộ nghe     (`--progress-bar` vào ống — `phude`)          SỐNG > 22 s · curl lờ SIGPIPE
-//!   ffmpeg xuất clip (stats vào ống stderr — `cut.rs`)             SỐNG > 22 s · ffmpeg lờ SIGPIPE, vẫn
-//!                                                                  ghi file ra THƯ MỤC GIAO KHÁCH
-//!   sd-cli           (stdout ống có người đọc)                     chết sau 135–525 ms (SIGPIPE ở lần
-//!                                                                  ghi stdout kế tiếp) — 3 lượt
-//! ```
 //!
 //! Tức lời đặc tả «sd-cli mồ côi giữ 7 GB» KHÔNG dựng lại được với bản sd-cli hôm nay (nó tự chết
 //! vì SIGPIPE — may, không phải thiết kế: xem ghi chú HM-AI-23), còn curl và ffmpeg thì CÓ, và sống
@@ -81,8 +73,7 @@ pub const TEN_THU_MUC: &str = "tien-trinh";
 /// `discard_partial_output`). Còn lại TERM trước (curl đóng `.part` gọn, sd-cli buông GPU).
 pub fn han_term(loai: &str) -> Duration {
     match loai {
-        // `phong-to-ai` (HM-AI-30): Python + hai ffmpeg cháu — TERM là encoder ghi đuôi file tạm.
-        "xuat-video" | "do-am-luong" | "quet-chuyen-dong" | "chuyen-ma" | "phong-to-ai" => Duration::ZERO,
+        "xuat-video" | "do-am-luong" | "quet-chuyen-dong" | "chuyen-ma" => Duration::ZERO,
         _ => HAN_TERM_MAC_DINH,
     }
 }

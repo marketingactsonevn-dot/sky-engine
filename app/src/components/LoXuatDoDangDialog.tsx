@@ -23,7 +23,7 @@
  *   · «Để sau» / × / Escape — không đụng gì, sổ nằm nguyên; lần engine lên sau hỏi lại.
  *
  * Vị trí: đứng NGOÀI ba nhánh workspace cạnh `ExportDialogHost` (App.tsx) — Boss mở app ở Fast
- * Cut vẫn được hỏi, và lô chạy tiếp hiện ở chip header chung của cả bốn workspace.
+ * Cut vẫn được hỏi, và lô chạy tiếp hiện ở chip header chung của mọi workspace.
  */
 import React from 'react';
 

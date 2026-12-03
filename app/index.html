@@ -1,22 +1,11 @@
 <!doctype html>
-<!-- The whole interface is English, the same rule FastCut::Engine follows, so the two workspaces
-     read as one app. `lang="vi"` would make a screen reader pronounce every English label with a
-     Vietnamese voice. -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- BOTH schemes, unlike FastCut. This app has a real dark theme (see the `data-theme` block in
-         src/index.css), and a photo editor is the one tool people run with the lights off. The
-         `light dark` pair is what makes the webview paint native scrollbars and range inputs to
-         match whichever theme is live. -->
     <meta name="color-scheme" content="light dark" />
-    <title>Retouch Engine - portrait retouching for a studio's whole shoot</title>
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E"
-    />
-      <link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin />
+    <title>SKY Engine</title>
+    <link rel="icon" href="/src/assets/sky.svg" type="image/svg+xml" />
   </head>
   <body>
     <div id="root"></div>

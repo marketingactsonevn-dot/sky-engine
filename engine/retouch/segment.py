@@ -559,7 +559,7 @@ class SkinField:
     #: Cùng số phận với `clothes` trước đây: model TRẢ VỀ mà `segment()` vứt đi, trong khi nó là
     #: bộ phân loại vật-cầm gần như hoàn hảo cho lớp bảo vệ bóp mặt — khảo sát 31/07 trên 43
     #: vùng khoanh tay / 8 ảnh: bắt vật 11/15, báo động nhầm 0/28 trên tay + tóc + nền
-    #: (`engine/bench/OCCLUSION-AWARE-RESHAPE.md` §1.6). Lấy về là 0 ms — cùng một lần suy luận.
+    #: (`docs/BAY-RETOUCH.md` §G). Lấy về là 0 ms — cùng một lần suy luận.
     others: np.ndarray | None = None
 
     @property

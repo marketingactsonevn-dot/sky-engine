@@ -16,7 +16,7 @@ export interface ThanhCong {
   readonly nhan: string | null;
 }
 
-/** 320 thanh. */
+/** 324 thanh. */
 export const THANH_CONG: Readonly<Record<string, ThanhCong>> = {
   'background.blur': { min: 0, max: 100, nhan: "Background Blur" },
   'background.blur_bokeh': { min: 0, max: 100, nhan: "Bokeh Shape" },
@@ -179,6 +179,8 @@ export const THANH_CONG: Readonly<Record<string, ThanhCong>> = {
   'makeup.teeth.whiten': { min: 0, max: 100, nhan: "Yellow Reduction" },
   'noise.color': { min: 0, max: 100, nhan: "Color" },
   'noise.color_detail': { min: 0, max: 100, nhan: "Color Detail" },
+  'noise.defringe': { min: 0, max: 100, nhan: "Colour Fringe" },
+  'noise.defringe_radius': { min: 0.5, max: 5, nhan: "Fringe Radius" },
   'noise.grain_amount': { min: 0, max: 100, nhan: "Amount" },
   'noise.grain_roughness': { min: 0, max: 100, nhan: "Roughness" },
   'noise.grain_size': { min: 0, max: 100, nhan: "Grain size" },
@@ -224,6 +226,8 @@ export const THANH_CONG: Readonly<Record<string, ThanhCong>> = {
   'reshape.eye_tilt_r': { min: -100, max: 100, nhan: "Tilt" },
   'reshape.eye_width_l': { min: -100, max: 100, nhan: "Width" },
   'reshape.eye_width_r': { min: -100, max: 100, nhan: "Width" },
+  'reshape.eyeball_size_l': { min: -100, max: 100, nhan: "Eyeball Size" },
+  'reshape.eyeball_size_r': { min: -100, max: 100, nhan: "Eyeball Size" },
   'reshape.face_l': { min: -100, max: 100, nhan: "Face" },
   'reshape.face_r': { min: -100, max: 100, nhan: "Face" },
   'reshape.face_size': { min: -100, max: 100, nhan: "Face Size" },

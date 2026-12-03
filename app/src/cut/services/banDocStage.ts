@@ -15,12 +15,15 @@
  * Im lặng ở đây là đúng cái bẫy «công tắc sáng lên, file ra khác lời hứa» mà các sân kia đã ghi.
  *
  * `layMau` là khe tiêm để gate đo đường đi không cần engine; mặc định là cầu thật `quyDaoMatQuaEngine`
- * (nạp LƯỜI: host.ts kéo theo store của app, gate chạy trong node không cần nó khi chưa bật bám mặt).
+ * (chỉ nạp client phân tích ảnh khi cần theo dõi khuôn mặt).
  */
-import { banDocApDung, dinhDanhBamMat, dungQuyDaoDoc, type MauMat } from '../core/banDoc';
+import { banDocApDung, coMatTrongMau, dinhDanhBamMat, dungQuyDaoDoc, type MauMat } from '../core/banDoc';
 import type { ProbeResult, RenderSettings } from '../core/types';
 import type { ClipAddIns } from '../engine/types';
 import { getLang, translate } from '../../lib/i18n';
+
+/** Trạng thái thực của cửa sổ 9:16 sau khi dọn sân: bám mặt thật · chạy nhưng không thấy mặt · lỗi/thiếu engine rơi về giữa. */
+export type TrangThaiBanDoc = 'bamDuoc' | 'khongThayMat' | 'roiVeGiua';
 
 export type KetQuaLayMau =
   | { ok: true; width: number; height: number; mau: MauMat[]; dinhDanh?: string | null }
@@ -29,7 +32,7 @@ export type KetQuaLayMau =
 export type LayMauMat = (path: string, batDau: number, ketThuc: number) => Promise<KetQuaLayMau>;
 
 const layMauThat: LayMauMat = async (path, batDau, ketThuc) => {
-  const { quyDaoMatQuaEngine } = await import('../host');
+  const { quyDaoMatQuaEngine } = await import('../engine/imageAnalysis');
   return quyDaoMatQuaEngine(path, batDau, ketThuc);
 };
 
@@ -44,13 +47,22 @@ interface DichQuyDao {
 
 /** Phần của `ExportPlan` hàm này đọc/ghi — khai hẹp để gate dựng plan tay được. */
 export interface PlanChoBanDoc {
-  items: Array<DichQuyDao & { tag: string; addInNotes: string[]; pieces?: DichQuyDao[]; dinhDanhBamMat?: string }>;
+  items: Array<
+    DichQuyDao & {
+      tag: string;
+      addInNotes: string[];
+      pieces?: DichQuyDao[];
+      dinhDanhBamMat?: string;
+      banDocTrangThai?: TrangThaiBanDoc;
+    }
+  >;
   addInNotes: string[];
 }
 
 const CAU_KHONG_ENGINE =
   'Face tracking for the vertical version needs the engine, which is not running or is too old, so the 9:16 window stays at the centre of each horizontal clip.';
 const CAU_LOI_CLIP = 'Faces could not be read in "{tag}", so its 9:16 window stays at the centre.';
+const CAU_KHONG_THAY_MAT = 'No face was detected in "{tag}", so its 9:16 window stays at the centre.';
 
 /**
  * Điền `addIns.quyDaoDoc` cho mọi clip/mảnh ngang của lô bám mặt. Trả số đích đã có quỹ đạo.
@@ -80,6 +92,7 @@ export async function stagePlanBanDoc(
     const dich: DichQuyDao[] = item.pieces?.length ? item.pieces : [item];
     let coDichNgang = false;
     let roiVeGiua = false;
+    let coMat = false;
     const boDo = new Set<string>();
     for (const d of dich) {
       if (signal?.aborted) return daCo;
@@ -108,13 +121,22 @@ export async function stagePlanBanDoc(
         continue;
       }
       boDo.add(kq.dinhDanh ?? '');
+      if (coMatTrongMau(kq.mau)) {
+        coMat = true;
+      } else {
+        const cau = translate(getLang(), CAU_KHONG_THAY_MAT, { tag: item.tag });
+        if (!item.addInNotes.includes(cau)) item.addInNotes = [...item.addInNotes, cau];
+        noteLo.add(cau);
+      }
       const moc = dungQuyDaoDoc(kq.mau, { w: w as number, h: h as number });
       if (moc.length === 0) continue;
       d.addIns = { ...(d.addIns ?? {}), quyDaoDoc: moc };
       daCo += 1;
     }
     if (coDichNgang) {
-      item.dinhDanhBamMat = dinhDanhBamMat(roiVeGiua || boDo.size !== 1 ? null : [...boDo][0]);
+      const laRoi = roiVeGiua || boDo.size !== 1;
+      item.dinhDanhBamMat = dinhDanhBamMat(laRoi ? null : [...boDo][0]);
+      item.banDocTrangThai = laRoi ? 'roiVeGiua' : coMat ? 'bamDuoc' : 'khongThayMat';
     }
   }
   if (noteLo.size) plan.addInNotes = [...new Set([...plan.addInNotes, ...noteLo])];

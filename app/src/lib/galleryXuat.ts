@@ -60,6 +60,7 @@ import { luuGallery } from './galleryPersist';
 import { baoTienDoGallery as bao, dangChayGallery, datDangChayGallery } from './galleryRunState';
 import { khoKenh } from './khuonXuat';
 import { getLang, translate } from './i18n';
+import type { LamNetXuat } from './types';
 
 /* ================================================================================================
  * HAI KÊNH — id và thư mục con là HỢP ĐỒNG với trang web, không phải tuỳ chọn
@@ -148,6 +149,54 @@ export interface YeuCauXuatGallery {
   matKhau: string;
   /** Watermark cho ảnh XEM (không đóng lên thumb). `null` = không đóng dấu. */
   watermark: DesignDoc | null;
+  /** Làm nét đầu ra cho ảnh XEM khi thu nhỏ (HM-RT-03). Vắng / `'tat'` = không làm nét thêm. */
+  lamNetXuat?: LamNetXuat;
+}
+
+/**
+ * Dựng cặp kênh `[xem, thumb]` gửi engine — tách thành hàm thuần để gate kiểm đúng cờ
+ * `exifOut` (cả hai kênh) và `lamNetXuat` (chỉ kênh ảnh xem, không áp lên thumb 320 px).
+ */
+export function taoKenhGallery(
+  khoXem: number,
+  tuyChon: { coExifOut?: boolean; coLamNetXuat?: boolean; lamNetXuat?: LamNetXuat } = {},
+): [JobKenh, JobKenh] {
+  const coExifOut = Boolean(tuyChon.coExifOut);
+  const net = tuyChon.coLamNetXuat && tuyChon.lamNetXuat && tuyChon.lamNetXuat !== 'tat' ? tuyChon.lamNetXuat : null;
+  const kenhXem: JobKenh = {
+    id: KENH_XEM_ID,
+    thuMucCon: 'anh',
+    maxLongEdge: khoXem,
+    tiLe: null,
+    kieuVua: 'cat',
+    mauVien: null,
+    format: 'jpg',
+    // 80 cho ảnh xem và 70 cho lưới là hai con số ĐO THẬT 23/08 (bảng ở `gallery.KB_MOI_ANH`):
+    // 190 KB và 10 KB một ảnh. Cao hơn nữa là bắt khách tải thêm hàng chục MB để nhìn một khác
+    // biệt mà màn điện thoại không hiện ra.
+    quality: 80,
+    jpegChroma: null,
+    /* `sach` CHO CẢ HAI KÊNH — gallery là đường ảnh chắc chắn RỜI KHỎI studio: link gửi
+       khách, khách tải về, khách gửi tiếp. Xem `ExifOut` ở `lib/types.ts`. Ở đây nó còn
+       trả thêm dung lượng: đo 23/08 trên ảnh demo, thumb 320 px đi từ 42 414 xuống 12 294
+       byte (−72%) vì trên tấm đó metadata át cả pixel — một gallery 300 ảnh nhẹ đi ~9 MB
+       mà khách không mất một pixel nào. */
+    ...(coExifOut ? { exifOut: 'sach' as const } : {}),
+    ...(net ? { lamNetXuat: net } : {}),
+  };
+  const kenhThumb: JobKenh = {
+    id: KENH_THUMB_ID,
+    thuMucCon: 'thumb',
+    maxLongEdge: KHO_THUMB,
+    tiLe: null,
+    kieuVua: 'cat',
+    mauVien: null,
+    format: 'jpg',
+    quality: 70,
+    jpegChroma: null,
+    ...(coExifOut ? { exifOut: 'sach' as const } : {}),
+  };
+  return [kenhXem, kenhThumb];
 }
 
 /* ================================================================================================
@@ -208,6 +257,7 @@ export async function xuatGallery(req: YeuCauXuatGallery): Promise<GalleryDoc> {
      ảnh (kể cả số seri thân máy). Ngược đời hơn cả việc rò là HỨA SUÔNG: một trang gallery
      nói «đã gỡ thông tin máy ảnh» trong khi file thì không là thứ tệ hơn im lặng. */
   const coExifOut = co.includes('exifOut');
+  const coLamNetXuat = co.includes('lamNetXuat');
   if (!co.includes('outName')) {
     throw new Error(
       translate(
@@ -238,38 +288,11 @@ export async function xuatGallery(req: YeuCauXuatGallery): Promise<GalleryDoc> {
     /* ── HAI KÊNH ────────────────────────────────────────────────────────────────────────────
        `tiLe: null` — KHÔNG cắt khung. Gallery là để khách nhìn đúng cái ảnh studio đã chụp; ép
        4:5 ở đây là đưa khách xem một bố cục khác với bố cục sẽ giao. */
-    const kenhXem: JobKenh = {
-      id: KENH_XEM_ID,
-      thuMucCon: 'anh',
-      maxLongEdge: req.khoXem,
-      tiLe: null,
-      kieuVua: 'cat',
-      mauVien: null,
-      format: 'jpg',
-      // 80 cho ảnh xem và 70 cho lưới là hai con số ĐO THẬT 23/08 (bảng ở `gallery.KB_MOI_ANH`):
-      // 190 KB và 10 KB một ảnh. Cao hơn nữa là bắt khách tải thêm hàng chục MB để nhìn một khác
-      // biệt mà màn điện thoại không hiện ra.
-      quality: 80,
-      jpegChroma: null,
-      /* `sach` CHO CẢ HAI KÊNH — gallery là đường ảnh chắc chắn RỜI KHỎI studio: link gửi
-         khách, khách tải về, khách gửi tiếp. Xem `ExifOut` ở `lib/types.ts`. Ở đây nó còn
-         trả thêm dung lượng: đo 23/08 trên ảnh demo, thumb 320 px đi từ 42 414 xuống 12 294
-         byte (−72%) vì trên tấm đó metadata át cả pixel — một gallery 300 ảnh nhẹ đi ~9 MB
-         mà khách không mất một pixel nào. */
-      ...(coExifOut ? { exifOut: 'sach' as const } : {}),
-    };
-    const kenhThumb: JobKenh = {
-      id: KENH_THUMB_ID,
-      thuMucCon: 'thumb',
-      maxLongEdge: KHO_THUMB,
-      tiLe: null,
-      kieuVua: 'cat',
-      mauVien: null,
-      format: 'jpg',
-      quality: 70,
-      jpegChroma: null,
-      ...(coExifOut ? { exifOut: 'sach' as const } : {}),
-    };
+    const [kenhXem, kenhThumb] = taoKenhGallery(req.khoXem, {
+      coExifOut,
+      coLamNetXuat,
+      lamNetXuat: req.lamNetXuat,
+    });
 
     /* ── WATERMARK (nếu có) ──────────────────────────────────────────────────────────────────
        Chỉ đóng lên kênh XEM. Đóng cả lên thumb 320 px là một vệt chữ chiếm nửa ô lưới, và khách
@@ -327,6 +350,8 @@ export async function xuatGallery(req: YeuCauXuatGallery): Promise<GalleryDoc> {
       // chạy THẲNG ở khổ đó thay vì nghiền 44,8 MP rồi thu (đo 10–21× nhanh hơn).
       fastResize: true,
       kenh: [kenhXem, kenhThumb],
+      // HM-KT-05: ghi sổ lô bền trên đĩa để lô gallery bị ngắt giữa chừng có thể chạy tiếp khi mở lại.
+      ...(co.includes('loXuatBen') ? { soLo: true } : {}),
     });
     jobIdHienTai = job.id;
     bao({ pha: 'dang-chay', done: 0, total: anh.length });

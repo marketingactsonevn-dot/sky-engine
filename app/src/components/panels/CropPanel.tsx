@@ -1038,7 +1038,18 @@ function CollageSection({ doc, write }: CollageSectionProps) {
                         t(preset.label) +
                         (dropped > 0 ? ` — ${t('{n} photos will fall out', { n: dropped })}` : '')
                       }
-                      onClick={() => write((d) => applyLayout(d, preset))}
+                      onClick={() =>
+                        write((d) => {
+                          const next = applyLayout(d, preset);
+                          if (!next.autoCenterFaces) return next;
+                          return {
+                            ...next,
+                            tiles: next.tiles.map((tile) =>
+                              tile.photoId && tile.fit === 'cover' ? { ...tile, autoCentered: false } : tile,
+                            ),
+                          };
+                        })
+                      }
                       className={cn(
                         'flex size-9 items-center justify-center rounded-control transition-colors',
                         selected
@@ -1200,9 +1211,8 @@ function CollageSection({ doc, write }: CollageSectionProps) {
         ) : null}
       </div>
 
-      {/* ── TỰ CANH MẶT (câu 12) — đợt này CHỈ GHI CỜ vào tài liệu; phần canh thật đến ở đợt
-             sau. Title nói thẳng điều đó: một công tắc lặng lẽ chưa làm gì mà không nói là một
-             công tắc trông-như-hỏng. ─────────────────────────────────────────────────────── */}
+      {/* ── TỰ CANH MẶT (câu 12) — bật là đo bbox mặt và kéo tâm mặt vào khung ô. Khi bật
+             từ tắt sang mở, xoá cờ `autoCentered` ở các ô cover để canh lại ngay theo khung ô. ── */}
       <div className="mt-3">
         <Switch
           on={doc.autoCenterFaces}
@@ -1210,13 +1220,37 @@ function CollageSection({ doc, write }: CollageSectionProps) {
           aria-checked={doc.autoCenterFaces}
           tabIndex={0}
           name={t('Auto-centre faces in cells')}
-          title={t('Saved into the document now — the centring itself arrives in a later pass')}
+          title={t('Automatically frame detected faces inside each filled cell')}
           className="w-full cursor-pointer justify-between"
-          onClick={() => write((d) => ({ ...d, autoCenterFaces: !d.autoCenterFaces }))}
+          onClick={() =>
+            write((d) => {
+              const next = !d.autoCenterFaces;
+              return {
+                ...d,
+                autoCenterFaces: next,
+                tiles: next
+                  ? d.tiles.map((tile) =>
+                      tile.photoId && tile.fit === 'cover' ? { ...tile, autoCentered: false } : tile,
+                    )
+                  : d.tiles,
+              };
+            })
+          }
           onKeyDown={(event) => {
             if (event.key === 'Enter' || event.key === ' ') {
               event.preventDefault();
-              write((d) => ({ ...d, autoCenterFaces: !d.autoCenterFaces }));
+              write((d) => {
+                const next = !d.autoCenterFaces;
+                return {
+                  ...d,
+                  autoCenterFaces: next,
+                  tiles: next
+                    ? d.tiles.map((tile) =>
+                        tile.photoId && tile.fit === 'cover' ? { ...tile, autoCentered: false } : tile,
+                      )
+                    : d.tiles,
+                };
+              });
             }
           }}
         />

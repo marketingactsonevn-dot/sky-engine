@@ -73,7 +73,6 @@ export async function docSauVat(tenTam: string): Promise<SauVat> {
   const { VI_MANH_CUT } = await import('../../src/lib/i18n.cut');
   const { VI_MANH_DOWNLOAD } = await import('../../src/lib/i18n.download');
   const { VI_MANH_HUB } = await import('../../src/lib/i18n.hub');
-  const { VI_MANH_MINIMAX } = await import('../../src/lib/i18n.minimax');
   const { VI_MANH_RETOUCH } = await import('../../src/lib/i18n.retouch');
   const { VI_MANH_SHELL } = await import('../../src/lib/i18n.shell');
 
@@ -86,7 +85,6 @@ export async function docSauVat(tenTam: string): Promise<SauVat> {
       ['i18n.cut.ts', VI_MANH_CUT],
       ['i18n.download.ts', VI_MANH_DOWNLOAD],
       ['i18n.hub.ts', VI_MANH_HUB],
-      ['i18n.minimax.ts', VI_MANH_MINIMAX],
       ['i18n.retouch.ts', VI_MANH_RETOUCH],
       ['i18n.shell.ts', VI_MANH_SHELL],
     ],

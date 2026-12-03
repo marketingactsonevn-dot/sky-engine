@@ -1,72 +1,3 @@
-/**
- * GATE KHUÔN CO NGANG CỦA HEADER — `npm run check:header:hep` (mũi B4, 28/08).
- *
- * ════════════════════════════════════════════════════════════════════════════════════════════
- * ⚠ GATE NÀY KHÔNG ĐO MỘT PIXEL NÀO. ĐỌC CÂU NÀY TRƯỚC KHI TIN NÓ.
- * ════════════════════════════════════════════════════════════════════════════════════════════
- * jsdom KHÔNG chạy layout (`docs/BAY-FAST-CUT.md` §I-bis mục 16): `getBoundingClientRect()`
- * trả 0, `offsetWidth` trả 0, không có khái niệm «tràn ra ngoài cửa sổ» ở đây. Mọi lời hứa về
- * BỀ NGANG THẬT của thanh header — «nút XUẤT nằm trong cửa sổ 1024px» — chỉ chứng minh được
- * bằng cách mở bản dev rồi đo trên trình duyệt thật.
- *
- * Số đo thật của mũi B4 (vite dev, cỡ chữ 16px, engine sống, 4 cỡ × 4 workspace × 2 ngôn ngữ):
- *
- *              TRƯỚC                                   SAU
- *   1024×720   Retouch cần 1227px · nút XUẤT nằm       đủ chỗ ở cả bốn workspace
- *              ở 1121…1203, TRỌN ngoài cửa sổ
- *   1100×700   Retouch cần 1227px · XUẤT ngoài         đủ chỗ
- *   1280×800   vừa, nhưng khối thương hiệu bị bóp      đủ chỗ, thương hiệu hiện lại
- *              còn 0px (logo + wordmark biến mất)
- *   1512×950   vừa                                     vừa, y bố cục cũ
- *
- *   SÀN MỚI — hai con số, đo lại 28/08 chiều (mũi RÁP-2) bằng cách thu cửa sổ TỪNG PIXEL cho
- *   tới lúc số phần tử tràn lật 0 → >0:
- *
- *              tiếng Việt   771px   (770 tràn 2: hộp «XUẤT»  689…771 trong khung rộng 770)
- *              tiếng Anh    786px   (785 tràn 2: hộp «EXPORT» 689…786 trong khung rộng 785)
- *
- *   ⚠ Ở CHẾ ĐỘ GOM, TIẾNG ANH LÀ CA XẤU NHẤT — ngược với chế độ rộng (1227 VI / 1216 EN). Hai
- *   bố cục gom chỉ khác nhau đúng một thứ: bề ngang nút chính. Cùng mép trái 689, «XUẤT» rộng
- *   82px còn «EXPORT» rộng 97px. Đo header thì phải đo CẢ HAI ngôn ngữ.
- *
- *   ⚠ 795 KHÔNG PHẢI SÀN. Đó là chỉ số `can` của khuôn đo `do-header.js` («mép phải xa nhất +
- *   padding», đọc TRONG LÚC ĐANG TRÀN) — nó luôn lớn hơn điểm lật thật (VI 795 vs 771 · EN 810
- *   vs 786) vì mấy con flex còn co thêm được khi cửa sổ rộng ra. Bản ghi đầu tiên của mũi B4
- *   đọc `can` thành sàn; sửa 28/08 chiều.
- *
- *   Cửa sổ Tauri có `minWidth: 1024` (`src-tauri/tauri.conf.json`), nên sàn thật của app (786px,
- *   tiếng Anh) còn dư 238px dưới cỡ nhỏ nhất mà người dùng kéo tới được.
- *
- * VẬY GATE NÀY GIỮ CÁI GÌ? Nó giữ **CƠ CHẾ** sinh ra hình dạng ấy, thứ jsdom soi được:
- *
- *   1. con số ngưỡng `NGUONG_HEADER_HEP` — đổi nó là đỏ, buộc người sửa phải đo lại;
- *   2. thanh RỘNG bày đủ sáu nút phụ, KHÔNG có nút «…»;
- *   3. thanh HẸP giấu đúng sáu nút ấy vào «…», và menu bày đúng sáu tên khả truy cập ấy, đúng
- *      thứ tự — không thiếu một hành động nào (đây là vế «cấm cắt chức năng»);
- *   4. CẢ HAI bề rộng: bộ chuyển workspace (4 nhãn, đúng thứ tự) và nút XUẤT vẫn nằm THẲNG
- *      trên thanh, và KHÔNG BAO GIỜ nằm trong menu «…»;
- *   5. chiều cao và padding của thanh không phải thứ đem ra đổi chác (`h-shell-header`, `px-6`
- *      còn nguyên ở cả hai bề rộng — chỉ khe `gap` siết lại);
- *   6. dây chuyền nhường chỗ còn nguyên ở tầng class: wordmark `min-w-0 truncate`, logo
- *      `shrink-0`, cụm «engine offline» KHÔNG `shrink-0`, dải buổi chụp `min-w-0`;
- *   7. (05/09) VẾ THỨ HAI của «hẹp»: TRÊN sàn 1360 mà bố cục rộng đo được là tràn (một hộp
- *      trong dòng chảy chòi khỏi ô flex của nó — ca 1440 + engine offline, nút chữ đè «Buổi
- *      chụp» 48 px trên Chrome thật) thì vẫn gom; engine sống lại thì rộng NGAY; hộp
- *      `absolute` (popover) không được tính là tràn; nhớ ngưỡng để không dao động. Lái bằng
- *      bản đồ hộp giả cắm vào `getBoundingClientRect` — đúng đường mã sản phẩm.
- *
- * ĐỐI CHỨNG ÂM (luật lưới kiểm của kho): máy soi phải chứng minh nó BIẾT SỦA. Ở đây có hai:
- *   · nút «Lịch sử» KHÔNG nằm trong danh sách gom, nên nó phải có mặt trên thanh ở CẢ HAI bề
- *     rộng — nếu máy soi mù (luôn trả «không thấy») thì phép này đỏ;
- *   · một nhãn bịa («Không có nút nào tên thế này») phải KHÔNG tìm thấy ở cả hai bề rộng.
- *
- * CÁCH LÁI BỀ RỘNG TRONG jsdom: `useHeaderHepDo` đọc `ResizeObserver`. Gate cắm một lớp RO giả
- * GHI LẠI callback rồi tự bắn `borderBoxSize` theo con số mình muốn — tức nó chạy ĐÚNG đường mã
- * của sản phẩm, không phải một prop cửa sau chỉ có trong test.
- *
- * Chạy qua run-vite (Header import asset/css):
- *   node scripts/retouch/run-vite.mjs scripts/retouch/check-header-hep.ts
- */
 import { moMoiTruong } from '../cut/dom-that';
 
 const { win } = moMoiTruong();
@@ -125,6 +56,7 @@ export async function main(): Promise<void> {
   const { act } = React as any;
   const { createRoot } = await import('react-dom/client');
   const { Header, NGUONG_HEADER_HEP } = await import('../../src/components/Header');
+  const { WorkspaceDock } = await import('../../src/shell/WorkspaceDock');
   const { translate, getLang } = await import('../../src/lib/i18n');
   const t = (s: string, v?: Record<string, string | number>) => translate(getLang(), s, v);
 
@@ -148,6 +80,12 @@ export async function main(): Promise<void> {
   const root = createRoot(host);
 
   const noop = () => {};
+  const dockHost = win.document.createElement('div');
+  host.before(dockHost);
+  const dockRoot = createRoot(dockHost);
+  await act(async () => {
+    dockRoot.render(React.createElement(WorkspaceDock, {workspace:'retouch', theme:'light', onNavigate:noop}));
+  });
   await act(async () => {
     root.render(
       React.createElement(Header, {
@@ -177,18 +115,15 @@ export async function main(): Promise<void> {
       (b) => (b.textContent ?? '').trim().startsWith(t('EXPORT')),
     ) ?? null;
   const toggleWorkspace = () =>
-    theHeader()?.querySelector(`[aria-label="${t('Workspace')}"]`) ?? null;
+    dockHost.querySelector(`[aria-label="${t('Workspace')}"]`) ?? null;
   const nhanWorkspace = () =>
     [...(toggleWorkspace()?.querySelectorAll('button') ?? [])].map((b) => (b.textContent ?? '').trim());
 
   /** Sáu tên khả truy cập của cụm phụ, ĐÚNG thứ tự bản 13/08. */
-  const SAU_MUC = [
+  const PHOTO_ACTIONS = [
     t('Open a photo folder'),
     t('Add photos'),
-    t('Open Control Center'),
     t('Show the face mesh'),
-    'Switch to English',
-    t('Switch to the dark theme'),
   ];
   const NHAN_BIA = 'Không có nút nào tên thế này';
 
@@ -197,11 +132,11 @@ export async function main(): Promise<void> {
   };
 
   /* ═══ 2 · THANH RỘNG ═════════════════════════════════════════════════════════════════════ */
-  console.log('2 · thanh RỘNG (1512): sáu nút phụ trên thanh, không có nút «…»');
+  console.log('2 · thanh RỘNG (1512): ba nút phụ trên thanh, không có nút «…»');
   await doRong(1512);
-  check('sáu nút phụ đều có mặt THẲNG trên thanh',
-    SAU_MUC.every((n) => nutTrenThanh(n) !== null),
-    SAU_MUC.filter((n) => nutTrenThanh(n) === null).join(' · ') || 'đủ sáu');
+  check('ba nút phụ đều có mặt THẲNG trên thanh',
+    PHOTO_ACTIONS.every((n) => nutTrenThanh(n) !== null),
+    PHOTO_ACTIONS.filter((n) => nutTrenThanh(n) === null).join(' · ') || 'đủ ba');
   check('KHÔNG có nút «…»', nutTrenThanh(t('More actions')) === null);
   check('khe giữa các cụm là gap-4 (16px)', (theHeader()?.className ?? '').includes('gap-4'));
   check('chiều cao + padding không đổi chác: h-shell-header và px-6 vẫn còn',
@@ -213,11 +148,11 @@ export async function main(): Promise<void> {
   check('ĐỐI CHỨNG: một nhãn bịa thì KHÔNG tìm thấy', nutTrenThanh(NHAN_BIA) === null);
 
   /* ═══ 3 · THANH HẸP ══════════════════════════════════════════════════════════════════════ */
-  console.log('3 · thanh HẸP (1024): sáu nút phụ rời thanh, nút «…» thế chỗ');
+  console.log('3 · thanh HẸP (1024): ba nút phụ rời thanh, nút «…» thế chỗ');
   await doRong(1024);
-  check('sáu nút phụ KHÔNG còn trên thanh',
-    SAU_MUC.every((n) => nutTrenThanh(n) === null),
-    SAU_MUC.filter((n) => nutTrenThanh(n) !== null).join(' · ') || 'không còn cái nào');
+  check('ba nút phụ KHÔNG còn trên thanh',
+    PHOTO_ACTIONS.every((n) => nutTrenThanh(n) === null),
+    PHOTO_ACTIONS.filter((n) => nutTrenThanh(n) !== null).join(' · ') || 'không còn cái nào');
   check('nút «…» có mặt, có tên khả truy cập', nutTrenThanh(t('More actions')) !== null);
   check('khe siết còn gap-2 (8px)', (theHeader()?.className ?? '').includes('gap-2'));
   check('chiều cao + padding VẪN không đổi (h-shell-header · px-6)',
@@ -226,8 +161,8 @@ export async function main(): Promise<void> {
   check('ĐỐI CHỨNG: nút «Lịch sử» vẫn ở trên thanh khi hẹp', nutTrenThanh(t('History')) !== null);
   check('ĐỐI CHỨNG: nhãn bịa vẫn không tìm thấy', nutTrenThanh(NHAN_BIA) === null);
 
-  /* ═══ 4 · MENU «…» BÀY ĐỦ SÁU HÀNH ĐỘNG — vế «cấm cắt chức năng» ═════════════════════════ */
-  console.log('4 · menu «…»: đủ sáu hành động, đúng thứ tự, không thiếu một cái nào');
+  /* ═══ 4 · MENU «…» BÀY ĐỦ BA HÀNH ĐỘNG — vế «cấm cắt chức năng» ═════════════════════════ */
+  console.log('4 · menu «…»: đủ ba hành động, đúng thứ tự, không thiếu một cái nào');
   check('menu đang ĐÓNG trước khi bấm', menu() === null);
   await act(async () => {
     (nutTrenThanh(t('More actions')) as HTMLButtonElement).click();
@@ -235,9 +170,9 @@ export async function main(): Promise<void> {
   const hop = menu();
   check('bấm «…» thì menu mở ra', hop !== null);
   const dongMenu = [...(hop?.querySelectorAll('button') ?? [])].map((b) => (b.textContent ?? '').trim());
-  check('menu bày ĐÚNG SÁU dòng', dongMenu.length === 6, String(dongMenu.length));
-  check('sáu dòng mang ĐÚNG sáu tên khả truy cập, ĐÚNG thứ tự trên thanh rộng',
-    SAU_MUC.every((n, i) => (dongMenu[i] ?? '').includes(n)),
+  check('menu bày ĐÚNG BA dòng', dongMenu.length === PHOTO_ACTIONS.length, String(dongMenu.length));
+  check('ba dòng mang ĐÚNG ba tên khả truy cập, ĐÚNG thứ tự trên thanh rộng',
+    PHOTO_ACTIONS.every((n, i) => (dongMenu[i] ?? '').includes(n)),
     dongMenu.join(' · '));
 
   /* ═══ 5 · HAI THỨ KHÔNG BAO GIỜ ĐƯỢC GOM ════════════════════════════════════════════════ */
@@ -246,7 +181,7 @@ export async function main(): Promise<void> {
   check('nút XUẤT KHÔNG nằm trong menu «…»',
     !dongMenu.some((d) => d.startsWith(t('EXPORT'))));
   check('bộ chuyển workspace có mặt khi HẸP với đủ bốn nhãn đúng thứ tự',
-    JSON.stringify(nhanWorkspace()) === JSON.stringify(['Fast Cut', 'Retouch', 'Download', 'MiniMax']),
+    JSON.stringify(nhanWorkspace()) === JSON.stringify(['Fast Cut', 'Retouch', 'Download']),
     nhanWorkspace().join(' | '));
   check('bộ chuyển workspace KHÔNG nằm trong menu «…»',
     hop?.querySelector(`[aria-label="${t('Workspace')}"]`) == null);
@@ -254,27 +189,22 @@ export async function main(): Promise<void> {
   const cumHanhDong = nutXuat()?.parentElement?.className ?? '';
   check('cụm hành động (chứa XUẤT) giữ `shrink-0` — nó là thứ KHÔNG nhường chỗ',
     cumHanhDong.includes('shrink-0'), cumHanhDong.slice(0, 60));
-  check('bộ chuyển workspace giữ `shrink-0`',
-    (toggleWorkspace()?.className ?? '').includes('shrink-0'));
+  check('Cài đặt, ngôn ngữ và giao diện luôn nằm trong dock',
+    dockHost.querySelectorAll('.dock-utilities button').length === 3);
 
   await act(async () => { banRong?.(1512); });
   check('quay lại RỘNG: nút XUẤT vẫn ở trên thanh', nutXuat() !== null);
-  check('quay lại RỘNG: bốn nhãn workspace vẫn đúng thứ tự',
-    JSON.stringify(nhanWorkspace()) === JSON.stringify(['Fast Cut', 'Retouch', 'Download', 'MiniMax']));
-  check('quay lại RỘNG: sáu nút phụ trở về thanh', SAU_MUC.every((n) => nutTrenThanh(n) !== null));
+  check('quay lại RỘNG: ba nhãn workspace vẫn đúng thứ tự',
+    JSON.stringify(nhanWorkspace()) === JSON.stringify(['Fast Cut', 'Retouch', 'Download']));
+  check('quay lại RỘNG: ba nút phụ trở về thanh', PHOTO_ACTIONS.every((n) => nutTrenThanh(n) !== null));
   check('quay lại RỘNG: nút «…» biến mất', nutTrenThanh(t('More actions')) === null);
   void lopXuat;
 
   /* ═══ 6 · DÂY CHUYỀN NHƯỜNG CHỖ, TẦNG CLASS ═════════════════════════════════════════════ */
   console.log('6 · dây chuyền nhường chỗ (class — KHÔNG phải phép đo pixel)');
   const h1 = theHeader()?.querySelector('h1');
-  check('wordmark có `min-w-0` + `truncate` — người nhường ĐẦU TIÊN',
-    (h1?.className ?? '').includes('min-w-0') && (h1?.className ?? '').includes('truncate'),
-    h1?.className ?? '(không thấy h1)');
-  const logo = theHeader()?.querySelector('svg');
-  check('logo mang `shrink-0` — nó KHÔNG bao giờ co',
-    (logo?.getAttribute('class') ?? '').includes('shrink-0'),
-    logo?.getAttribute('class') ?? '(không thấy logo)');
+  check('Tiêu đề nhận diện đúng workspace', h1?.textContent === 'Retouch');
+  check('Logo ở dock', !!dockHost.querySelector('.dock-brand svg'));
 
   const nguon = await import('node:fs');
   const doc = (p: string) => nguon.readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -341,9 +271,9 @@ export async function main(): Promise<void> {
   check('1440 + offline + nút chữ chòi 94 px khỏi khối thương hiệu ⇒ GOM: có nút «…», nút khởi động lại thành ICON có tên khả truy cập',
     nutTrenThanh(t('More actions')) !== null && nutKhoiDongIcon() !== null && nutKhoiDongChu() === null,
     (theHeader()?.className ?? '').split(' ').filter((c) => c.startsWith('gap')).join());
-  check('sáu nút phụ vẫn ĐỦ trong «…» (không cắt chức năng)', SAU_MUC.every((n) => nutTrenThanh(n) === null));
-  check('nút XUẤT và bốn nhãn workspace vẫn thẳng trên thanh',
-    nutXuat() !== null && JSON.stringify(nhanWorkspace()) === JSON.stringify(['Fast Cut', 'Retouch', 'Download', 'MiniMax']));
+  check('ba nút phụ vẫn ĐỦ trong «…» (không cắt chức năng)', PHOTO_ACTIONS.every((n) => nutTrenThanh(n) === null));
+  check('nút XUẤT và ba nhãn workspace vẫn thẳng trên thanh',
+    nutXuat() !== null && JSON.stringify(nhanWorkspace()) === JSON.stringify(['Fast Cut', 'Retouch', 'Download']));
 
   /* 7b · trễ-nhớ: 1500 < 1440+94 ⇒ vẫn gom, KHÔNG thử lại (không dao động) */
   await doRong(1500);
@@ -373,8 +303,8 @@ export async function main(): Promise<void> {
       }),
     );
   });
-  check('engine sống lại (khoá nội dung đổi) ⇒ 1440 RỘNG ngay: sáu nút phụ về thanh, «…» biến mất',
-    SAU_MUC.every((n) => nutTrenThanh(n) !== null) && nutTrenThanh(t('More actions')) === null);
+  check('engine sống lại (khoá nội dung đổi) ⇒ 1440 RỘNG ngay: ba nút phụ về thanh, «…» biến mất',
+    PHOTO_ACTIONS.every((n) => nutTrenThanh(n) !== null) && nutTrenThanh(t('More actions')) === null);
 
   /* 7e · ĐỐI CHỨNG: popover neo `absolute` chòi 600 px KHÔNG được kích gom (nó không chiếm chỗ) */
   const popoverGia = win.document.createElement('div');
@@ -401,7 +331,7 @@ export async function main(): Promise<void> {
       /cs\.position === 'absolute' \|\| cs\.position === 'fixed'/.test(macHeader) &&
       !/\.scrollWidth/.test(macHeader.slice(macHeader.indexOf('function doThieuChoThanh'))));
 
-  await act(async () => { root.unmount(); });
+  await act(async () => { dockRoot.unmount(); root.unmount(); });
 
   console.log(`\n${passed} ✓ · ${failed} ✗ — ${passed + failed} phép thử`);
   console.log('⚠ Nhắc lại: KHÔNG phép nào ở trên đo pixel. Bề ngang thật đo trên trình duyệt.');

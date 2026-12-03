@@ -607,6 +607,12 @@ class NoiseParams:
     grain_size: float = 25.0        # 0..100
     grain_roughness: float = 50.0   # 0..100
 
+    # ── KHỬ VIỀN MÀU (HM-RT-23) ──────────────────────────────────────────────────────────
+    #: Khử viền màu tím/lục quang sai sắc quanh mép tương phản cao (bảo vệ da & môi). 0 = tắt.
+    defringe: float = 0.0
+    #: Bề rộng vùng viền (0.5..5.0 px ở khung 1600 px, tự tỉ lệ theo cạnh dài ảnh).
+    defringe_radius: float = 1.5
+
 
 @dataclass
 class VignetteParams:

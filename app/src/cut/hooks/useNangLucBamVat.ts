@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 
-import { nangLucBamVat, type NangLucBamVat } from '../host';
+import { nangLucBamVat, type NangLucBamVat } from '../engine/maskTracking';
 
 export const DANG_HOI: NangLucBamVat = { san: false, lyDo: 'khongGoiDuoc', chiTiet: 'dangHoi' };
 

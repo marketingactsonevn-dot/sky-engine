@@ -1,4 +1,4 @@
-import { alphaMatNaLop } from '../core/matNaLop';
+import { rasterAlphaMatNaLop } from '../core/matNaLop';
 import { digestMatNa, matNaCuaClip } from '../core/matNa';
 import type { MatNa } from '../core/matNa';
 
@@ -19,10 +19,11 @@ export class VeMatNaLop {
       canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
       const mc = canvas.getContext('2d')!;
       const pixels = mc.createImageData(w, h);
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const i = (y * w + x) * 4;
+      const alpha = rasterAlphaMatNaLop(mask, w, h);
+      for (let k = 0; k < alpha.length; k++) {
+        const i = k * 4;
         pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = 255;
-        pixels.data[i + 3] = Math.round(255 * alphaMatNaLop(mask, x / w, y / h));
+        pixels.data[i + 3] = alpha[k];
       }
       mc.putImageData(pixels, 0, 0);
       this.masks.set(key, canvas);

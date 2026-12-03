@@ -15,8 +15,6 @@
  * kéo cả header vẽ lại. Đổi lại, lô xuất KHÔNG chết theo hộp: nó sống ở tầng module
  * (`lib/galleryXuat.ts`), nên đóng hộp giữa chừng là chuyện an toàn.
  */
-/* SỔ NEO «§»: «§N»/«§N.M» trơ trong file này trỏ vào bản mô tả màn hình cũ (xoá 02/08, không còn
-   bản đọc lại); sổ mục của nó — tấm bản đồ duy nhất còn lại — ở đầu `src/App.tsx`. */
 
 import React from 'react';
 import { FolderOpen } from 'lucide-react';
@@ -123,10 +121,14 @@ export function GalleryDialog({ onClose }: GalleryDialogProps) {
      giao đi không mang thông tin máy ảnh, và với engine chưa khởi động lại thì lời hứa ấy
      sai — nên nó phải đổi thành lời cảnh báo, chứ không được biến mất. */
   const [coExifOut, setCoExifOut] = React.useState<boolean | null>(null);
+  const [coLamNetXuat, setCoLamNetXuat] = React.useState(false);
+  const [lamNetXuat, setLamNetXuat] = React.useState<'tat' | 'web'>('web');
   React.useEffect(() => {
     let song = true;
     void engineFeatures().then((f) => {
-      if (song) setCoExifOut(f.includes('exifOut'));
+      if (!song) return;
+      setCoExifOut(f.includes('exifOut'));
+      setCoLamNetXuat(f.includes('lamNetXuat'));
     });
     return () => {
       song = false;
@@ -135,7 +137,7 @@ export function GalleryDialog({ onClose }: GalleryDialogProps) {
 
   const dangChay =
     tienDo !== null && (tienDo.pha === 'chuan-bi' || tienDo.pha === 'dang-chay' || tienDo.pha === 'ghi-trang');
-  const mb = uocTinhMb(ids.length, khoXem);
+  const mb = uocTinhMb(ids.length, khoXem, coExifOut === true);
   /* HAI CON SỐ, KHÔNG MỘT. «Bao nhiêu MB» nói về việc của KHÁCH (tải bằng 3G có nổi không), «bao
      nhiêu phút» nói về việc của STUDIO (bấm rồi đi pha cà phê, hay ngồi chờ). Đo thật 23/08: p50
      3,3–6,7 s/ảnh tuỳ số mặt trong khung ⇒ 300 ảnh là 17–35 phút. Giấu con số ấy đi là để người
@@ -214,6 +216,7 @@ export function GalleryDialog({ onClose }: GalleryDialogProps) {
       soToiDa: coTran && Number(soToiDa) > 0 ? Math.floor(Number(soToiDa)) : null,
       matKhau: coMatKhau ? matKhau : '',
       watermark,
+      lamNetXuat: coLamNetXuat ? lamNetXuat : 'tat',
     })
       .then((doc) => {
         nhoGallery(buoiId, doc.galleryId);
@@ -224,7 +227,7 @@ export function GalleryDialog({ onClose }: GalleryDialogProps) {
       });
   }, [
     jobDangChay, pushToast, t, coDau, chuDau, ids, photos, tenKhach, ngayChup, buoiId, outputDir,
-    khoXem, loiNhan, choTai, coTran, soToiDa, coMatKhau, matKhau, nhoGallery,
+    khoXem, loiNhan, choTai, coTran, soToiDa, coMatKhau, matKhau, coLamNetXuat, lamNetXuat, nhoGallery,
   ]);
 
   const xong = tienDo !== null && tienDo.pha === 'xong' && tienDo.doc !== null;
@@ -421,19 +424,33 @@ export function GalleryDialog({ onClose }: GalleryDialogProps) {
                 </Field>
               </div>
 
-              {/* KHỔ XEM — hai lựa chọn, và con số MB đứng ngay bên cạnh. Đó là con số quyết định
-                  khách có mở nổi bằng 3G hay không, nên nó phải nằm TRƯỚC nút bấm chứ không nằm
-                  trong một file log sau khi đã xuất xong. */}
-              <Field label={t('Preview size')}>
-                <SegmentedControl
-                  value={String(khoXem)}
-                  onChange={(v) => setKhoXem(Number(v))}
-                  options={KHO_XEM.map((k) => ({
-                    value: String(k),
-                    label: k === 1600 ? `${k} px` : `${k} px · ${t('light')}`,
-                  }))}
-                />
-              </Field>
+              {/* KHỔ XEM + LÀM NÉT ĐẦU RA — hai lựa chọn quyết định độ sắc và dung lượng tải 3G của khách. */}
+              <div className={coLamNetXuat ? 'grid grid-cols-2 gap-3' : undefined}>
+                <Field label={t('Preview size')}>
+                  <SegmentedControl
+                    fullWidth
+                    value={String(khoXem)}
+                    onChange={(v) => setKhoXem(Number(v))}
+                    options={KHO_XEM.map((k) => ({
+                      value: String(k),
+                      label: k === 1600 ? `${k} px` : `${k} px · ${t('light')}`,
+                    }))}
+                  />
+                </Field>
+                {coLamNetXuat ? (
+                  <Field label={t('Output sharpening')}>
+                    <SegmentedControl<'tat' | 'web'>
+                      fullWidth
+                      value={lamNetXuat}
+                      onChange={setLamNetXuat}
+                      options={[
+                        { value: 'tat', label: t('Off') },
+                        { value: 'web', label: t('Web'), title: t('Light, for screens: web, Facebook, Zalo') },
+                      ]}
+                    />
+                  </Field>
+                ) : null}
+              </div>
 
               {/* MỘT DÒNG NÓI RÕ, KHÔNG GIẤU (mũi X). Ảnh gallery đi ra ngoài studio, nên việc
                   gỡ MakerNote + số seri máy phải được KHAI BÁO chứ không làm lặng lẽ: người

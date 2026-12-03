@@ -74,10 +74,10 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(function Card(
       className={cn('rounded-card bg-surface shadow-resting', PADDING[padding], className)}
     >
       {hasHeader ? (
-        <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="studio-card-head mb-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
             {title !== undefined ? (
-              <div className="truncate text-title text-ink">{title}</div>
+              <div className="studio-card-heading truncate text-title text-ink">{title}</div>
             ) : null}
             {/*
               No margin between the title and its subtitle. The 22px and 18px line boxes already

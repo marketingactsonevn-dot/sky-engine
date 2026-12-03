@@ -231,6 +231,47 @@ function ThanLop({ ctx, disabled, opts }: { ctx: PanelContext; disabled: boolean
               }
             }}
           />
+          <ThanhLop
+            key={`${lop.id}:luma_min`}
+            kind="unipolar"
+            label={t('Luminance low')}
+            aria-label={t('Luminance low')}
+            disabled={disabled}
+            min={0}
+            max={100}
+            step={1}
+            value={Number(lop.luma_min) || 0}
+            khiKeo={(v) => va(lop.id, { luma_min: Math.min(v, Number(lop.luma_max ?? 100)) }, 'drag')}
+            khiNha={(v) => va(lop.id, { luma_min: Math.min(v, Number(lop.luma_max ?? 100)) }, 'commit')}
+          />
+          <ThanhLop
+            key={`${lop.id}:luma_max`}
+            kind="unipolar"
+            label={t('Luminance high')}
+            aria-label={t('Luminance high')}
+            disabled={disabled}
+            min={0}
+            max={100}
+            step={1}
+            value={lop.luma_max ?? 100}
+            khiKeo={(v) => va(lop.id, { luma_max: Math.max(v, Number(lop.luma_min) || 0) }, 'drag')}
+            khiNha={(v) => va(lop.id, { luma_max: Math.max(v, Number(lop.luma_min) || 0) }, 'commit')}
+          />
+          {(Number(lop.luma_min) || 0) > 0 || (lop.luma_max ?? 100) < 100 ? (
+            <ThanhLop
+              key={`${lop.id}:luma_smooth`}
+              kind="unipolar"
+              label={t('Range smoothness')}
+              aria-label={t('Range smoothness')}
+              disabled={disabled}
+              min={0}
+              max={50}
+              step={1}
+              value={lop.luma_smooth ?? 15}
+              khiKeo={(v) => va(lop.id, { luma_smooth: v }, 'drag')}
+              khiNha={(v) => va(lop.id, { luma_smooth: v }, 'commit')}
+            />
+          ) : null}
         </div>
       ) : ds.length ? (
         <p className="text-label-lc text-ink-soft">{t('Pick an adjustment to edit its sliders and show its handles.')}</p>

@@ -1,5 +1,5 @@
 /**
- * FACIAL RESHAPE — 49 hàng chạm 70 trường (đếm 23/09), và là section duy nhất chia TAB thay vì
+ * FACIAL RESHAPE — 50 hàng chạm 72 trường, và là section duy nhất chia TAB thay vì
  * cuộn liền.
  *
  * Gần năm mươi hàng trong một cột 360px là 3 mét cuộn. Evoto chia sáu tab, prototype chia sáu tab,
@@ -24,12 +24,8 @@
  * đang so hai app cạnh nhau, và một thanh nằm sai chỗ là một thanh phải đi tìm. Hệ quả nhìn
  * thấy được: ở tab Mắt, Distance chen vào GIỮA Width và Tilt chứ không nằm cuối như trước.
  *
- * EYEBALL SIZE CHƯA CÓ HÀNG, VÀ ĐÓ LÀ CỐ Ý — không phải bỏ sót. `eyeball_size_l/r` đã nằm sẵn
- * trong `TEMPLATE.reshape` để preset khỏi phải di trú hai lần, nhưng chưa lên bảng: chưa có
- * `protect.IRIS_SCALES` thì `keep_for()` nhân `_ramp(d_iris, 0, fh)` — đo được ĐÚNG 0.0000 bên
- * trong mống mắt — nên thanh ấy kéo hết cỡ mà ảnh không đổi một pixel, im lặng, không lỗi nào.
- * Một thanh chết trên bảng tệ hơn một thanh chưa có. Nó lên bảng ở đợt 2, cùng bản chữa
- * `reshape._rigidify_iris_core`.
+ * EYEBALL SIZE (`eyeball_size_l/r`): đã lên bảng ngay sau `Size` theo thứ tự Evoto sau khi
+ * `protect.IRIS_SCALES` + `reshape._eyeball_field` (`dong_dang_mong_mat`) hoàn tất ở đợt 2.
  *
  * ==========================================================================================
  * MỌI THỨ Ở ĐÂY LÀ BIPOLAR, TRỪ ĐÚNG HAI CÁI
@@ -293,10 +289,11 @@ const EYES: readonly GroupDef[] = [
     title: 'Eyes',
     defaultOpen: true,
     /* Thứ tự Evoto: Full Eye Size · Eyeball Size · Height · Width · Distance · Inner Corner ·
-       Outer Corner · Tilt · Position. «Eyeball Size» khuyết một chỗ ở đây — xem khối đầu file. */
+       Outer Corner · Tilt · Position. */
     rows: [
       { kind: 'slider', label: 'Eye Symmetry', path: 'reshape.eye_symmetry', polarity: 'unipolar', default: 0, min: 0, max: 100, title: 'Balances the two eyelids while keeping iris shape. Reduced on turned faces.' },
       { kind: 'pair', label: 'Size', left: 'reshape.eye_size_l', right: 'reshape.eye_size_r', polarity: 'bipolar', default: 0, title: ipd(0.03) },
+      { kind: 'pair', label: 'Eyeball Size', left: 'reshape.eyeball_size_l', right: 'reshape.eyeball_size_r', polarity: 'bipolar', default: 0, title: ipd(0.012) },
       { kind: 'pair', label: 'Height', left: 'reshape.eye_height_l', right: 'reshape.eye_height_r', polarity: 'bipolar', default: 0, title: ipd(0.018) },
       { kind: 'pair', label: 'Width', left: 'reshape.eye_width_l', right: 'reshape.eye_width_r', polarity: 'bipolar', default: 0, title: ipd(0.025) },
       /* TỪ MỘT THANH THÀNH MỘT CẶP. Hàng cũ là `slider` với tooltip «mirrored to both eyes», và

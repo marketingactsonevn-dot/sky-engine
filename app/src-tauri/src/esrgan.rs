@@ -1,13 +1,5 @@
 //! KHO TRỌNG SỐ PHÓNG TO AI (Real-ESRGAN) — tải · xoá · dời · chọn kho (04/09).
 //!
-//! =================================================================================================
-//! VÌ SAO CÓ FILE NÀY THAY VÌ THÊM MỘT NHÁNH VÀO `sdcpp.rs`
-//! =================================================================================================
-//! Hình dạng thì giống hệt (danh sách trắng ghim ở Rust, curl `--continue-at`, kiểm SHA-256, đổi
-//! tên nguyên tử, bia mộ §N6), nhưng **kho là một thứ khác và phải dời được độc lập**: SDCPP giữ
-//! 7 GB trọng số sinh ảnh, ESRGAN giữ 128 MB trọng số phóng to, và Đại ca có quyền để chúng trên
-//! hai ổ. Dùng chung một trường `kho` là đổi một chỗ thì chỗ kia lặng lẽ đi theo — đúng câu mà
-//! `sdcpp.rs` đã viết khi nó tách khỏi `minimax-settings.json`. Nên: cùng KHUÔN, khác SỔ.
 //!
 //! =================================================================================================
 //! BA THỨ CHÉP NGUYÊN TỪ `sdcpp.rs`, VÀ MỖI THỨ CÓ MỘT LÝ DO ĐÃ TRẢ GIÁ
@@ -56,7 +48,7 @@ use crate::kho_model::{self, HoModel, KetQuaHuy, So, TrongSo};
 const KHO_CHUNG: &str = "/Users/Shared/AI_LIBRARY/SKY_Engine/ESRGAN";
 
 
-static TRONG_SO: [TrongSo; 3] = [
+static TRONG_SO: [TrongSo; 2] = [
     TrongSo {
         ten: "real_esrgan_x2.onnx",
         byte: 67_073_434,
@@ -69,22 +61,6 @@ static TRONG_SO: [TrongSo; 3] = [
         sha256: "5c586662929cbc686c1a5c38d9c060dbdb4ea5863a1f7672b8c0761e6b89c033",
         url: "https://huggingface.co/SceneWorks/real-esrgan-onnx/resolve/main/real_esrgan_x4.onnx",
     },
-    // PHÓNG TO VIDEO CỦA MINIMAX (HM-AI-30, 24/09) — Real-ESRGAN COMPACT (SRVGGNetCompact),
-    // `realesr-general-x4v3` của chính `xinntao/Real-ESRGAN` v0.2.5.0 (BSD-3-Clause), bản xuất
-    // ONNX `CoderViking/realesr-general-x4v3-onnx`: NCHW, RGB 0..1, khổ vào động, ra ×4, không kẹp
-    // trong đồ thị. Vì sao cùng HỌ này chứ không họ thứ mười: cùng kiến trúc gia đình, cùng hợp
-    // đồng vào/ra, cùng kho — «có mấy vật cùng mang sự thật "trọng số Real-ESRGAN ở đâu"?» phải
-    // là MỘT. Số byte + SHA-256 đọc từ HF tree API (`lfs.oid`) ngày 24/09/2026, KHỚP bảng
-    // `models/manifest.toml` của Concat (nguồn thứ hai độc lập), và **đã kiểm khớp bằng
-    // `shasum -a 256` trên file tải về ngày 26/09/2026** (4 866 417 B, `1940a93e…f112`). Dù vậy
-    // `kho_model::tai` vẫn kiểm cả độ dài lẫn SHA-256 trước khi đổi tên, nên một con số sai là lượt
-    // tải bị TỪ CHỐI, không phải một file sai được nhận.
-    TrongSo {
-        ten: "realesr-general-x4v3.onnx",
-        byte: 4_866_417,
-        sha256: "1940a93ee08283a0a7286183186357b1688fe9fa8ede74604b424586aaddf112",
-        url: "https://huggingface.co/CoderViking/realesr-general-x4v3-onnx/resolve/main/realesr-general-x4v3.onnx",
-    },
 ];
 /// TỈ LỆ PHÓNG TO mà mỗi file trong `TRONG_SO` mở khoá — cột thứ năm của bảng, tách ra thành
 /// một mảng SONG SONG khi máy tải rút về `kho_model` (12/09): sáu họ kia không có khái niệm này,
@@ -92,14 +68,7 @@ static TRONG_SO: [TrongSo; 3] = [
 ///
 /// ⚠️ PHẢI CÙNG THỨ TỰ VÀ CÙNG ĐỘ DÀI với `TRONG_SO` — `xet_kho` zip hai bảng theo chỉ số. Có
 /// `#[test]` canh đúng điều đó, vì một mảng lệch một ô là UI vẽ nút ×2 cho file ×4.
-///
-/// `None` = file KHÔNG mở khoá tỉ lệ ẢNH nào (model video compact của MiniMax, HM-AI-30): nó phục vụ
-/// `phong_to_video.py`, và hộp thoại Xuất ảnh không được vẽ một nút ×4 thứ hai cho nó.
-static TY_LE: [Option<u32>; 3] = [Some(2), Some(4), None];
-
-/// Tên file trọng số của đường PHÓNG TO VIDEO (MiniMax). PHẢI trùng `TEN_FILE_VIDEO` ở
-/// `engine/retouch/phong_to_video.py` và dòng thứ ba của `DANH_SACH_TRANG` ở `lib/esrgan/model.ts`.
-pub const TEN_MODEL_VIDEO: &str = "realesr-general-x4v3.onnx";
+static TY_LE: [u32; 2] = [2, 4];
 
 /// Sổ tay của họ — toàn bộ phần RIÊNG mà `kho_model` đọc. `static` chứ không `const`: bảng này
 /// phải sống qua một `spawn_blocking`, và `&'static` là cách rẻ nhất để nói điều đó.
@@ -110,7 +79,7 @@ static HO: HoModel = HoModel {
     // **Tên file này là hợp đồng với engine Python**: nó đọc đúng file này để biết kho ở đâu.
     ten_cai_dat: "esrgan-settings.json",
     trong_so: &TRONG_SO,
-    tong_byte: 138_991_467,
+    tong_byte: 134_125_050,
     // Biên an toàn dung lượng trống. Nhỏ hơn hẳn biên 5 GB của sdcpp vì bộ này nhỏ hơn 50 lần —
     // đòi 5 GB trống cho 128 MB là từ chối oan một ổ ngoài gần đầy nhưng vẫn thừa chỗ.
     bien_an_toan: 200_000_000,
@@ -122,7 +91,6 @@ static HO: HoModel = HoModel {
 #[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct KhoEsrgan {
-    /// Có ĐỦ cả ba file (ảnh ×2, ảnh ×4, video compact). Từng phần dùng được riêng — xem `ty_le`, `video`.
     pub san_sang: bool,
     /// Những tỉ lệ CÓ trọng số — hộp thoại Xuất vẽ đúng bấy nhiêu nút. Một file cũng dùng được:
     /// tải xong ×4 mà chưa tải ×2 thì ×4 phải bấm được ngay, không bắt chờ cho đủ bộ.
@@ -133,8 +101,6 @@ pub struct KhoEsrgan {
     pub kho: String,
     /// Tổng byte của bộ đủ — UI hiện «133 MB» mà không phải gõ lại con số ở tầng JS.
     pub tong_byte: u64,
-    /// Có model phóng to VIDEO (compact) chưa — mở khoá lựa chọn «AI» ở tab Phóng to của MiniMax.
-    pub video: bool,
 }
 
 /// Bản THUẦN của phép xét — nhận «file nào có mặt» làm ĐỐI SỐ (§N-bis-1: trong một `#[test]`,
@@ -144,33 +110,15 @@ fn xet_kho(kho: &Path, co_file: &[bool]) -> KhoEsrgan {
     let ty_le: Vec<u32> = TY_LE
         .iter()
         .zip(co_file.iter().copied())
-        .filter_map(|(t, co)| if co { *t } else { None })
+        .filter_map(|(t, co)| co.then_some(*t))
         .collect();
-    let video = TRONG_SO
-        .iter()
-        .zip(co_file.iter().copied())
-        .any(|(m, co)| co && m.ten == TEN_MODEL_VIDEO);
     KhoEsrgan {
         san_sang: thieu.is_empty(),
         ty_le,
         thieu,
         kho: kho.to_string_lossy().into_owned(),
         tong_byte: HO.tong_byte,
-        video,
     }
-}
-
-/// Đường model phóng to video + nó có TRÊN ĐĨA ĐÚNG ĐỘ DÀI chưa (file tải cụt mang đúng tên vẫn là
-/// thiếu — cùng luật `llm_san_sang`). Người đọc: `minimax::phongto_ai` (trước khi spawn, và lệnh
-/// hỏi năng lực của tab Phóng to).
-pub fn model_video(app: &AppHandle) -> (PathBuf, bool) {
-    let kho = kho_model::kho_dang_dung(app, &HO);
-    let duong = kho.join(TEN_MODEL_VIDEO);
-    let dung = TRONG_SO
-        .iter()
-        .find(|m| m.ten == TEN_MODEL_VIDEO)
-        .is_some_and(|m| std::fs::metadata(&duong).map(|x| x.is_file() && x.len() == m.byte).unwrap_or(false));
-    (duong, dung)
 }
 
 #[tauri::command]
@@ -233,7 +181,7 @@ pub async fn esrgan_doi_kho(app: AppHandle, kho: String, chuyen_file: bool) -> R
        `st_ino` — bộ chọn thư mục của macOS trả về cái nào là chuyện của macOS. Vào vòng dời với
        hai tên ấy là `doi_file` chép model đè lên chính nó rồi xoá nốt. `cung_thuc_the` hỏi
        filesystem thay vì đọc chữ; `doi_file` vẫn gác lại cửa này cho từng file. */
-    if chuyen_file && !crate::minimax::models::cung_thuc_the(&cu, &moi) {
+    if chuyen_file && !crate::model_files::cung_thuc_the(&cu, &moi) {
         kho_model::doi_kho_chuyen(app.clone(), &HO, cu, moi).await?;
     }
     esrgan_dat_kho(app, kho)
@@ -299,37 +247,17 @@ mod tests {
     #[test]
     fn xet_kho_bao_dung_ty_le() {
         let k = Path::new("/tmp/kho");
-        assert_eq!(xet_kho(k, &[true, true, true]).ty_le, vec![2, 4]);
-        assert!(xet_kho(k, &[true, true, true]).san_sang);
-        assert!(xet_kho(k, &[true, true, true]).video);
-        assert_eq!(xet_kho(k, &[false, true, false]).ty_le, vec![4]);
+        assert_eq!(xet_kho(k, &[true, true]).ty_le, vec![2, 4]);
+        assert!(xet_kho(k, &[true, true]).san_sang);
+        assert_eq!(xet_kho(k, &[false, true]).ty_le, vec![4]);
         assert_eq!(
-            xet_kho(k, &[false, true, true]).thieu,
+            xet_kho(k, &[false, true]).thieu,
             vec!["real_esrgan_x2.onnx"]
         );
-        assert!(!xet_kho(k, &[false, true, true]).san_sang);
-        assert_eq!(xet_kho(k, &[true, false, false]).ty_le, vec![2]);
-        assert!(xet_kho(k, &[false, false, false]).ty_le.is_empty());
-        assert_eq!(xet_kho(k, &[false, false, false]).thieu.len(), 3);
-        // Model video KHÔNG mở khoá tỉ lệ ảnh nào — và thiếu nó thì bộ «đủ» chưa đủ (máy đã có hai
-        // file ảnh từ 04/09 sẽ thấy đúng một dòng thiếu: file compact).
-        let chi_video = xet_kho(k, &[false, false, true]);
-        assert!(chi_video.ty_le.is_empty() && chi_video.video);
-        let cu = xet_kho(k, &[true, true, false]);
-        assert_eq!(cu.ty_le, vec![2, 4]);
-        assert!(!cu.video && !cu.san_sang);
-        assert_eq!(cu.thieu, vec![TEN_MODEL_VIDEO]);
-    }
-
-    /// Dòng compact phải đúng số đã đối chiếu hai nguồn (HF tree API + manifest Concat, 24/09) và
-    /// giấy phép BSD-3 của chính Real-ESRGAN. Đổi một chữ số là lượt tải bị `kho_model` từ chối.
-    #[test]
-    fn dong_model_video_dung_so_doi_chieu() {
-        let m = TRONG_SO.iter().find(|m| m.ten == TEN_MODEL_VIDEO).expect("thiếu dòng compact");
-        assert_eq!(m.byte, 4_866_417);
-        assert_eq!(m.sha256, "1940a93ee08283a0a7286183186357b1688fe9fa8ede74604b424586aaddf112");
-        assert!(m.url.starts_with("https://huggingface.co/CoderViking/realesr-general-x4v3-onnx/"));
-        assert!(m.url.ends_with(TEN_MODEL_VIDEO));
+        assert!(!xet_kho(k, &[false, true]).san_sang);
+        assert_eq!(xet_kho(k, &[true, false]).ty_le, vec![2]);
+        assert!(xet_kho(k, &[false, false]).ty_le.is_empty());
+        assert_eq!(xet_kho(k, &[false, false]).thieu.len(), 2);
     }
 
     /// Tên file cài đặt là HỢP ĐỒNG với engine Python. Đổi nó ở đây mà quên đổi bên Python là
@@ -348,10 +276,7 @@ mod tests {
     fn ty_le_song_song_voi_bang_trong_so() {
         assert_eq!(TY_LE.len(), TRONG_SO.len());
         for (t, ty) in TRONG_SO.iter().zip(TY_LE.iter()) {
-            match ty {
-                Some(ty) => assert!(t.ten.starts_with(&format!("real_esrgan_x{ty}")), "{} không khớp tỉ lệ ×{ty}", t.ten),
-                None => assert_eq!(t.ten, TEN_MODEL_VIDEO, "chỉ model video được phép không mở khoá tỉ lệ ảnh"),
-            }
+            assert!(t.ten.starts_with(&format!("real_esrgan_x{ty}")));
         }
     }
 }

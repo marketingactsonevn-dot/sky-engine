@@ -905,8 +905,7 @@ def poly_mask(shape, pts: np.ndarray, grow: float = 0.0) -> np.ndarray:
     ĐO ĐƯỢC, 6 ảnh 44,8 MP: **0 pixel lệch** so với bản cũ (và mask sau khi làm mềm lệch đúng
     `0.0000/255`), nhanh **2,1× – 7,2×**. Ảnh mặt càng nhỏ so với khung thì lãi càng lớn.
 
-    ⚠ ĐƯỜNG ĐÃ THỬ VÀ ĐÃ BỎ — nở ở thang 1/4 rồi phóng lên. Hồ sơ `bench/GPU-PLAN.md` hứa "sai
-    lệch dưới một pixel"; đo thật trên 6 ảnh thì biên xê dịch **6,0 – 7,8 pixel** (trung bình
+    ⚠ ĐƯỜNG ĐÃ THỬ VÀ ĐÃ BỎ — nở ở thang 1/4 rồi phóng lên. Đo trên 6 ảnh, biên xê dịch **6,0 – 7,8 pixel** (trung bình
     2,0), và mask sau khi làm mềm lệch tới **39/255**. Nhanh hơn thật (100–219×) nhưng nó ĐỔI
     ẢNH, nên không dùng. Đừng đưa lại vào mà không đo lại hai con số đó.
     """

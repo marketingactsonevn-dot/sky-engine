@@ -48,10 +48,6 @@ export function useLlmSanSang(): { tt: LlmSanSang | null; lyDo: LyDoLlm | null }
   return { tt, lyDo: lyDoLlm(tt, vo) };
 }
 
-/* ================================================================================================
- * LÁT 2 (24/09) — SINH + HUỶ. Một lượt một lúc (hàng tuần tự); việc nặng của MiniMax do RUST từ
- * chối (`llm-ban:minimax`) — nó biết h3 đang chạy, tầng Fast Cut thì không.
- * ============================================================================================== */
 
 const HANG = new HangLlm(() => null);
 

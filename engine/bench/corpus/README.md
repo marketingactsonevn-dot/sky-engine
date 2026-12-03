@@ -47,9 +47,9 @@ never the retired `displacement() + mc.protect`. Long edge 1024 px (`WORK_LONG`)
 
 1. Hair wins over face at the temples. `hair_leak_pct` counts only hair outside the slider's envelope
    (`env ≥ 0.05`); hair inside it goes to `owned_hair_motion_pct` (no gate). Zones report both share of
-   Σ|d| and peak |d|; only the far background is gated. Basis: `DIEU-TRA-HAIR-LEAK.md`, `metrics.GATES`.
+   Σ|d| and peak |d|; only the far background is gated (`metrics.GATES`).
 2. Symmetry gates the solver residual: raw field peak divided per side by `anatomy.pose_gain` and
-   `anatomy.lever_arm` (`DIEU-TRA-JAW-VSHAPE.md` §4). Post-protection `.max_px` is a diagnostic. Rows with
+   `anatomy.lever_arm`. Post-protection `.max_px` is a diagnostic. Rows with
    n < `SYM_MIN_N` = 5 are skipped with a message.
 3. Iris: Eyes shape sliders use RMS after rigid fit; Head Pose must keep the iris shape and make iris
    and teeth follow (≥ `FOLLOW_MIN_PX` = 1e-4); `face_size` and Eyeball Size use a similarity fit.

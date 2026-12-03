@@ -350,7 +350,7 @@ function ffmpegArgs(paths: BinaryPaths | undefined): string[] {
  * app không kiểm được, và với studio ảnh cưới thì «trình duyệt tôi đang đăng nhập» là hồ sơ mặc
  * định — chưa có ca thật nào cần hơn. Cần thì mở rộng ở ĐÂY, không mở rộng bằng một ô gõ tự do.
  *
- * KHÔNG BAO GIỜ ĐƯA GIÁ TRỊ NÀY VÀO LOG — xem `core/redact.ts` về việc vì sao, và về cái chốt.
+ * KHÔNG BAO GIỜ ĐƯA GIÁ TRỊ NÀY VÀO LOG — xem `lib/redact.ts` về việc vì sao, và về cái chốt.
  */
 export function cookieArgs(browser: CookieBrowser | undefined): string[] {
   return browser && browser !== 'off' ? ['--cookies-from-browser', browser] : [];

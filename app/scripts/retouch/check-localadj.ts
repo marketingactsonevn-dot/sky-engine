@@ -141,7 +141,7 @@ export async function main(): Promise<void> {
   check('ghi một bước commit', ghiLai.length === 1 && ghiLai[0].phase === 'commit' && ghiLai[0].path === 'local.layers');
   check('lớp mới được CHỌN', useLocalAdjStore.getState().chon === l0.id);
   const nhan = thanh().map((r) => r.getAttribute('aria-label') ?? '?');
-  check('bốn thanh + Độ loe mép + Góc', JSON.stringify(nhan) === JSON.stringify(['Phơi sáng', 'Nhiệt màu', 'Sắc ám', 'Bão hoà', 'Độ loe mép', 'Góc']),
+  check('bốn thanh + Độ loe mép + Góc + phạm vi độ sáng', JSON.stringify(nhan) === JSON.stringify(['Phơi sáng', 'Nhiệt màu', 'Sắc ám', 'Bão hoà', 'Độ loe mép', 'Góc', 'Ngưỡng sáng thấp', 'Ngưỡng sáng cao']),
     nhan.join(' · '));
   check('công tắc Đảo', !!nhom()?.querySelector('[role="switch"]'));
 
@@ -149,7 +149,8 @@ export async function main(): Promise<void> {
   await act(async () => { nut('Tuyến tính')!.click(); });
   await render();
   check('thêm gradient ⇒ hai lớp, lớp mới được chọn', lop().length === 2 && useLocalAdjStore.getState().chon === lop()[1].id);
-  check('gradient KHÔNG có Độ loe mép/Góc', thanh().length === 4, String(thanh().length));
+  const nhanGr = thanh().map((r) => r.getAttribute('aria-label') ?? '?');
+  check('gradient KHÔNG có Độ loe mép/Góc', nhanGr.length === 6 && !nhanGr.includes('Độ loe mép') && !nhanGr.includes('Góc'), nhanGr.join(' · '));
   await act(async () => { useLocalAdjStore.getState().datChon(l0.id); });
   await render();
   ghiLai.length = 0;

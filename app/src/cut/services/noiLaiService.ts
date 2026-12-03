@@ -31,10 +31,15 @@ import {
   apDuongMoi,
 } from '../core/noiLaiNguon';
 import type { FileDuAn, KetQuaKhop, LyDoKhop, UngVienTho } from '../core/noiLaiNguon';
+import { laDuongAnh } from '../core/clipAnh';
 import { newId } from '../core/id';
-import { engine, isDesktop } from '../engine';
+import { engine, isDesktop, sourcePlaybackUrl } from '../engine';
+import type { MediaKind } from '../engine';
 import { cancelNativeTask, nativeLocFileThieu, nativeTimFileTheoTen } from '../engine/native';
+import { buildProjectDocument } from './projectSchema';
 import type { FastCutProject } from './projectSchema';
+import { isBatchRunning } from './mediaExportService';
+import { useStore } from '../store/useStore';
 import { notify } from '../host';
 import { getLang, translate } from '../../lib/i18n';
 
@@ -97,10 +102,10 @@ function ketThuc(moi: Map<string, string>): void {
   tra?.(moi);
 }
 
-/** Đường mới của một dòng, nếu nó đã có — khớp máy hay người dựng chọn. */
+/** Đường mới của một dòng, nếu nó đã có — người dựng chọn tay hay máy khớp tự động. */
 export function duongMoiCua(h: HangNoiLai): string | undefined {
+  if (h.chon) return h.chon;
   if (h.ketQua?.lyDo === 'khop') return h.ketQua.duong;
-  if (h.ketQua?.lyDo === 'mo-ho' && h.chon) return h.chon;
   return undefined;
 }
 
@@ -121,6 +126,25 @@ export function soClipDaNoi(hang: readonly HangNoiLai[]): number {
   return moi.size === 0 ? 0 : demClipDungFile(docDangNoi, moi.keys()).tong;
 }
 
+/** Mở hộp nối lại với danh sách file thiếu đã lọc sẵn và chờ người dựng xác nhận hoặc bỏ qua. */
+function moHopChoNoiLai(
+  doc: FastCutProject,
+  tenDuAn: string,
+  hangFile: readonly FileDuAn[],
+): Promise<Map<string, string>> {
+  const { theoFile } = demClipDungFile(doc, hangFile.map((f) => f.duong));
+  docDangNoi = doc;
+  return new Promise<Map<string, string>>((resolve) => {
+    traLoi = resolve;
+    useNoiLai.setState({
+      ...TRONG,
+      mo: true,
+      tenDuAn,
+      hang: hangFile.map((file) => ({ file, soClip: theoFile.get(file.duong) ?? 0, ketQua: null })),
+    });
+  });
+}
+
 /**
  * CỬA VÀO — gọi ngay trước `applyProjectDocument`. Xem đầu file.
  */
@@ -139,18 +163,7 @@ export async function moiNoiLaiNeuThieu(doc: FastCutProject, tenDuAn: string): P
 
   const thieuSet = new Set(thieu);
   const hangFile = files.filter((f) => thieuSet.has(f.duong));
-  const { theoFile } = demClipDungFile(doc, hangFile.map((f) => f.duong));
-
-  docDangNoi = doc;
-  const moi = await new Promise<Map<string, string>>((resolve) => {
-    traLoi = resolve;
-    useNoiLai.setState({
-      ...TRONG,
-      mo: true,
-      tenDuAn,
-      hang: hangFile.map((file) => ({ file, soClip: theoFile.get(file.duong) ?? 0, ketQua: null })),
-    });
-  });
+  const moi = await moHopChoNoiLai(doc, tenDuAn, hangFile);
   if (moi.size === 0) return doc;
 
   const { tong } = demClipDungFile(doc, moi.keys());
@@ -160,6 +173,80 @@ export async function moiNoiLaiNeuThieu(doc: FastCutProject, tenDuAn: string): P
     clips: tong,
   }));
   return apDuongMoi(doc, moi);
+}
+
+/**
+ * NỐI LẠI GIỮA PHIÊN — kiểm tra mọi nguồn/lớp phủ/nhạc đang mở trong store; nếu có file rời chỗ
+ * cũ thì mở chính hộp `HopNoiLaiNguon`, rồi áp đường mới tại chỗ (giữ nguyên undo, zoom, lựa chọn)
+ * và probe lại những nguồn vừa nối.
+ */
+export async function moNoiLaiGiuaPhien(): Promise<number> {
+  if (!isDesktop || soHopGan === 0 || traLoi) return 0;
+  const lang = getLang();
+  if (isBatchRunning()) {
+    notify(
+      'warn',
+      translate(lang, 'A render batch is still writing clips - stop it or let it finish before relinking files.'),
+    );
+    return 0;
+  }
+
+  const state = useStore.getState();
+  const doc = buildProjectDocument(state);
+  const files = lietKeFileDuAn(doc);
+  if (files.length === 0) {
+    notify('info', translate(lang, 'No external files in this project yet.'));
+    return 0;
+  }
+
+  let thieu: string[];
+  try {
+    thieu = await nativeLocFileThieu(files.map((f) => f.duong));
+  } catch (error) {
+    notify('error', translate(lang, 'Could not check project files: {error}', {
+      error: error instanceof Error ? error.message : String(error),
+    }));
+    return 0;
+  }
+  if (thieu.length === 0) {
+    notify('info', translate(lang, 'All project files are present on disk.'));
+    return 0;
+  }
+  if (soHopGan === 0 || traLoi) return 0;
+
+  const thieuSet = new Set(thieu);
+  const hangFile = files.filter((f) => thieuSet.has(f.duong));
+  const tenDuAn = state.sourceRef?.name || state.csvFileName || translate(lang, 'Current project');
+  const moi = await moHopChoNoiLai(doc, tenDuAn, hangFile);
+  if (moi.size === 0) return 0;
+
+  const urls = new Map<string, string>();
+  await Promise.all(
+    [...new Set(moi.values())].map(async (duongMoi) => {
+      const url = await sourcePlaybackUrl({ path: duongMoi, name: '', sizeBytes: 0 }).catch(() => null);
+      if (url) urls.set(duongMoi, url);
+    }),
+  );
+
+  const relinkedSourceIds = useStore.getState().relinkPaths(moi, urls);
+  for (const id of relinkedSourceIds) {
+    const entry = useStore.getState().sources.find((s) => s.id === id);
+    if (!entry) continue;
+    const probeResult = await engine.probe(entry.ref).catch(() => null);
+    const live = useStore.getState();
+    live.updateSourceMedia(id, { probe: probeResult });
+    if (probeResult?.durationSec) {
+      live.updateSourceClipDuration(probeResult.durationSec, id);
+    }
+  }
+
+  const { tong } = demClipDungFile(doc, moi.keys());
+  notify('info', translate(getLang(), 'Relinked {count} of {total} missing file(s) - {clips} clip(s) use them.', {
+    count: moi.size,
+    total: hangFile.length,
+    clips: tong,
+  }));
+  return moi.size;
 }
 
 /** Thứ bậc để một lượt quét sau KHÔNG xoá thông tin của lượt trước (khớp > mơ hồ > khác cỡ > không thấy). */
@@ -238,6 +325,41 @@ export function chonUngVien(duongCu: string, chon: string): void {
   useNoiLai.setState((st) => ({
     hang: st.hang.map((h) => (h.file.duong === duongCu ? { ...h, chon: chon || undefined } : h)),
   }));
+}
+
+const DUOI_NGUON_RIENG = /\.(mxf|mts|m2ts)$/i;
+let dangChonTay = false;
+
+/** Người dựng chọn tay MỘT file thay thế cho một dòng bất kỳ (không cần chờ quét thư mục). */
+export async function chonFileThuCong(duongCu: string): Promise<void> {
+  const s = useNoiLai.getState();
+  if (!s.mo || s.dangQuet || dangChonTay) return;
+  const dong = s.hang.find((h) => h.file.duong === duongCu);
+  if (!dong) return;
+
+  dangChonTay = true;
+  try {
+    let duongMoi: string | null = null;
+    if (dong.file.vai === 'nguon' && DUOI_NGUON_RIENG.test(dong.file.ten)) {
+      const picked = await engine.pickSources().catch(() => []);
+      duongMoi = picked[0]?.path ?? null;
+    } else {
+      const kind: MediaKind =
+        dong.file.vai === 'nhac'
+          ? 'audio'
+          : dong.file.vai === 'anh' || (dong.file.vai === 'nguon' && laDuongAnh(dong.file.duong))
+            ? 'image'
+            : 'video';
+      const picked = await engine.pickMedia(kind).catch(() => null);
+      duongMoi = picked?.path ?? null;
+    }
+    if (!duongMoi || !useNoiLai.getState().mo) return;
+    useNoiLai.setState((st) => ({
+      hang: st.hang.map((h) => (h.file.duong === duongCu ? { ...h, chon: duongMoi } : h)),
+    }));
+  } finally {
+    dangChonTay = false;
+  }
 }
 
 /** «Nối N file» — trả bảng đường mới cho `moiNoiLaiNeuThieu`. */

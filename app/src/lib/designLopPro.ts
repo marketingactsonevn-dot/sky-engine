@@ -178,10 +178,9 @@ export function matNaTacDung(mask: LayerMask | null | undefined): mask is LayerM
   return !!mask && mask.on;
 }
 
-/** Layer loại nào nhận mặt nạ + hiệu ứng theo hình: lớp VẼ (hộp = cả khung, không cache) và watermark lưới
- *  đứng ngoài lát này — xem mục «nợ» HM-RT-29. */
+/** Layer loại nào nhận mặt nạ + hiệu ứng theo hình: mọi loại trừ watermark lưới (`logo.watermark`). */
 export function nhanLopPro(layer: DesignLayer): boolean {
-  return layer.kind !== 'paint' && !(layer.kind === 'logo' && layer.watermark);
+  return !(layer.kind === 'logo' && layer.watermark);
 }
 
 /** Layer này có đi đường vẽ mới không — câu hỏi DUY NHẤT mà các lớp Fabric hỏi. */

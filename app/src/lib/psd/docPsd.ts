@@ -100,6 +100,64 @@ export interface MatNaPsd {
   lienKet: boolean;
 }
 
+export interface ThamSoBongPsd {
+  mau: [number, number, number];
+  /** 0..1 */
+  doMo: number;
+  /** Độ (quy ước Photoshop: 0 = phải, 90 = trên, 120 = trên-trái). */
+  goc: number;
+  /** px */
+  khoangCach: number;
+  /** px */
+  nhoe: number;
+}
+
+export interface ThamSoQuangPsd {
+  mau: [number, number, number];
+  /** 0..1 */
+  doMo: number;
+  /** px */
+  nhoe: number;
+}
+
+export interface ThamSoVienPsd {
+  mau: [number, number, number];
+  /** 0..1 */
+  doMo: number;
+  /** px */
+  day: number;
+  viTri: 'inside' | 'center' | 'outside';
+}
+
+export interface ThamSoPhuMauPsd {
+  mau: [number, number, number];
+  /** 0..1 */
+  doMo: number;
+}
+
+export interface ThamSoVatNoiPsd {
+  /** px */
+  co: number;
+  /** Độ (quy ước Photoshop). */
+  goc: number;
+  /** 0..1 */
+  doSau: number;
+}
+
+/**
+ * Tham số chi tiết của các hiệu ứng lớp đọc được từ `lfx2`/`lmfx` và ánh xạ sang `LayerEffects` của SKY.
+ * `daChuyen` liệt kê khoá hiệu ứng (`DrSh`, `FrFX`…) đã chuyển ĐỦ (phần còn lại trong `hieuUng` mới vào báo cáo bỏ).
+ */
+export interface ThamSoHieuUngPsd {
+  bongDo?: ThamSoBongPsd;
+  quangNgoai?: ThamSoQuangPsd;
+  vien?: ThamSoVienPsd;
+  bongTrong?: ThamSoBongPsd;
+  phuMau?: ThamSoPhuMauPsd;
+  vatNoi?: ThamSoVatNoiPsd;
+  daChuyen: string[];
+}
+
 export interface BanGhiPsd {
   /** Thứ tự trong file (dưới → trên, kể cả dấu thư mục) — khoá ổn định cho báo cáo/gate. */
   stt: number;
@@ -134,6 +192,8 @@ export interface BanGhiPsd {
   vienVector?: boolean;
   /** Khoá hiệu ứng lớp ĐANG BẬT (`DrSh`, `FrFX`…) — rỗng khi không có hoặc công tắc tổng tắt. */
   hieuUng: string[];
+  /** Tham số hiệu ứng đọc được từ bộ mô tả `lfx2`/`lmfx` để giữ sống sang tab Thiết kế. */
+  thamSoHieuUng?: ThamSoHieuUngPsd;
   /** Khoá chỉnh màu (lớp chỉnh) — `levl`, `curv`… */
   khoaChinh?: string;
   /** Lớp có điểm ảnh thật trong file (hộp > 0 và có kênh màu). */
@@ -423,6 +483,7 @@ export function docPsd(bytes: Uint8Array): TaiLieuPsd {
   c.can(taiNguyen);
   let dpi = 72;
   let icc: string | undefined;
+  let gocSang = 120;
   while (c.o + 12 <= hetTN) {
     const sig = c.chuoi(4);
     if (sig !== '8BIM' && sig !== 'MeSa' && sig !== 'PHUT' && sig !== 'AgHg' && sig !== 'DCSR') break;
@@ -435,6 +496,9 @@ export function docPsd(bytes: Uint8Array): TaiLieuPsd {
     if (id === 1005 && dai >= 4) {
       const v = u32At(bytes, dau) / 65536;
       dpi = Number.isFinite(v) && v >= 1 ? Math.min(9600, v) : 72;
+    } else if (id === 1037 && dai >= 4) {
+      const a = i32At(bytes, dau);
+      if (Number.isFinite(a)) gocSang = a;
     } else if (id === 1039 && dai > 132) {
       icc = tenIcc(bytes.subarray(dau, dau + dai));
     }
@@ -459,7 +523,7 @@ export function docPsd(bytes: Uint8Array): TaiLieuPsd {
       const soLop = Math.abs(soLopTho);
       if (soLop > 10_000) throw new LoiPsd('quaLon', `${soLop} lớp`);
       const tho: Array<{ bg: BanGhiPsd; kenh: Array<{ id: number; dai: number }>; tho: ThoLop }> = [];
-      for (let i = 0; i < soLop; i++) tho.push(docBanGhi(c, i, rong, cao));
+      for (let i = 0; i < soLop; i++) tho.push(docBanGhi(c, i, rong, cao, gocSang));
       // Dữ liệu kênh nằm SAU mọi bản ghi, theo đúng thứ tự bản ghi → thứ tự kênh.
       for (const t of tho) {
         for (const k of t.kenh) {
@@ -483,7 +547,7 @@ interface ThoLop {
   mangMatNa: boolean;
 }
 
-function docBanGhi(c: ConTro, stt: number, rongK: number, caoK: number): { bg: BanGhiPsd; kenh: Array<{ id: number; dai: number }>; tho: ThoLop } {
+function docBanGhi(c: ConTro, stt: number, rongK: number, caoK: number, gocSang: number): { bg: BanGhiPsd; kenh: Array<{ id: number; dai: number }>; tho: ThoLop } {
   const top = c.i32();
   const left = c.i32();
   const bottom = c.i32();
@@ -602,11 +666,11 @@ function docBanGhi(c: ConTro, stt: number, rongK: number, caoK: number): { bg: B
   /* Mặt nạ hộp 0 nhưng màu nền 0 = «ẩn hết» không kênh — vẫn là một mặt nạ. */
   else if (matNa && matNa.hop.w === 0 && matNa.macDinh === 0 && !(matNa.tat)) bg.matNa = matNa;
 
-  phanLoai(bg, them, rongK, caoK);
+  phanLoai(bg, them, rongK, caoK, gocSang);
   return { bg, kenh, tho: { mangMatNa: bg.matNa !== null } };
 }
 
-function phanLoai(bg: BanGhiPsd, them: Map<string, Uint8Array>, rongK: number, caoK: number): void {
+function phanLoai(bg: BanGhiPsd, them: Map<string, Uint8Array>, rongK: number, caoK: number, gocSang: number): void {
   const co = (...k: string[]): boolean => k.some((x) => them.has(x));
   const vmsk = them.get('vmsk') ?? them.get('vsms');
   if (vmsk) bg.matNaVector = docMatNaVector(vmsk, rongK, caoK);
@@ -631,28 +695,469 @@ function phanLoai(bg: BanGhiPsd, them: Map<string, Uint8Array>, rongK: number, c
     if (vstk) bg.vienVector = docBool(vstk, 'strokeEnabled') ?? false;
   }
 
-  /* Hiệu ứng: chỉ kể cái ĐANG BẬT — hiệu ứng tắt không mất gì khi bỏ. */
-  const lfx = them.get('lfx2') ?? them.get('lmfx');
+  /* Hiệu ứng: chỉ kể cái ĐANG BẬT — hiệu ứng tắt không mất gì khi bỏ. Ưu tiên đọc cây bộ mô tả `lfx2`/`lmfx`
+     có cấu trúc để lấy cả tham số (giữ sống sang tab Thiết kế); bộ mô tả lạ/hỏng thì rơi về dò byte cũ. */
+  const lmfx = them.get('lmfx');
+  const lfx2 = them.get('lfx2');
+  const lfx = lmfx ?? lfx2;
   if (lfx) {
-    const tong = docBool(lfx, 'masterFXSwitch');
-    if (tong !== false) {
-      for (const k of KHOA_HIEU_UNG) {
-        let tu = 0;
-        for (;;) {
-          const i = tim(lfx, k, tu);
-          if (i < 0) break;
-          const bat = docBool(lfx, 'enab', i + k.length);
-          if (bat !== false) {
-            if (!bg.hieuUng.includes(k)) bg.hieuUng.push(k);
-            break;
+    const kq = (lmfx ? docHieuUngLfx(lmfx, gocSang) : null) ?? (lfx2 ? docHieuUngLfx(lfx2, gocSang) : null);
+    if (kq) {
+      bg.hieuUng = kq.hieuUng;
+      if (kq.thamSo) bg.thamSoHieuUng = kq.thamSo;
+    } else {
+      const tong = docBool(lfx, 'masterFXSwitch');
+      if (tong !== false) {
+        for (const k of KHOA_HIEU_UNG) {
+          let tu = 0;
+          for (;;) {
+            const i = tim(lfx, k, tu);
+            if (i < 0) break;
+            const bat = docBool(lfx, 'enab', i + k.length);
+            if (bat !== false) {
+              if (!bg.hieuUng.includes(k)) bg.hieuUng.push(k);
+              break;
+            }
+            tu = i + k.length;
           }
-          tu = i + k.length;
         }
       }
     }
   } else if (them.has('lrFX')) {
     bg.hieuUng.push('lrFX');
   }
+}
+
+/* ── Bộ đọc mô tả (`Descriptor` / `Objc`) của Photoshop — bounded, không bao giờ ném ── */
+
+type GiaTriMoTa =
+  | { k: 'bool'; v: boolean }
+  | { k: 'so'; v: number; dv?: string }
+  | { k: 'enum'; loai: string; v: string }
+  | { k: 'objc'; lop: string; muc: Map<string, GiaTriMoTa> }
+  | { k: 'ds'; muc: GiaTriMoTa[] }
+  | { k: 'chu'; v: string }
+  | { k: 'bo' };
+
+const KHOA_MULTI_HIEU_UNG: ReadonlyArray<[string, string]> = [
+  ['dropShadowMulti', 'DrSh'],
+  ['innerShadowMulti', 'IrSh'],
+  ['frameFXMulti', 'FrFX'],
+  ['solidFillMulti', 'SoFi'],
+  ['gradientFillMulti', 'GrFl'],
+  ['patternFillMulti', 'patternFill'],
+];
+
+function asciiAt(b: Uint8Array, o: number, n: number): string {
+  let s = '';
+  for (let i = 0; i < n; i++) s += String.fromCharCode(b[o + i]);
+  return s;
+}
+
+function docIdMoTa(b: Uint8Array, o: number): { id: string; next: number } | null {
+  if (o + 4 > b.length) return null;
+  const n = u32At(b, o);
+  const dai = n === 0 ? 4 : n;
+  const dau = o + 4;
+  if (dai > 1024 || dau + dai > b.length) return null;
+  return { id: asciiAt(b, dau, dai), next: dau + dai };
+}
+
+function docUniMoTa(b: Uint8Array, o: number): { s: string; next: number } | null {
+  if (o + 4 > b.length) return null;
+  const n = u32At(b, o);
+  const dau = o + 4;
+  if (n > 65536 || dau + n * 2 > b.length) return null;
+  let s = '';
+  for (let i = 0; i < n; i++) s += String.fromCharCode((b[dau + 2 * i] << 8) | b[dau + 2 * i + 1]);
+  return { s: s.replace(/\0+$/, ''), next: dau + n * 2 };
+}
+
+function docObjcMoTa(b: Uint8Array, o: number, sau: number): { val: Extract<GiaTriMoTa, { k: 'objc' }>; next: number } | null {
+  if (sau > 8) return null;
+  const ten = docUniMoTa(b, o);
+  if (!ten) return null;
+  const cls = docIdMoTa(b, ten.next);
+  if (!cls || cls.next + 4 > b.length) return null;
+  const so = u32At(b, cls.next);
+  if (so > 512) return null;
+  let p = cls.next + 4;
+  const muc = new Map<string, GiaTriMoTa>();
+  for (let i = 0; i < so; i++) {
+    const k = docIdMoTa(b, p);
+    if (!k) return null;
+    const gt = docGiaTriMoTa(b, k.next, sau + 1);
+    if (!gt) return null;
+    muc.set(k.id, gt.val);
+    p = gt.next;
+  }
+  return { val: { k: 'objc', lop: cls.id, muc }, next: p };
+}
+
+function docGiaTriMoTa(b: Uint8Array, o: number, sau: number): { val: GiaTriMoTa; next: number } | null {
+  if (sau > 8 || o + 4 > b.length) return null;
+  const os = asciiAt(b, o, 4);
+  let p = o + 4;
+  switch (os) {
+    case 'Objc':
+    case 'GlbO':
+      return docObjcMoTa(b, p, sau);
+    case 'VlLs': {
+      if (p + 4 > b.length) return null;
+      const so = u32At(b, p);
+      if (so > 512) return null;
+      p += 4;
+      const muc: GiaTriMoTa[] = [];
+      for (let i = 0; i < so; i++) {
+        const gt = docGiaTriMoTa(b, p, sau + 1);
+        if (!gt) return null;
+        muc.push(gt.val);
+        p = gt.next;
+      }
+      return { val: { k: 'ds', muc }, next: p };
+    }
+    case 'UntF': {
+      if (p + 12 > b.length) return null;
+      const dv = asciiAt(b, p, 4);
+      const v = doubAt(b, p + 4);
+      return { val: { k: 'so', v, dv }, next: p + 12 };
+    }
+    case 'doub': {
+      if (p + 8 > b.length) return null;
+      return { val: { k: 'so', v: doubAt(b, p) }, next: p + 8 };
+    }
+    case 'long': {
+      if (p + 4 > b.length) return null;
+      return { val: { k: 'so', v: i32At(b, p) }, next: p + 4 };
+    }
+    case 'comp': {
+      if (p + 8 > b.length) return null;
+      return { val: { k: 'bo' }, next: p + 8 };
+    }
+    case 'bool': {
+      if (p + 1 > b.length) return null;
+      return { val: { k: 'bool', v: b[p] !== 0 }, next: p + 1 };
+    }
+    case 'enum': {
+      const loai = docIdMoTa(b, p);
+      if (!loai) return null;
+      const v = docIdMoTa(b, loai.next);
+      if (!v) return null;
+      return { val: { k: 'enum', loai: loai.id, v: v.id }, next: v.next };
+    }
+    case 'TEXT': {
+      const u = docUniMoTa(b, p);
+      if (!u) return null;
+      return { val: { k: 'chu', v: u.s }, next: u.next };
+    }
+    case 'tdta':
+    case 'alis':
+    case 'Pth ': {
+      if (p + 4 > b.length) return null;
+      const dai = u32At(b, p);
+      p += 4;
+      if (p + dai > b.length) return null;
+      return { val: { k: 'bo' }, next: p + dai };
+    }
+    case 'type':
+    case 'GlbC': {
+      const u = docUniMoTa(b, p);
+      if (!u) return null;
+      const id = docIdMoTa(b, u.next);
+      if (!id) return null;
+      return { val: { k: 'bo' }, next: id.next };
+    }
+    case 'obj ': {
+      if (p + 4 > b.length) return null;
+      const so = u32At(b, p);
+      if (so > 64) return null;
+      p += 4;
+      for (let i = 0; i < so; i++) {
+        if (p + 4 > b.length) return null;
+        const rk = asciiAt(b, p, 4);
+        p += 4;
+        if (rk === 'prop') {
+          const u = docUniMoTa(b, p);
+          const a = u ? docIdMoTa(b, u.next) : null;
+          const k2 = a ? docIdMoTa(b, a.next) : null;
+          if (!k2) return null;
+          p = k2.next;
+        } else if (rk === 'Clss') {
+          const u = docUniMoTa(b, p);
+          const a = u ? docIdMoTa(b, u.next) : null;
+          if (!a) return null;
+          p = a.next;
+        } else if (rk === 'Enmr') {
+          const u = docUniMoTa(b, p);
+          const a = u ? docIdMoTa(b, u.next) : null;
+          const t2 = a ? docIdMoTa(b, a.next) : null;
+          const v2 = t2 ? docIdMoTa(b, t2.next) : null;
+          if (!v2) return null;
+          p = v2.next;
+        } else if (rk === 'rele') {
+          const u = docUniMoTa(b, p);
+          const a = u ? docIdMoTa(b, u.next) : null;
+          if (!a || a.next + 4 > b.length) return null;
+          p = a.next + 4;
+        } else if (rk === 'Idnt' || rk === 'indx') {
+          if (p + 4 > b.length) return null;
+          p += 4;
+        } else if (rk === 'name') {
+          const u = docUniMoTa(b, p);
+          if (!u) return null;
+          p = u.next;
+        } else {
+          return null;
+        }
+      }
+      return { val: { k: 'bo' }, next: p };
+    }
+    default:
+      return null;
+  }
+}
+
+function soTu(m: Map<string, GiaTriMoTa>, khoa: string): number | undefined {
+  const g = m.get(khoa);
+  return g && g.k === 'so' && Number.isFinite(g.v) ? g.v : undefined;
+}
+
+function boolTu(m: Map<string, GiaTriMoTa>, khoa: string): boolean | undefined {
+  const g = m.get(khoa);
+  return g && g.k === 'bool' ? g.v : undefined;
+}
+
+function enumTu(m: Map<string, GiaTriMoTa>, khoa: string): string | undefined {
+  const g = m.get(khoa);
+  return g && g.k === 'enum' ? g.v : undefined;
+}
+
+function kep255(v: number): number {
+  return Math.round(Math.min(255, Math.max(0, v)));
+}
+
+function mauTuMoTa(m: Map<string, GiaTriMoTa>): [number, number, number] | undefined {
+  const clr = m.get('Clr ');
+  if (!clr || clr.k !== 'objc') return undefined;
+  const cm = clr.muc;
+  const r = soTu(cm, 'Rd  ');
+  const g = soTu(cm, 'Grn ');
+  const bl = soTu(cm, 'Bl  ');
+  if (r !== undefined && g !== undefined && bl !== undefined) {
+    const ch = (v: number) => kep255(v <= 1 && v > 0 && !Number.isInteger(v) ? v * 255 : v);
+    return [ch(r), ch(g), ch(bl)];
+  }
+  const gry = soTu(cm, 'Gry ');
+  if (gry !== undefined) {
+    const v = kep255((1 - Math.min(100, Math.max(0, gry)) / 100) * 255);
+    return [v, v, v];
+  }
+  const c = soTu(cm, 'Cyn ');
+  const mg = soTu(cm, 'Mgnt');
+  const y = soTu(cm, 'Ylw ');
+  const k = soTu(cm, 'Blck');
+  if (c !== undefined && mg !== undefined && y !== undefined && k !== undefined) {
+    const kk = 1 - Math.min(100, Math.max(0, k)) / 100;
+    return [
+      kep255(255 * (1 - Math.min(100, Math.max(0, c)) / 100) * kk),
+      kep255(255 * (1 - Math.min(100, Math.max(0, mg)) / 100) * kk),
+      kep255(255 * (1 - Math.min(100, Math.max(0, y)) / 100) * kk),
+    ];
+  }
+  const h = soTu(cm, 'H   ');
+  const s = soTu(cm, 'Strt');
+  const br = soTu(cm, 'Brgh');
+  if (h !== undefined && s !== undefined && br !== undefined) {
+    const hh = (((h % 360) + 360) % 360) / 60;
+    const ss = Math.min(100, Math.max(0, s)) / 100;
+    const vv = Math.min(100, Math.max(0, br)) / 100;
+    const cc = vv * ss;
+    const xx = cc * (1 - Math.abs((hh % 2) - 1));
+    const mm = vv - cc;
+    let rr = 0;
+    let gg = 0;
+    let bb = 0;
+    if (hh < 1) [rr, gg, bb] = [cc, xx, 0];
+    else if (hh < 2) [rr, gg, bb] = [xx, cc, 0];
+    else if (hh < 3) [rr, gg, bb] = [0, cc, xx];
+    else if (hh < 4) [rr, gg, bb] = [0, xx, cc];
+    else if (hh < 5) [rr, gg, bb] = [xx, 0, cc];
+    else [rr, gg, bb] = [cc, 0, xx];
+    return [kep255((rr + mm) * 255), kep255((gg + mm) * 255), kep255((bb + mm) * 255)];
+  }
+  return undefined;
+}
+
+function docHieuUngLfx(b: Uint8Array, gocSang: number): { hieuUng: string[]; thamSo?: ThamSoHieuUngPsd } | null {
+  if (b.length < 16) return null;
+  const ver = u32At(b, 0);
+  const descVer = u32At(b, 4);
+  if (ver !== 0 || descVer !== 16) return null;
+  const goc = docObjcMoTa(b, 8, 0);
+  if (!goc) return null;
+  const root = goc.val.muc;
+  if (boolTu(root, 'masterFXSwitch') === false) return { hieuUng: [] };
+
+  /* Gom các bản ghi ĐANG BẬT theo từng khoá chuẩn (hỗ trợ cả `lfx2` đơn lẫn `lmfx` *Multi). */
+  const nhom = new Map<string, Array<Map<string, GiaTriMoTa>>>();
+  const themBan = (khoa: string, m: Map<string, GiaTriMoTa>) => {
+    if (boolTu(m, 'present') === false) return;
+    if (boolTu(m, 'enab') === false) return;
+    let ds = nhom.get(khoa);
+    if (!ds) {
+      ds = [];
+      nhom.set(khoa, ds);
+    }
+    ds.push(m);
+  };
+
+  for (const k of KHOA_HIEU_UNG) {
+    const v = root.get(k);
+    if (v?.k === 'objc') themBan(k, v.muc);
+  }
+  for (const [kMulti, kChuan] of KHOA_MULTI_HIEU_UNG) {
+    const v = root.get(kMulti);
+    if (v?.k !== 'ds') continue;
+    for (const item of v.muc) {
+      if (item.k === 'objc') themBan(kChuan, item.muc);
+    }
+  }
+
+  const hieuUng: string[] = [];
+  for (const k of KHOA_HIEU_UNG) {
+    if (nhom.has(k)) hieuUng.push(k);
+  }
+  if (!hieuUng.length) return { hieuUng };
+
+  const thamSo: ThamSoHieuUngPsd = { daChuyen: [] };
+  const doMo = (m: Map<string, GiaTriMoTa>, macDinh: number): number => {
+    const v = soTu(m, 'Opct');
+    return v === undefined ? macDinh : Math.min(1, Math.max(0, v / 100));
+  };
+  const gocAnhSang = (m: Map<string, GiaTriMoTa>): number => {
+    if (boolTu(m, 'uglg') === true) return gocSang;
+    return soTu(m, 'lagl') ?? gocSang;
+  };
+
+  const docBong = (m: Map<string, GiaTriMoTa>): ThamSoBongPsd | undefined => {
+    const mau = mauTuMoTa(m);
+    const op = soTu(m, 'Opct');
+    const dst = soTu(m, 'Dstn');
+    const blur = soTu(m, 'blur');
+    const lagl = soTu(m, 'lagl');
+    if (mau === undefined && op === undefined && dst === undefined && blur === undefined && lagl === undefined) return undefined;
+    return {
+      mau: mau ?? [0, 0, 0],
+      doMo: doMo(m, 0.75),
+      goc: gocAnhSang(m),
+      khoangCach: Math.max(0, dst ?? 5),
+      nhoe: Math.max(0, blur ?? 5),
+    };
+  };
+
+  const drSh = nhom.get('DrSh');
+  if (drSh?.length) {
+    const ts = docBong(drSh[0]);
+    if (ts) {
+      thamSo.bongDo = ts;
+      if (drSh.length === 1) thamSo.daChuyen.push('DrSh');
+    }
+  }
+
+  const irSh = nhom.get('IrSh');
+  if (irSh?.length) {
+    const ts = docBong(irSh[0]);
+    if (ts) {
+      thamSo.bongTrong = ts;
+      if (irSh.length === 1) thamSo.daChuyen.push('IrSh');
+    }
+  }
+
+  const orGl = nhom.get('OrGl');
+  if (orGl?.length) {
+    const m = orGl[0];
+    const mau = mauTuMoTa(m);
+    const blur = soTu(m, 'blur');
+    const op = soTu(m, 'Opct');
+    const laGrad = m.has('Grad') && mau === undefined;
+    if (!laGrad && (mau !== undefined || blur !== undefined || op !== undefined)) {
+      thamSo.quangNgoai = {
+        mau: mau ?? [255, 255, 190],
+        doMo: doMo(m, 0.75),
+        nhoe: Math.max(0, blur ?? 12),
+      };
+      if (orGl.length === 1) thamSo.daChuyen.push('OrGl');
+    }
+  }
+
+  const frFx = nhom.get('FrFX');
+  if (frFx?.length) {
+    const m = frFx[0];
+    const pnt = enumTu(m, 'PntT');
+    const mau = mauTuMoTa(m);
+    const sz = soTu(m, 'Sz  ');
+    const styl = enumTu(m, 'Styl');
+    const op = soTu(m, 'Opct');
+    if ((!pnt || pnt === 'SClr') && (mau !== undefined || sz !== undefined || styl !== undefined || op !== undefined)) {
+      const viTri: ThamSoVienPsd['viTri'] = styl === 'InsF' ? 'inside' : styl === 'CtrF' ? 'center' : 'outside';
+      thamSo.vien = {
+        mau: mau ?? [0, 0, 0],
+        doMo: doMo(m, 1),
+        day: Math.max(1, sz ?? 3),
+        viTri,
+      };
+      if (frFx.length === 1) thamSo.daChuyen.push('FrFX');
+    }
+  }
+
+  const soFi = nhom.get('SoFi');
+  if (soFi?.length) {
+    const m = soFi[0];
+    const mau = mauTuMoTa(m);
+    const op = soTu(m, 'Opct');
+    if (mau !== undefined || op !== undefined) {
+      thamSo.phuMau = {
+        mau: mau ?? [255, 0, 0],
+        doMo: doMo(m, 1),
+      };
+      if (soFi.length === 1) thamSo.daChuyen.push('SoFi');
+    }
+  }
+
+  const ebbl = nhom.get('ebbl');
+  if (ebbl?.length) {
+    const m = ebbl[0];
+    const blur = soTu(m, 'blur');
+    const srgR = soTu(m, 'srgR');
+    const lagl = soTu(m, 'lagl');
+    const hglO = soTu(m, 'hglO');
+    const sdwO = soTu(m, 'sdwO');
+    if (blur !== undefined || srgR !== undefined || lagl !== undefined || hglO !== undefined || sdwO !== undefined) {
+      const ratio = srgR === undefined ? 1 : Math.min(2, Math.max(0.05, srgR / 100));
+      let doSau: number;
+      if (hglO !== undefined || sdwO !== undefined) {
+        const avgOp = ((hglO ?? 75) + (sdwO ?? 75)) / 200;
+        doSau = Math.min(1, Math.max(0.05, avgOp * ratio));
+      } else {
+        doSau = Math.min(1, Math.max(0.05, ratio));
+      }
+      thamSo.vatNoi = {
+        co: Math.max(1, blur ?? 5),
+        goc: ((Math.round(gocAnhSang(m)) % 360) + 360) % 360,
+        doSau,
+      };
+      if (ebbl.length === 1) thamSo.daChuyen.push('ebbl');
+    }
+  }
+
+  const coThamSo =
+    thamSo.bongDo !== undefined ||
+    thamSo.quangNgoai !== undefined ||
+    thamSo.vien !== undefined ||
+    thamSo.bongTrong !== undefined ||
+    thamSo.phuMau !== undefined ||
+    thamSo.vatNoi !== undefined;
+  return coThamSo ? { hieuUng, thamSo } : { hieuUng };
 }
 
 /** Giá trị `bool` ngay sau khoá `khoa` (dò từ `tu`) — `null` khi không có. */

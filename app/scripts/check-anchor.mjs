@@ -346,18 +346,12 @@ function duyet(dir, out = [], duoi = DUOI) {
   return out;
 }
 
-/**
+/*
  * Trải file thành MỘT dòng, giữ được số dòng của từng ký tự.
- *
+
  * Bắt buộc phải trải: neo hay bị xuống dòng giữa chừng — `test_design_export.py` ghi «§B, mục»
  * ở cuối một dòng và ««Thanh trượt CÂM…»» ở dòng sau. Quét theo từng dòng là bỏ sót đúng những
- * lời trích dài, tức là bỏ sót đúng những lời trích có nhiều thông tin nhất.
- *
- * Dấu mở chú thích bị gọt (`//`, `///`, `//!`, `*`, `#`, `#:`) để «* §K10» không thành «* §K10»
- * dính dấu sao vào neo. `//!` (chú thích đầu module Rust) thêm 24/09: thiếu nó thì dấu `!` còn lại
- * chen giữa «của» và tên file, và một lời trích vắt qua hai dòng `//!` là VÔ HÌNH — đúng cách
- * «§K-10 của / BAY-VA-BAT-BIEN» của `minimax/phongto.rs` (ý là §I-bis mục 10) sống từ 28/08.
- */
+ * lời trích dài, tức là bỏ sót đúng những lời trích có nhiều thông tin nhất. */
 function traiFile(noiDung) {
   let phang = '';
   const dongCua = [];
@@ -394,7 +388,7 @@ for (const cau of ['bẫy #9 của `docs/BAN-GIAO.md` §4', 'see `BAN-GIAO.md` �
   if (thay === 0) fail(`negative control 3: «${cau}» is not recognised as a BAN-GIAO trap citation`);
 }
 
-// Đối chứng âm 10 (24/09): nguyên văn lời trích sai của `minimax/phongto.rs` bản 28/08–24/09,
+
 // vắt qua hai dòng `//!`, phải bị THẤY và bị chấm SAI. Bộ gọt bỏ sót `//!` là gate xanh với nó.
 {
   const { phang } = traiFile('//! trượt (§K-10 của\n//! BAY-VA-BAT-BIEN — một file 206 MB không có `moov`');
@@ -477,20 +471,15 @@ const TEN_MD = /(?<![\w.-])([\w.-]*[A-Z]{2}[\w.-]*\.md)(?![\w-])/g;
  * TRÍCH CÓ CHỦ Ý — mỗi dòng một lý do. `file` + `ten` phải khớp ĐÚNG một lần trích còn sống; dòng
  * nào không còn khớp gì là dòng MỒ CÔI và làm gate ĐỎ (bảng chỉ được co lại, không được mục ra).
  */
-const TRICH_CO_Y = [
-  { file: 'app/scripts/check-so.mjs', ten: 'KHONG-CO-THAT.md',
-    ly_do: 'đối chứng âm của SO-5: chính gate cần một tên file KHÔNG tồn tại để chứng minh nó đỏ' },
-  { file: 'app/scripts/check-so.mjs', ten: 'BAN-GIAO-CU.md',
-    ly_do: 'đối chứng âm `--phachoi=so3`: tên file sổ giả tiêm vào để gate phải đỏ' },
-];
+const TRICH_CO_Y = [];
 
 const git = timGit();
 const MD_CO_THAT = new Set();
 if (git === null) {
   fail('không tìm thấy `git` chạy được — mục 5 cần `git ls-files` để biết file .md nào có thật');
 } else {
-  const r = spawnSync(git, ['ls-files', '-z', '--', '*.md'], { cwd: GOC, encoding: 'utf8', maxBuffer: 64 << 20 });
-  for (const p of (r.stdout ?? '').split('\0')) if (p) MD_CO_THAT.add(p.slice(p.lastIndexOf('/') + 1));
+  const r = spawnSync(git, ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', '*.md'], { cwd: GOC, encoding: 'utf8', maxBuffer: 64 << 20 });
+  for (const p of (r.stdout ?? '').split('\0')) if (p && existsSync(join(GOC, p))) MD_CO_THAT.add(p.slice(p.lastIndexOf('/') + 1));
   if (MD_CO_THAT.size < 10) fail(`\`git ls-files '*.md'\` chỉ ra ${MD_CO_THAT.size} file — lệnh đã hỏng?`);
 }
 
@@ -729,7 +718,6 @@ function quetNhap(goc) {
 const CAY_MA_7B = ['app/src', 'app/scripts', 'app/src-tauri', 'app/native', 'engine', '.claude/hooks'];
 const DUONG_NGOAI = /nguon-ngoai\/(?=[A-Za-z0-9_.-])/g;
 const MAU_NGOAI_CO_Y = [
-  { file: 'app/scripts/check-so.mjs', ly_do: 'negative control so2: an in-memory doc line that cites a fake spec path' },
   { file: 'app/scripts/retouch/check-i18n-mocoi.ts', ly_do: 'Q9 control: writes a fake spec into a temp yard OUTSIDE the repo' },
 ];
 function duongNgoai(noiDung) {
@@ -790,7 +778,7 @@ const soMau = MAU_DUNG.length + MAU_SAI.length + MAU_UI_DUNG.length + MAU_UI_SAI
 console.log(
   `✓ Neo tài liệu: ${soNeo + soNeoUI + soMau} phép — ` +
     `${soNeo} neo «§…» của BAY-VA-BAT-BIEN + ${soNeoUI} neo «§…» của LUAT-GIAO-DIEN + ` +
-    `0 lời trích «bẫy #N» của BAN-GIAO (danh sách đã dời sang §P), trong ${soFile.size} file, đều trỏ vào mục có thật ` +
+    `${soBay} lời trích «bẫy #N» của BAN-GIAO (danh sách đã dời sang §P), trong ${soFile.size} file, đều trỏ vào mục có thật ` +
     `(${SO.mucCap1.size} mục cấp một · ${SO.mucCap2.size} mục cấp hai · ` +
     `${SO_UI.size} mục của file giao diện); ` +
     `${MAU_DUNG.length + MAU_UI_DUNG.length} neo mẫu đúng + ` +

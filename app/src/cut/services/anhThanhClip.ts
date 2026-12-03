@@ -15,7 +15,7 @@
  *     nạp, clip của nguồn này được GHIM `cutMode: 'precise'` (`ghimCatChinhXac`) — một ảnh tĩnh nén
  *     lại chỉ tốn ~1 s mỗi 4 s, và Boss vẫn đổi được về copy ở bảng thuộc tính nếu muốn.
  */
-import { chuanHoaAnhQuaEngine } from '../host';
+import { chuanHoaAnhQuaEngine } from '../engine/imageAnalysis';
 import { buildAnhClipArgs, type KieuNen } from '../engine/nenMo';
 import { canhChuanHoa, khoaClipAnh, type KhungClipAnh } from '../core/clipAnh';
 import { engine, isDesktop } from '../engine';

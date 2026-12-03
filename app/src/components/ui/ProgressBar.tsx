@@ -56,13 +56,13 @@ export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(fu
       // announce "busy" rather than "0 percent".
       aria-valuenow={indeterminate ? undefined : Math.round(percent)}
       {...rest}
-      className={cn('w-full overflow-hidden rounded-full bg-sunken', SIZES[size], className)}
+      className={cn('w-full overflow-hidden rounded-control bg-sunken', SIZES[size], className)}
     >
       {indeterminate ? (
-        <div className={cn('progress-indeterminate h-full w-1/3 rounded-full', FILL_TONES[tone])} />
+        <div className={cn('progress-indeterminate h-full w-1/3 rounded-control', FILL_TONES[tone])} />
       ) : (
         <div
-          className={cn('h-full rounded-full transition-[width] duration-150', FILL_TONES[tone])}
+          className={cn('h-full rounded-control transition-[width] duration-150', FILL_TONES[tone])}
           style={{ width: `${percent}%` }}
         />
       )}

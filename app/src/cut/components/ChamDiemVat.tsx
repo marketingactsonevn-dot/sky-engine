@@ -19,7 +19,7 @@ import { useT } from '../../lib/i18n';
 import type { MatNa } from '../core/matNa';
 import { chamDiemVat, digestGoiYVat, giayLuoiVat } from '../core/matNaVat';
 import type { HopVe } from '../core/matNaTuDo';
-import { xemKhungVatQuaEngine, type KetQuaXemKhungVat } from '../host';
+import { xemKhungVatQuaEngine, type KetQuaXemKhungVat } from '../engine/maskTracking';
 import { duongNguonCua } from '../services/kenBurns';
 import { useStore } from '../store/useStore';
 import type { VideoSegment } from '../types';

@@ -1,0 +1,153 @@
+/* Source-empty and recovery panels share crisp terminal heading and top accent rules. */
+.studio-placeholder {
+  position: relative;
+  align-items: flex-start;
+  text-align: left;
+  min-width: min(320px, 86%);
+  max-width: min(400px, 92%);
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule-strong);
+  border-top: 2px solid var(--color-brand);
+  border-radius: var(--studio-radius);
+  padding: 24px;
+}
+.studio-placeholder p.text-title {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.studio-placeholder > span:first-child { color: var(--color-brand-ink); }
+
+/* Retouch 3-column studio desk: 52px tool rail | viewer + filmstrip | right parameter inspector. */
+.retouch-workbench {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.photo-desk {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: var(--spacing-shell-rail) minmax(0, 1fr) clamp(312px, 24vw, 360px);
+}
+.photo-desk[data-tools-open='false'] {
+  grid-template-columns: var(--spacing-shell-rail) minmax(0, 1fr);
+}
+
+/* Slim vertical tool rail on the left */
+.studio-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  padding: 8px 4px;
+  overflow-y: auto;
+  border-right: 1px solid var(--color-rule-strong);
+  background: var(--color-surface);
+}
+.tool-index {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 4px;
+}
+.tool-key {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--studio-radius);
+  color: var(--color-ink-soft);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.tool-key > svg { width: 18px; height: 18px; }
+.tool-key:hover:enabled {
+  background: var(--color-sunken);
+  color: var(--color-ink);
+}
+.studio-rail .tool-key[aria-selected='true'] {
+  color: var(--color-brand-ink);
+  background: var(--color-brand-tint);
+  box-shadow: inset 3px 0 0 var(--color-brand);
+}
+.tool-key:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: -2px;
+}
+.tool-key:disabled { opacity: 0.42; cursor: default; }
+.tool-key .tool-warning {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 10px;
+  height: 10px;
+  color: var(--color-warn-ink);
+}
+.studio-rail[data-short='true'] .tool-key { width: 36px; height: 36px; }
+.studio-rail[data-short='true'] .tool-key > svg { width: 16px; height: 16px; }
+
+/* Center viewer + filmstrip */
+.photo-monitor {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-canvas);
+}
+.photo-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.photo-library {
+  flex: 0 0 var(--spacing-shell-filmstrip);
+  min-height: 0;
+  border-top: 1px solid var(--color-rule-strong);
+  background: var(--color-surface);
+}
+.photo-stage > *, .photo-library > * { border-radius: 0; }
+
+/* Right inspector panel — full vertical height for histogram + sliders */
+.photo-tools {
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--color-rule-strong);
+  background: var(--color-surface);
+}
+.photo-tools[hidden] { display: none; }
+.photo-parameters {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.photo-parameters > div {
+  box-shadow: none;
+  border-radius: 0;
+}
+.photo-tools [data-cuon-mo] { scrollbar-gutter: stable; }
+
+@media (max-height: 700px) {
+  .tool-key { width: 36px; height: 36px; }
+  .tool-key > svg { width: 16px; height: 16px; }
+  .photo-library { flex-basis: 64px; }
+}
+@media (max-width: 960px) {
+  .photo-desk {
+    grid-template-columns: var(--spacing-shell-rail) minmax(0, 1fr) clamp(264px, 30vw, 312px);
+  }
+}
+@media (max-height: 620px) {
+  .studio-placeholder { gap: 8px; padding: 16px; }
+  .studio-placeholder > span:first-child { display: none; }
+}

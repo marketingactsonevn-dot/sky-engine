@@ -1,19 +1,6 @@
-/**
+/*
  * GATE «NÚT DỪNG CỦA LÔ XUẤT ⌘E» — `npm run check:xuat:dung` (mũi VIDEOPLAYER, 30/08).
- *
- * ══════════════════════════════════════════════════════════════════════════════════════════
- * HAI BỆNH, ĐỀU TÁI HIỆN ĐƯỢC TRƯỚC KHI VÁ
- * ══════════════════════════════════════════════════════════════════════════════════════════
- * 1. KHÔNG CÓ NÚT NÀO. `useStore.cancelExport` là MÃ CHẾT kể từ commit sinh ra nó: `grep -rn
- *    cancelExport src` ra 0 lời gọi từ component, `git log -S cancelExport` cho thấy nó chưa
- *    từng được nối. Người dùng bấm ⌘E cho 200 ảnh thì header hiện phần trăm và KHÔNG có đường
- *    nào dừng — trong khi lô của HỘP THOẠI Xuất thì có nút Huỷ ngay trong hộp.
- * 2. NÚT CÓ RỒI VẪN RƠI VÀO KHOẢNG KHÔNG Ở KHOẢNH ĐẦU. `startExport` đặt `job` với `id: ''`
- *    ngay lúc bấm rồi mới đi làm việc chậm (import động `designRender`, tới 3 lượt `/health`
- *    tươi, dựng lớp design cho cả lô, sau cùng mới `POST /jobs`). `cancelExport` bản cũ mở đầu
- *    bằng `if (!job?.id) return;` — tức mọi cú bấm trong khoảnh ấy biến mất không dấu vết. Đây
- *    ĐÚNG hình dạng bug §N6 (`BAY-NATIVE.md`) mà đợt 1 vừa vá cho MiniMax, lần này ở JS.
- *
+
  * ══════════════════════════════════════════════════════════════════════════════════════════
  * NĂM PHÉP
  * ══════════════════════════════════════════════════════════════════════════════════════════
@@ -29,12 +16,12 @@
  *         có lô nào thì nút phải VẮNG (đối chứng âm — một nút Dừng thường trực là một nút chết).
  *   XD-5  BIA MỘ KHÔNG GIẾT LÔ SAU: bấm Dừng khi chẳng có lô nào, rồi xuất một lô mới — lô ấy
  *         phải chạy bình thường. (Bộ đếm lượt, không phải một cờ boolean.)
- *
+
  * ĐỎ ĐƯỢC: trả `cancelExport` về `if (!job?.id) return;` thì XD-1 đỏ 3 phép và XD-4 đỏ 1 phép.
- *
+
  * Chạy qua run-vite (store nhập động `designRender`, thứ kéo theo asset/CSS):
  *   node scripts/retouch/run-vite.mjs scripts/retouch/check-dung-xuat.ts
- */
+  */
 import { moMoiTruong } from '../cut/dom-that';
 
 const { win } = moMoiTruong();

@@ -1,39 +1,31 @@
-/**
+/*
  * MỘT CHẤM «?» CẠNH MỘT CONTROL — chỗ ở mới của mọi câu giải thích từng nằm thường trực.
- *
- * ══════════════════════════════════════════════════════════════════════════════════════════
- * VÌ SAO CÓ FILE NÀY
- * ══════════════════════════════════════════════════════════════════════════════════════════
- * Lệnh Đại ca (vấn đề 10): «giao diện nên chủ yếu hiện TÊN CHỨC NĂNG · NÚT ĐIỀU KHIỂN · GIÁ TRỊ
- * · TRẠNG THÁI QUAN TRỌNG. Giải thích phụ thì cho vào tooltip khi rê chuột, hoặc icon ? nhỏ cạnh
- * control». Đo được 8304 ký tự văn xuôi giải thích hiện thường trực trên 8 màn — nặng nhất là
- * Config Hub của Cut (2565) và của MiniMax (1588), nơi mỗi núm mang một dòng dạy cách dùng.
- *
+
  * Điều kiện của lệnh: «ĐỪNG bỏ thông tin người dùng thật sự cần». Nên đây KHÔNG phải cái nút xoá
  * chữ — nó là chỗ CẤT chữ. Câu giải thích vẫn còn nguyên, vẫn dịch được, vẫn đọc được bằng bàn
  * phím và bằng trình đọc màn hình; nó chỉ thôi chiếm một dòng khi không ai hỏi tới.
- *
+
  * Tooltip is portalled to `body`, clamped to the visible viewport, and its coordinates are divided
  * by the app-wide CSS zoom. This is required: a panel-local absolute bubble is clipped by the
  * Retouch rail and scroll drawers, while uncorrected fixed coordinates drift when UI scale changes.
- *
+
  * ══════════════════════════════════════════════════════════════════════════════════════════
  * BẪY THỨ HAI — «tooltip» KHÔNG ĐƯỢC CHỈ LÀ HOVER
  * ══════════════════════════════════════════════════════════════════════════════════════════
  * Một câu chỉ hiện khi rê chuột là một câu mà bàn phím và màn cảm ứng KHÔNG BAO GIỜ đọc được.
  * Chuyển chữ vào một chỗ như thế là xoá chữ, chỉ chậm hơn. Nên chấm này là một `<button>` thật:
- *
+
  *   · Rê chuột vào  → mở.  Rời ra → đóng.
  *   · Tab tới, focus → mở (bàn phím đi được tới đúng chỗ chuột đi được).
  *   · Bấm            → GHIM mở, bấm lại đóng — cho màn cảm ứng, và cho người muốn đọc kỹ mà
  *                      không phải giữ yên tay trên chuột.
  *   · Escape         → đóng và trả tiêu điểm về chấm.
- *
+
  * `aria-describedby` nối chấm với hộp chữ khi mở, và hộp mang `role="tooltip"` — trình đọc màn
  * hình đọc được câu ấy như phần mô tả của chính control, không phải như một khối chữ mồ côi.
  * Thêm nữa `title` KHÔNG được dùng: tooltip gốc của trình duyệt không nhận theme, không dịch
  * theo `t()`, và trên macOS nó đợi ~1,5 giây mới hiện.
- *
+
  * ══════════════════════════════════════════════════════════════════════════════════════════
  * CÁI NÀY KHÔNG PHẢI CHỖ CHO CẢNH BÁO
  * ══════════════════════════════════════════════════════════════════════════════════════════
@@ -41,7 +33,7 @@
  * ấy ở lại `<Callout>` và ở lại thường trực. Một cảnh báo phải giấu sau một cú rê chuột là một
  * cảnh báo đã hỏng. Chấm này chỉ nhận thứ TRẢ LỜI CÂU HỎI «cái này làm gì / dải giá trị là bao
  * nhiêu / vì sao lại thế» — thứ người dùng hỏi MỘT LẦN rồi thôi.
- */
+  */
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { HelpCircle } from 'lucide-react';

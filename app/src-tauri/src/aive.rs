@@ -27,16 +27,6 @@
 //!     chờ Đại ca bấm «Giữ» mà nằm chung sân ấy thì biến mất giữa chừng;
 //!   · nó nằm trong `cut.rs`, tức vùng của mũi Fast Cut. Retouch không được ghi vào đó.
 //!
-//! =================================================================================================
-//! KHÔNG GATE NÀO CANH BA LỆNH NÀY NGOÀI HAI CÁI SAU — đừng gỡ chúng
-//! =================================================================================================
-//! `check:cut:ipc` / `check:download:ipc` / `check:minimax:ipc` **chỉ quét workspace của mình**,
-//! và tab AI thuộc Retouch nên nằm NGOÀI cả ba. Canh nó là:
-//!   · **phép 5 của `check-drop.mjs`** — mọi lệnh Rust mà JS ngoài `src/cut` gọi phải nằm trong
-//!     `generate_handler!`. Vết xe đã trả giá: `drag_text` 20/08, `dondep::*` 20/08.
-//!   · **`check:ai:vedia`** (`app/scripts/retouch/check-ai-vedia.ts`) — đúng một lệnh ghi file
-//!     kết quả, ba lệnh đều có mặt trong `generate_handler!`, đường ghi không bao giờ trùng
-//!     đường gốc, và nhánh «Bỏ» có gọi xoá.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -134,9 +124,6 @@ fn keep_in(san: &Path, staged: &str, source: &str) -> Result<String, String> {
     let staged_that = staged_p
         .canonicalize()
         .map_err(|_| "Bản AI tạm không còn trên đĩa — có thể đã bị bỏ rồi.".to_string())?;
-    // CỬA 1 — `staged` là một chuỗi ĐẾN TỪ WEBVIEW. Không có dòng này thì một `../../../` biến
-    // lệnh này thành lệnh đọc-rồi-xoá một file bất kỳ trên máy VỚI QUYỀN CỦA APP. Cùng bài học
-    // `ghep_an_toan` của MiniMax (§N3): ghép đường dẫn phải đi qua đúng MỘT cửa.
     //
     // So bằng đường dẫn ĐÃ CHUẨN HOÁ, không bằng chuỗi thô: `/tmp` trên macOS là symlink của
     // `/private/tmp`, nên so chuỗi thô thì MỌI lời gọi thật đều trượt và tính năng chết câm.

@@ -22,7 +22,7 @@ import {
   NEEDS_SIGN_IN_COOKIES_ON,
   YTDLP_CANNOT_RUN,
 } from '../../src/download/core/explainError';
-import { REDACTED, redactArgs, redactLine, redactLines } from '../../src/download/core/redact';
+import { REDACTED, redactArgs, redactLine, redactLines } from '../../src/lib/redact';
 import type { QueueItem } from '../../src/download/core/types';
 import { compareFormats, isAudioOnlyFormat, isVideoOnlyFormat } from '../../src/download/core/formatKind';
 import { labelForPostStage, stateForStage } from '../../src/download/core/stage';
@@ -313,6 +313,40 @@ eq('HTTP 403 vẫn ra câu 403 (5xx không nuốt nhầm)',
   ];
   const generic = seven.filter((c) => explainDownloadError(c) === GENERIC_DOWNLOAD_ERROR).length;
   check(`Bảy câu lỗi 2026: 0/${seven.length} rơi về câu chung`, generic === 0, `${generic} câu vẫn ra câu chung`);
+}
+
+console.log('\n  — lỗi TLS, quá hạn và lỗi thoáng qua đường truyền —');
+{
+  const { isTransientDownloadError } = await import('../../src/download/core/explainError');
+  eq(
+    'TLS handshake failure (SSLError / curl 35) → câu lỗi TLS riêng',
+    explainDownloadError('ERROR: [generic] missav: Unable to download webpage: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol'),
+    'The site failed a secure (TLS) handshake — the provider may be blocked, misconfigured, or unreachable on this network.',
+  );
+  eq(
+    'TLS certificate failure → câu lỗi TLS và KHÔNG tự thử lại vô ích',
+    explainDownloadError('ERROR: Unable to download webpage: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed') +
+      '|' +
+      String(isTransientDownloadError('ERROR: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed')),
+    'The site failed a secure (TLS) handshake — the provider may be blocked, misconfigured, or unreachable on this network.|false',
+  );
+  eq(
+    'Probe / socket timeout → câu quá hạn riêng',
+    explainDownloadError('Probe timed out after 140s — the site did not finish responding in time.'),
+    'The site timed out — the server is too slow or not responding on this network; try again later.',
+  );
+  eq(
+    'HTTP 504 Gateway Time-out vẫn vào nhánh lỗi 5xx (không bị timeout chung nuốt)',
+    explainDownloadError('ERROR: unable to download video data: HTTP Error 504: Gateway Time-out'),
+    'The site is having trouble right now (server error) — wait a bit and try again.',
+  );
+  check(
+    'Lỗi đường truyền thoáng qua (connection reset / read timed out / TLS EOF / 503) được tự thử lại',
+    isTransientDownloadError('Connection reset by peer') &&
+      isTransientDownloadError('Read timed out.') &&
+      isTransientDownloadError('EOF occurred in violation of protocol') &&
+      isTransientDownloadError('HTTP Error 503: Service Unavailable'),
+  );
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════════════════ */

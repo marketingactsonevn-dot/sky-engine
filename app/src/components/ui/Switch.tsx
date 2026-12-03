@@ -11,7 +11,7 @@
  * is invalid and swallows the click, so Switch paints and the caller's existing button behaves:
  *
  *   <button onClick={toggleSkin} title="Skin retouching" aria-label="Skin" aria-pressed={skin}
- *           className="rounded-full">
+ *           className="rounded-control">
  *     <Switch name="SKIN" on={skin} />
  *   </button>
  *
@@ -44,8 +44,7 @@ export interface SwitchProps extends React.HTMLAttributes<HTMLSpanElement> {
  * you can see when three switches sit in a column.
  *
  * The 2px inset is the exemption the spacing scale grants inside a chip-sized control, the same one
- * the segmented track uses. Both radii are `rounded-full`, so a pill inside a pill is concentric by
- * construction and no radius arithmetic is needed.
+ * the segmented track uses.
  */
 /*
  * RÃNH MANG `shadow-recessed` Ở CẢ HAI TRẠNG THÁI (05/09, mục 1.7).
@@ -58,11 +57,11 @@ export interface SwitchProps extends React.HTMLAttributes<HTMLSpanElement> {
  * bóng hắt vào trong của rãnh tô tối 2px phía trên. Hai cái bù nhau, không cái nào phải bỏ.
  */
 const TRACK =
-  'relative inline-flex h-control-micro w-9 shrink-0 rounded-full shadow-recessed transition-colors';
+  'relative inline-flex h-control-micro w-9 shrink-0 rounded-control shadow-recessed transition-colors';
 /* `shadow-flat`, not `resting`: the thumb is a 16px disc inside a 20px track, the smallest lifted
    thing in the app. `resting` is a card-sized pool and would paint a bruise under it. */
 const THUMB =
-  'absolute top-0.5 left-0.5 size-4 rounded-full bg-surface shadow-flat transition-transform';
+  'absolute top-0.5 left-0.5 size-4 rounded-control bg-surface shadow-flat transition-transform';
 
 export const Switch = React.forwardRef<HTMLSpanElement, SwitchProps>(function Switch(
   { name, on, className, ...rest },

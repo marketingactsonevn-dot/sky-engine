@@ -107,6 +107,13 @@ export const VI_MANH_RETOUCH: Record<string, string> = {
     'Cách thanh «Màu» khử nhiễu màu. «Chuẩn» là cách mọi chỉnh sửa trước đây vẫn dùng. «ISO cao» đo nhiễu riêng ở từng cỡ chi tiết và giữ những viền màu nằm trên viền sáng tối — dành cho ảnh tiệc tối chụp ISO 3200–12800.',
   'Speck Removal': 'Khử đốm li ti',
   'Hot pixels and dust specks on dark backdrops': 'Điểm ảnh nóng và bụi li ti trên phông tối',
+  'Colour Fringe': 'Khử viền màu',
+  'Purple and green fringes along high-contrast edges (skin and lips stay protected)':
+    'Khử viền tím và xanh lục quanh mép tương phản cao (da và môi vẫn được bảo vệ)',
+  'Removes purple/magenta and green chromatic aberration fringes along high-contrast edges such as backlit hair, white dresses or jewellery, while leaving edge sharpness, skin tones and lips intact.':
+    'Gỡ viền quang sai tím/hồng và xanh lục quanh mép tương phản cao như tóc ngược sáng, váy trắng hoặc trang sức mà vẫn giữ nguyên độ nét, tông da và màu môi.',
+  'Fringe Radius': 'Bán kính viền',
+  'Fringe width scaled automatically with photo size': 'Bề rộng dải viền tự co giãn theo khổ ảnh',
   'Finds single pixels that stand out from every neighbour — hot pixels, dust on a dark backdrop — and replaces them with the colour of the clean pixels around them. Runs before the other noise sliders, so a speck is never smeared into a blotch; every other pixel stays exactly as it was. Low values touch almost nothing on a clean photo; near 100, fine texture such as fabric can start to be caught.':
     'Tìm những điểm ảnh đứng lẻ, khác hẳn mọi điểm quanh nó — điểm ảnh nóng, bụi trên phông tối — rồi thay bằng màu của các điểm sạch xung quanh. Chạy TRƯỚC các thanh khử nhiễu khác nên một đốm không bị trải thành vệt loang; mọi điểm ảnh khác giữ nguyên. Mức thấp gần như không chạm gì trên ảnh sạch; gần 100 thì vân mịn như vải có thể bắt đầu bị bắt nhầm.',
   /* ── HM-RT-20 — LÀM NÉT: «Cách làm nét» (Chuẩn · Khử nhoè), dòng «soi 1:1», hai thanh Ngưỡng · Khống chế
@@ -247,9 +254,7 @@ export const VI_MANH_RETOUCH: Record<string, string> = {
   '−1 · random': '−1 · ngẫu nhiên',
   'Roll': 'Bốc seed',
   'Roll a fixed seed, then tune the wording around it': 'Bốc một seed cố định, rồi tinh chỉnh câu lệnh quanh nó',
-  /* Nút của tab AI dùng khoá `'Generate Image'` ở trên, KHÔNG dùng `'Generate'` — «Tạo video»
-     của MiniMax là một câu khác. Lời dặn tay cũ («đừng khai trùng, mảnh sau sẽ đè») nay do máy
-     canh: `check:i18n:vacham`, ngưỡng 0. */
+
   'Loading engine… the first run can take a while': 'Đang nạp engine… lượt đầu có thể lâu',
   'Drawing… step {b}/{t}': 'Đang vẽ… bước {b}/{t}',
   'FLUX.2-klein-4B is not installed — {n} file(s) missing, 6.97 GB one-time download.':
@@ -281,21 +286,6 @@ export const VI_MANH_RETOUCH: Record<string, string> = {
   'Four actual levels at four steps. Higher values change more of the source.': 'Bốn mức thực ở bốn bước. Mức cao thay đổi ảnh gốc nhiều hơn.',
   'Paint on the full image; crop and rotation are temporarily hidden. Outside the painted mask stays unchanged in the working image. Results depend on the subject.': 'Tô trên toàn ảnh; tạm ẩn cắt và xoay. Ngoài vùng tô được giữ nguyên trên ảnh làm việc. Kết quả phụ thuộc chủ thể.',
   'Paint region': 'Tô vùng cần thay',
-  /* HM-AI-18 — nhóm «Clip động» của tab AI: ảnh đã chỉnh làm khung đầu F2V của MiniMax. */
-  'Motion Clip': 'Clip động',
-  'Runs on this Mac: turns this edited photo into the start frame of a MiniMax F2V video. F2V stretches a start frame that does not match the video size, so the engine first exports the photo at the nearest MiniMax size (16:9 · 9:16 · 1:1 · 4:3 · 3:4), cropped around the faces, without design layers. You write the prompt and press Generate in MiniMax — nothing runs on its own. Every MiniMax video carries an AI label in its file metadata.':
-    'Chạy tại máy: biến ảnh đã chỉnh này thành khung đầu của một video F2V trong MiniMax. F2V kéo giãn khung đầu nào lệch khổ video, nên engine xuất ảnh trước ở khổ MiniMax gần nhất (16:9 · 9:16 · 1:1 · 4:3 · 3:4), cắt lấy mặt làm tâm, không kèm lớp thiết kế. Bạn tự gõ prompt và bấm TẠO VIDEO trong MiniMax — không có gì tự chạy. Mọi video MiniMax đều mang nhãn AI trong metadata của file.',
-  'Nearest MiniMax size, cropped around the faces. The video file carries an AI label in its metadata.':
-    'Khổ MiniMax gần nhất, cắt lấy mặt làm tâm. File video mang nhãn AI trong metadata.',
-  'Open in MiniMax': 'Mở trong MiniMax',
-  'Exporting the start frame…': 'Đang xuất khung đầu…',
-  'MiniMax runs only in the desktop app.': 'MiniMax chỉ chạy trên bản cài.',
-  'MiniMax is generating a video — wait for it to finish, then try again.':
-    'MiniMax đang tạo một video — đợi xong rồi thử lại.',
-  'MiniMax is not available in this build.': 'Bản này không có MiniMax.',
-  'Could not export this photo as a start frame — try again.': 'Không xuất được ảnh này làm khung đầu — thử lại.',
-  'Opened in MiniMax as the F2V start frame — {aspect} · {w}×{h}. Write a prompt, then press Generate.':
-    'Đã mở trong MiniMax làm khung đầu F2V — {aspect} · {w}×{h}. Gõ prompt rồi bấm TẠO VIDEO.',
   /* HM-AI-09 — «Thay vùng tô» ở khổ gốc: sinh trên vùng cắt quanh mặt nạ, engine ghép về khổ gốc. */
   'Result size': 'Khổ kết quả',
   'Working size': 'Khổ làm việc',
@@ -1237,8 +1227,8 @@ export const VI_MANH_RETOUCH: Record<string, string> = {
   'Redo (Shift+Cmd/Ctrl+Z)': 'Làm lại (Shift+Cmd/Ctrl+Z)',
   'Fold the design history away': 'Gập bảng lịch sử thiết kế',
   'Open the design history': 'Mở bảng lịch sử thiết kế',
-  'Versions keep a layout for this session — trying another never loses them.':
-    'Phương án giữ một bố cục trong phiên này — thử bố cục khác cũng không mất.',
+  'Versions keep a layout across sessions — trying another never loses them.':
+    'Phương án giữ bố cục qua các lần mở lại — thử bố cục khác cũng không mất.',
   'Save the current layout as a version (up to {n} per photo; the oldest drops off)':
     'Lưu bố cục hiện tại thành một phương án (tối đa {n} mỗi ảnh; phương án cũ nhất sẽ rơi)',
   'Save version': 'Lưu phương án',
@@ -1559,4 +1549,12 @@ export const VI_MANH_RETOUCH: Record<string, string> = {
     'Chưa nâng cấp: chưa kiểm được khuôn mặt nào có trang điểm riêng. Thử lại.',
   '{n} photos not upgraded: faces with their own makeup could not be carried over safely.':
     '{n} ảnh chưa nâng cấp: không chuyển an toàn được khuôn mặt có trang điểm riêng.',
+  /* ── Local-layer luminance range mask & deleted preset recovery ── */
+  'Luminance low': 'Ngưỡng sáng thấp',
+  'Luminance high': 'Ngưỡng sáng cao',
+  'Range smoothness': 'Độ mượt dải sáng',
+  'Deleted «{name}»': 'Đã xoá «{name}»',
+  'Restored preset «{name}»': 'Đã khôi phục preset «{name}»',
+  '«{name}» was edited after queueing — the running export uses the earlier version.':
+    '«{name}» vừa được chỉnh sau khi xếp hàng — lô đang xuất vẫn dùng bản trước đó.',
 };

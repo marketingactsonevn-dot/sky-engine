@@ -237,7 +237,7 @@ function HangLuat({ luat, dau, cuoi, mo, onMo, coExif }: {
         icon={
           <button
             type="button"
-            className="rounded-full"
+            className="rounded-control"
             aria-pressed={luat.bat}
             aria-label={luat.bat ? t('Turn rule off') : t('Turn rule on')}
             onClick={() => sua(luat.id, (l) => ({ ...l, bat: !l.bat }))}

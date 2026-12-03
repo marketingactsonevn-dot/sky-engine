@@ -5,14 +5,6 @@
 //! `engine/retouch/`, and every HTTP call lives in `src/lib/api.ts`. What a browser genuinely cannot
 //! do is spawn a process against a real path, read its stdout, and kill it when the window closes.
 //!
-//! =================================================================================================
-//! NHIỀU WORKSPACE, MỘT `tauri::Builder`
-//! =================================================================================================
-//! Phần native của từng workspace nằm trong module của nó (`cut.rs`, `download.rs`, `minimax.rs`,
-//! `watermark.rs`…). File này chỉ gộp chúng vào MỘT `tauri::Builder`: plugin, managed state, một
-//! `setup`, một `invoke_handler` và MỘT `RunEvent::Exit` giết engine Python cùng mọi tiến trình con
-//! còn sống. Tên lệnh IPC không mang tiền tố module. Danh sách lệnh DUY NHẤT là `generate_handler!`
-//! ở cuối file — không ghi con số ở đây, nó trôi mỗi lần thêm một lệnh.
 //!
 //! =================================================================================================
 //! WHY THE PORT IS DISCOVERED AND NOT CONFIGURED
@@ -136,9 +128,7 @@ mod dondep;
 /// VÒNG ĐỜI VỎ APP (22/08) — hỏi trước khi thoát, menu ⌘Q, stderr engine vào file, dấu build,
 /// gom log, mở bộ cài Python. Xem đầu `vongdoi.rs` cho ba bug SH-01/02/06 nó trả.
 mod vongdoi;
-/// WORKSPACE MINIMAX — Model Manager: pinned FL2VA/Ref2VA manifest, resumable curl download,
-/// size check + h3 probe, model store OUTSIDE the .app. See the top of `minimax.rs`.
-mod minimax;
+mod model_files;
 /// FAST CUT · VISIBLE WATERMARK REMOVAL (`WS-FAST-CUT-XUAT.md` §6) — find the region with a
 /// «persistent edge» map, then inpaint it with `removelogo` (NOT `delogo`: that is GPL and not in
 /// the app's bundled ffmpeg — measurements at the top of `watermark/doiso.rs`). Its queue ledger is
@@ -572,25 +562,17 @@ fn service_status(state: State<'_, Arc<ServiceState>>) -> ServiceStatus {
     state.snapshot()
 }
 
-/// The busy ledgers merged into one: Cut's ffmpeg, Download's yt-dlp, the engine's export job (the
-/// `UiBusy` flag), and MiniMax's H3 generate run (quitting mid-render throws away all the GPU work,
-/// so quitting asks for confirmation).
 fn dang_ban(app: &AppHandle) -> bool {
     let cut_busy = app.try_state::<cut::Running>().is_some_and(|r| r.is_busy());
     let download_busy = app.try_state::<download::Running>().is_some_and(|r| r.is_busy());
     let engine_busy = app.try_state::<UiBusy>().is_some_and(|b| b.0.load(Ordering::SeqCst));
-    // `dang_ban` chứ không `is_generating`: lượt PHÓNG TO cũng đang ghi ra một file thật, và
-    // thoát app giữa chừng cũng để lại một mp4 cụt mang tên đủ (mũi UPSCALE 28/08).
-    let minimax_busy = app.try_state::<minimax::MiniMaxRuntime>().is_some_and(|r| r.dang_ban());
     // Và một lô XOÁ WATERMARK đang chạy. Cùng hạng với `cut_busy`, không phải với tải model:
     // đây là ffmpeg đang ghi một mp4 thật, và thoát giữa chừng để lại một file cụt mang tên đủ.
     // Không đi qua `try_state` vì sổ hàng đợi của mũi này là singleton toàn tiến trình (đầu
     // `watermark.rs`) — đổi sang managed state thì dòng này thành
     // `app.try_state::<watermark::HangCho>()` như ba dòng trên, không đổi gì khác.
     let watermark_busy = watermark::is_busy();
-    // Tải model MiniMax KHÔNG tính là «bận» chặn thoát: .part resume được, thoát app chỉ tạm
-    // dừng tải (kill_all ở RunEvent::Exit giữ .part) — khác ffmpeg/yt-dlp để lại file hỏng.
-    cut_busy || download_busy || engine_busy || minimax_busy || watermark_busy
+    cut_busy || download_busy || engine_busy || watermark_busy
 }
 
 /// KHỞI ĐỘNG LẠI engine Python — nút trên chip đỏ của Header (17/08) và Control Center (18/08).
@@ -636,15 +618,10 @@ async fn confirm_quit_if_busy(app: AppHandle) -> Result<bool, String> {
     let dialog = app
         .dialog()
         .message(
-            // FIVE busy ledgers, FIVE jobs — this sentence must list all five. When `dang_ban`
-            // counted the H3 generate and upscale runs but the text still named only three jobs, a
-            // user quitting mid-render got a dialog naming three things they were NOT running,
-            // concluded the app was confused, and pressed Quit. The dialog lost its value exactly
-            // when it mattered. ADD A BUSY LEDGER ⇒ ADD A CLAUSE HERE, in the same change.
-            "Đang có việc chạy dở — xuất ảnh, cắt video, tải video, xoá watermark, hoặc MiniMax\n\
-             đang sinh / phóng to video.\n\
+            // Keep the jobs listed in this dialog aligned with dang_ban.
+            "Đang có việc chạy dở — xuất ảnh, cắt video, tải video, hoặc xoá watermark.\n\
              Thoát bây giờ sẽ huỷ giữa chừng và có thể để lại file dở.\n\n\
-             Work is still running (export · cut · download · watermark · MiniMax render). Quit anyway?",
+             Work is still running (export · cut · download · watermark). Quit anyway?",
         )
         .title("SKY Engine")
         .buttons(MessageDialogButtons::OkCancelCustom("Thoát".into(), "Ở lại".into()));
@@ -775,11 +752,6 @@ pub fn run() {
         .manage(depth::SoTaiDepth::default())
         .manage(facerestore::SoTaiFaceRestore::default())
         .manage(download::Running::default())
-        // MiniMax model download ledger — one lock for phase/child/progress, see minimax/download.rs.
-        .manage(minimax::download::TaiModel::default())
-        // MiniMax generate runtime — the constructor spawns NOTHING: bridge/h3 live only once the
-        // user presses Generate (pinned by the test construct_khong_spawn).
-        .manage(minimax::MiniMaxRuntime::default())
         .setup({
             let state = Arc::clone(&state);
             move |app| {
@@ -958,51 +930,6 @@ pub fn run() {
             // not found», và storage.ts nuốt lỗi nên bảng chỉ lặng lẽ trống.
             dondep::storage_report,
             dondep::storage_purge,
-            // ── WORKSPACE MINIMAX · MODEL MANAGER ──────────────────────────────────────────
-            // Gate check:minimax:model-manifest soát danh sách này khớp host.ts — quên đăng ký
-            // là «command not found» lúc chạy dù mọi gate TS xanh (vết xe dondep 20/08).
-            minimax::minimax_model_status,
-            minimax::minimax_download_estimate,
-            minimax::minimax_choose_model_root,
-            minimax::minimax_set_model_root,
-            minimax::minimax_delete_package,
-            minimax::minimax_move_model_root,
-            minimax::minimax_download_package,
-            minimax::minimax_pause_download,
-            minimax::minimax_resume_download,
-            minimax::minimax_cancel_download,
-            minimax::minimax_accept_model_license,
-            minimax::minimax_open_model_folder,
-            // ── WORKSPACE MINIMAX · GENERATE ───────────────────────────────────────────────
-            // Cùng gate soát với nhóm trên; event tiến độ đi kênh riêng minimax://generate.
-            minimax::minimax_status,
-            minimax::minimax_generate,
-            minimax::minimax_cancel_generate,
-            minimax::minimax_release_memory,
-            minimax::minimax_open_output_folder,
-            // Output folder + persistent history/library — pick the output folder, check which
-            // files still exist, delete ONE output video (confirmed by name in the UI, with a
-            // multi-layer safety net in Rust).
-            minimax::minimax_choose_output_dir,
-            minimax::minimax_probe_outputs,
-            minimax::minimax_delete_output,
-            // Mode «Phóng to»: FFMPEG đóng kèm (mặc định) hoặc Real-ESRGAN (`phongto_ai`), KHÔNG
-            // qua bridge h3 — engine không có đường super-resolution nào (xem đầu
-            // `minimax/phongto.rs`). Event tiến độ đi kênh riêng `minimax://upscale`.
-            minimax::phongto::minimax_upscale_probe,
-            minimax::phongto::minimax_upscale_start,
-            minimax::phongto::minimax_upscale_cancel,
-            minimax::phongto_ai::minimax_upscale_ai_san_sang,
-            // HM-AI-01 «tiếp cảnh»: trích khung cuối thật (ffmpeg đóng kèm, xem minimax/khungcuoi.rs).
-            minimax::khungcuoi::minimax_extract_last_frame,
-            // HM-AI-16 hàng chờ nhiều lượt (sổ bền sessions/minimax-queue.json, kênh minimax://queue).
-            minimax::hangcho::minimax_queue_list,
-            minimax::hangcho::minimax_queue_add,
-            minimax::hangcho::minimax_queue_run,
-            minimax::hangcho::minimax_queue_cancel,
-            minimax::hangcho::minimax_queue_remove,
-            minimax::hangcho::minimax_queue_move,
-            minimax::hangcho::minimax_queue_retry,
             // ── FAST CUT · WATERMARK REMOVAL ───────────────────────────────────────────────
             // Event tiến độ đi kênh riêng `watermark://queue`. Quên đăng ký một lệnh
             // ở đây là «command not found» lúc chạy dù mọi gate TS xanh (vết xe dondep 20/08).
@@ -1020,9 +947,6 @@ pub fn run() {
             sdcpp::sdcpp_sinh_anh,
             sdcpp::sdcpp_stage_png,
             sdcpp::sdcpp_huy,
-            // Ba lệnh chọn/đổi/mở kho trọng số (31/08) — cùng khuôn ba lệnh model root của
-            // MiniMax. Quên một dòng ở đây là vết xe `drag_text` 20/08: hàm có, JS gọi đúng
-            // tên, cú bấm đơn giản KHÔNG LÀM GÌ.
             sdcpp::sdcpp_chon_kho,
             sdcpp::sdcpp_dat_kho,
             sdcpp::sdcpp_xoa_trong_so,
@@ -1145,11 +1069,6 @@ pub fn run() {
                 if let Some(running) = app.try_state::<download::Running>() {
                     running.kill_all();
                 }
-                // And curl downloading a MiniMax model: it dies with the app but KEEPS `.part` — the
-                // next launch resumes at the right offset with `--continue-at -` (quit = a clean stop).
-                if let Some(tai) = app.try_state::<minimax::download::TaiModel>() {
-                    tai.kill_all();
-                }
                 // AI TAB: clean the AI result temp area — rule 2 of `aive.rs`, «a temp file must
                 // have an owner». Anything Boss pressed «Keep» on is already a real file next to the
                 // original and not in this area; what is left here is exactly what nobody claimed.
@@ -1164,12 +1083,6 @@ pub fn run() {
                 gdino::dong_het(app);
                 depth::dong_het(app);
                 facerestore::dong_het(app);
-                // And the H3 bridge: a clean shutdown (the bridge cancels its job + releases Metal),
-                // after 2 s kill the whole group — h3 spawns ffmpeg children, so kill by pgid and
-                // never leave an orphan process. The job's partial output is cleaned in shutdown.
-                if let Some(rt) = app.try_state::<minimax::MiniMaxRuntime>() {
-                    rt.shutdown();
-                }
                 // Và ffmpeg của mũi XOÁ WATERMARK (Fast Cut). Thiếu dòng này thì đóng app giữa
                 // một lô đang xoá, ffmpeg vẫn ghi tiếp — đúng bệnh mà `cut::Running::kill_all`
                 // ngay trên kia chữa. Không đi qua `try_state` vì sổ hàng đợi của mũi này là

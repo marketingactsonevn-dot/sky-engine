@@ -52,6 +52,7 @@ import { BangBienDoiClip } from './BangBienDoiClip';
  * File export ĐÚNG MỘT giá trị runtime (§I-bis-2 — Fast Refresh).
  */
 import { DUONG_TOC_DO_MAU, TOC_DO_NAC, duongMauCua, duongTuyChinhMoi, rateCuaClip, type DiemTocDo, type IdDuongMau } from '../core/tocDo';
+import { bangNhomGop } from '../core/nhomGop';
 import { SuaDuongTocDo } from './SuaDuongTocDo';
 import { MAT_NA_MAC_DINH, matNaCuaClip } from '../core/matNa';
 import type { HinhMatNa, MatNa } from '../core/matNa';
@@ -356,10 +357,10 @@ export function BangThuocTinhClip() {
      MỘT file; store `setSegmentTransition` từ chối ca khác). Null ⇒ cuối nhóm / không trong nhóm. */
   const clipKeCungNhom = useMemo(() => {
     if (!clip?.mergeGroupId) return null;
-    const cungNhom = segments
-      .filter((s) => !s.isSource && s.mergeGroupId === clip.mergeGroupId)
-      .sort((a, b) => a.timelineStart - b.timelineStart);
-    return cungNhom[cungNhom.findIndex((s) => s.id === clip.id) + 1] ?? null;
+    const cungNhom = bangNhomGop(segments).nhom.get(clip.mergeGroupId);
+    if (!cungNhom) return null;
+    const idx = cungNhom.findIndex((s) => s.id === clip.id);
+    return idx >= 0 ? (cungNhom[idx + 1] ?? null) : null;
   }, [segments, clip?.id, clip?.mergeGroupId]);
 
   /* MỌI HOOK ĐỨNG TRÊN lối ra sớm — §I-bis-1. */
@@ -584,7 +585,7 @@ export function BangThuocTinhClip() {
                 aria-pressed={clip.isRetained}
                 aria-label={t('Keep in export')}
                 data-clip-keep-toggle
-                className="inline-flex rounded-full"
+                className="inline-flex rounded-control"
               >
                 <Switch name="" on={clip.isRetained} />
               </button>

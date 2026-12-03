@@ -58,6 +58,8 @@ export interface TaiLieuGhi {
   phang?: boolean;
   /** Ghi số lớp DƯƠNG (có lớp Background ⇒ kênh thứ tư của ảnh ghép không phải độ trong suốt). */
   soLopDuong?: boolean;
+  /** Góc ánh sáng chung tài liệu (resource 1037, độ — mặc định không ghi = 120°). */
+  gocSang?: number;
 }
 
 class Dem {
@@ -198,6 +200,144 @@ export function khoiLfx2(hieuUng: Array<[string, boolean]>, tong = true): Uint8A
     d.u32(1);
     khoaMoTa(d, 'enab');
     d.chuoi('bool').u8(bat ? 1 : 0);
+  }
+  return d.ra();
+}
+
+/** `lfx2` với tham số chi tiết (để thử giữ hiệu ứng lớp sống sang tab Thiết kế). */
+export interface HieuUngChiTietGhi {
+  khoa: string;
+  bat?: boolean;
+  mau?: [number, number, number];
+  opct?: number;
+  goc?: number;
+  dungGocChung?: boolean;
+  khoangCach?: number;
+  blur?: number;
+  size?: number;
+  viTri?: 'OutF' | 'InsF' | 'CtrF';
+  kieuTo?: 'SClr' | 'GrFl' | 'Ptrn';
+  srgR?: number;
+  hglO?: number;
+  sdwO?: number;
+}
+
+export function khoiLfx2ChiTiet(ds: HieuUngChiTietGhi[], tong = true): Uint8Array {
+  const d = new Dem().u32(0).u32(16);
+  tenMoTa(d);
+  khoaMoTa(d, 'null');
+  d.u32(1 + ds.length);
+  khoaMoTa(d, 'masterFXSwitch');
+  d.chuoi('bool').u8(tong ? 1 : 0);
+  for (const h of ds) {
+    khoaMoTa(d, h.khoa);
+    d.chuoi('Objc');
+    tenMoTa(d);
+    khoaMoTa(d, h.khoa);
+    const items: Array<() => void> = [];
+    items.push(() => {
+      khoaMoTa(d, 'enab');
+      d.chuoi('bool').u8(h.bat === false ? 0 : 1);
+    });
+    if (h.mau) {
+      const [r, g, b] = h.mau;
+      items.push(() => {
+        khoaMoTa(d, 'Clr ');
+        d.chuoi('Objc');
+        tenMoTa(d);
+        khoaMoTa(d, 'RGBC');
+        d.u32(3);
+        khoaMoTa(d, 'Rd  ');
+        d.chuoi('doub').f64(r);
+        khoaMoTa(d, 'Grn ');
+        d.chuoi('doub').f64(g);
+        khoaMoTa(d, 'Bl  ');
+        d.chuoi('doub').f64(b);
+      });
+    }
+    if (h.opct !== undefined) {
+      const v = h.opct;
+      items.push(() => {
+        khoaMoTa(d, 'Opct');
+        d.chuoi('UntF').chuoi('#Prc').f64(v);
+      });
+    }
+    if (h.dungGocChung !== undefined) {
+      const v = h.dungGocChung;
+      items.push(() => {
+        khoaMoTa(d, 'uglg');
+        d.chuoi('bool').u8(v ? 1 : 0);
+      });
+    }
+    if (h.goc !== undefined) {
+      const v = h.goc;
+      items.push(() => {
+        khoaMoTa(d, 'lagl');
+        d.chuoi('UntF').chuoi('#Ang').f64(v);
+      });
+    }
+    if (h.khoangCach !== undefined) {
+      const v = h.khoangCach;
+      items.push(() => {
+        khoaMoTa(d, 'Dstn');
+        d.chuoi('UntF').chuoi('#Pxl').f64(v);
+      });
+    }
+    if (h.blur !== undefined) {
+      const v = h.blur;
+      items.push(() => {
+        khoaMoTa(d, 'blur');
+        d.chuoi('UntF').chuoi('#Pxl').f64(v);
+      });
+    }
+    if (h.size !== undefined) {
+      const v = h.size;
+      items.push(() => {
+        khoaMoTa(d, 'Sz  ');
+        d.chuoi('UntF').chuoi('#Pxl').f64(v);
+      });
+    }
+    if (h.viTri) {
+      const v = h.viTri;
+      items.push(() => {
+        khoaMoTa(d, 'Styl');
+        d.chuoi('enum');
+        khoaMoTa(d, 'FStl');
+        khoaMoTa(d, v);
+      });
+    }
+    if (h.kieuTo) {
+      const v = h.kieuTo;
+      items.push(() => {
+        khoaMoTa(d, 'PntT');
+        d.chuoi('enum');
+        khoaMoTa(d, 'FrFl');
+        khoaMoTa(d, v);
+      });
+    }
+    if (h.srgR !== undefined) {
+      const v = h.srgR;
+      items.push(() => {
+        khoaMoTa(d, 'srgR');
+        d.chuoi('UntF').chuoi('#Prc').f64(v);
+      });
+    }
+    if (h.hglO !== undefined) {
+      const v = h.hglO;
+      items.push(() => {
+        khoaMoTa(d, 'hglO');
+        d.chuoi('UntF').chuoi('#Prc').f64(v);
+      });
+    }
+    if (h.sdwO !== undefined) {
+      const v = h.sdwO;
+      items.push(() => {
+        khoaMoTa(d, 'sdwO');
+        d.chuoi('UntF').chuoi('#Prc').f64(v);
+      });
+    }
+    d.u32(items.length);
+    for (const fn of items) fn();
   }
   return d.ra();
 }
@@ -372,6 +512,9 @@ export async function ghiPsd(o: TaiLieuGhi): Promise<Uint8Array> {
   d.u32(0);
   const tn = new Dem();
   tn.chuoi('8BIM').u16(1005).u16(0).u32(16).u32(Math.round((o.dpi ?? 300) * 65536)).u16(1).u16(1).u32(Math.round((o.dpi ?? 300) * 65536)).u16(1).u16(1);
+  if (o.gocSang !== undefined) {
+    tn.chuoi('8BIM').u16(1037).u16(0).u32(4).i32(o.gocSang);
+  }
   if (o.icc) {
     const p = hoSoIcc(o.icc);
     tn.chuoi('8BIM').u16(1039).u16(0).u32(p.length).lat(p);

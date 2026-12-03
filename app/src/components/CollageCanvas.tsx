@@ -38,7 +38,9 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import { Image as ImageIcon, ImagePlus, Maximize2, Minimize2, X } from 'lucide-react';
 import { useStore } from '../store/useStore';
-import { preview } from '../lib/api';
+import { landmarks, preview } from '../lib/api';
+import { gopHopMat, offsetCanhMat } from '../lib/album';
+import type { HopMat } from '../lib/album';
 import { isCollage, toPlainParams } from '../lib/types';
 import type { Photo } from '../lib/types';
 import {
@@ -82,8 +84,75 @@ const TILE_CACHE_MAX = 48;
 const tileCache = new Map<string, string>();
 /** Request đang bay theo khoá — hai ô cùng một ảnh cùng khổ (bố cục đối xứng) chỉ đi MỘT lượt. */
 const tilePending = new Map<string, Promise<void>>();
-/** Đuôi hàng đợi. MỌI request preview của collage nối vào đây — xem khối đầu file vì sao. */
+/** Đuôi hàng đợi. MỌI request preview/landmarks của collage nối vào đây — xem khối đầu file vì sao. */
 let tileQueue: Promise<void> = Promise.resolve();
+
+/** Khổ đo khuôn mặt cho tự canh ô collage — cùng cỡ `KHO_DO_MAT` của Album (đủ nét, nhanh). */
+const FACE_DETECT_SIZE = 768;
+const FACE_CACHE_MAX = 64;
+interface FaceMeasurement {
+  hop: HopMat | null;
+  w: number;
+  h: number;
+}
+const faceCache = new Map<string, FaceMeasurement>();
+const facePending = new Map<string, Promise<FaceMeasurement | null>>();
+
+function rememberFace(key: string, value: FaceMeasurement): void {
+  faceCache.set(key, value);
+  if (faceCache.size <= FACE_CACHE_MAX) return;
+  const oldest = faceCache.keys().next().value;
+  if (oldest !== undefined) faceCache.delete(oldest);
+}
+
+function measureFace(photo: Photo, key: string): Promise<FaceMeasurement | null> {
+  const cached = faceCache.get(key);
+  if (cached) return Promise.resolve(cached);
+  const inflight = facePending.get(key);
+  if (inflight) return inflight;
+  const params = toPlainParams(photo.params);
+  const path = photo.path;
+  let result: FaceMeasurement | null = null;
+  const job = tileQueue.then(async () => {
+    const again = faceCache.get(key);
+    if (again) {
+      result = again;
+      return;
+    }
+    try {
+      const res = await landmarks(path, params, FACE_DETECT_SIZE);
+      const hop = gopHopMat(
+        (res.faces ?? [])
+          .map((f) => {
+            const b = f.bbox;
+            if (!Array.isArray(b) || b.length < 2) return null;
+            const [a0, a1] = b;
+            if (!a0 || !a1) return null;
+            return {
+              x0: Math.min(a0[0], a1[0]),
+              y0: Math.min(a0[1], a1[1]),
+              x1: Math.max(a0[0], a1[0]),
+              y1: Math.max(a0[1], a1[1]),
+            };
+          })
+          .filter((x): x is HopMat => x !== null),
+      );
+      result = { hop, w: res.w, h: res.h };
+      rememberFace(key, result);
+    } catch {
+      /* Engine tạm bận / ảnh hỏng — trả null mà KHÔNG lưu vào cache để lượt sau thử lại được. */
+      result = null;
+    }
+  });
+  tileQueue = job;
+  const tracked = job
+    .then(() => result)
+    .finally(() => {
+      facePending.delete(key);
+    });
+  facePending.set(key, tracked);
+  return tracked;
+}
 
 function rememberTile(key: string, url: string): void {
   tileCache.set(key, url);
@@ -292,6 +361,64 @@ export function CollageCanvas(): React.JSX.Element | null {
     },
     [write, setActiveTile],
   );
+
+  /* ── TỰ CANH MẶT VÀO GIỮA Ô (câu 12) ─────────────────────────────────────────────────────
+     Khi `doc.autoCenterFaces` bật, mọi ô `cover` mới có ảnh (hoặc vừa đổi bố cục / bật lại công
+     tắc) đều có `autoCentered` chưa bật: đo bbox mặt qua `/landmarks` nối đuôi trên `tileQueue`
+     và tính đúng `offsetCanhMat` của Album để cả preview lẫn file xuất giữ khuôn mặt không bị
+     cắt cụt. Sau khi ghi, đặt `autoCentered: true` để người dùng kéo tay sẽ không bị giật lại. */
+  React.useEffect(() => {
+    if (!doc || !photoId || !doc.autoCenterFaces) return;
+    const targets: { index: number; photo: Photo; key: string }[] = [];
+    for (let i = 0; i < doc.cells.length; i += 1) {
+      const tile = doc.tiles[i];
+      if (!tile || tile.autoCentered || tile.fit === 'contain' || !tile.photoId) continue;
+      const p = photos[tile.photoId];
+      if (!p || !p.path || p.kind === 'canvas') continue;
+      targets.push({ index: i, photo: p, key: `${p.id}|${p.dirty}|${p.renderRev}` });
+    }
+    if (!targets.length) return;
+    let cancelled = false;
+    void (async () => {
+      for (const item of targets) {
+        if (cancelled) return;
+        const measured = await measureFace(item.photo, item.key);
+        if (cancelled || !measured) continue;
+        write((d) => {
+          if (!d.autoCenterFaces) return d;
+          const tile = d.tiles[item.index];
+          const cell = d.cells[item.index];
+          if (!tile || !cell || tile.autoCentered || tile.fit === 'contain' || tile.photoId !== item.photo.id) {
+            return d;
+          }
+          const rawBox = cellRect(cell, d.w, d.h, d.gutter);
+          const borderPx = d.border
+            ? Math.min((Math.min(d.w, d.h) * d.border.width) / 100, Math.min(rawBox.w, rawBox.h) / 4)
+            : 0;
+          const contentBox: PixelRect = {
+            x: 0,
+            y: 0,
+            w: Math.max(1, rawBox.w - borderPx * 2),
+            h: Math.max(1, rawBox.h - borderPx * 2),
+          };
+          const srcW = measured.w > 0 ? measured.w : (item.photo.meta?.width ?? null);
+          const srcH = measured.h > 0 ? measured.h : (item.photo.meta?.height ?? null);
+          const nextOffset = measured.hop
+            ? offsetCanhMat(tile, contentBox, srcW, srcH, measured.hop)
+            : tile.offset;
+          return {
+            ...d,
+            tiles: d.tiles.map((tItem, idx) =>
+              idx === item.index ? { ...tItem, offset: nextOffset, autoCentered: true } : tItem,
+            ),
+          };
+        });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [doc, photoId, photos, write]);
 
   if (!doc || !photoId) return null;
 
@@ -541,7 +668,7 @@ function CollageCell({
   const flushOffset = React.useCallback(() => {
     rafRef.current = 0;
     const next = pendingOffset.current;
-    if (next) onPatchTile(index, { offset: next });
+    if (next) onPatchTile(index, { offset: next, autoCentered: true });
   }, [index, onPatchTile]);
 
   React.useEffect(
@@ -624,7 +751,7 @@ function CollageCell({
         cancelAnimationFrame(rafRef.current);
         rafRef.current = 0;
       }
-      onPatchTile(index, { offset: pendingOffset.current });
+      onPatchTile(index, { offset: pendingOffset.current, autoCentered: true });
       pendingOffset.current = null;
     }
   };
@@ -1107,16 +1234,18 @@ function CollageCell({
             aria-label={tile.fit === 'cover' ? t('Whole photo') : t('Fill cell')}
             title={tile.fit === 'cover' ? t('Whole photo') : t('Fill cell')}
             className="flex size-6 items-center justify-center rounded-control bg-surface/85 text-ink-soft shadow-flat backdrop-blur-sm transition-colors hover:text-ink [&>svg]:size-3.5"
-            onClick={() =>
+            onClick={() => {
               /* Đổi fit là RESET offset/zoom (mục 4): toạ độ của chế độ cũ mang sang chế độ
                  mới chỉ để ảnh mở ra đã lệch sẵn — contain vẽ bỏ qua chúng, còn quay về cover
-                 phải bắt đầu từ giữa. */
+                 thì bỏ cờ autoCentered để tự canh mặt lại khi công tắc đang bật. */
+              const nextFit = tile.fit === 'cover' ? 'contain' : 'cover';
               onPatchTile(index, {
-                fit: tile.fit === 'cover' ? 'contain' : 'cover',
+                fit: nextFit,
                 offset: { x: 0, y: 0 },
                 zoom: 1,
-              })
-            }
+                autoCentered: nextFit === 'cover' ? false : true,
+              });
+            }}
           >
             {tile.fit === 'cover' ? <Minimize2 /> : <Maximize2 />}
           </button>

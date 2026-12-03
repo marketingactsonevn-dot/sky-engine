@@ -7,9 +7,7 @@ CỔNG THIẾT KẾ THEO NHÓM NGUỒN + THƯỚC ĐỐI XỨNG MỚI — kiểm
 LỊCH SỬ HAI ĐỢT, và bài kiểm này phải giữ cả hai:
   · 02/08 sáng: cổng tách ngưỡng lệch L/R cho studio (25.0) khỏi ngưỡng chung (10.0) — vì chấm
     hai quần thể bằng một thước sinh vi phạm giả.
-  · 02/08 đợt 4 («Cải hai cây thước»): điều tra `bench/corpus/DIEU-TRA-JAW-VSHAPE.md` chứng minh con số 38%
-    kia đo mask cắt lệch bên do vật che + bù tư thế chủ ý, KHÔNG đo solver. Cổng chuyển sang
-    chấm DƯ LƯỢNG SOLVER (khoá `.resid`, trường thô ÷ pose_gain từng bên, gate 5.0 chung cho
+  · Cổng hiện chấm DƯ LƯỢNG SOLVER (khoá `.resid`, trường thô ÷ pose_gain từng bên, gate 5.0 chung cho
     mọi nhóm — hai quần thể trùng nhau trên thước này: med 0.47–2.39%). `.max_px` hạ xuống làm
     chẩn đoán per-image; mục phủ studio 25.0 nghỉ hưu CÙNG thước cũ, không phải bị nới.
 

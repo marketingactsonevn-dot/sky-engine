@@ -166,3 +166,8 @@ def test_luot_on_dinh_ghi_moc_da_kich(monkeypatch):
     assert dem[0] == 2 and "moc" in pipeline._ON_DINH, "đối chứng dương: lượt dọn phải chạy đúng một lần"
     assert pipeline._ON_DINH["moc"] == cu, pipeline._ON_DINH
     assert pipeline._ON_DINH["moc"] != pipeline._HOAT_DONG[0], "quãng rảnh sau /preview giữa lượt bị coi là đã dọn"
+
+
+if __name__ == "__main__":
+    import pytest
+    raise SystemExit(pytest.main([__file__, "-q"]))

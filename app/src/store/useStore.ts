@@ -59,7 +59,7 @@
  * vẽ lại", không biết bằng cách nào — nhờ vậy `requestPreview()` vẫn là một action bình thường
  * với người gọi, mà refs không lọt vào state.
  *
- *   Chỗ mô tả thật của bộ điều phối là đầu `hooks/usePreviewScheduler.ts`.
+ *   Chỗ mô tả thật của bộ điều phối là đầu `retouch/preview/usePreviewScheduler.ts`.
  *
  * ============================================================================================
  * CÁCH ĐỌC STORE NÀY TỪ MỘT COMPONENT
@@ -73,8 +73,6 @@
  * Chúng ghi những thứ (objectURL, meta, tiến độ job) mà chỉ bộ điều phối mới biết là đúng lúc.
  */
 
-/* SỔ NEO «§»: «§N»/«§N.M» trơ trong file này trỏ vào bản mô tả màn hình cũ (xoá 02/08, không còn
-   bản đọc lại); sổ mục của nó — tấm bản đồ duy nhất còn lại — ở đầu `src/App.tsx`. */
 
 import { create } from 'zustand';
 import {
@@ -375,6 +373,10 @@ export function attachPreviewScheduler(next: PreviewScheduler): () => void {
  */
 export type StoreExportJob = ExportJob & {
   skipped?: JobSkipped[];
+  /** Các photoId nằm trong lô đang chạy (chụp tại lúc xếp hàng) để báo trung thực khi ảnh bị sửa sau đó. */
+  queuedIds?: readonly string[];
+  /** Các photoId trong lô đã được người dùng chỉnh tiếp sau khi bấm Xuất (mỗi ảnh chỉ cảnh báo một lần). */
+  editedAfterQueueIds?: readonly string[];
   /**
    * Tiến độ 0..1 của RIÊNG ảnh đang chạy — khung SSE `phase:"tick"` (07/08 đêm, «thanh tiến
    * trình fake»). Thanh tổng = (done + số skipped + frac)/total. SSE đứt rơi về poll thì giá
@@ -607,6 +609,8 @@ export interface RetouchState {
    * hiện ra sau khi đã tin nó.
    */
   presets: TabPreset[];
+  /** Các preset vừa bị xoá trong phiên hiện tại (tối đa 5) — cho phép khôi phục ngay bằng một cú bấm. */
+  deletedPresets: TabPreset[];
   /**
    * BẢNG CHÉP CHỈNH SỬA (RT-09, 22/08) — ⌘⇧C chụp các tab đã chọn của ảnh đang mở, ⌘⇧V dán lên
    * lô đã chọn. Sống trong store (không phải state cục bộ) vì người chép ở một ảnh rồi đi chọn
@@ -1043,6 +1047,10 @@ export interface RetouchActions {
   /** Bật/tắt chỉnh đồng thời (HM-RT-15 pha 2) — xem `chinhDongLoat`. */
   setChinhDongLoat(on: boolean): void;
   deleteTabPreset(id: string): Promise<void>;
+  /** Khôi phục một preset vừa bị xoá trong phiên hiện tại (ghi lại file gốc lên đĩa). */
+  restoreDeletedPreset(id: string): Promise<boolean>;
+  /** Ẩn dòng gợi ý khôi phục của preset vừa xoá. */
+  dismissDeletedPreset(id: string): void;
   /**
    * HM-KT-19 — quay preset `id` về bản `ban` trong sổ lịch sử của nó. Engine GHI MỘT BẢN MỚI (bản
    * đang dùng còn nguyên trong sổ); ở đây chỉ thay preset trong danh sách + toast. KHÔNG áp lên
@@ -1423,17 +1431,7 @@ function stopJobTransport(): void {
   jobPoll = null;
 }
 
-/* ══════════════════════════════════════════════════════════════════════════════════════════
-   BIA MỘ CHO CÚ HUỶ VỀ SỚM — khoảnh «job đã hiện trên màn nhưng chưa có id» (30/08)
-   ══════════════════════════════════════════════════════════════════════════════════════════
-   ĐÂY LÀ §N6 CỦA `BAY-NATIVE.md` MẶC ÁO JAVASCRIPT. `startExport` đặt `job` vào store với
-   `id: ''` NGAY lúc bấm (thanh % phải hiện tức thì), rồi mới đi làm những việc chậm: `import()`
-   động `designRender`, tối đa 3 lượt hỏi `/health` TƯƠI, dựng-và-rasterise lớp design cho cả lô,
-   sau cùng mới `POST /jobs` để có id. Với một lô 200 ảnh có lớp design thì khoảnh ấy là hàng
-   chục giây — và trong suốt khoảnh ấy `cancelExport` cũ gặp `!job.id` rồi `return` câm: cú bấm
-   Dừng RƠI VÀO KHOẢNG KHÔNG, y hệt cú bấm Cancel của MiniMax mà đợt 1 vừa vá.
-
-   Luật 2 của §N6 — «hai đường huỷ, một bia mộ»: «lệnh đã xuống engine chưa» phải là DỮ LIỆU chứ
+/*   Luật 2 của §N6 — «hai đường huỷ, một bia mộ»: «lệnh đã xuống engine chưa» phải là DỮ LIỆU chứ
    không phải suy đoán. Ở đây dữ liệu ấy là `id` (có id = job đã tồn tại bên engine). Chưa có id
    ⇒ cắm bia mộ vào `huyLuotXuat` rồi để CHÍNH `startExport` chốt: nó đọc bia mộ ở hai cửa —
    ngay trước `POST /jobs` (chưa gửi gì thì đừng gửi nữa) và ngay sau khi id về (đã gửi rồi thì
@@ -1441,7 +1439,7 @@ function stopJobTransport(): void {
    cửa ấy không ai chen vào giữa được.
 
    Một BỘ ĐẾM LƯỢT chứ không phải một cờ boolean: cú huỷ của lô TRƯỚC không được phép giết lô
-   SAU. Bia mộ chỉ có hiệu lực với đúng số lượt nó được cắm. */
+   SAU. Bia mộ chỉ có hiệu lực với đúng số lượt nó được cắm.  */
 let luotXuat = 0;
 let huyLuotXuat = -1;
 
@@ -1493,17 +1491,43 @@ export const useStore = create<RetouchStore>()((set, get) => {
 
   /** Ghi params của một ảnh + tính lại `dirty`. Không đụng tới history và không gọi preview. */
   const putParams = (photoId: string, params: RetouchParams): void => {
+    let editedQueuedName: string | null = null;
     set((s) => {
       const photo = s.photos[photoId];
       if (!photo) return s;
+      const inFlight = s.job;
+      const hitQueue =
+        inFlight !== null &&
+        !isJobTerminal(inFlight.state) &&
+        inFlight.queuedIds?.includes(photoId) === true &&
+        !inFlight.editedAfterQueueIds?.includes(photoId);
+      if (hitQueue) editedQueuedName = photo.name;
       return {
         photos: {
           ...s.photos,
           // `renderRev` — xem docstring của nó ở `lib/types.ts` (audit R2-003).
           [photoId]: { ...photo, params, dirty: computeDirty(params), renderRev: photo.renderRev + 1 },
         },
+        ...(hitQueue && inFlight
+          ? {
+              job: {
+                ...inFlight,
+                editedAfterQueueIds: [...(inFlight.editedAfterQueueIds ?? []), photoId],
+              },
+            }
+          : {}),
       };
     });
+    if (editedQueuedName) {
+      get().pushToast(
+        'warn',
+        translate(
+          getLang(),
+          '«{name}» was edited after queueing — the running export uses the earlier version.',
+          { name: editedQueuedName },
+        ),
+      );
+    }
   };
 
   /** Ô dải phim của các ảnh vừa đổi params mà LỆCH bản công thức đã xin ô (`thumbBan`) ⇒ xin lại, THAY khi ô mới về
@@ -1928,6 +1952,7 @@ export const useStore = create<RetouchStore>()((set, get) => {
     isCopyEditsOpen: false,
 
     presets: [],
+    deletedPresets: [],
     editClipboard: null,
     chinhDongLoat: false,
     presetsDir: null,
@@ -2272,12 +2297,14 @@ export const useStore = create<RetouchStore>()((set, get) => {
       set((s) => {
         const cur = s.photos[id];
         if (!cur?.collage) return s;
+        const next = up(cur.collage);
+        if (next === cur.collage) return s;
         return {
           photos: {
             ...s.photos,
             // Bất biến, và `dirty` bật theo TỪNG lần ghi: mọi chỉnh sửa collage đều là thứ sẽ
             // thấy trong file xuất, nên nó phải giữ tài liệu ở lô «Đã sửa».
-            [id]: { ...cur, collage: up(cur.collage), dirty: true },
+            [id]: { ...cur, collage: next, dirty: true },
           },
         };
       });
@@ -3893,12 +3920,39 @@ export const useStore = create<RetouchStore>()((set, get) => {
     },
 
     async deleteTabPreset(id) {
+      const target = get().presets.find((p) => p.id === id);
       try {
         await apiDeletePreset(id);
-        set((s) => ({ presets: s.presets.filter((p) => p.id !== id) }));
+        set((s) => ({
+          presets: s.presets.filter((p) => p.id !== id),
+          deletedPresets: target
+            ? [structuredClone(target), ...s.deletedPresets.filter((p) => p.id !== id)].slice(0, 5)
+            : s.deletedPresets,
+        }));
       } catch (error) {
         get().pushToast('error', error instanceof Error ? error.message : String(error));
       }
+    },
+
+    async restoreDeletedPreset(id) {
+      const target = get().deletedPresets.find((p) => p.id === id);
+      if (!target) return false;
+      try {
+        const { preset } = await apiSavePreset(target.section as SectionId, target.name, target.values);
+        set((s) => ({
+          presets: [...s.presets.filter((p) => p.id !== preset.id), preset],
+          deletedPresets: s.deletedPresets.filter((p) => p.id !== id),
+        }));
+        get().pushToast('ok', translate(getLang(), 'Restored preset «{name}»', { name: preset.name }));
+        return true;
+      } catch (error) {
+        get().pushToast('error', error instanceof Error ? error.message : String(error));
+        return false;
+      }
+    },
+
+    dismissDeletedPreset(id) {
+      set((s) => ({ deletedPresets: s.deletedPresets.filter((p) => p.id !== id) }));
     },
 
     async revertTabPreset(id, ban) {
@@ -4189,6 +4243,13 @@ export const useStore = create<RetouchStore>()((set, get) => {
         return;
       }
 
+      // Đóng băng params + design docs NGAY tại thời điểm bấm Xuất (trước mọi `await`) để các
+      // chỉnh sửa phát sinh trong lúc chờ health/dựng lớp không làm lệch bản chụp đã xếp hàng.
+      const frozenParams = new Map<string, Record<string, unknown>>(
+        batch.map((p) => [p.id, structuredClone(toPlainParams(p.params))]),
+      );
+      const frozenDocs = structuredClone(useDesignStore.getState().docs);
+
       stopJobTransport();
       /* Mở một LƯỢT XUẤT mới: từ giây này cú Dừng có chỗ để cắm bia mộ (xem khối `luotXuat`
          ở đầu file). Tăng số lượt cũng là thứ vô hiệu hoá bia mộ của lô trước. */
@@ -4211,6 +4272,8 @@ export const useStore = create<RetouchStore>()((set, get) => {
           cancelling: false,
           frac: 0,
           stage: null,
+          queuedIds: batch.map((p) => p.id),
+          editedAfterQueueIds: [],
         },
       });
 
@@ -4462,7 +4525,7 @@ export const useStore = create<RetouchStore>()((set, get) => {
         }
 
         const design = new Map<string, DesignLayerRef>();
-        const { docs } = useDesignStore.getState();
+        const docs = frozenDocs;
         /* COLLAGE NAY Ở TRONG (03/08 chiều — lỗi Đại ca báo). Trước đây tấm ghép bị loại vì
            `buildDesignLayers` cần `path` để hỏi engine khổ xuất; nay khổ ấy đã BIẾT SẴN —
            `collageItems.get(id).w/h`, chính con số engine dựng canvas — nên truyền qua `size`.
@@ -4495,7 +4558,7 @@ export const useStore = create<RetouchStore>()((set, get) => {
                   : null;
               return {
                 id: p.id, path: p.path, name: p.name, mp: p.meta?.mp ?? null,
-                params: toPlainParams(p.params),
+                params: frozenParams.get(p.id) ?? toPlainParams(p.params),
                 // Ảnh thường: `undefined` ⇒ đường `/render-size` cũ, không đổi một bit.
                 ...(size ? { size } : {}),
               };
@@ -4548,7 +4611,7 @@ export const useStore = create<RetouchStore>()((set, get) => {
             if (cv) return { ...cv, outName, ...(ref ? { design: ref } : {}) };
             return {
               path: p.path,
-              params: toPlainParams(p.params),
+              params: frozenParams.get(p.id) ?? toPlainParams(p.params),
               outName,
               ...(ref ? { design: ref } : {}),
             };

@@ -510,7 +510,7 @@ export const OverlayInspector: React.FC = () => {
       aria-pressed={style.pill}
       aria-label={t('Background pill')}
       data-caption-pill-toggle
-      className="inline-flex rounded-full"
+      className="inline-flex rounded-control"
     >
       <Switch name="" on={style.pill} />
     </button>
@@ -522,7 +522,7 @@ export const OverlayInspector: React.FC = () => {
       aria-pressed={style.shadow}
       aria-label={t('Drop shadow')}
       data-caption-shadow-toggle
-      className="inline-flex rounded-full"
+      className="inline-flex rounded-control"
     >
       <Switch name="" on={style.shadow} />
     </button>

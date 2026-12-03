@@ -1,16 +1,6 @@
-/**
- * BẢNG PHÍM TẮT — MỘT HỘP CHO CẢ BỐN WORKSPACE (07/09, mẫu Boss gửi).
- *
- * ================================================================================================
- * BA BẢNG THÀNH MỘT
- * ================================================================================================
- * Trước hôm nay app có hai bảng và một khoảng trống:
- *   · `cut/components/ShortcutsDialog.tsx` — sửa được, nhưng chỉ Fast Cut và bố cục một cột dài.
- *   · `components/ShortcutsOverlay.tsx`    — hai cột CHỮ CHẾT, không sửa được một phím nào.
- *   · Download · MiniMax                    — không có gì.
- * Hộp này thay cả ba. Nó nhận `phamVi` và tự bày `chung` + phạm vi ấy, nên bốn workspace dùng
- * ĐÚNG một component, một luật gán phím, một luật dò xung đột.
- *
+/*
+ * BẢNG PHÍM TẮT — MỘT HỘP CHO CẢ BA WORKSPACE (07/09, mẫu Boss gửi).
+
  * ================================================================================================
  * BỐ CỤC — THEO MẪU BOSS GỬI, VÀ VÌ SAO TỪNG MẢNH ĐỨNG Ở ĐÓ
  * ================================================================================================
@@ -24,7 +14,7 @@
  *   │ 🔒 Cố định │                                                        │
  *   │ [ Mẹo    ] │                                                        │
  *   └────────────┴────────────────────────────────────────────────────────┘
- *
+
  * · RÃNH TRÁI CÓ SỐ ĐẾM vì câu hỏi đầu tiên của người mở bảng này là «có bao nhiêu phím và chúng
  *   thuộc về đâu» — một danh sách nhóm không số là một mục lục không nói gì. Số đếm là số THẬT
  *   sau khi lọc, nên gõ vào ô tìm là thấy ngay nhóm nào còn dòng.
@@ -36,14 +26,14 @@
  *   `DialogColumn`.
  * · GẤP/MỞ TỪNG NHÓM: một workspace có tới 40 dòng, và người đi tìm một phím Playback không cần
  *   nhìn 9 dòng Editing trên đường xuống.
- *
+
  * ================================================================================================
  * BẮT PHÍM: NGHE Ở PHA CAPTURE, TRƯỚC CẢ ESCAPE CỦA VỎ
  * ================================================================================================
  * Đang gán phím thì Escape là «thôi gán», không phải «đóng hộp» — nếu nghe sau vỏ thì một cú
  * Escape vừa huỷ lượt gán vừa đóng luôn cái hộp. Đây là luật `ShortcutsDialog` của Fast Cut đã
  * chốt từ 04/09; giữ nguyên từng chữ.
- */
+  */
 
 import React from 'react';
 import {
@@ -253,7 +243,7 @@ export function HopPhimTat({ open, onClose, phamVi }: HopPhimTatProps): React.Re
             Ô tìm · nhóm đang lọc · Đặt lại tất cả. Ba thứ đều tác động lên CẢ danh sách nên
             chúng đứng cùng một hàng, trên danh sách — header của vỏ chỉ có tiêu đề và nút ×. */}
         <div className="flex flex-wrap items-center gap-2">
-          <label className="flex h-control-md min-w-0 flex-1 items-center gap-2 rounded-control bg-sunken px-3">
+          <label className="flex h-control-md min-w-0 flex-1 items-center gap-2 rounded-control border border-hairline bg-sunken px-3 focus-within:border-brand">
             <Search aria-hidden className="size-4 shrink-0 text-ink-soft" />
             <input
               value={tim}
@@ -357,7 +347,7 @@ export function HopPhimTat({ open, onClose, phamVi }: HopPhimTatProps): React.Re
             ) : null}
 
             {/* THẺ MẸO — xem khối BỐ CỤC. `mt-auto` để nó tì xuống chân rãnh chứ không lửng lơ. */}
-            <div className="mt-auto hidden gap-2 rounded-card bg-sunken p-3 @min-[720px]:flex @min-[720px]:flex-col">
+            <div className="mt-auto hidden gap-2 rounded-card border border-hairline bg-sunken p-3 @min-[720px]:flex @min-[720px]:flex-col">
               <Sparkles className="size-4 text-brand" aria-hidden />
               <span className="text-label-lc text-ink">{t('Tip')}</span>
               <span className="text-caption text-ink-soft">
@@ -372,7 +362,7 @@ export function HopPhimTat({ open, onClose, phamVi }: HopPhimTatProps): React.Re
               const daGap = gap[g.ten] === true;
               const coDinh = g.ten === NHOM_CO_DINH;
               return (
-                <section key={g.ten} className="rounded-card bg-surface">
+                <section key={g.ten} className="rounded-card border border-hairline bg-surface">
                   <button
                     type="button"
                     aria-expanded={!daGap}

@@ -2,7 +2,7 @@
  * How tall the timeline's lanes are, and therefore how little room it can be asked to live in.
  *
  * WHY THIS IS ITS OWN FILE. Two places have to agree on these numbers to the pixel and they are in
- * different components: `Timeline.tsx` draws the lanes, and `App.tsx` clamps the timeline/player
+ * different components: `Timeline.tsx` draws the lanes, and `CutWorkspace.tsx` clamps the timeline/player
  * split against how short the timeline may legally get. When the second number was a hand-copied
  * constant it was simply wrong — `TIMELINE_MIN_PX = 288` described lanes that always drew at full
  * height, so the split reserved room for two tracks that were usually empty.

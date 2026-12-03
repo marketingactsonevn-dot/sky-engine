@@ -56,7 +56,7 @@ import { BEZIER_DUNG_SAN, type Bz } from './bezierMoc';
 import { KENH_NUNG_CHU, KENH_NUNG_HINH } from './addInCoverage';
 import { coChuTinh } from './coChu';
 import { CO_MAC_DINH_PHAN_TRAM } from './coKhungHinh';
-import { rotationOf } from '../components/overlayStage';
+import { rotationOf } from './overlayRotation';
 import type { OverlayItem } from '../types';
 
 /* ══════════════════════════════════════════════════════════════════════════════════════════════

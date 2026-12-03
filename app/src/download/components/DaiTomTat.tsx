@@ -69,7 +69,7 @@ function O({
       <span
         aria-hidden="true"
         className={cn(
-          'flex size-12 shrink-0 items-center justify-center rounded-full [&>svg]:size-6',
+          'flex size-12 shrink-0 items-center justify-center rounded-control [&>svg]:size-6',
           tone === 'brand' && 'bg-brand-tint text-brand',
           tone === 'ok' && 'bg-ok-tint text-ok-ink',
         )}

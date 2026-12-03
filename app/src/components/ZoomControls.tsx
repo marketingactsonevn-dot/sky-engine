@@ -26,8 +26,6 @@
  * và bấm nút cộng cho ra hai con số khác nhau — một lỗi không ai báo cáo nhưng ai cũng thấy sai.
  * Ba hàm dưới đây là nguồn duy nhất; import chúng thay vì gõ lại mảng.
  */
-/* SỔ NEO «§»: «§N»/«§N.M» trơ trong file này trỏ vào bản mô tả màn hình cũ (xoá 02/08, không còn
-   bản đọc lại); sổ mục của nó — tấm bản đồ duy nhất còn lại — ở đầu `src/App.tsx`. */
 
 import React from 'react';
 import { Maximize2, ZoomIn, ZoomOut } from 'lucide-react';

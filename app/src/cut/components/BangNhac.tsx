@@ -42,6 +42,7 @@ import {
   InfoDot,
   Input,
   SectionLabel,
+  SegmentedControl,
   Select,
   SettingRow,
   Slider,
@@ -60,6 +61,7 @@ import { notify } from '../host';
 import { formatSecondsToTimecode } from '../services/csvService';
 import { formatDuration } from '../core/timecode';
 import { amLuongTai, coDuongAmLuong, mocAmLuong } from '../core/duongAmLuong';
+import { dungMocHaNhac, MUC_HA_DB, timKhoangLoiTrenThuoc, type MucHaDb } from '../core/ducking';
 import { formatShortcutChord } from '../shortcuts/shortcutBindings';
 
 /** Cùng ba chuỗi với `BangThuocTinhClip.tsx` — hai file, một hình; đổi ở đây thì đổi cả bên ấy. */
@@ -108,6 +110,7 @@ export function BangNhac() {
   const deleteMusicTrack = useStore((s) => s.deleteMusicTrack);
   const datMoc = useStore((s) => s.datMoc);
   const xoaMoc = useStore((s) => s.xoaMoc);
+  const datDuongAmLuong = useStore((s) => s.datDuongAmLuong);
 
   const nhac = useMemo(
     () => musicTracks.find((m) => m.id === selectedMusicTrackId) ?? null,
@@ -122,6 +125,7 @@ export function BangNhac() {
   /* Thanh âm lượng giữ BẢN NHÁP khi kéo, thả mới ghi store: ghi mỗi pixel là một bước undo mỗi pixel. */
   const [nhapAmLuong, datNhapAmLuong] = useState<number | null>(null);
   const [dangChon, datDangChon] = useState(false);
+  const [mucDuck, datMucDuck] = useState<MucHaDb>(-12);
   /* Đổi dải là bỏ bản nháp: nháp ấy thuộc về dải CŨ. */
   useEffect(() => {
     datNhapAmLuong(null);
@@ -402,7 +406,7 @@ export function BangNhac() {
                 aria-pressed={nhac.isMuted}
                 aria-label={t('Mute')}
                 data-nhac-mute
-                className="inline-flex rounded-full"
+                className="inline-flex rounded-control"
               >
                 <Switch name="" on={nhac.isMuted} />
               </button>
@@ -462,6 +466,67 @@ export function BangNhac() {
               {oGiay({ id: `nhac-fade-ra-${id}`, giaTri: fadeRa, nhan: t('Fade out'), hook: 'data-nhac-fade-out', ghi: (c) => ghiFade('ra', c), disabled: nhac.isMuted })}
             </Field>
           </div>
+          {!laTieng && (
+            <div className="flex flex-col gap-2 border-t border-hairline pt-2" data-nhac-duck-khoi="">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-caption text-ink-soft">{t('Auto-duck under speech')}</span>
+                <InfoDot label={t('Auto-duck under speech')} align="end">
+                  {t('Generates smooth volume keyframes whenever subtitles, speech regions or detached dialogue overlap this track. You can drag or clear the keyframes afterwards.')}
+                </InfoDot>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <SegmentedControl
+                  size="sm"
+                  className="flex-1 text-caption [&>button]:px-1.5"
+                  aria-label={t('Duck depth')}
+                  value={String(mucDuck)}
+                  onChange={(v) => datMucDuck(Number(v) as MucHaDb)}
+                  options={MUC_HA_DB.map((db) => ({
+                    value: String(db),
+                    label: `${db} dB`,
+                    disabled: nhac.isMuted,
+                  }))}
+                />
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={nhac.isMuted || nhac.volume <= 0}
+                  data-nhac-duck=""
+                  onClick={() => {
+                    /* Đọc snapshot store ngay lúc bấm — không đăng ký `segments` để tránh vẽ lại khi phát. */
+                    const st = useStore.getState();
+                    const khoang = timKhoangLoiTrenThuoc({
+                      segments: st.segments,
+                      musicTracks: st.musicTracks,
+                      sources: st.sources.map((e) => ({ url: e.url, path: e.ref.path })),
+                      truDaiId: id,
+                    });
+                    const kq = dungMocHaNhac(nhac, khoang, { mucHaDb: mucDuck });
+                    if (!kq) {
+                      notify('info', t('No speech, subtitles or detached dialogue overlap this music track yet.'));
+                      return;
+                    }
+                    datDuongAmLuong(id, kq.moc, 'Auto-duck music');
+                    notify('info', t('Ducked music across {n} speech section(s) ({db} dB).', { n: kq.soKhoang, db: mucDuck }));
+                  }}
+                >
+                  {t('Apply')}
+                </Button>
+              </div>
+              {coCongNhac && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="self-start"
+                  disabled={nhac.isMuted}
+                  data-nhac-bo-moc=""
+                  onClick={() => datDuongAmLuong(id, null, 'Clear volume curve')}
+                >
+                  {t('Clear keyframes')}
+                </Button>
+              )}
+            </div>
+          )}
         </section>
 
         {/* ── NHÓM 2 · THỜI GIAN ──────────────────────────────────────────────────────────── */}

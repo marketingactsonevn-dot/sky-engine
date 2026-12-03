@@ -20,8 +20,8 @@
              --screenshot=/duong/dan/anh.png \
              'http://127.0.0.1:5199/scripts/chup-man.html?man=download&theme=light'
 
-  THAM SỐ `man`: retouch (mặc định) · cut · download · minimax · hub (Config Hub của Retouch).
-  THAM SỐ `hub=1`: mở Config Hub SAU khi đã sang workspace `man` — bốn workspace cho bốn Config Hub
+  THAM SỐ `man`: retouch (mặc định) · cut · download ·  hub (Config Hub của Retouch).
+  THAM SỐ `hub=1`: mở Config Hub SAU khi đã sang workspace `man` — mỗi workspace có Config Hub
   khác nhau, vì ControlCenter lọc nội dung theo workspace đang đứng.
   THAM SỐ `theme`: light | dark — ghi thẳng `data-theme` lên <html> của app, đúng cái mà nút chủ
   đề trong app ghi, nên ảnh chụp không phụ thuộc chủ đề của MÁY đang chụp.
@@ -118,7 +118,6 @@
 
     if (man === 'cut') bam(d, 'Fast Cut');
     else if (man === 'download') bam(d, 'Download');
-    else if (man === 'minimax') bam(d, 'MiniMax');
     /* `man=album` — màn Album phủ dưới header (Retouch). `man=shoot` — popover «Buổi chụp» bung
        từ header. Cả hai đi đúng cái nút người dùng bấm; không tìm thấy nút thì HÉT LÊN.
        `tao=1` đi tiếp: bấm «Album mới» rồi «Dựng album» — chụp EDITOR (cần `seed`). */

@@ -61,6 +61,7 @@ export interface VungChonDeChep {
   selectedSegmentId: string | null;
   selectedSegmentIds: readonly string[];
   selectedOverlayId: string | null;
+  selectedOverlayIds?: readonly string[];
 }
 
 /** Hai vị trí trên thước gần hơn chừng này là một. Cùng số với `cutPoints` của bảng phím. */
@@ -75,9 +76,18 @@ const banSau = <T>(x: T): T => structuredClone(x);
  * Không có gì để chép ⇒ `null` (bảng phím nhường ⌘C cho trình duyệt).
  */
 export function chepVungChon(s: VungChonDeChep): BoChep | null {
-  if (s.selectedOverlayId) {
-    const lop = s.overlays.find((o) => o.id === s.selectedOverlayId);
-    if (lop) return { loai: 'lop', lop: [banSau(lop)] };
+  const muonLop = new Set(
+    s.selectedOverlayIds && s.selectedOverlayIds.length > 0
+      ? s.selectedOverlayIds
+      : s.selectedOverlayId
+        ? [s.selectedOverlayId]
+        : [],
+  );
+  if (s.selectedOverlayId) muonLop.add(s.selectedOverlayId);
+  if (muonLop.size > 0) {
+    // Giữ đúng thứ tự mảng `s.overlays` (thứ tự chồng) khi chép nhiều lớp phủ cùng lúc.
+    const lop = s.overlays.filter((o) => muonLop.has(o.id)).map(banSau);
+    if (lop.length > 0) return { loai: 'lop', lop };
   }
 
   const muon = new Set(

@@ -1,6 +1,6 @@
-/**
+/*
  * MÃ LỖI TẢI MODEL → CÂU TRÊN MÀN HÌNH (12/09, phát hiện C41). Hàm THUẦN, có gate.
- *
+
  * =================================================================================================
  * BỆNH: BẢY THẺ IN **MỘT** CÂU CHO **NĂM** MÃ LỖI, VÀ HAI CA CÂU ẤY NÓI DỐI
  * =================================================================================================
@@ -8,34 +8,26 @@
  * — promise reject → `loiViec(cau)` → `modelRegistry` đặt `trangThai='failed'` → thẻ in đúng một
  * câu CỨNG «The download stopped before finishing — press Retry to continue from where it left
  * off.» Mã máy chỉ nằm trong `title=` của thẻ, tức phải rê chuột mới thấy.
- *
+
  * Hai ca câu ấy KHÔNG chỉ mơ hồ mà SAI:
- *
+
  *   ① **ĐĨA ĐẦY** (`thieu-dung-luong`). Rust từ chối TRƯỚC khi chạy `curl` — chưa một byte nào
  *      được tải. Màn hình vẫn nói «dừng giữa chừng, bấm Tải lại để tiếp tục từ chỗ đang dở». Bấm
  *      Tải lại là đỏ ngay lập tức, vòng vô tận, và chữ «đĩa» không xuất hiện ở đâu cả.
- *
+
  *   ② **SAI BĂM** (`sai-bam`). Rust `remove_file(&part)` XOÁ SẠCH bản tải dở ngay trước khi trả
  *      mã này (kiểm được ở `kho_model::tai`, chỗ duy nhất còn giữ luật ấy sau lượt gộp C43), rồi
  *      màn hình hứa «tiếp tục từ chỗ đang dở» — trong khi cú bấm sau tải LẠI TỪ BYTE 0. Với
  *      sdcpp đó là 6,97 GB; với gdino 719 MB.
- *
- * =================================================================================================
- * KHUÔN LÀ `engineFailCopy.ts`, KHÔNG PHẢI MỘT PHÁT MINH MỚI
- * =================================================================================================
- * File ấy đã làm đúng việc này cho lỗi khởi động engine từ 22/08: `kind` → caption + nút. Và bản
- * MiniMax `ModelPanel.tsx::humanModelError` đã có sẵn ba nhánh cho đúng lớp lỗi này. Bảy thẻ
- * Retouch là bộ DUY NHẤT còn in một câu cho mọi mã — nên đây là chép một khuôn đã sống, không
- * phải dựng một tầng mới.
- *
+
  * HÀM THUẦN: không `t()`, không React, không `invoke`. Mọi chuỗi trả về là KHOÁ i18n (câu tiếng
  * Anh), chỗ render bọc `t(caption, captionVars)`. Nhờ thuần nên `check:model:loitai` chạy thẳng
  * nó dưới `tsx` và soi được cả năm nhánh + nhánh mã lạ.
- *
+
  * ⚠️ HỢP ĐỒNG HAI ĐẦU: năm tiền tố dưới đây phải khớp từng chữ với `kho_model.rs`. Đổi một đầu mà
  * quên đầu kia thì KHÔNG có lỗi biên dịch nào — câu chỉ lặng lẽ rơi về nhánh mặc định, tức quay
  * về đúng cái bệnh file này sinh ra để chữa. Gate đọc CẢ HAI file và so.
- */
+  */
 
 import { formatBytes } from '../formatBytes';
 

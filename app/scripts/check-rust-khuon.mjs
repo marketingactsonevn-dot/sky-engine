@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-/**
+/*
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * NHỮNG CÁI CHỐT CỦA TẦNG RUST — gate `check:rust:khuon` (12/09, phát hiện C42 + C43; RK-05 24/09)
  * ══════════════════════════════════════════════════════════════════════════════════════════════
- *
+
  * Gate này KHÔNG chữa hai món nợ dưới đây. Nó làm đúng một việc: **không cho chúng lớn thêm**.
  * Đó là hình thức trung thực duy nhất cho một món nợ đã đo được nhưng chưa tới lượt sửa — luật
  * kho «chỉ được siết, không được nới», và luật «ghi bẫy chưa phải đóng bẫy» đòi con số phải do
  * script sinh ra chứ không nằm trong một file .md.
- *
+
  * ──────────────────────────────────────────────────────────────────────────────────────────────
  * RK-01 + RK-03 · LỆNH TAURI ĐỒNG BỘ CÓ I/O ĐĨA ⇒ CHẠY TRÊN LUỒNG CHÍNH
  * ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -18,7 +18,7 @@
  * `on_message`. Trên macOS `on_message` chạy trong callback `WKURLSchemeHandler::start_task` của
  * wry (`wry-0.55.1/src/wkwebview/class/url_scheme_handler.rs`, không có dispatch nào), tức trên
  * LUỒNG CHÍNH. Một cú chặn dài ở đó là cả cửa sổ đứng hình, không spinner, không nút Huỷ.
- *
+
  * HAI THƯỚC, VÌ MỘT CÁI TRẦN CHỈ SO ĐƯỢC VỚI CHÍNH CÁI THƯỚC ĐÃ ĐO RA NÓ:
  *   · **RK-01 — thước MỘT TẦNG** (y bản cũ): chỉ nhìn thân CHÍNH lệnh. Trần 50 của bản 12/09 sáng
  *     đo bằng thước này; sau lượt gộp `kho_model` nó ra **23**, và trần hạ theo.
@@ -27,7 +27,7 @@
  *     đúng cái bẫy ấy: `yolox_kho_san_sang` không còn chữ `fs::metadata` nào trong thân, nó gọi
  *     `kho_model::co_tren_dia`. Thước một tầng báo 23 — một con số ĐÚNG trên một thước MÙ. Thước
  *     mới báo **65**. Đây KHÔNG phải nới trần: hai chốt đo hai thứ, và cả hai chỉ được HẠ.
- *
+
  * ĐO ĐƯỢC GÌ, VÀ KHÔNG ĐO ĐƯỢC GÌ (12/09 chiều, bàn đo `rustc -O`, 9 lượt lấy trung vị, đối chứng
  * dương `sleep(120 ms)` → 128,5 ms trên cùng đồng hồ, đối chứng âm 1000 phép cộng → 0,000 ms):
  *   · `*_kho_san_sang` (1 `read_to_string` + 4 `metadata`) → **0,019 ms**
@@ -35,17 +35,17 @@
  *   · `*_mo_kho` (create_dir + spawn)                      → **1,326 ms**
  *   · `*_huy` KHI CÓ CON (`kill_group` + `kill` + `wait`)  → **131,636 ms ⟵ 7,9 KHUNG HÌNH**
  *   · `*_huy` khi chưa có con (chỉ cắm bia mộ)             → **0,000 ms**
- *
+
  * Ca `*_huy` KHÔNG cần một ổ SMB đã rớt để tái hiện — nó dài THEO THIẾT KẾ: `lenh::kill_group`
  * ngủ CỨNG 120 ms giữa TERM và KILL. Vì vậy 12/09 chiều đổi ĐÚNG bảy lệnh `*_huy` sang
  * `async` + `spawn_blocking` (`kho_model::huy_roi_luong`), không đổi 50 chữ ký một lượt: đó sẽ là
  * 50 cơ hội gây hồi quy để đổi lấy một thứ chưa ai đo được.
- *
+
  * **CÒN NỢ, KÈM SỐ:** ba phép trên đều dưới 16,7 ms (một khung 60 fps) — cái lớn nhất còn cách
  * ngưỡng 12 lần, cái nhỏ nhất 880 lần. Ca «kho trên ổ ngoài đã rớt» làm chúng dài thì **CHƯA
  * dựng lại được** trên máy đo (`mount | grep smb` rỗng), và luật kho nói chưa dựng lại được là
  * điều kiện DỪNG.
- *
+
  * ⚠️ BẪY ĐỌC ĐƯỢC TỪ BÀN ĐO: `kill_group` gửi tín hiệu cho `-pid`, nhưng chỗ spawn `curl` KHÔNG
  * gọi `.process_group(0)`, nên cả hai lượt `/bin/kill` trả «No such process» — 120 ms kia là một
  * giấc ngủ suông. **ĐÃ ĐÓNG 24/09 (HM-KT-01 mũi 1)**: curl đẻ qua `lenh_nhom`, dừng qua
@@ -53,7 +53,7 @@
  * 133,0 ms → 7,6 ms trung vị; sd-cli huỷ trong pha nạp 134,4 ms → 7,6 ms. Bảng ④ ở trên là số
  * CŨ, giữ để thấy vì sao bảy lệnh `*_huy` đã sang `async` — vẫn đúng: dừng vẫn có thể chặn tới
  * 120 ms (con lờ TERM) + 250 ms (hạn kiểm).
- *
+
  * ──────────────────────────────────────────────────────────────────────────────────────────────
  * RK-02 · BẢY BẢN SAO CỦA CÙNG MỘT MÁY TẢI MODEL
  * ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -61,13 +61,13 @@
  * thật «một model được tải, kiểm băm và công nhận thế nào» — đo 12/09 sáng: 81–85 % trùng nhau
  * sau khi chuẩn hoá tên riêng, và thân `*_dat_kho` của bốn họ trùng `yolox` TỪNG KÝ TỰ trừ chú
  * thích (`diff` ra 0 dòng lệch).
- *
+
  * **ĐÃ RÚT, 12/09 chiều (lệnh Boss):** máy tải nay sống MỘT LẦN ở `src/kho_model.rs`; bảy file họ
  * chỉ còn bảng `TRONG_SO`, hằng riêng, struct `Kho*` và vỏ lệnh. Đo lại: **7 bản sao → 1**, và
  * 4 595 dòng ở bảy file còn 3 120 (đã kể 648 dòng của `kho_model.rs`) — bớt 1 475 dòng.
- *
+
  * Trần nay là **1**: họ model thứ tám phải dùng máy CHUNG, không chép bản thứ hai.
- *
+
  * ──────────────────────────────────────────────────────────────────────────────────────────────
  * RK-04 · DÂY SINH TỬ CỦA ENGINE (§C-21 `docs/BAY-NATIVE.md`)
  * ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -76,30 +76,7 @@
  * hai vế là engine 8–9 GB thành mồ côi giữ cổng. Hai chỗ spawn phải mang đủ cả hai: builder trong
  * `lib.rs` (`.args([… "server.serve" … "--parent-watch"])` + `.stdin(Stdio::piped())`) và
  * `scripts/dev.mjs` (`--parent-watch` + stdio `['pipe', …]`). Đọc mã đã bỏ chú thích.
- *
- * ──────────────────────────────────────────────────────────────────────────────────────────────
- * RK-05 · SPAWN KHÔNG NHÓM RIÊNG (HM-KT-01 · HM-AI-11, 24/09 — «một người trông tiến trình con»)
- * ──────────────────────────────────────────────────────────────────────────────────────────────
- * `lenh::dung_nhom` / `kill_group` chỉ với tới CHÁU khi con đứng đầu một nhóm riêng. Một `.spawn()`
- * không qua `lenh_nhom` (hay `process_group(0)`, hay một hàm dựng lệnh có nhóm như
- * `sdcpp::lenh_sd_cli`) là một chỗ cú Huỷ chỉ giết được con — đo 24/09 trên worker LaMa thật: giết
- * mỗi python thì encoder ffmpeg cháu sống thêm 343–396 ms ghi `.part`. Ba vế:
- *   · **RK-05 trần** — số spawn trần ngoài mã test. Đo 24/09: **10** (cut.rs ×4 · phude.rs ×2 ·
- *     waveform · watermark/dovung · download.rs curl cập nhật yt-dlp · minimax/download curl); cùng
- *     ngày, mũi 3 (mọi con của sổ `cut::Running` — cut.rs, phude.rs, waveform.rs — cộng
- *     watermark/dovung và curl cập nhật yt-dlp sang `lenh_nhom`) ⇒ **1** (minimax/download). CHỈ HẠ.
- *   · **RK-05 file đã chuyển** — `FILE_DA_CHUYEN` phải 0 spawn trần. Danh sách CHỈ ĐƯỢC THÊM.
- *   · **RK-05b** — lệnh `#[tauri::command]` ĐỒNG BỘ đi tới hàm dừng (`dung_nhom`/`kill_group`/
- *     `.dung()`, theo lời gọi ≤ 4 tầng): dừng CHẶN tới hạn TERM + hạn kiểm, tức chặn luồng chính
- *     (N-sexies-3). Chỉ đi theo lời gọi HÀM TỰ DO (không `self`) — bảng khớp theo TÊN nên đi
- *     theo method là trỏ oan (`chay(` closure → `ThoLama::chay`; `drop(guard)` → `Drop for ConNhom`).
- *     Đo 24/09: **1** — `watermark_cancel` (nợ có sẵn: trước lượt này nó đã `kill` + `wait` ngay
- *     trong thân; worker LaMa 45 MP mất 24–33 ms để kernel dọn). Mũi 3 cùng ngày: `watermark_cancel`
- *     và `cancel_cut` (ffmpeg 1080p ~14 ms trên luồng chính mỗi cú Huỷ) thành `async` +
- *     `spawn_blocking` ⇒ **0**. `minimax_cancel_download` chưa qua hàm dừng chung — RK-03 giữ nó. CHỈ HẠ.
- * Miễn trừ (mỗi dòng một lý do, bảng `MIEN_TRU_SPAWN`): `/usr/bin/open` bắn-rồi-quên; engine Python
- * ở `lib.rs` (dây stdin + `--parent-watch`, RK-04 — HM-KT-01 bước 6 giữ nó ngoài người trông).
- *
+
  * ──────────────────────────────────────────────────────────────────────────────────────────────
  * RK-06 · SPAWN SỐNG LÂU PHẢI VÀO SỔ TIẾN TRÌNH TRÊN ĐĨA (HM-KT-25)
  * ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -109,7 +86,7 @@
  * `appData/tien-trinh` là thứ DUY NHẤT cho lần mở sau biết con nào còn chạy. Chốt: mỗi hàm trong
  * `SPAWN_VAO_SO` phải còn tồn tại và thân còn `so_nhom::ghi(` (mã đã bỏ chú thích). Danh sách CHỈ
  * ĐƯỢC THÊM — đổi tên hàm thì sửa dòng, không xoá dòng.
- *
+
  * **RK-06b** (HM-KT-25 lượt 2) — RK-06 chỉ giữ những chỗ ĐÃ vào sổ; một spawn MỚI quên sổ
  * thì nó không thấy. Nên: MỌI `.spawn()` ngoài mã thử (trừ `MIEN_TRU_SPAWN`) phải nằm trong một hàm
  * (a) có `so_nhom::ghi(`, hoặc (b) trao con cho một cửa của `CUA_VAO_SO` (`ConNhom::nhan`,
@@ -120,7 +97,7 @@
  * của chốt này ĐỎ đúng 1 — curl cập nhật yt-dlp (`download.rs::update_ytdlp`) sống > 25 s sau cú
  * `kill -9`, ghi tiếp 1,2 → 30,7 MB — nay vào sổ. Hạt: theo HÀM, không theo từng spawn (probe ngắn
  * cùng hàm với một spawn đã vào sổ thì đi theo nó).
- *
+
  * ──────────────────────────────────────────────────────────────────────────────────────────────
  * ĐỐI CHỨNG ĐỎ — CHẠY MỖI LƯỢT, KHÔNG PHẢI MỘT LẦN LÚC DỰNG GATE
  * ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -145,9 +122,9 @@
  *      `open`, spawn trong mod test; bắt hàm quên sổ và hàm chỉ có chữ ghi sổ trong CHÚ THÍCH; bắt
  *      dòng `KHONG_VAO_SO` đã chết — đúng ba ca, đúng tên.
  * Không bắt được ⇒ cả lượt bị vứt, không nộp con số nào.
- *
+
  * Chạy: node scripts/check-rust-khuon.mjs
- */
+  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -165,14 +142,11 @@ const TRAN_LENH_DONG_BO = 20;
 const TRAN_LENH_SAU = 62;
 /** TRẦN RK-02 — số file mang máy tải model. CHỈ ĐƯỢC HẠ (rút mod chung), không bao giờ nâng. */
 const TRAN_BAN_SAO = 1;
-/** TRẦN RK-05 — số `.spawn()` KHÔNG nhóm riêng ngoài mã test. CHỈ ĐƯỢC HẠ. 24/09 mũi 3: 10 → 1
- *  (`cut.rs` ×4 · `phude.rs` ×2 · `waveform.rs` · `watermark/dovung.rs` · `download.rs` curl cập
- *  nhật yt-dlp sang `lenh_nhom`). Còn lại: `minimax/download.rs` curl — sổ riêng, gate
- *  `check:minimax:model-download` đối chiếu nguyên văn khối spawn. */
+
 const TRAN_SPAWN_TRAN = 1;
 /** RK-05 — file đã chuyển sang người trông: PHẢI 0 spawn trần. Danh sách CHỈ ĐƯỢC THÊM. */
 const FILE_DA_CHUYEN = [
-  'kho_model.rs', 'sdcpp.rs', 'watermark/lama.rs', 'minimax/bridge.rs',
+  'kho_model.rs', 'sdcpp.rs', 'watermark/lama.rs',
   'cut.rs', 'phude.rs', 'waveform.rs', 'watermark/dovung.rs', 'download.rs',
 ];
 /** TRẦN RK-05b — lệnh ĐỒNG BỘ đi tới hàm dừng tiến trình (chặn luồng chính). CHỈ ĐƯỢC HẠ. 24/09 mũi 3:
@@ -186,12 +160,11 @@ const MIEN_TRU_SPAWN = [
 /** RK-06 — chỗ spawn SỐNG LÂU đã vào sổ tiến trình trên đĩa: `[file, hàm, vì sao]`. CHỈ ĐƯỢC THÊM. */
 const SPAWN_VAO_SO = [
   ['lenh.rs', 'nhan', '`ConNhom::nhan` — curl của bảy họ model (`kho_model`) + sd-cli'],
-  ['cut.rs', 'spawn_and_track', 'ffmpeg xuất clip (+ phóng to MiniMax) — lờ SIGPIPE, xuất tiếp sau khi app chết'],
+  ['cut.rs', 'spawn_and_track', 'ffmpeg xuất clip — lờ SIGPIPE, xuất tiếp sau khi app chết'],
   ['cut.rs', 'do_am_luong_blocking', 'ffmpeg đo âm lượng cả băng'],
   ['cut.rs', 'quet_blocking', 'ffmpeg quét chuyển động cả băng'],
   ['phude.rs', 'chay_va_theo_doi', 'curl bộ nghe + whisper-cli — không có dòng nào ở RunEvent::Exit'],
-  ['minimax/download.rs', 'tai_mot_file', 'curl gói model MiniMax (stdio null)'],
-  ['download.rs', 'probe_url', 'yt-dlp đọc link'],
+  ['download.rs', 'run_probe_process', 'yt-dlp đọc link (gọi từ probe_url)'],
   ['download.rs', 'spawn_and_track', 'yt-dlp tải (+ ffmpeg cháu)'],
   ['download.rs', 'convert_neu_khong_xem_duoc', 'ffmpeg chuyển mã (stdio null)'],
   ['download.rs', 'update_ytdlp', 'curl cập nhật yt-dlp — --progress-bar vào ống, sống > 25 s sau kill -9 (RK-06b lượt đầu)'],
@@ -213,7 +186,6 @@ const CUA_VAO_SO = [
  *  đúng cho ba dòng ffmpeg/worker đọc file bên dưới nếu nguồn nằm trên ổ mạng treo. */
 const KHONG_VAO_SO = [
   ['cut.rs', 'run_capture_within', 'ffprobe/ffmpeg hỏi nhanh: tự xong ≤ 63 ms dù cha chết; ca nguồn treo (ổ mạng — dựng bằng FIFO) sống > 25 s nhưng đứng ở open(), trạng thái S, 0,0% CPU, không ghi file'],
-  ['minimax/bridge.rs', 'ensure_started', 'sky-h3-bridge: EOF stdin = thoát (main.c §8.6) — đo lúc rảnh chết ≤ 31 ms; giữa generate: cờ huỷ + SIGPIPE ở event kế (đọc mã, chưa đo — không có model)'],
   ['watermark/dovung.rs', 'chay_lay_byte', 'ffmpeg rút MỘT khung ra ống stdout: tự xong/EPIPE ≤ 250 ms'],
   ['watermark/lama.rs', 'spawn', 'worker LaMa: BrokenPipe ở progress kế ⇒ tự dọn hai ffmpeg cháu + `.part` rồi thoát — worker ≤ 276 ms, cháu ≤ 68 ms, không để file'],
   ['waveform.rs', 'extract', 'ffmpeg đổ PCM ra ống stdout: EPIPE ≤ 29 ms'],

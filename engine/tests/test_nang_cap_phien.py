@@ -57,3 +57,8 @@ def test_nang_cap_raw_dang_mo_undo_redo():
     assert b7 != b6, "Before RAW bản 7 phải là tấm giải mã sâu, không phải Before bản 6"
     assert b6_lui == b6 and b7_toi == b7, "⌘Z / ⌘⇧Z không trả đúng Before của công thức"
     assert thieu == b6 != b7, "đối chứng: Before thiếu bản dưới công thức 7 ra byte bản 6 (lỗi thời)"
+
+
+if __name__ == "__main__":
+    import pytest
+    raise SystemExit(pytest.main([__file__, "-q"]))

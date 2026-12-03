@@ -1,39 +1,10 @@
-/**
- * CỤM NÚT BÊN PHẢI HEADER KHI ĐANG Ở WORKSPACE CUT.
- *
- * Header chung (`src/components/Header.tsx`) giữ logo/wordmark/toggle workspace; cụm nút này đi vào
- * ổ `actions` của nó. Thanh cố ý ít nút: nạp nguồn, nhập CSV, cắt… sống ở đúng chỗ của chúng
- * (thanh pipeline trong thân `CutWorkspace`, timeline, hộp render). Cụm gồm:
- *
- *   • Undo/Redo ở đầu cụm — cùng vị trí, cùng hình dạng với hai nút ấy bên Retouch, gọi
- *     `undo`/`redo` của store Cut. Đổi workspace mà cặp nút lịch sử biến mất là app «giật».
- *   • Nút History ngay sau Undo/Redo mở `CutHistoryPanel` — bảng lịch sử
- *     nhảy tới được, cùng hình với bảng bên Retouch. Cờ mở/đóng nằm trong store Cut
- *     (`isHistoryOpen`) chứ không phải state cục bộ, vì phím H sống trong `useKeyboardShortcuts`
- *     (mount ở CutWorkspace) và bảng phím ấy gọi thẳng store, không đi qua props.
- *   • Ba nút cách-nhìn (Control Center · VI/EN · sáng/tối) đến từ host qua prop `viewControls`,
- *     đứng đúng chỗ của chúng bên Retouch.
- *   • Thông báo đi qua `notify()` (toast host).
- *   • Cụm render (STOP · START_RENDER + số clip) sát mép phải sau một vạch ngăn — cùng luật với
- *     cụm «đưa ảnh ra khỏi app» của Retouch: hành động cuối cùng của phiên làm việc nằm ở chỗ mắt
- *     tìm nó.
- *   • MỞ / LƯU DỰ ÁN (`services/projectFile.ts`) — hai nút sau cụm lịch sử, TRƯỚC ba nút
- *     cách-nhìn: cùng chỗ Retouch đặt việc mở/lưu của nó. Nút MỞ khi đang có clip trên track thì HỎI LẠI
- *     bằng `ConfirmPopover` (cùng luật với nút xoá dự án): mở là THAY dự án đang mở. ⌘O/⌘S ở
- *     `hooks/useKeyboardShortcuts.ts`.
- *   • HEADER HẸP — `useHeaderHep()` bật thì mở/lưu dự án + thư-mục-ra đi vào
- *     menu «…» CÙNG ba nút cách-nhìn (qua `MucGomContext`, `<HeaderViewControls>` vẽ đúng một nút
- *     «…»). Ở lại thanh: Undo/Redo/Lịch sử (bấm liên tục, có popover), nút xoá dự án (popover
- *     hỏi lại — popover trong popover là chỗ hỏng), DỪNG và nút chính. Mỗi hành động là MỘT dữ
- *     liệu `MucHeader` vẽ ra hai hình dạng — cùng luật với cụm Retouch (`HeaderOverflow.tsx`).
- */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { mod, modShift } from '../../lib/platform';
-import type { ReactNode } from 'react';
 import {
   Download,
   FolderInput,
   FolderOutput,
+  FolderSearch,
   History,
   LayoutTemplate,
   Redo2,
@@ -45,7 +16,7 @@ import {
 import { useStore } from '../store/useStore';
 import { CutHistoryPanel } from './CutHistoryPanel';
 import { HopMauDung } from './HopMauDung';
-import { engine } from '../engine';
+import { engine, isDesktop } from '../engine';
 import {
   cancelActiveBatch,
   countExportUnits,
@@ -55,15 +26,14 @@ import {
 } from '../services/mediaExportService';
 import { useRenderBlockedReason } from '../hooks/useRenderBlockedReason';
 import { openProject, registerOpenProjectRequest, saveProject } from '../services/projectFile';
+import { moNoiLaiGiuaPhien } from '../services/noiLaiService';
 import { notify } from '../host';
 import { getLang, translate, useT } from '../../lib/i18n';
 import { Button, Chip, ConfirmPopover, Divider, IconButton, PopoverAnchor } from './ui';
 import {
   HeaderOverflow,
-  MucGomContext,
   NutMuc,
   useHeaderHep,
-  type MucGom,
   type MucHeader,
 } from '../../components/HeaderOverflow';
 
@@ -73,12 +43,7 @@ function describeError(error: unknown): string {
   return translate(getLang(), 'unknown error');
 }
 
-export interface CutHeaderActionsProps {
-  /** `<HeaderViewControls/>` của host — Control Center · ngôn ngữ · sáng/tối. */
-  viewControls?: ReactNode;
-}
-
-export function CutHeaderActions({ viewControls }: CutHeaderActionsProps) {
+export function CutHeaderActions() {
   const t = useT();
   /**
    * One subscription per field, not `const {…} = useStore()`. The destructured form subscribes to
@@ -87,6 +52,9 @@ export function CutHeaderActions({ viewControls }: CutHeaderActionsProps) {
    */
   const videoName = useStore((s) => s.videoName);
   const segments = useStore((s) => s.segments);
+  const hasMediaFiles = useStore(
+    (s) => s.sources.length > 0 || s.overlays.length > 0 || s.musicTracks.length > 0,
+  );
   const outputDir = useStore((s) => s.cutSettings.outputDir);
   const renderPhase = useStore((s) => s.renderPhase);
   const canUndo = useStore((s) => s.undoStack.length > 0);
@@ -219,6 +187,18 @@ export function CutHeaderActions({ viewControls }: CutHeaderActionsProps) {
     variant: 'ghost',
     active: moMau,
   };
+  /* NỐI LẠI NGUỒN GIỮA PHIÊN (desktop): quét và nối lại nguồn/lớp phủ/nhạc bị di chuyển. */
+  const mucNoiLai: MucHeader | null = isDesktop
+    ? {
+        key: 'noi-lai-nguon',
+        icon: <FolderSearch />,
+        label: t('Find missing files'),
+        title: t('Check and relink missing source, overlay, or music files'),
+        onClick: () => void moNoiLaiGiuaPhien(),
+        variant: 'ghost',
+        disabled: !hasMediaFiles,
+      }
+    : null;
   /* Only shown where the shell can actually open a folder picker.
      Hình FolderOutput thay FolderOpen (15/08): đối hình với FolderInput của nút MỞ DỰ ÁN ở
      trên — tiêu đề, màu cảnh báo và hành vi giữ nguyên. */
@@ -235,7 +215,7 @@ export function CutHeaderActions({ viewControls }: CutHeaderActionsProps) {
         className: outputDir ? '' : 'border-warn-line bg-warn-tint hover:bg-warn-tint',
       }
     : null;
-  const gom: MucGom = { truoc: [mucMo, mucLuu, mucMau], sau: mucThuMucRa ? [mucThuMucRa] : [] };
+
 
   /* Hộp hỏi lại của nút MỞ — một node, neo vào nút tròn khi rộng, neo vào cụm «…» khi hẹp. */
   const hopHoiMo = openAsk ? (
@@ -281,21 +261,13 @@ export function CutHeaderActions({ viewControls }: CutHeaderActionsProps) {
           </div>
         ) : null}
       </div>
-
-      {/* MỞ / LƯU DỰ ÁN — sau cụm lịch sử, trước ba nút cách-nhìn: chỗ Retouch đặt việc mở/lưu.
-          FolderInput (đưa dự án VÀO) đối với FolderOutput (thư mục clip đi RA) ở nút thư mục xuất
-          bên dưới — hai cái folder cạnh nhau phải kể được hai chuyện khác nhau bằng hình.
-          HẸP: cả ba (mở · lưu · thư-mục-ra) vào «…» cùng ba nút cách-nhìn — `MucGomContext` bọc
-          `viewControls`, và hộp hỏi lại của nút MỞ neo vào cụm ấy vì nút của nó đã nằm trong menu.
-          Không có `viewControls` (gate mount cụm này một mình) thì tự vẽ «…» để không mất mục. */}
       {hep ? (
-        <MucGomContext.Provider value={gom}>
-          <PopoverAnchor className="z-50" onDismiss={closeOpenAsk} popover={hopHoiMo}>
-            {viewControls ?? (
-              <HeaderOverflow nhan={t('More actions')} muc={[...gom.truoc, ...gom.sau]} />
-            )}
-          </PopoverAnchor>
-        </MucGomContext.Provider>
+        <PopoverAnchor className="z-50" onDismiss={closeOpenAsk} popover={hopHoiMo}>
+          <HeaderOverflow
+            nhan={t('More actions')}
+            muc={[mucMo, mucLuu, mucMau, ...(mucNoiLai ? [mucNoiLai] : []), ...(mucThuMucRa ? [mucThuMucRa] : [])]}
+          />
+        </PopoverAnchor>
       ) : (
         <>
           <PopoverAnchor className="z-50" onDismiss={closeOpenAsk} popover={hopHoiMo}>
@@ -303,8 +275,7 @@ export function CutHeaderActions({ viewControls }: CutHeaderActionsProps) {
           </PopoverAnchor>
           <NutMuc muc={mucLuu} />
           <NutMuc muc={mucMau} />
-
-          {viewControls}
+          {mucNoiLai ? <NutMuc muc={mucNoiLai} /> : null}
 
           {mucThuMucRa ? <NutMuc muc={mucThuMucRa} /> : null}
         </>

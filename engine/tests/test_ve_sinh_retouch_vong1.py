@@ -95,3 +95,8 @@ def test_van_trong_mat_na_nep_duoc_bao_khong_thanh_cong():
     bien_nhan = C.corpus_gate_failures([{**row, "outside_mask": 1.0}])
     assert bien_nhan and bien_nhan[0]["texture_keep_trong_mat_na"] == loi["texture_keep_trong_mat_na"], \
         "số đo phải hiện trong biên nhận của row đỏ"
+
+
+if __name__ == "__main__":
+    import pytest
+    raise SystemExit(pytest.main([__file__, "-q"]))

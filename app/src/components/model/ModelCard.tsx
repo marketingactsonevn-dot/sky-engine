@@ -1,33 +1,22 @@
-/**
- * ONE AI MODEL CARD — shared by three families (whisper · sd.cpp FLUX · MiniMax).
- *
- * =================================================================================================
+/* * =================================================================================================
  * MỘT HÌNH DẠNG DUY NHẤT — VÀ VÌ SAO (05/09 feedback vòng 3 mục 3; gộp về một 08/09)
  * =================================================================================================
  * Đại ca về tab «Engine & model» của Retouch: *«một bức tường thẻ model… tên khả năng, tên model,
  * chip trạng thái, số file, dung lượng, đường dẫn, nút xoá, chi tiết kỹ thuật CÙNG MỘT CẤP THỊ
  * GIÁC… tên model và đường dẫn bị cắt cụt… nhiều lớp nền chồng làm panel nặng»*.
- *
+
  * Nguồn của bức tường ấy: mỗi kho là BA khối rời — một `SectionLabel` mang tên khả năng + chip
  * READY, rồi một thẻ này mang tên model + chip INSTALLED, rồi một `Disclosure` thư mục nằm trần
  * bên dưới. Bảy kho × ba khối = hai mươi mốt khối cho bảy thứ, và hai chip nói gần cùng một điều.
- *
+
  * Nên thẻ này lấy **`capability`** làm vai chính, và phân cấp thành:
- *
+
  *     [icon] Phóng to bằng AI                                    [ĐÃ CÀI]   ← vai chính + MỘT chip
  *     Real-ESRGAN · 134 MB                                                  ← danh tính
  *     Phóng to ×2/×4 khi Xuất                                               ← mở khoá gì
  *     [Tải về]                                                    [Xoá…]    ← chính | phá huỷ
  *     ▸ Thư mục & chi tiết kỹ thuật                                         ← `footer`, ưu tiên thấp
- *
- * ONE RENDER PATH. `capability` is a REQUIRED prop: every caller passes a non-empty one, and
- * §Q10 of `LUAT-GIAO-DIEN-WS.md` makes `capability` the lead role in ALL FOUR workspaces. The old
- * fallback (no `capability` ⇒ the old layout with the model name in `text-body-md` + mono id as
- * the lead) is gone, so `tsc` guards the callers instead of a comment. The trap this closes: a new
- * card silently falling back to the old layout with no gate complaining — the MiniMax gates only
- * ask `text.includes(...)`, and the text is present in BOTH layouts. An EMPTY lead cell
- * (`capability=""`, which tsc cannot catch) is guarded by `check:cchub` item 5f.
- *
+
  * =================================================================================================
  * 05/09 VÒNG 4 (CH-01) — ĐƯỜNG DẪN RỜI KHỎI MẶT CHÍNH
  * =================================================================================================
@@ -39,18 +28,14 @@
  *   · sự thật kỹ thuật (kiến trúc, số file, runtime, bản dựng) xuống `soLieu` của khối ấy, không
  *     đứng trên `code` hay `meta` nữa.
  * Dòng phụ **biến mất hẳn** khi không còn vế nào — không để lại một khe `gap` trống.
- *
+
  * Tiến độ: ProgressBar + «{%} · {đã}/{tổng} · {tốc độ} · còn {eta} · file n/m». Nút theo trạng thái:
  * Thiếu → «Tải về» · Đang tải → «Tạm dừng» «Huỷ» · Tạm dừng → «Tiếp tục» «Huỷ» · Lỗi → «Thử lại» ·
  * Đã cài → «Xoá…» (ConfirmPopover, khoá khi bận) + «Dùng model khác…» khi catalog ≥ 2.
- *
- * KHÔNG ĐỌC STORE, KHÔNG GỌI IPC — mỗi họ có một chỗ cắm tự biết trạng thái của mình lấy ở đâu
- * (whisper: `whisper_status` + `lib/modelRegistry`; MiniMax: store của nó). Thẻ chỉ vẽ và gọi
- * handler; nút nào không có handler thì KHÔNG VẼ — không có nút giả.
- *
+
  * «Tải về» KHÔNG tải ngay: chỗ gọi mở `ConfirmDownloadDialog` (dung lượng · còn trống · thư mục ·
  * giấy phép) rồi mới tải — luật «ảnh/IPC không tải ngầm».
- */
+  */
 import * as React from 'react';
 import { AlertTriangle, Download, Pause, Play, RotateCcw, Trash2, X } from 'lucide-react';
 import { Button, Chip, ConfirmPopover, ListRow, PopoverAnchor, ProgressBar } from '../ui';
@@ -106,23 +91,19 @@ export interface ModelCardProps {
    * Ở trong thẻ chứ không nằm trần bên dưới — một kho là MỘT khối, không phải ba.
    */
   footer?: React.ReactNode;
-  /** Mã ngắn, mono: `FL2VA`, `ggml-large-v3-turbo-q5_0`. */
+
   code?: string;
   state: ModelCardState;
   sizeLabel: string;
   /** «Mở khoá gì»: «Phụ đề tự động», «Text to Video · Start Frame». */
   unlocks?: string;
-  /**
+  /*
    * Thư mục đang chứa/sẽ chứa — **KHÔNG CÒN IN RA MẶT CHÍNH** từ 05/09 vòng 4 (CH-01).
-   *
+
    * Nó chỉ còn là `title` của thẻ, cho ai rê chuột. Lệnh nguyên văn: *«không cần phơi đường dẫn
    * như hiện tại… ẩn đường dẫn khỏi phần nội dung mặc định, KHÔNG chỉ rút thành “…/SKY_Engine/…”;
    * đưa đường dẫn đầy đủ và thao tác liên quan vào phần thư mục/chi tiết mở khi cần»*. Chỗ ấy là
-   * `footer` → `ChiTietKho` → `PathField wrap` (đường đầy đủ, bôi đen chép được, kèm ba nút).
-   *
-   * VÌ SAO GIỮ PROP: nó vẫn là câu trả lời cho «kho này đang trỏ đâu» mà `title` và các gate
-   * (`check:minimax:model-ui`) đọc, và bỏ prop là bắt bảy chỗ gọi sửa một dòng cho không việc gì.
-   */
+   * `footer` → `ChiTietKho` → `PathField wrap` (đường đầy đủ, bôi đen chép được, kèm ba nút). */
   folder?: string;
   progress?: ModelCardProgress | null;
   /** Câu lỗi tiếng người; mã thô đi vào `title`. */
@@ -255,12 +236,12 @@ export function ModelCard({
 
   return (
     /* `data-model-card` (05/09 vòng 4): NEO cho gate — «cái hộp này là một hàng model». Gate
-       `check:cchub` mục 5 đi hết bốn workspace × mọi tab rồi soi TỪNG thẻ: đúng một chip trạng
+       `check:cchub` mục 5 đi hết các workspace × mọi tab rồi soi TỪNG thẻ: đúng một chip trạng
        thái, và KHÔNG một đường dẫn tuyệt đối nào ở mặt chính. Đọc bằng thuộc tính chứ không đoán
        theo class — class là trang trí, nó đổi mỗi lần ai đó chỉnh khoảng cách. */
     <div
       data-model-card={capability}
-      className={['flex flex-col gap-2 rounded-control bg-sunken p-3', className].filter(Boolean).join(' ')}
+      className={['flex flex-col gap-2 rounded-card border border-hairline bg-surface p-4', className].filter(Boolean).join(' ')}
     >
       {/* HÀNG ĐẦU — MỘT vai chính (`capability`) và MỘT chip trạng thái, không hơn. Từ 08/09
           Đây là khuôn DUY NHẤT: nhánh «vắng `capability` ⇒ tên model làm vai chính» đã
@@ -275,7 +256,7 @@ export function ModelCard({
             §4 «bậc tone thay cho đường kẻ». */}
         {capabilityIcon ? (
           <span
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-control bg-surface text-ink-soft [&>svg]:size-4"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-control border border-hairline bg-sunken text-ink-soft [&>svg]:size-4"
             aria-hidden
           >
             {capabilityIcon}

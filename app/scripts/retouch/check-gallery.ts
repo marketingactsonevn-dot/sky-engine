@@ -139,7 +139,18 @@ export async function main(): Promise<void> {
        bảng bằng số Pillow trần thì đỏ ngay: hai phép đo lệch nhau 25% trên cả thư mục. */
     const mb = uocTinhMb(300, 1600);
     ok(mb > 70 && mb < 80, '300 ảnh @1600 ≈ 75 MB (đo thật 23/08, đã kể EXIF+ICC)', `${mb} MB`);
-    ok(uocTinhMb(300, 1200) < mb, '«bản nhẹ» 1200 nhẹ hơn thật', `${uocTinhMb(300, 1200)} MB`);
+    const mbSach = uocTinhMb(300, 1600, true);
+    ok(mbSach > 55 && mbSach < 63 && mbSach < mb, '300 ảnh @1600 khi đã gỡ MakerNote (`exifOut: sach`) ≈ 59 MB', `${mbSach} MB`);
+    ok(uocTinhMb(300, 1200) < mb && uocTinhMb(300, 1200, true) < mbSach, '«bản nhẹ» 1200 nhẹ hơn thật ở cả hai chế độ', `${uocTinhMb(300, 1200)} / ${uocTinhMb(300, 1200, true)} MB`);
+    const { taoKenhGallery } = await import('../../src/lib/galleryXuat');
+    const [kXemNet, kThumbNet] = taoKenhGallery(1600, { coExifOut: true, coLamNetXuat: true, lamNetXuat: 'web' });
+    ok(
+      kXemNet.exifOut === 'sach' && kThumbNet.exifOut === 'sach' && kXemNet.lamNetXuat === 'web' && kThumbNet.lamNetXuat === undefined,
+      'taoKenhGallery gắn `exifOut: sach` cho cả hai kênh và `lamNetXuat: web` CHỈ cho ảnh xem',
+      JSON.stringify({ xem: kXemNet.lamNetXuat, thumb: kThumbNet.lamNetXuat }),
+    );
+    const [kXemTat] = taoKenhGallery(1200, { coExifOut: true, coLamNetXuat: true, lamNetXuat: 'tat' });
+    ok(kXemTat.lamNetXuat === undefined, 'lamNetXuat=tat không gửi trường làm nét xuống engine');
     ok(uocTinhPhut(300) >= 15 && uocTinhPhut(300) <= 30,
        '300 ảnh ≈ 20 phút máy chạy (đo thật p50 3,3–6,7 s/ảnh)', `${uocTinhPhut(300)} phút`);
     ok(uocTinhPhut(1) === 1, 'một tấm vẫn làm tròn lên 1 phút, không ra 0');
@@ -631,6 +642,36 @@ export async function main(): Promise<void> {
     });
     ok(dongNap === 1, 'Escape đóng NapLuaChonDialog', String(dongNap));
     await act(async () => { root.unmount(); });
+
+    // 8c · Engine hỗ trợ `exifOut` + `lamNetXuat`: hiện bộ chọn Làm nét đầu ra (mặc định Web) và chip MB sạch.
+    const oldFetch = g.fetch;
+    g.fetch = async (url: string) => {
+      if (String(url).includes('/health')) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify({ ok: true, version: '2.1.0', features: ['kenhXuat', 'outName', 'exifOut', 'lamNetXuat'] }),
+          json: async () => ({ ok: true, version: '2.1.0', features: ['kenhXuat', 'outName', 'exifOut', 'lamNetXuat'] }),
+        };
+      }
+      throw new Error('no network');
+    };
+    try {
+      useStore.setState({ selectedIds: [] } as never);
+      root = createRoot(host);
+      await act(async () => {
+        root.render(React.createElement(GalleryDialog, { onClose: () => {} }));
+        await new Promise((r) => setTimeout(r, 30));
+      });
+      const text = g.document.body.querySelector('[role="dialog"][aria-modal="true"]')?.textContent ?? '';
+      ok(text.includes('Làm nét đầu ra') && daBam().includes('Web'), '8c GalleryDialog hiện bộ chọn Làm nét đầu ra mặc định Web khi engine có cờ `lamNetXuat`', daBam().join(' | '));
+      const mbCleanExpected = uocTinhMb(1, 1600, true);
+      ok(text.includes(`khoảng ${mbCleanExpected} MB`), '8c chip MB dùng ước tính đã gỡ MakerNote khi engine có `exifOut`', text.match(/khoảng [\d.]+ MB/)?.[0] ?? '');
+      await act(async () => { root.unmount(); });
+    } finally {
+      g.fetch = oldFetch;
+    }
+
     host.remove();
     useStore.setState({ buois: [], buoiId: null, ghiChuKhach: {}, selectedIds: [] } as never);
     useStore.getState().removeAllPhotos();

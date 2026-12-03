@@ -96,6 +96,7 @@ let quet: (args: Record<string, unknown>) => Promise<unknown> = async () => ({
   soThuMucLoi: 0,
 });
 let probeHong = false;
+let pickMediaKq: ((kind: string) => { path: string; name: string; sizeBytes: number } | null) = () => null;
 const probeJson = (path: string): string => {
   const rel = path.startsWith(`${MOI}/`) ? path.slice(MOI.length + 1) : '';
   const giay = FX.thoiLuong[rel] ?? 12;
@@ -124,6 +125,8 @@ win.__TAURI_INTERNALS__ = {
         return { ok: true, path: '/usr/bin/ffmpeg', version: 'x' };
       case 'cancel_cut':
         return null;
+      case 'pick_media':
+        return pickMediaKq(String(args.kind ?? ''));
       default:
         return null;
     }
@@ -376,6 +379,116 @@ async function main(): Promise<void> {
     const raDoc = ra as { musicTracks: Array<{ sourcePath?: string }> } | null;
     check('áp ra ĐÚNG đường người dựng chọn', raDoc?.musicTracks[0]?.sourcePath === `${MOI}/nhac-cu/nen.mp3`, JSON.stringify(raDoc?.musicTracks[0]?.sourcePath));
     probeHong = false;
+    thieu = (x) => x;
+  }
+
+  /* ── 7 · Chọn file thủ công từng dòng (không cần quét thư mục) ──────────────────────────── */
+  console.log('\n─── 7 · Chọn file thủ công từng dòng');
+  {
+    xoaToast();
+    SO_GOI.length = 0;
+    const logoCu = `${CU}/do-hoa/logo.png`;
+    const logoTay = '/Volumes/TAY/logo-moi.png';
+    thieu = (x) => x.filter((p) => p === logoCu);
+    pickMediaKq = (kind) => (kind === 'image' ? { path: logoTay, name: 'logo-moi.png', sizeBytes: 42 } : null);
+    const d = docMau();
+    let ra: { overlays: Array<{ sourcePath?: string }> } | null = null;
+    let p: Promise<void> = Promise.resolve();
+    await act(async () => {
+      p = svc.moiNoiLaiNeuThieu(d, 'x').then((r: typeof ra) => {
+        ra = r;
+      });
+      await cho();
+    });
+    const nutChon = win.document.querySelector(`[data-noi-lai-chon="${logoCu}"]`) as HTMLButtonElement | null;
+    check('có nút «Pick file…» ngay trên dòng thiếu', !!nutChon && nutChon.disabled === false);
+    await act(async () => {
+      nutChon?.click();
+      await cho();
+    });
+    const goiPick = goiCua('pick_media')[0];
+    check('chọn tay gọi pick_media đúng loại image cho logo', goiPick?.args.kind === 'image', JSON.stringify(goiPick?.args));
+    check('dòng đổi chip «Chosen», hiện đường mới, nút chính bật', (hang()[0]?.textContent ?? '').includes('Chosen') && (hang()[0]?.textContent ?? '').includes(logoTay) && nut('Relink 1 file(s)')?.disabled === false);
+    await act(async () => {
+      nut('Relink 1 file(s)')?.click();
+      await p;
+    });
+    check('áp ra ĐÚNG đường vừa chọn tay', (ra as { overlays: Array<{ sourcePath?: string }> } | null)?.overlays[0]?.sourcePath === logoTay);
+    pickMediaKq = () => null;
+    thieu = (x) => x;
+  }
+
+  /* ── 8 · Nối lại giữa phiên (moNoiLaiGiuaPhien) ─────────────────────────────────────────── */
+  console.log('\n─── 8 · Nối lại giữa phiên');
+  {
+    xoaToast();
+    // 8a · Đủ file ⇒ không mở hộp, báo toast gọn
+    thieu = () => [];
+    let so = -1;
+    await act(async () => {
+      so = await svc.moNoiLaiGiuaPhien();
+      await cho();
+    });
+    check('giữa phiên đủ file ⇒ trả 0, không hộp, báo toast đủ file', so === 0 && hop() === null && docToast().includes('All project files are present on disk.'), JSON.stringify(docToast()));
+
+    // 8b · Mất 1 nguồn chính + 1 logo giữa phiên ⇒ nối tại chỗ, probe lại nguồn, giữ 1 bước ⌘Z
+    xoaToast();
+    SO_GOI.length = 0;
+    const stTruoc = useStore.getState();
+    const nguonCu = stTruoc.sources[0].ref.path as string;
+    const logoCu = stTruoc.overlays[0].sourcePath as string;
+    const nguonMoi = '/Volumes/SSD-MOI/C0001-relinked.MP4';
+    const logoMoi = '/Volumes/SSD-MOI/logo-relinked.png';
+    thieu = (x) => x.filter((p) => p === nguonCu || p === logoCu);
+    pickMediaKq = (kind) =>
+      kind === 'video'
+        ? { path: nguonMoi, name: 'C0001-relinked.MP4', sizeBytes: 3000 }
+        : kind === 'image'
+          ? { path: logoMoi, name: 'logo-relinked.png', sizeBytes: 100 }
+          : null;
+
+    let soNoi = 0;
+    let p: Promise<void> = Promise.resolve();
+    await act(async () => {
+      p = svc.moNoiLaiGiuaPhien().then((n: number) => {
+        soNoi = n;
+      });
+      await cho();
+    });
+    check('giữa phiên thiếu file ⇒ mở hộp đúng 2 dòng', hop() !== null && hang().length === 2, `${hang().length}`);
+    await act(async () => {
+      (win.document.querySelector(`[data-noi-lai-chon="${nguonCu}"]`) as HTMLButtonElement | null)?.click();
+      await cho();
+    });
+    await act(async () => {
+      (win.document.querySelector(`[data-noi-lai-chon="${logoCu}"]`) as HTMLButtonElement | null)?.click();
+      await cho();
+    });
+    SO_GOI.length = 0;
+    await act(async () => {
+      nut('Relink 2 file(s)')?.click();
+      await p;
+      await cho(10);
+    });
+    const stSau = useStore.getState();
+    check('nối giữa phiên trả 2, hộp đóng', soNoi === 2 && hop() === null);
+    check(
+      'store cập nhật tại chỗ: nguồn chính + gương preview + logo mang đường & URL mới',
+      stSau.sources[0]?.ref.path === nguonMoi &&
+        stSau.sourceRef?.path === nguonMoi &&
+        String(stSau.videoUrl).includes(encodeURIComponent(nguonMoi)) &&
+        stSau.overlays[0]?.sourcePath === logoMoi &&
+        String(stSau.overlays[0]?.contentUrl).includes(encodeURIComponent(logoMoi)),
+    );
+    check('probe chạy lại trên đường nguồn MỚI', goiCua('probe_source').some((g) => g.args.path === nguonMoi), JSON.stringify(goiCua('probe_source')));
+    check('ghi đúng 1 bước undo «Relink missing files» và ⌘Z trả lại đường cũ', stSau.historyLabel === 'Relink missing files' && stSau.undoStack.length >= 1);
+    await act(async () => {
+      useStore.getState().undo();
+      await cho();
+    });
+    const stUndo = useStore.getState();
+    check('⌘Z sau nối giữa phiên phục hồi đường nguồn & logo cũ', stUndo.sources[0]?.ref.path === nguonCu && stUndo.overlays[0]?.sourcePath === logoCu);
+    pickMediaKq = () => null;
     thieu = (x) => x;
   }
 

@@ -25,7 +25,7 @@
  * MỘT NGUỒN SỰ THẬT cho cả hai đầu: `mocTuCue` → `sinhAss` (libass đốt ra file) VÀ `trangThaiTu`
  * (khung xem trước tô từ theo giờ). Không đầu nào tự tính mốc từ riêng.
  */
-import type { CuePhuDe, TuPhuDe } from '../services/phuDeService';
+import type { CuePhuDe, TuPhuDe } from './srt';
 import { docKhucVad } from './vungLoi';
 
 /** Một từ tô tối đa bấy nhiêu giây: nghỉ dài hơn thì từ đứng tô xong rồi CHỜ, không bò chậm qua quãng lặng. */

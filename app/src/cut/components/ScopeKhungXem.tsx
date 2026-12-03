@@ -39,7 +39,7 @@ import React from 'react';
 import { Radar } from 'lucide-react';
 
 import { IconButton } from './ui';
-import { CHANNEL_COLORS } from '../../components/panels/Histogram';
+import { CHANNEL_COLORS } from '../../components/scope/channelColors';
 import { Scopes } from '../../components/scope/Scopes';
 import { useT } from '../../lib/i18n';
 import { SCOPE_SAMPLE_WIDTH } from '../../lib/scope';

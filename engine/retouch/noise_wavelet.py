@@ -143,6 +143,143 @@ def _he_so_giu(x: np.ndarray, am_nghich: float, e_l: "np.ndarray | None") -> np.
     return f
 
 
+#: Ngưỡng số pixel để chuyển sang chạy theo DẢI NGANG có vành halo chính xác (`pad = 2·(2^J − 1)`).
+#: Ảnh xem trước (≤ 1600 px ≈ 1,7 MP) chạy một lượt tại chỗ nhanh nhất; ảnh xuất lớn (12–45 MP) chạy
+#: theo dải để cắt đỉnh RAM từ ~10 mặt phẳng (~1,8 GB ở 45 MP) xuống ~3 mặt phẳng (~530 MB), đồng thời
+#: cho kết quả TRÙNG BIT (`max|Δ| == 0.0`) nhờ lấy mẫu σ MAD toàn cục trên đúng lưới `[::buoc, ::buoc]`.
+_TILE_NGUONG_PX = 4_000_000
+
+
+def _chroma_wavelet_mot_luot(f32: np.ndarray, tang: int, t2: float, k_l: float,
+                             buoc: int) -> np.ndarray:
+    """Đường một lượt tối ưu tái dùng bộ đệm (cho ảnh ≤ 4 MP — khung xem trước)."""
+    h, w = int(f32.shape[0]), int(f32.shape[1])
+    g_l = np.ascontiguousarray(f32[:, :, 0])
+    g_ab = [np.ascontiguousarray(f32[:, :, 1]), np.ascontiguousarray(f32[:, :, 2])]
+    acc = [np.zeros((h, w), dtype=np.float32), np.zeros((h, w), dtype=np.float32)]
+    tmp = np.empty((h, w), dtype=np.float32)
+    for j in range(tang):
+        k = _nhan(j)
+        cv2.sepFilter2D(g_l, -1, k, k, dst=tmp, borderType=cv2.BORDER_REFLECT_101)
+        cv2.subtract(g_l, tmp, dst=g_l)                         # g_l giữ wl tại chỗ
+        s_l = _mad_sigma(g_l, buoc)
+        if s_l > 0.0:
+            cv2.multiply(g_l, g_l, dst=g_l, scale=-1.0 / (k_l * s_l * s_l))
+            e_l = g_l
+        else:
+            e_l = None
+        next_l = tmp.copy() if j + 1 < tang else None
+        for i in (0, 1):
+            cv2.sepFilter2D(g_ab[i], -1, k, k, dst=tmp, borderType=cv2.BORDER_REFLECT_101)
+            cv2.subtract(g_ab[i], tmp, dst=g_ab[i])             # g_ab[i] giữ x tại chỗ
+            s_c = _mad_sigma(g_ab[i], buoc)
+            if s_c <= 0.0 or t2 <= 0.0:
+                acc[i] += g_ab[i]
+            else:
+                giu = _he_so_giu(g_ab[i], 1.0 / (t2 * s_c * s_c), e_l)
+                np.multiply(giu, g_ab[i], out=giu)
+                acc[i] += giu
+                del giu
+            g_ab[i][:] = tmp
+        g_l = next_l
+    del g_l, tmp
+    g_ab[0] += acc[0]
+    g_ab[1] += acc[1]
+    del acc
+    out = np.empty((h, w, 2), dtype=np.float32)
+    out[:, :, 0] = g_ab[0]
+    out[:, :, 1] = g_ab[1]
+    return out
+
+
+def _chroma_wavelet_theo_dai(f32: np.ndarray, tang: int, t2: float, k_l: float,
+                             buoc: int) -> np.ndarray:
+    """
+    Đường chia dải ngang cho ảnh lớn (> 4 MP, đặc biệt 45 MP 8192×5464).
+
+    Tổng bán kính hỗ trợ của chuỗi J tầng lọc B3 có lỗ là đúng `pad = 2·(2^J − 1)` (126 px ở 6 tầng):
+    mọi pixel trong `[y0, y1)` chỉ phụ thuộc hàng `[max(0, y0 − pad), min(h, y1 + pad))`, biên trên/dưới
+    ảnh dùng đúng `BORDER_REFLECT_101` nên đầu ra TRÙNG BIT từng float với chạy nguyên khung.
+    """
+    h, w = int(f32.shape[0]), int(f32.shape[1])
+    pad = 2 * ((1 << tang) - 1)
+    dai_h = max(512, pad * 2)
+    out = np.empty((h, w, 2), dtype=np.float32)
+
+    # Lượt 1: thu đúng tập mẫu thưa `[::buoc, ::buoc]` toàn cục cho MAD từng tầng, giải phóng dải ngay.
+    mau_l: list[list[np.ndarray]] = [[] for _ in range(tang)]
+    mau_a: list[list[np.ndarray]] = [[] for _ in range(tang)]
+    mau_b: list[list[np.ndarray]] = [[] for _ in range(tang)]
+    for y0 in range(0, h, dai_h):
+        y1 = min(h, y0 + dai_h)
+        sy0 = max(0, y0 - pad)
+        sy1 = min(h, y1 + pad)
+        dy1 = y1 - sy0
+        r0 = ((y0 + buoc - 1) // buoc) * buoc - sy0
+        g_l = np.ascontiguousarray(f32[sy0:sy1, :, 0])
+        g_a = np.ascontiguousarray(f32[sy0:sy1, :, 1])
+        g_b = np.ascontiguousarray(f32[sy0:sy1, :, 2])
+        tmp = np.empty_like(g_l)
+        for j in range(tang):
+            k = _nhan(j)
+            cv2.sepFilter2D(g_l, -1, k, k, dst=tmp, borderType=cv2.BORDER_REFLECT_101)
+            cv2.subtract(g_l, tmp, dst=g_l)
+            if r0 < dy1:
+                mau_l[j].append(np.abs(g_l[r0:dy1:buoc, ::buoc]).ravel())
+            g_l[:] = tmp
+            for g_c, dich in ((g_a, mau_a), (g_b, mau_b)):
+                cv2.sepFilter2D(g_c, -1, k, k, dst=tmp, borderType=cv2.BORDER_REFLECT_101)
+                cv2.subtract(g_c, tmp, dst=g_c)
+                if r0 < dy1:
+                    dich[j].append(np.abs(g_c[r0:dy1:buoc, ::buoc]).ravel())
+                g_c[:] = tmp
+        del g_l, g_a, g_b, tmp
+
+    sig_l = [float(np.median(np.concatenate(s))) / _MAD_SIGMA if s else 0.0 for s in mau_l]
+    sig_a = [float(np.median(np.concatenate(s))) / _MAD_SIGMA if s else 0.0 for s in mau_a]
+    sig_b = [float(np.median(np.concatenate(s))) / _MAD_SIGMA if s else 0.0 for s in mau_b]
+    del mau_l, mau_a, mau_b
+
+    # Lượt 2: co ngót và cộng dồn từng dải vào `out[y0:y1]` bằng đúng σ toàn cục.
+    for y0 in range(0, h, dai_h):
+        y1 = min(h, y0 + dai_h)
+        sy0 = max(0, y0 - pad)
+        sy1 = min(h, y1 + pad)
+        dy0, dy1 = y0 - sy0, y1 - sy0
+        sh = sy1 - sy0
+        g_l = np.ascontiguousarray(f32[sy0:sy1, :, 0])
+        g_ab = [np.ascontiguousarray(f32[sy0:sy1, :, 1]), np.ascontiguousarray(f32[sy0:sy1, :, 2])]
+        acc = [np.zeros((sh, w), dtype=np.float32), np.zeros((sh, w), dtype=np.float32)]
+        tmp = np.empty((sh, w), dtype=np.float32)
+        for j in range(tang):
+            k = _nhan(j)
+            cv2.sepFilter2D(g_l, -1, k, k, dst=tmp, borderType=cv2.BORDER_REFLECT_101)
+            cv2.subtract(g_l, tmp, dst=g_l)
+            s_l = sig_l[j]
+            if s_l > 0.0:
+                cv2.multiply(g_l, g_l, dst=g_l, scale=-1.0 / (k_l * s_l * s_l))
+                e_l = g_l
+            else:
+                e_l = None
+            next_l = tmp.copy() if j + 1 < tang else None
+            for i, s_c in ((0, sig_a[j]), (1, sig_b[j])):
+                cv2.sepFilter2D(g_ab[i], -1, k, k, dst=tmp, borderType=cv2.BORDER_REFLECT_101)
+                cv2.subtract(g_ab[i], tmp, dst=g_ab[i])
+                if s_c <= 0.0 or t2 <= 0.0:
+                    acc[i] += g_ab[i]
+                else:
+                    giu = _he_so_giu(g_ab[i], 1.0 / (t2 * s_c * s_c), e_l)
+                    np.multiply(giu, g_ab[i], out=giu)
+                    acc[i] += giu
+                    del giu
+                g_ab[i][:] = tmp
+            g_l = next_l
+        out[y0:y1, :, 0] = g_ab[0][dy0:dy1] + acc[0][dy0:dy1]
+        out[y0:y1, :, 1] = g_ab[1][dy0:dy1] + acc[1][dy0:dy1]
+        del g_l, g_ab, acc, tmp
+    return out
+
+
 def chroma_wavelet(lab: np.ndarray, strength: float, detail: float) -> np.ndarray:
     """
     Khử nhiễu kênh a*/b* bằng à trous + co ngót theo MAD từng tầng, bảo vệ theo cạnh luma.
@@ -150,62 +287,16 @@ def chroma_wavelet(lab: np.ndarray, strength: float, detail: float) -> np.ndarra
     `lab` float32 (h, w, 3) theo thang `core.to_lab` (L 0..100, a/b quanh ±128). `strength`, `detail` đã
     chuẩn hoá 0..1 (`core.norm`). Trả mảng MỚI (h, w, 2) — a/b đã khử, cùng thang Lab. KHÔNG đọc/ghi gì
     ngoài hai mảng vào/ra; `noise.reduce` lo phần ghép vào ảnh (cùng lối `bgr + Δ` của nhánh guided).
-
-    ==========================================================================================
-    MỖI TẦNG
-    ==========================================================================================
-        w = g_j − g_{j+1}                    ba kênh L, a, b
-        σ = MAD(w) / 0,6745                  riêng từng kênh, riêng từng tầng — ảnh ồn thì σ lớn, ngưỡng
-                                             tự lên theo; ảnh sạch thì σ nhỏ, gần như không co gì
-        giữ = (1 − e^(−w_ab²/(T²σ_ab²) − w_L²/(K·σ_L²)))²
-        ra += w_ab · giữ
-
-    VẾ LUMA là thứ giữ viền áo/tóc: ở chỗ có cạnh sáng mạnh (hệ số L lớn so với nhiễu L), hệ số màu cùng
-    chỗ được giữ dù nhỏ — màu KHÔNG loang qua cạnh có bóng sáng. Guided filter của nhánh cũ chỉ nhìn chính
-    kênh màu, nên viền màu yếu (tóc đen trên áo tối) bị trơn chung.
-
-    VÌ SAO MAD THẮNG GUIDED Ở ẢNH ỒN — số đo (bàn `bench/do_nr_wavelet.py`, 4 ảnh R5m2 thu 1600 px + nhiễu
-    tổng hợp, mức tốt nhất của mỗi phương pháp): ngưỡng cạnh của guided là HẰNG (`CHROMA_EPS_MAX` 0,15 ≈ 19
-    đơn vị Lab), nên khi nhiễu màu tự nó vượt ngưỡng ấy (ISO 12800) guided coi nhiễu là cạnh và giữ lại —
-    xem số ở docstring `noise.py` mục HM-RT-22.
-
-    Mặc định `color_detail` 50. Chi phí ~ số tầng × (một lọc tách được 5 nhịp có lỗ + ~10 phép cv2 trên
-    mảng liền); số đo ở docstring đầu `noise.py`.
     """
     h, w = int(lab.shape[0]), int(lab.shape[1])
     tang = so_tang(lab.shape)
     t2 = (T_MAX * float(strength)) ** 2
     k_l = K_LUMA_REF * 4.0 ** (1.0 - 2.0 * float(detail))
-    # Lưới thưa cho trung vị: ~20–40 nghìn mẫu mỗi kênh (cùng mức `_denoise_luma`), bước suy từ khổ.
     buoc = max(1, min(h, w) // 128)
-    # Tách kênh MỘT lần rồi lọc từng mặt phẳng liền (mọi phép cv2 dưới đây chạy trên mảng liền). Đo
-    # 24/09: trùng bit bản «lọc ảnh 3 kênh rồi `cv2.split` mỗi tầng» (max|Δ| = 0), thời gian ngang nhau
-    # trong nhiễu đo — giữ bản này vì nó không phải tách lại kênh L ở tầng cuối.
-    g_l, *g_ab = cv2.split(lab if lab.dtype == np.float32 else lab.astype(np.float32))
-    acc = [np.zeros((h, w), dtype=np.float32), np.zeros((h, w), dtype=np.float32)]
-    for j in range(tang):
-        l1 = _muot(g_l, j)
-        wl = cv2.subtract(g_l, l1)
-        g_l = l1
-        s_l = _mad_sigma(wl, buoc)
-        # σ = 0 ⇒ tầng PHẲNG TUYỆT ĐỐI ở kênh ấy (ảnh tổng hợp, vùng cháy). Kênh L phẳng: bỏ vế bảo vệ.
-        # Kênh màu phẳng: MỌI hệ số ≠ 0 đều là «vượt ngưỡng vô hạn lần» ⇒ giữ nguyên — cộng thẳng.
-        e_l = cv2.multiply(wl, wl, scale=-1.0 / (k_l * s_l * s_l)) if s_l > 0.0 else None
-        del wl
-        for i in (0, 1):
-            c1 = _muot(g_ab[i], j)
-            x = cv2.subtract(g_ab[i], c1)
-            g_ab[i] = c1
-            s_c = _mad_sigma(x, buoc)
-            if s_c <= 0.0 or t2 <= 0.0:
-                acc[i] += x
-                continue
-            giu = _he_so_giu(x, 1.0 / (t2 * s_c * s_c), e_l)
-            np.multiply(giu, x, out=giu)
-            acc[i] += giu
-    g_ab[0] += acc[0]
-    g_ab[1] += acc[1]
-    return cv2.merge(g_ab)
+    f32 = lab if lab.dtype == np.float32 else lab.astype(np.float32)
+    if h * w > _TILE_NGUONG_PX:
+        return _chroma_wavelet_theo_dai(f32, tang, t2, k_l, buoc)
+    return _chroma_wavelet_mot_luot(f32, tang, t2, k_l, buoc)
 
 
 # =================================================================================================

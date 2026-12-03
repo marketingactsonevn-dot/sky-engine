@@ -1,26 +1,19 @@
 @import 'tailwindcss';
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+@import '@fontsource-variable/jetbrains-mono';
+@import './styles/studio.css';
+@import './styles/console.css';
+@import './styles/workbench.css';
+@import './retouch/workbench.css';
+@import './cut/workbench.css';
+@import './download/workbench.css';
 
-/* ==============================================================================================
- * INTER — NHÚNG TRONG APP, KHÔNG TẢI TỪ MẠNG
- *
- * Trước đây file này khai `--font-sans: 'Geist', 'Inter', …` nhưng index.html chỉ nạp Inter từ
- * Google Fonts, nên 'Geist' luôn trượt và app thật sự render bằng Inter. Hai vấn đề với cách đó:
- *
- *   1. ĐÂY LÀ APP DESKTOP. Không có mạng là không có font, và giao diện tụt về font hệ thống —
- *      tức mỗi máy một mặt chữ, và mọi tính toán về chiều rộng nhãn trong `README.md` sai theo.
- *   2. RETOUCH::ENGINE PHẢI GIỐNG HỆT. Hai app sẽ gộp bằng toggle workspace; app kia không nạp
- *      webfont nên render bằng SF Pro trên macOS. Đặt cạnh nhau là hai mặt chữ khác nhau —
- *      đúng thứ việc gộp phải tránh.
- *
- * Nên: Inter variable, nhúng thẳng vào app, dùng chung một file cho cả hai bên.
- * `public/fonts/Inter.woff2` — 194 KB, đã subset còn Latin + Latin Extended + TIẾNG VIỆT
- * (đủ 1036 glyph; tên file và ghi chú của studio đều có dấu). Trục biến thiên wght 100-900 và
- * opsz 14-32 giữ nguyên, nên ba độ đậm 400/500/600 lấy từ MỘT file.
- *
- * `font-display: block` chứ không phải `swap`: đây là app, không phải trang web. `swap` sẽ vẽ
- * một khung bằng font hệ thống rồi nhảy sang Inter — trên app khởi động cục bộ thì cú nhảy đó
- * chỉ là nhiễu, còn font nạp từ đĩa nên chờ là vài mili giây.
- * ============================================================================================== */
+@utility text-brand { color: var(--color-brand-ink); }
+
+/* Bundled for existing design documents that specify Inter. */
 @font-face {
   font-family: 'Inter';
   src: url('/fonts/Inter.woff2') format('woff2-variations');
@@ -49,201 +42,47 @@
   font-display: block;
 }
 
-/* ================================================================================================
- * RETOUCH::ENGINE — DESIGN TOKENS
- *
- * THIS FILE IS A SYNTAX PORT, NOT A REDESIGN. Every value below is transcribed from
- * `assets/design-system.css` (which is itself transcribed from FastCut's `src/index.css` and
- * `src/components/ui/README.md`). Nothing was re-picked, rounded, tuned or "improved". The two apps
- * are going to be merged behind a workspace toggle and the operator must not be able to tell which
- * one they are in, so a value that differs by one pixel between the two is a bug, not a variant.
- *
- * If you want to change a number, change it in `assets/design-system.css` first and port it here.
- *
- * WHY THE TOKENS LIVE IN `@theme` AND NOT ONLY IN `:root`. Tailwind v4 turns each `@theme` entry
- * into a utility class, so `--color-brand` gives `bg-brand`, `text-brand`, `border-brand` for free.
- * A token you can only reach through `bg-[var(--brand)]` gets retyped as `bg-[#1570EF]` by the
- * third screen that needs it. One name, one place to change it.
- * ============================================================================================== */
+@theme static {
+  --color-canvas: var(--studio-canvas);
+  --color-surface: var(--studio-surface);
+  --color-sunken: var(--studio-sunken);
+  --color-pressed: var(--studio-pressed);
+  --color-hairline: var(--studio-hairline);
+  --color-rule-strong: var(--studio-rule-strong);
+  --color-scrim: var(--studio-scrim);
+  --color-stage: var(--studio-stage);
+  --color-ink: var(--studio-ink);
+  --color-ink-soft: var(--studio-ink-soft);
+  --color-ink-mute: var(--studio-ink-mute);
+  --color-brand: var(--studio-brand);
+  --color-brand-hover: var(--studio-brand-hover);
+  --color-brand-tint: var(--studio-brand-tint);
+  --color-brand-line: var(--studio-brand-line);
+  --color-brand-ink: var(--studio-brand-ink);
+  --color-on-brand: var(--studio-on-brand);
+  --color-ok: var(--studio-ok);
+  --color-ok-tint: var(--studio-ok-tint);
+  --color-ok-line: var(--studio-ok-line);
+  --color-ok-ink: var(--studio-ok-ink);
+  --color-warn-tint: var(--studio-warn-tint);
+  --color-warn-line: var(--studio-warn-line);
+  --color-warn-ink: var(--studio-warn-ink);
+  --color-danger: var(--studio-danger);
+  --color-danger-tint: var(--studio-danger-tint);
+  --color-danger-line: var(--studio-danger-line);
+  --color-danger-ink: var(--studio-danger-ink);
+  --color-danger-fill: var(--studio-danger-fill);
+  --color-status-bg: var(--studio-status-bg);
+  --color-status-fg: var(--studio-status-fg);
+  --color-status-muted: var(--studio-status-muted);
 
-@theme {
-  /* --- Surfaces --------------------------------------------------------------------------------
-   * THE CANVAS IS A LAVENDER OFF-WHITE (#F7F6FE), NOT A BLUE-GREY. #F5F7FA was hue 216; the
-   * reference boards sit their white cards on a softer, cooler paper. #F7F6FE is hue 248 and its
-   * relative luminance is 0.9284 — the same number #F5F7FA measured — so every contrast pair on
-   * the canvas is unchanged to two decimals and `sunken` still reads as a recess by the same
-   * margin. A DEEPER canvas was rejected: at L 0.909 the canvas and `sunken` are 0.006 apart and
-   * the segmented track, the list row fill and the filmstrip stop reading as recessed at all.
-   * ------------------------------------------------------------------------------------------ */
-  --color-canvas: #f7f6fe; /* the page behind the cards */
-  --color-surface: #ffffff; /* every card, panel, bar and popover */
-  --color-sunken: #f2f4f7; /* segmented track, filmstrip lane, hover on a bare item */
-  --color-hairline: #e6eaf0; /* every border in the app. 1px. Never thicker. */
+  --radius-nub: 1px;
+  --radius-tick: 1px;
+  --radius-chip: var(--studio-radius);
+  --radius-control: var(--studio-radius);
+  --radius-card: var(--studio-radius);
+  --radius-tray: var(--studio-radius);
 
-  /* --- Pressed (mũi CHUẨN-HOÁ-PRIMITIVE, 05/09) --------------------------------------------
-   * BẬC THỨ TƯ CỦA THANG GIẤY, VÀ NÓ ĐI XUỐNG chứ không đi lên: `canvas → surface` là tờ giấy
-   * nổi lên, `sunken` là cái rãnh, `pressed` là ĐÁY của rãnh ấy — nền của một đoạn ĐANG ĐƯỢC
-   * CHỌN trong một `SegmentedControl`, tức thứ vừa bị ấn xuống.
-   *
-   * VÌ SAO PHẢI THÊM (lệnh Đại ca 05/09, mục 1.7): «đổi trạng thái ĐANG CHỌN từ vẻ NỔI LÊN sang
-   * vẻ LÕM XUỐNG». Trước bản này đoạn đang chọn là `bg-surface` + `shadow-flat` — TRẮNG hơn cả
-   * tấm thẻ đang đỡ nó, cộng một cái bóng đổ xuống dưới. Hai thứ ấy cùng nói «tôi nổi lên», và
-   * cái bóng đổ xuống chính là thứ làm mép DƯỚI của đoạn tối đi: rãnh chừa đúng 2px trên và 2px
-   * dưới (đo trong Chrome, 7/7 rãnh của app), nhưng 2px dưới bị bóng ăn mất nên mắt đọc ra
-   * «khoảng trên lớn hơn khoảng dưới». Không có một pixel padding nào sai — cái bóng sai.
-   *
-   * KHÔNG PHẢI MỘT HUE MỚI. #eaecf0 là bậc **grey-200** của chính ramp Untitled-UI mà bảng này
-   * đang dùng, ngay dưới `sunken` (grey-100 #f2f4f7). Nền tối lấy #31313b — bước tiếp theo của
-   * đúng cái thang mà `surface` #1b1b23 → `sunken` #26262f đã đi (mỗi kênh +11), vì ở chế độ
-   * tối «lún hơn» được vẽ bằng SÁNG LÊN chứ không phải tối đi (xem khối DARK MODE bên dưới).
-   * ---------------------------------------------------------------------------------------- */
-  --color-pressed: #eaecf0; /* đáy rãnh: đoạn đang chọn của SegmentedControl, ô công cụ đang cầm */
-
-  /* --- Stage (mũi XẤU-A, 29/08) -----------------------------------------------------------
-   * NỀN SAU MỘT KHUNG HÌNH — và CHỈ sau một khung hình. Không phải bậc thứ tư của thang bề mặt:
-   * `canvas → surface → sunken` là ba bậc của GIẤY, đo bằng luminance sát nhau để một cái thẻ
-   * đọc ra là nổi lên khỏi trang. Bậc này ngược hẳn vai: nó là cái MÀN CHIẾU, thứ phải TỐI để
-   * bức hình trên nó sáng lên.
-   *
-   * VÌ SAO PHẢI THÊM. Đo 29/08 ở khung xem Fast Cut, Chrome thật: vùng chứa khung 1436×312 ở
-   * 1512×950 và 1204×162 ở 1280×800, còn khung 9:16 bên trong chỉ 169×302 và 85×152 — tức
-   * **88,6 %** và **93,4 %** diện tích vùng chứa là màu trắng của thẻ, không mang một tin nào.
-   * Trắng ấy không phải chỗ trống của bố cục, nó là NỀN CỦA MỘT MÀN CHIẾU đang giả làm giấy.
-   *
-   * VÀ NÓ CÒN LÀ MỘT LỖI ĐỌC ẢNH, không chỉ lỗi nhìn. Ảnh cưới/beauty cháy sáng là footage bình
-   * thường của tiệm; trên nền trắng thì mép khung tan vào thẻ và người dựng không còn thấy mình
-   * đang cắt tới đâu. Chú thích cũ ở `VideoPlayer.tsx` đã ghi đúng nỗi lo ấy và phải chữa bằng
-   * một đường hairline; nền tối chữa tận gốc, đường hairline từ nay chỉ còn là cái viền.
-   *
-   * KHÔNG PHẢI MỘT HUE MỚI. #1D2939 là bậc **grey-800** của chính ramp Untitled-UI mà bảng này
-   * đang dùng — `--color-ink` (#101828) là grey-900 của cùng ramp. Nền tối lấy thẳng
-   * #101016, tức đúng giá trị `canvas` của chế độ tối: ở nền tối cái tối nhất trong app đã là
-   * trang giấy, nên màn chiếu mượn lại chính nó và vẫn lún hơn `surface` (#1b1b23).
-   *
-   * Ô bàn cờ trong khung dùng `sunken`/`hairline` (sáng), nên trên nền này khung hình đọc ra
-   * tách bạch ở CẢ HAI chế độ mà không cần thêm bóng.
-   * ---------------------------------------------------------------------------------------- */
-  --color-stage: #1d2939; /* nền sau khung hình xem trước — màn chiếu, không phải giấy */
-
-  /* --- Brand -----------------------------------------------------------------------------------
-   * THE FILL IS #1570EF AND NOT #2E90FA, AND THAT IS AN ACCESSIBILITY FIX RATHER THAN A TASTE ONE.
-   * Every filled brand surface carries white text, and white on #2E90FA is 3.24:1 — under the
-   * 4.5:1 floor. #1570EF measures 4.57:1. The ramp moved down one step; no shade was invented.
-   * `brand-hover` and `brand-ink` are the same hex on purpose — a pressed fill and text on a tint
-   * are different ROLES, and collapsing two roles onto one value is cheaper than inventing a tenth
-   * blue the palette would then have to justify.
-   * ------------------------------------------------------------------------------------------ */
-  --color-brand: #1570ef;
-  --color-brand-hover: #175cd3;
-  --color-brand-tint: #eff8ff;
-  --color-brand-line: #b2ddff;
-  --color-brand-ink: #175cd3; /* TEXT on a tint. A solid fill is a colour you put white on. */
-  /* CHỮ/ICON ĐẶT TRÊN NỀN `brand` ĐẶC — mặc định trắng, nhưng KHÔNG PHẢI HẰNG (07/09 v10).
-     Từ khi Boss đổi được màu chủ đạo sang màu bất kỳ, «trắng» thôi là một lời hứa sai: chọn một
-     màu sáng (vàng, xanh mint) là nút chính thành một mảng sáng không có chữ. `mauThuongHieu.ts`
-     tính lại biến này theo ĐỘ SÁNG TƯƠNG ĐỐI của màu vừa chọn — sáng thì mực đậm, tối thì trắng.
-     Mọi chỗ đặt chữ lên `bg-brand` phải dùng `text-on-brand`, KHÔNG gõ `text-white`. */
-  --color-on-brand: #ffffff;
-
-  /* --- Ink -------------------------------------------------------------------------------------- */
-  --color-ink: #101828; /* anything the operator reads */
-  --color-ink-soft: #475467; /* 7.6:1 on white — secondary lines, still fully readable */
-  /* 2.5:1 on white. DECORATION AND `:disabled` ONLY. Never a label someone has to read. */
-  --color-ink-mute: #98a2b3;
-
-  /* --- Status -----------------------------------------------------------------------------------
-   * BỐN TRẠNG THÁI, MỘT CÔNG THỨC (đợt tề chỉnh 29/08). Trước đợt này ba họ trạng thái được khai
-   * KHÔNG BẰNG NHAU: `brand` và `warn` mỗi họ có đủ ba vai (`-tint` mặt nền · `-line` đường viền ·
-   * `-ink` chữ trên nền tint), `danger` có tint và line nhưng KHÔNG có ink, còn `ok` chỉ có đúng
-   * một hex đặc. Hậu quả đo được ở `<Chip>`: tone `green` phải mượn `bg-sunken` (tức trông y hệt
-   * `neutral`, chỉ khác cái chấm) và tone `red` phải mượn `text-ink` (mực trung tính trên nền đỏ,
-   * trong khi `blue`/`amber` bên cạnh đều có mực riêng). Một huy hiệu trạng thái mà «tốt» nhìn
-   * giống «bình thường» thì màu không còn nói gì — đó là chỗ hệ thống thiếu bậc, không phải chỗ
-   * component chọn sai.
-   *
-   * Nên ba giá trị dưới đây là BẬC THÊM VÀO, không phải màu chọn lại: cùng một ramp Untitled-UI
-   * mà `warn`/`danger` đã lấy (tint = bậc 50, ink = bậc 700), nên không có hue mới nào ra đời.
-   * Đo tương phản trên nền tint của chính nó, ngưỡng 4.5:1 của app:
-   *     #027a48 trên #ecfdf3 = 5.13:1   (ok-ink)      — cạnh warn 5.20 · brand 5.57
-   *     #b42318 trên #fef3f2 = 6.05:1   (danger-ink)
-   * `--color-ok` ĐẶC (#12b76a) KHÔNG được dùng làm mực: 2.62:1 trên trắng, nó là cái CHẤM.
-   * ------------------------------------------------------------------------------------------ */
-  --color-ok: #12b76a; /* chấm/thanh đặc — KHÔNG phải mực chữ, tương phản 2.4:1 trên trắng */
-  --color-ok-tint: #ecfdf3;
-  --color-ok-line: #a6f4c5;
-  --color-ok-ink: #027a48; /* mực TRÊN NỀN tint */
-  --color-warn-tint: #fffaeb;
-  --color-warn-line: #fedf89;
-  --color-warn-ink: #b54708;
-  --color-danger: #f04438;
-  --color-danger-tint: #fef3f2;
-  --color-danger-line: #fecdca;
-  --color-danger-ink: #b42318; /* mực TRÊN NỀN tint — trước đợt này `red` phải mượn `text-ink` */
-  /* NỀN ĐẶC của nút phá huỷ (04/09, chuẩn hoá). `danger` (#f04438) chỉ đạt 3.3:1 với chữ trắng —
-     dưới sàn 4.5:1 của app, nên nút `variant="danger"` từng là nút duy nhất có chữ khó đọc. Bậc
-     700 cùng ramp (#b42318 = chính `danger-ink`) đạt 6.9:1 trên trắng; ở nền tối lấy bậc 600
-     (#d92d20, 4.6:1) vì bậc 700 chìm vào surface tối. `danger` đặc từ nay CHỈ còn cho chấm/viền/
-     tint — không đặt chữ lên nó nữa. */
-  --color-danger-fill: #b42318;
-
-  /* --- Radius: 4 / 6 / 10 / 12 / 20 / 26 -------------------------------------------------------
-   * BA BẬC ĐẦU–CUỐI THÊM 29/08 (đợt tề chỉnh hệ thống), và chúng KHÔNG phải ba con số mới:
-   * chúng là các con số ĐÃ SỐNG TRONG APP dưới dạng gõ tay, nay có tên. Đo được trước đợt này:
-   * **19 chỗ** viết `rounded-[Npx]` với N ∈ {2,3,4,5,6,26} nằm rải ở 8 file — không phải vì ai
-   * lười, mà vì ramp cũ DỪNG Ở 10 và 10 trên một hộp 16px đã là hình tròn (10 ≥ 16/2). Người
-   * viết không có bậc nào để lấy, nên bậc phải được thêm chứ không phải chỗ gõ tay bị mắng.
-   *
-   *   `nub`  4px  — dấu 12–16px phải ĐỌC RA LÀ VUÔNG: nắm kéo của DesignOverlay/CollageCanvas/
-   *                 VideoPlayer, góc khung chọn, ô ảnh mẫu 24px. Gộp ba số cũ 2/3/4 về một: ở
-   *                 kích thước này 2 và 4 cách nhau chưa tới nửa điểm ảnh logic khi nhìn, nhưng
-   *                 ba số khác nhau trên ba cái nắm cạnh nhau thì mắt thấy ngay là chưa chỉnh.
-   *   `tick` 6px  — hộp 16–20px đọc ra là ô VUÔNG BO: ô tích của dải phim, ô màu, nút mẫu.
-   *                 6 = 16/2 − 2, đúng phép trừ-inset đã sinh ra `chip` từ `control`.
-   *   `tray` 26px — khay «Thêm lớp» của DesignPanel, cao 58px (5 nút 40px + `p-2`), bo theo LỆNH
-   *                 02/08 của Đại ca *«khung ngoài bo góc tròn nhiều hơn»*. Không hạ được về
-   *                 `card` (20) vì đó là đảo lệnh; không lên `rounded-full` (29) vì cung sẽ cắt
-   *                 vào góc hai nút đầu–cuối. Một khay bọc control full-height với inset nhỏ.
-   *
-   * VÀ CẢ SÁU BẬC ĐỀU CHẴN. 3 và 5 là hai số lẻ duy nhất từng có trong app; sau đợt này quy tắc
-   * kiểm được bằng MỘT dòng và `check:tokens` ghim đúng dòng đó: mọi bán kính trong app nằm trong
-   * {4,6,10,12,20,26} hoặc là viên thuốc (`rounded-full`). Không có bán kính lẻ.
-   *
-   * chip = control − 2 IS A FORCED SUBTRACTION, not a proportion: a segmented track insets its
-   * segments by 2px, and at that distance the eye reads the outer curve and the inner one as ONE
-   * shape. Move `control` without moving `chip` by the same amount and the control goes wrong.
-   *
-   * card → control is a RATIO (5:3), not a subtraction: a card insets its content by its own
-   * 16-24px padding, which is at least as large as its 20px radius, so a button's corner never
-   * enters the card's arc. Taken as a subtraction it would give 20 − 20 = 0, a square row inside a
-   * very round card.
-   *
-   * Pills use Tailwind's own `rounded-full` (999px). There is no `rounded-pill`.
-   * ------------------------------------------------------------------------------------------ */
-  --radius-nub: 4px; /* dấu 12–14px PHẢI ĐỌC RA LÀ VUÔNG: nắm kéo, góc khung chọn, ảnh mẫu */
-  --radius-tick: 6px; /* hộp dưới 20px: ô tích, ô màu, nút mẫu — chỗ `chip` đã thành hình tròn */
-  --radius-chip: 10px; /* chips, badges, key caps, a segmented segment */
-  --radius-control: 12px; /* buttons, inputs, list rows, filmstrip thumbs */
-  --radius-card: 20px; /* cards, panels, dialogs, rail items */
-  --radius-tray: 26px; /* khay bọc control full-height với inset nhỏ — xem khối trên */
-
-  /* --- Type: NINE TOKENS, AND THERE IS NO TENTH -------------------------------------------------
-   * One class sets size, line-height, weight AND letter-spacing together, so a size cannot be
-   * applied without the tracking that belongs to it — which is the single most common reason an
-   * interface looks amateur.
-   *
-   * THREE WEIGHTS IN THE WHOLE APP: 400, 500, 600. 600 means one thing only — a heading
-   * (`text-title`) or the one big number (`text-display`).
-   *
-   * SIZES ARE px, NOT rem: this is a dense desktop tool with a fixed 13px reading size. 14px and
-   * 16px body type are deliberately ABSENT — they read as a website, not an app. And type is never
-   * shrunk to look minimal: a retoucher reads this screen for hours.
-   *
-   * DO NOT put a `font-*`, `tracking-*` or `leading-*` utility on the same element as one of these.
-   * Tailwind emits the weight as `var(--tw-font-weight, <token weight>)` and every `font-*` utility
-   * SETS that variable, so the utility wins silently in any order. See the note in components/ui/cn.ts.
-   * ------------------------------------------------------------------------------------------ */
-
-  /* Rail labels and micro caps — the smallest thing anyone is expected to read. */
   --text-label-xs: 10px;
   --text-label-xs--line-height: 14px;
   --text-label-xs--font-weight: 500;
@@ -350,16 +189,9 @@
   /* `text-mono-sm` and `text-mono` complete the nine. They are `@utility` below, because they must
      also set `font-family` and a `--text-*` theme entry cannot express that. */
 
-  /* --- Font ------------------------------------------------------------------------------------
-   * Verbatim from `assets/design-system.css`. The system stack rather than a webfont: this ships as
-   * a desktop app, and a Google Fonts <link> in the shell is a request that fails offline and a
-   * first paint in the fallback face.
-   *
-   * Mono is reserved for FIGURES YOU SCAN DOWN A COLUMN — slider read-outs, IPD, file sizes, paths.
-   * It is not the interface font.
-   * ------------------------------------------------------------------------------------------ */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, 'Cascadia Mono', Menlo, Consolas, monospace;
+
+  --font-sans: var(--studio-font-body);
+  --font-mono: var(--studio-font-mono);
 
   /* --- Control heights --------------------------------------------------------------------------
    * Everything sitting on ONE ROW shares a height, or the row looks broken. Declared on the
@@ -379,20 +211,10 @@
    * layout writes `h-shell-header` rather than `h-16`, and so moving one moves it everywhere.
    * All four are on the 4px grid.
    * ------------------------------------------------------------------------------------------ */
-  --spacing-shell-header: 64px; /* the horizontal bar across the top */
-  --spacing-shell-rail: 64px; /* the icon-only rail down the left */
-  --spacing-shell-panel: 360px; /* the parameter panel down the right */
+  --spacing-shell-header: 48px; /* the workspace action bar below the global terminal bar */
+  --spacing-shell-rail: 52px; /* the icon-only tool rail down the left */
+  --spacing-shell-panel: 344px; /* the parameter inspector down the right */
   --spacing-shell-filmstrip: 72px; /* the strip of thumbnails across the bottom */
-  /* MiniMax's finished-work dock across the bottom (28/08, "điểm 9"). Not the filmstrip's 72:
-     that height holds a bare thumbnail, and this strip's tile holds a thumbnail PLUS two lines
-     of text. The number is the sum of its parts, not a taste: 16 card padding + 28 the header
-     row (`h-control-sm`) + 12 the gap + 56 the tile + 16 card padding = 128. Move any part and
-     move this with it — a strip taller than its content is the one place the preview stage
-     silently loses height. */
-  --spacing-shell-strip: 128px; /* MiniMax: the finished-video dock across the bottom */
-  /* Dock MiniMax khi CỬA SỔ THẤP (04/09): bỏ hai dòng chữ dưới thẻ, chỉ còn 16 + 28 + 12
-     + 24 + 16 = 96. Vẫn là tổng của các phần, không phải một con số chọn cho đẹp. */
-  --spacing-shell-strip-ngan: 96px;
 
   /* --- Toast: vào / ra --------------------------------------------------------------------------
    * Hai keyframe này sống Ở ĐÂY chứ không trong component (đúng lời hẹn ở Viewer.tsx: "một
@@ -436,208 +258,17 @@
  * ============================================================================================== */
 
 :root {
-  color-scheme: light;
-
-  /* --- Shadow: three tiers, and picking the wrong one is visible -------------------------------
-   *   flat     dense and small — a filmstrip thumb, the selected segment of a segmented control,
-   *            a chip, a slider knob, a switch thumb. Max 6px of blur so it still reads as a
-   *            contact shadow at 20-28px and stays cheap to paint on forty repeating things.
-   *   resting  a surface at rest — a card, a panel, a bar, the whole preview frame. A 32px pool
-   *            pulled in by a −10px spread and pushed 14px down: a wide soft pool BELOW the card
-   *            with no edge and no rim, over a 1px contact layer that keeps the corner crisp.
-   *   raised   floating or moving — dialogs, popovers, the floating controls at the canvas corners.
-   *
-   * Every layer is 4-16% of #101828, NEVER black, and no wide layer sits at 0 spread. A shadow that
-   * shows its own edge reads as a border you did not mean to draw, and removing borders is the
-   * whole point of this system.
-   *
-   * WHICH TIER FOR A NEW COMPONENT: does it repeat, and is it under about 40px? → `flat`. Does it
-   * hold other things? → `resting`. Does it float over the work, or is it being dragged? → `raised`.
-   * ------------------------------------------------------------------------------------------ */
-  --shadow-flat: 0 1px 2px rgba(16, 24, 40, 0.05), 0 2px 6px -2px rgba(16, 24, 40, 0.06);
-  --shadow-resting: 0 1px 2px rgba(16, 24, 40, 0.05), 0 14px 32px -10px rgba(16, 24, 40, 0.13);
-  --shadow-raised: 0 2px 4px -1px rgba(16, 24, 40, 0.05), 0 20px 48px -12px rgba(16, 24, 40, 0.16);
-
-  /* --- Bóng LÕM (05/09) — KHÔNG phải tầng thứ tư của thang độ cao ---------------------------
-   * Ba tầng trên trả lời «vật này NỔI cao bao nhiêu». Cái này trả lời một câu khác hẳn: «vật
-   * này LÚN xuống». Nó `inset`, nên nó không thể bị nhầm với một tầng độ cao — đúng cái phân
-   * biệt mà T5 của `check:tokens` đã tha cho `shadow-[0_0_0_Npx]` (một cái VÒNG cũng không nói
-   * gì về độ cao). Một vật lún thì không có gì lún hơn nó nữa: thang này chỉ có MỘT bậc, và sẽ
-   * mãi chỉ có một.
-   *
-   * HAI LỚP, ĐÚNG HAI THỨ ĐẠI CA GỌI TÊN («nền tối hơn + viền trong»): lớp một là bóng của MÉP
-   * TRÊN hắt vào trong (thứ làm mắt đọc ra chiều sâu), lớp hai là một cái vòng inset 1px — cái
-   * «viền trong» — để đoạn đang chọn có cạnh ngay cả khi nền dưới nó gần cùng màu.
-   *
-   * NÓ KHÔNG GỘP `--rim`. `--rim` là vệt sáng 1px dọc MÉP TRÊN, tức dấu hiệu của một vật NHÔ ra
-   * đón nguồn sáng — dán nó lên một cái hố là tự mâu thuẫn. Ba utility kia gộp; cái này không,
-   * và đó là chỗ khác nhau duy nhất giữa chúng.
-   * ---------------------------------------------------------------------------------------- */
-  --shadow-recessed: inset 0 1px 2px rgba(16, 24, 40, 0.1), inset 0 0 0 1px rgba(16, 24, 40, 0.06);
-
-  /* A 1px highlight along the top edge. UNUSED IN LIGHT MODE — a shadow already separates a white
-     card from the canvas. Mandatory in dark mode; see the note there. */
-  --rim: 0 0 0 0 transparent;
-
-  /* --- The canvas dot grid ----------------------------------------------------------------------
-   * The work area is a sheet of paper, not a card, so it is RECESSED: no shadow, no border, and a
-   * faint dot grid that says "this is the backdrop your photo sits on" without drawing a line.
-   * ------------------------------------------------------------------------------------------ */
-  --dot-size: 20px;
+  --shadow-flat: inset 0 0 0 1px var(--color-hairline);
+  --shadow-resting: inset 0 0 0 1px var(--color-hairline);
+  --shadow-raised: 0 0 0 1px var(--color-rule-strong), var(--studio-pop-shadow);
+  --shadow-recessed: inset 0 0 0 1px var(--color-rule-strong);
+  --rim: 0 0 transparent;
+  --dot-size: var(--studio-grid);
   --dot-r: 1px;
-  --dot-color: rgba(152, 162, 179, 0.42);
-
-  /* Màu cái nắm của thanh cuộn TỰ VẼ — xem `components/ui/scrollReveal.ts`. Đủ đậm để thấy trên
-     thẻ trắng, đủ nhạt để không thành một đường viền thứ hai dọc mép panel. */
-  --sb-thumb: rgba(16, 24, 40, 0.32);
-
-  /* --- App-wide UI zoom, the CSS half of Shift+Plus / Shift+Minus -------------------------------
-   * One mechanism shared by Retouch, Fast Cut, Download and MiniMax:
-   *
-   *     document.documentElement.style.setProperty('--ui-zoom', String(scale));   // 0.7 … 1.3
-   *
-   * IT IS `zoom` AND NOT `transform: scale()`. A transform paints the page at a new size but lays
-   * it out at the old one, so scrollbars, hit areas, fixed-position dialogs and every `overflow`
-   * boundary would still be measured against the unscaled box — and this app reads real pixel
-   * geometry from `getBoundingClientRect` to map a click on the canvas back to a pixel in the
-   * source photo, which would then be wrong by exactly the zoom factor. `zoom` re-runs layout, so
-   * a zoomed app measures the way it looks.
-   *
-   * ANYTHING SIZED IN vh/vw MUST BE DIVIDED BY IT — see `h-app-shell` and `max-h-dialog`.
-   * ------------------------------------------------------------------------------------------ */
+  --dot-color: var(--studio-grid-dot);
+  --sb-thumb: var(--color-rule-strong);
   zoom: var(--ui-zoom, 1);
 }
-
-/* ================================================================================================
- * DARK MODE — a role-preserving re-value, and ONE mechanism that genuinely had to change.
- *
- * A SHADOW CANNOT SEPARATE TWO LAYERS ON A DARK GROUND. Measured: rgba(0,0,0,.75) laid over #101016
- * moves L* by about two units. So a mechanical colour inversion produces a completely flat screen —
- * every card at the same apparent depth as the page behind it. The dark theme therefore separates a
- * surface by a LUMINANCE STEP between `canvas`, `surface` and `sunken`, plus a 1px highlight along
- * the top edge (`--rim`) where a real light source would catch it. The shadows are still there and
- * still darker, but they are no longer what is doing the work.
- *
- * `--brand` STAYS #1570EF for solid fills — white on it is still 4.57:1 — but `--brand-ink` has to
- * lighten to #84C5FF, because #175CD3 as text on a dark tint is unreadable.
- *
- * TWO SELECTORS, THE SAME BODY. `prefers-color-scheme` is the default so a first paint matches the
- * OS, and `[data-theme]` is the explicit override the app's own toggle writes on <html>. The media
- * query excludes `[data-theme="light"]` so an operator who picked light on a dark-mode machine
- * actually gets light. Both selectors out-specify the plain `:root` above, which is what makes the
- * override land — that is also why the shadow tokens must not be `@theme` entries.
- * ============================================================================================== */
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
-
-    --color-canvas: #101016;
-    --color-surface: #1b1b23;
-    --color-sunken: #26262f;
-    --color-hairline: rgba(255, 255, 255, 0.09);
-    /* Đáy rãnh ở nền tối SÁNG hơn rãnh, đúng chiều mà `surface` → `sunken` đã đi. */
-    --color-pressed: #31313b;
-    /* Màn chiếu ở nền tối = chính `canvas` tối: xem lý do ở khối token sáng. */
-    --color-stage: #101016;
-
-    --color-brand: #1570ef;
-    --color-brand-hover: #2b81f5;
-    --color-brand-tint: rgba(21, 112, 239, 0.18);
-    --color-brand-line: rgba(132, 197, 255, 0.3);
-    --color-brand-ink: #84c5ff;
-  --color-on-brand: #ffffff;
-
-    --color-ink: #f2f4f7;
-    --color-ink-soft: #98a2b3;
-    --color-ink-mute: #667085;
-
-    /* Ba bậc trạng thái ĐẦY ĐỦ ở nền tối cũng theo đúng khuôn `warn` đã có: nền là chính màu
-       đặc pha 16% (không phải một hex mới), viền là mực-sáng pha 28%, mực là bậc 300 của ramp —
-       #6ce9a6 đo 11.3:1 và #fda29b đo 8.8:1 trên `surface` tối, ngang ngửa #fdb022 (9.3:1). */
-    --color-ok-tint: rgba(18, 183, 106, 0.16);
-    --color-ok-line: rgba(108, 233, 166, 0.28);
-    --color-ok-ink: #6ce9a6;
-    --color-warn-tint: rgba(181, 71, 8, 0.16);
-    --color-warn-line: rgba(254, 223, 137, 0.28);
-    --color-warn-ink: #fdb022;
-    --color-danger-tint: rgba(240, 68, 56, 0.16);
-    --color-danger-line: rgba(254, 205, 202, 0.28);
-    --color-danger-ink: #fda29b;
-    --color-danger-fill: #d92d20; /* xem khối @theme: bậc 600, 4.6:1 với chữ trắng */
-
-    --shadow-flat: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 6px -2px rgba(0, 0, 0, 0.45);
-    --shadow-resting: 0 1px 2px rgba(0, 0, 0, 0.45), 0 14px 32px -10px rgba(0, 0, 0, 0.6);
-    --shadow-raised: 0 2px 4px -1px rgba(0, 0, 0, 0.5), 0 20px 48px -12px rgba(0, 0, 0, 0.7);
-    --shadow-recessed: inset 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.3);
-    --rim: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-
-    --dot-color: rgba(255, 255, 255, 0.1);
-    --sb-thumb: rgba(255, 255, 255, 0.34);
-  }
-}
-
-:root[data-theme='dark'] {
-  color-scheme: dark;
-
-  --color-canvas: #101016;
-  --color-surface: #1b1b23;
-  --color-sunken: #26262f;
-  --color-hairline: rgba(255, 255, 255, 0.09);
-  --color-pressed: #31313b;
-  --color-stage: #101016;
-
-  --color-brand: #1570ef;
-  --color-brand-hover: #2b81f5;
-  --color-brand-tint: rgba(21, 112, 239, 0.18);
-  --color-brand-line: rgba(132, 197, 255, 0.3);
-  --color-brand-ink: #84c5ff;
-  --color-on-brand: #ffffff;
-
-  --color-ink: #f2f4f7;
-  --color-ink-soft: #98a2b3;
-  --color-ink-mute: #667085;
-
-  /* Xem chú thích cùng khối trong nhánh `prefers-color-scheme` ở trên. */
-  --color-ok-tint: rgba(18, 183, 106, 0.16);
-  --color-ok-line: rgba(108, 233, 166, 0.28);
-  --color-ok-ink: #6ce9a6;
-  --color-warn-tint: rgba(181, 71, 8, 0.16);
-  --color-warn-line: rgba(254, 223, 137, 0.28);
-  --color-warn-ink: #fdb022;
-  --color-danger-tint: rgba(240, 68, 56, 0.16);
-  --color-danger-line: rgba(254, 205, 202, 0.28);
-  --color-danger-ink: #fda29b;
-  --color-danger-fill: #d92d20;
-
-  --shadow-flat: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 6px -2px rgba(0, 0, 0, 0.45);
-  --shadow-resting: 0 1px 2px rgba(0, 0, 0, 0.45), 0 14px 32px -10px rgba(0, 0, 0, 0.6);
-  --shadow-raised: 0 2px 4px -1px rgba(0, 0, 0, 0.5), 0 20px 48px -12px rgba(0, 0, 0, 0.7);
-  --shadow-recessed: inset 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.3);
-  --rim: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-
-  --dot-color: rgba(255, 255, 255, 0.1);
-  --sb-thumb: rgba(255, 255, 255, 0.34);
-}
-
-/* An explicit light choice on a dark-mode machine. Only the two properties the media query would
-   otherwise have flipped need restating — every token above is already the `:root` value. */
-:root[data-theme='light'] {
-  color-scheme: light;
-}
-
-/* ================================================================================================
- * THE SHADOW UTILITIES — BA TẦNG NỔI + MỘT BẬC LÕM.
- *
- * `var()`-based, for the reason stated above, and each of the three LIFTED ones folds in `--rim`
- * so that a lifted surface picks up its dark-mode top highlight without any caller knowing that
- * mechanism exists. In light mode `--rim` is `0 0 0 0 transparent`, i.e. a layer that paints
- * nothing. `shadow-recessed` (05/09) is `inset` and folds in NO rim — it is a hole, not a card.
- *
- * They are registered on the `shadow` scale in components/ui/cn.ts, which is what lets a caller's
- * `shadow-none` cancel them and what stops `shadow-flat shadow-resting` from both surviving a
- * merge and letting stylesheet order pick the winner.
- * ============================================================================================== */
 
 @utility shadow-flat {
   box-shadow: var(--shadow-flat), var(--rim);
@@ -831,7 +462,7 @@
 }
 
 /** Cột panel bên phải CO THEO CỬA SỔ (04/09): muốn 360, không quá 40% thân, không dưới 280. Thay
-    cặp `w-shell-panel max-w-2/5 lg:max-w-none` ở Shell/OptionsPanel/MiniMaxWorkspace — một
+    cặp `w-shell-panel max-w-2/5 lg:max-w-none` ở Shell/OptionsPanel — một
     breakpoint `lg:` cho cửa sổ 11 inch là điểm gãy ở đúng cỡ máy Đại ca dùng. */
 @utility w-shell-panel-fluid {
   width: clamp(280px, 40%, var(--spacing-shell-panel));
@@ -875,7 +506,7 @@
 
 .ds-range::-webkit-slider-runnable-track {
   height: 4px;
-  border-radius: 999px;
+  border-radius: var(--studio-radius);
   /* RÃNH RỖNG KHÔNG ĐƯỢC LẤY MÀU CỦA MỘT TẤM NỀN (04/09, Đại ca bắt): `--color-sunken` đúng khi
      thanh nằm trên `bg-surface`, nhưng các bảng mới (Reshape, Âm thanh của Clip, Overlay, Nhạc)
      đặt thanh TRONG khối `bg-sunken` — rãnh cùng màu nền ⇒ đoạn chưa kéo biến mất, thanh trông
@@ -885,7 +516,7 @@
 
 .ds-range::-moz-range-track {
   height: 4px;
-  border-radius: 999px;
+  border-radius: var(--studio-radius);
   /* RÃNH RỖNG KHÔNG ĐƯỢC LẤY MÀU CỦA MỘT TẤM NỀN (04/09, Đại ca bắt): `--color-sunken` đúng khi
      thanh nằm trên `bg-surface`, nhưng các bảng mới (Reshape, Âm thanh của Clip, Overlay, Nhạc)
      đặt thanh TRONG khối `bg-sunken` — rãnh cùng màu nền ⇒ đoạn chưa kéo biến mất, thanh trông
@@ -900,7 +531,7 @@
   height: 14px;
   /* (4 − 14) / 2 = −5: centres a 14px knob on a 4px track. Not a guess. */
   margin-top: -5px;
-  border-radius: 999px;
+  border-radius: var(--studio-radius);
   background: var(--color-surface);
   border: 1px solid var(--color-hairline);
   box-shadow: var(--shadow-flat);
@@ -909,7 +540,7 @@
 .ds-range::-moz-range-thumb {
   width: 14px;
   height: 14px;
-  border-radius: 999px;
+  border-radius: var(--studio-radius);
   background: var(--color-surface);
   border: 1px solid var(--color-hairline);
   box-shadow: var(--shadow-flat);
@@ -985,7 +616,7 @@
 }
 .cut-scroll::-webkit-scrollbar-thumb {
   background: var(--color-ink-mute);
-  border-radius: 999px;
+  border-radius: var(--studio-radius);
 }
 
 /* ================================================================================================
@@ -1006,6 +637,7 @@
 
 :focus-visible {
   outline: 2px solid var(--color-brand);
+  outline-color: var(--color-brand-ink);
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--color-surface);
 }

@@ -45,7 +45,7 @@
  *   WS-07  CUT · LÔ NHỎ (12 clip ≤ ngưỡng): lượt vẽ ĐẦU đã đủ 12 thẻ.
  *
  * ĐỎ ĐƯỢC — each of these three mutations turns the gate red:
- *   · gỡ vỏ `<HoanSauKhungDau>` khỏi ô `filmstrip` của `App.tsx`      ⇒ WS-02 đỏ.
+ *   · gỡ vỏ `<HoanSauKhungDau>` khỏi ô `filmstrip` của `RetouchWorkspace.tsx`      ⇒ WS-02 đỏ.
  *   · gỡ vỏ ấy khỏi ô timeline của `CutWorkspace.tsx`                 ⇒ WS-05 đỏ.
  *   · cho `<HoanSauKhungDau>` gọi thẳng hook thay vì mount `<VoHoan>` ⇒ WS-01 đỏ (2 commit).
  *
@@ -243,6 +243,42 @@ export async function main(): Promise<void> {
       s.length > 0 && s[0].the === 12, `commit = ${s.map((x) => x.the).join(' → ')}`);
   }
 
+  // Exercise the workspace navigator. A pending download must survive a refused switch.
+  const clickTab = async (label: string) => {
+    const button = Array.from(host.querySelectorAll<HTMLButtonElement>('.dock-workspaces button')).find((b) => b.textContent?.trim() === label);
+    if (!button) throw new Error('Missing workspace tab: ' + label);
+    await act(async () => button.click());
+  };
+  const { useStore: downloads } = await import('../../src/download/store/useStore');
+  await clickTab('Download');
+  check('Dock opens the download queue', st().workspace === 'download' && host.querySelector('[data-download-o-link]') !== null);
+  await act(async () => downloads.setState({ waitingIds: ['queued-in-test'] }));
+  await clickTab('Retouch');
+  check('Pending download keeps its workspace and queue', st().workspace === 'download' && downloads.getState().waitingIds.length === 1);
+  const openCommands = async () => {
+    const button = host.querySelector<HTMLButtonElement>('.studio-status button');
+    if (!button) throw new Error('Missing command palette trigger');
+    await act(async () => button.click());
+  };
+  const chooseCommand = async (path: string) => {
+    const row = Array.from(document.querySelectorAll<HTMLButtonElement>('.studio-commands [role="option"]'))
+      .find((b) => b.querySelector('code')?.textContent === path);
+    if (!row) throw new Error('Missing command ' + path);
+    await act(async () => row.click());
+  };
+  await openCommands();
+  await chooseCommand('~/sky/cut');
+  check('Command palette honours the active download guard', st().workspace === 'download' && downloads.getState().waitingIds.length === 1);
+  await act(async () => downloads.setState({ waitingIds: [] }));
+  await clickTab('Retouch');
+  check('Retouch restores its filmstrip after leaving Download', st().workspace === 'retouch' && demO(host) === 12);
+  await clickTab('Fast Cut');
+  check('Fast Cut restores its timeline after the round trip', st().workspace === 'cut' && demThe(host) === 12);
+
+  await openCommands();
+  await chooseCommand('~/sky/retouch');
+  check('Console count follows the new workspace and its restored library',
+    st().workspace === 'retouch' && host.querySelector('.studio-count')?.textContent?.includes('12') === true);
   console.log(`\n${passed} ✓ · ${failed} ✗`);
   if (failed > 0) throw new Error(`check:doiws ĐỎ — ${failed} phép hỏng`);
   console.log('✓ XANH: đổi workspace không dựng danh sách dài trong khung hình đầu, và không mất ô nào.');

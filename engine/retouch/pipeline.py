@@ -69,6 +69,7 @@ from . import (analyzer, anatomy, auto, background, blemish, color, contour, des
 from . import healing, liquify, localmask, nhip_keo
 from . import bw   # HM-RT-05: đen trắng sáu kênh — bước hoàn thiện muộn, xem `_hoan_thien_muon`
 from . import cbdl   # HM-RT-21: mịn da đa tầng — phương pháp thứ hai của thanh `freq_sep`, bước «smooth»
+from . import defringe   # HM-RT-23: khử viền màu tím/lục quanh mép tương phản cao, bảo vệ da & môi
 from . import localadj   # HM-RT-08: lớp chỉnh cục bộ gradient/tròn — xem bước «localadj» trong `_portrait`
 from . import spotpick   # SPOT-01 (18/09): chọn từng đốm — thuần stdlib, xem đầu file ấy
 from . import giai_ma_sau   # HM-RT-33/KT-28: giải mã sâu cho công thức ≥ 7 — xem đầu file ấy
@@ -902,7 +903,8 @@ def _portrait(bgr: np.ndarray, params: RetouchParams, t: EngineTuning, step,
                                    noi_khe=pipeline_version_of(params) >= PIPELINE_VERSION_BAN_8)
             _va = wrinkle.va_nep_truoc_mau(_sub, _sub_face, params.wrinkle, t, _mc,
                                            editable=_an.editable, hair=_an.stray_hair,
-                                           lama_nen=_nep_lama_nen, memo=o_lop_som, tier=o_tier)
+                                           lama_nen=_nep_lama_nen, memo=o_lop_som, tier=o_tier,
+                                           kiem_huy=(lambda: step("vanep")))
             if _va is None:
                 continue                     # không đổi một bit
             _ys, _xs = _box
@@ -1007,6 +1009,13 @@ def _portrait(bgr: np.ndarray, params: RetouchParams, t: EngineTuning, step,
         step("face")
         faces = landmarks.detect(out, oval_points=t.oval_points,
                                  sap_truoc_cat=pipeline_version_of(params) >= PIPELINE_VERSION_MAT_LON_RAW_SAU)
+
+    # ── KHỬ VIỀN MÀU QUANG SAI (HM-RT-23): SAU DÒ MẶT ĐỂ BẢO VỆ DA/MÔI, CHẠY CẢ ẢNH KHÔNG MẶT ──
+    if defringe.touched(params.noise) and not dung_neo:
+        step("defringe")
+        res = defringe.apply(out, params.noise, faces=faces)
+        out = localmask.blend(out, res, localmask.build(
+            out.shape[:2], localmask.strokes_for(params.local, "noise.reduce")))
 
     if not faces:
         # Không có mặt thì mọi bước CHÂN DUNG là vô nghĩa — làm mịn cả tấm ảnh phong cảnh vì
@@ -1290,7 +1299,8 @@ def _portrait(bgr: np.ndarray, params: RetouchParams, t: EngineTuning, step,
                                  # mỗi cú chốt màu trả lại 1–4 lượt suy luận + `lamaPending`.
                                  # Năm chip chủ thể của app đều ≤ 50. BẢN 1: đuôi 1.9 từng bit
                                  # (kể cả chỗ ramp lệch hộp) — xem `wrinkle.reduce`.
-                                 lama_dung_cho=co_va_mun)
+                                 lama_dung_cho=co_va_mun,
+                                 kiem_huy=(lambda: step("wrinkle")))
             out = localmask.blend_win(was, out, lmask("wrinkle"), box)
             if memo_som is not None:
                 memo_som.put(src_som, out, key_som, wrinkle.lama_pending())
@@ -2776,10 +2786,11 @@ DOAN_PORTRAIT = dang_ky_doan(DoanSpec(
         # để chứng minh nó bắt được — xem ca `reshape.double_chin` của
         # `test_tiem_bug_xoa_truong_khoi_ban_khai_thi_luoi_do`.)
         "reshape": ("double_chin",),
-        # `noise.reduces`/`noise.reduce` (node 03) đọc SÁU trường khử (HM-RT-22 thêm `chroma_method`
-        # + `impulse`); `noise.adds`/`noise.add` (node 31) đọc bốn trường `grain_*` và chỉ chúng. Một
-        # nhóm params, hai việc NGƯỢC NHAU nằm hai bên điểm cắt — xem docstring `NoiseParams`.
-        "noise": ("luminance", "luminance_detail", "color", "color_detail", "chroma_method", "impulse"),
+        # `noise.reduces`/`noise.reduce` (node 03) + `defringe` (HM-RT-23) đọc TÁM trường khử
+        # (`luminance*`, `color*`, `chroma_method`, `impulse`, `defringe`, `defringe_radius`);
+        # `noise.adds`/`noise.add` (node 31) đọc bốn trường `grain_*` và chỉ chúng.
+        "noise": ("luminance", "luminance_detail", "color", "color_detail", "chroma_method", "impulse",
+                  "defringe", "defringe_radius"),
         # Node 29. `sharpen.touched` + `sharpen.apply`, không chỗ nào khác trong `apply`.
         "sharpen": (),
         # Bước hoàn thiện muộn (HM-RT-05) — `_hoan_thien_muon`, giữa phông và làm nét. `bw.touched`
@@ -2805,7 +2816,7 @@ DOAN_PORTRAIT = dang_ky_doan(DoanSpec(
     #: sửa `doc` cho đúng, rồi dán vân tay mới mà log vừa in ra vào đây.
     van_tay={
         "reshape": "645479a0a4b5",       # +eye_symmetry/brow_length_l/r: geometry tail only (22/09)
-        "noise": "264e9fda1ea5",         # 10 trường: 6 khử (trước cắt, HM-RT-22 +2) + 4 hạt (sau cắt)
+        "noise": "23522f968244",         # 12 trường: 8 khử (trước cắt, HM-RT-22 +2, HM-RT-23 +2) + 4 hạt (sau cắt)
         "sharpen": "b81bc72553eb",       # HM-RT-20 +method/threshold/halo — node 29, sau điểm cắt
         "bw": "ed17afef1a8e",            # HM-RT-05: mọi trường đọc ở `_hoan_thien_muon`, sau điểm cắt
         # 04/09: + `shadow_backdrop` (node 28, `backdrop_shadow.khu`). Nó đọc alpha nền và
@@ -5034,7 +5045,7 @@ def _fit_export(out: np.ndarray, alpha_u8: np.ndarray | None,
 
     (b) nhanh hơn một bậc và chỉ lệch `mean 0.25–0.34/255` so với (a) — nhỏ hơn 15 lần chính
     hiệu ứng của preset. Vẫn chọn (a) cho đợt này: (b) đổi ĐẦU VÀO của toàn bộ chuỗi retouch,
-    tức đụng thẳng vào bất biến độ-phân-giải (`engine/bench/BUG-RESOLUTION-INVARIANCE.md`; bàn
+    tức đụng thẳng vào bất biến độ-phân-giải (`docs/BAY-RETOUCH.md` §A-8; bàn
     đo `bench/compare_quality.py`), để đổi lấy 0.06 s. Nên (a) là đường mặc định; (b) chỉ là nút
     «Nhanh» (`fastResize`, xem `render_file`), bày ra sau khi ma trận `bench/ma_tran_nhanh.py` đạt.
 
@@ -5646,7 +5657,7 @@ class Cancelled(RuntimeError):
 # (`vanep`: sau `vamun`, trước `color`). Bản 2+ thì `face` và `vamun` bắn sớm hơn chỗ chúng
 # đứng trong tuple — thanh tiến trình chỉ đứng yên một quãng chứ không lùi, vì công thức dưới lấy
 # `max` với giá trị cũ. Cosmetic.
-_BUOC_APPLY = ("anchor", "geometry", "heal", "vamun", "vanep", "color", "localadj", "noise", "face", "restore", "tone",
+_BUOC_APPLY = ("anchor", "geometry", "heal", "vamun", "vanep", "color", "localadj", "noise", "face", "defringe", "restore", "tone",
                "blemish", "wrinkle", "smooth", "shine", "dodgeburn", "contrast", "makeup", "grain",
                "body", "hair", "lighting", "reshape", "liquify", "background", "hoanthien",
                "sharpen")
@@ -5864,42 +5875,156 @@ def to_u16(img: np.ndarray) -> np.ndarray:
     return np.clip(np.asarray(img, np.float32) * 65535.0 + 0.5, 0, 65535).astype(np.uint16)
 
 
-def _chen_icc_tiff(buf: bytes, icc: bytes | None) -> bytes:
-    """
-    Chèn tag ICC (34675) vào TIFF classic little-endian mà cv2 vừa encode.
+#: Các tag cấu trúc / con trỏ của TIFF IFD0 mà `cv2.imencode('.tif')` sở hữu hoặc tự gắn riêng —
+#: KHÔNG được chép từ EXIF ảnh nguồn sang IFD0 của TIFF xuất (tránh hỏng giải mã pixel hoặc con trỏ treo).
+_TIFF_TAG_CAU_TRUC: frozenset[int] = frozenset({
+    254, 255, 256, 257, 258, 259, 262, 266,
+    273, 277, 278, 279, 280, 281, 284, 317,
+    320, 322, 323, 324, 325, 330, 338, 339,
+    340, 341, 513, 514, 529, 530, 531, 532,
+    34665, 34675, 34853, 40965,
+})
 
-    cv2 không ghi ICC, Pillow không ghi RGB 16-bit, tifffile không có trong venv — nên tự
-    vá IFD: chép IFD thứ nhất ra cuối file, thêm một entry (tag tăng dần như TIFF đòi), trỏ
-    header về IFD mới. Byte pixel không đụng. Chỉ xử lý đúng thứ cv2 tạo ra (II, 42, một
-    IFD); gặp gì khác (big-endian, BigTIFF, đã có ICC) thì trả nguyên buf — ICC là phần phụ.
+
+def _dong_ifd_tiff(muc: dict[int, Any], offset: int, group: int | None = None,
+                   bo_qua: frozenset[int] = frozenset()) -> bytes:
+    """Đóng một từ điển tag EXIF thành byte IFD little-endian tại `offset` (chịu lỗi từng tag lạ)."""
+    from PIL import TiffImagePlugin
+
+    def _tao() -> TiffImagePlugin.ImageFileDirectory_v2:
+        ifd = TiffImagePlugin.ImageFileDirectory_v2(group=group)
+        ifd._endian = "<"
+        return ifd
+
+    ifd = _tao()
+    cap: list[tuple[int, Any]] = []
+    for k, v in muc.items():
+        if k in bo_qua:
+            continue
+        cap.append((k, v))
+        try:
+            ifd[k] = v
+        except Exception:                                   # noqa: BLE001
+            pass
+    if len(ifd) == 0:
+        return b""
+    try:
+        return ifd.tobytes(offset)
+    except Exception:                                       # noqa: BLE001
+        # Một tag lạ của hãng làm vỡ `tobytes` ⇒ lọc từng tag để không mất cả khối EXIF sạch.
+        sach = _tao()
+        for k, v in cap:
+            thu = _tao()
+            try:
+                thu[k] = v
+                thu.tobytes(offset)
+                sach[k] = v
+            except Exception:                               # noqa: BLE001
+                continue
+        return sach.tobytes(offset) if len(sach) > 0 else b""
+
+
+def _chen_meta_tiff(buf: bytes, icc: bytes | None, exif: Any | None = None) -> bytes:
+    """
+    Chèn ICC (34675) + EXIF (IFD0 metadata + ExifIFD 34665 + GPSInfo 34853) vào TIFF classic
+    little-endian mà cv2 vừa encode — không chạm byte pixel 16-bit.
+
+    cv2 không ghi ICC/EXIF, Pillow không ghi RGB 16-bit, tifffile không có trong venv — nên tự
+    vá IFD: giữ nguyên mọi entry cấu trúc của cv2, chép thêm ICC + các sub-IFD EXIF/GPS + tag
+    metadata IFD0 không xung đột, sắp lại theo tag tăng dần ở cuối file và trỏ header về IFD mới.
+    Gặp TIFF không phải classic little-endian (big-endian, BigTIFF) thì trả nguyên buf.
     """
     import struct
-    if not icc or len(buf) < 8 or buf[:4] != b"II*\x00":
+    if (not icc and exif is None) or len(buf) < 8 or buf[:4] != b"II*\x00":
+        return buf
+    if len(buf) > 0xFFFF0000:
         return buf
     try:
         (ifd0,) = struct.unpack_from("<I", buf, 4)
         (n,) = struct.unpack_from("<H", buf, ifd0)
-        ents = [buf[ifd0 + 2 + 12 * i: ifd0 + 14 + 12 * i] for i in range(n)]
+        raw_ents = [buf[ifd0 + 2 + 12 * i: ifd0 + 14 + 12 * i] for i in range(n)]
         (nxt,) = struct.unpack_from("<I", buf, ifd0 + 2 + 12 * n)
-        if any(struct.unpack_from("<H", e, 0)[0] == 34675 for e in ents):
-            return buf
+        da_co = {struct.unpack_from("<H", e, 0)[0] for e in raw_ents}
+
         out = bytearray(buf)
-        if len(out) % 2:
-            out += b"\x00"                           # offset TIFF phải chẵn
-        off_icc = len(out)
-        out += icc
+        ents = list(raw_ents)
+        doi = False
+
+        if icc and 34675 not in da_co:
+            if len(out) % 2:
+                out += b"\x00"                              # offset TIFF phải chẵn
+            off_icc = len(out)
+            out += icc
+            if len(out) % 2:
+                out += b"\x00"
+            # UNDEFINED (7), count = len(icc), trỏ tới off_icc
+            ents.append(struct.pack("<HHII", 34675, 7, len(icc), off_icc))
+            da_co.add(34675)
+            doi = True
+
+        if exif is not None:
+            try:
+                # 1. Sub-IFD chuẩn: ExifIFD (0x8769) và GPSInfo (0x8825) — nếu có và chưa tồn tại.
+                for sub_tag in (0x8769, 0x8825):
+                    if sub_tag in da_co:
+                        continue
+                    sub_dict = exif.get_ifd(sub_tag)
+                    if not sub_dict:
+                        continue
+                    if len(out) % 2:
+                        out += b"\x00"
+                    sub_off = len(out)
+                    sub_bytes = _dong_ifd_tiff(
+                        dict(sub_dict),
+                        sub_off,
+                        group=sub_tag,
+                        bo_qua=frozenset({0x8769, 0x8825, 0xA005}),
+                    )
+                    if not sub_bytes:
+                        continue
+                    out += sub_bytes
+                    if len(out) % 2:
+                        out += b"\x00"
+                    ents.append(struct.pack("<HHII", sub_tag, 4, 1, sub_off))
+                    da_co.add(sub_tag)
+                    doi = True
+
+                # 2. Metadata IFD0 (Make, Model, Orientation=1, DateTime, Artist, Copyright, DPI…).
+                bo_ifd0 = _TIFF_TAG_CAU_TRUC | da_co
+                if len(out) % 2:
+                    out += b"\x00"
+                meta_off = len(out)
+                meta_bytes = _dong_ifd_tiff(dict(exif), meta_off, group=None, bo_qua=bo_ifd0)
+                if meta_bytes:
+                    (mn,) = struct.unpack_from("<H", meta_bytes, 0)
+                    out += meta_bytes
+                    if len(out) % 2:
+                        out += b"\x00"
+                    for i in range(mn):
+                        ents.append(meta_bytes[2 + 12 * i: 14 + 12 * i])
+                    doi = True
+            except Exception:                               # noqa: BLE001
+                # Lỗi riêng nhánh EXIF không được làm mất ICC đã ghép.
+                pass
+
+        if not doi:
+            return buf
         if len(out) % 2:
             out += b"\x00"
+        if len(out) > 0xFFFF0000:
+            return buf
         off_ifd = len(out)
-        # UNDEFINED (7), count = len(icc), trỏ tới off_icc
-        moi = struct.pack("<HHII", 34675, 7, len(icc), off_icc)
-        ents.append(moi)
         ents.sort(key=lambda e: struct.unpack_from("<H", e, 0)[0])
         out += struct.pack("<H", len(ents)) + b"".join(ents) + struct.pack("<I", nxt)
         struct.pack_into("<I", out, 4, off_ifd)
         return bytes(out)
     except Exception:                                       # noqa: BLE001
         return buf
+
+
+def _chen_icc_tiff(buf: bytes, icc: bytes | None) -> bytes:
+    """Chèn tag ICC (34675) vào TIFF classic little-endian (tương thích ngược cho caller cũ)."""
+    return _chen_meta_tiff(buf, icc, None)
 
 
 def _ghi_file_xuat(dst: Path, payload: np.ndarray, params_enc: list[int], fmt: str,
@@ -5924,23 +6049,22 @@ def _ghi_file_xuat(dst: Path, payload: np.ndarray, params_enc: list[int], fmt: s
             return imwrite(dst, payload, params_enc)
         out_h, out_w = payload.shape[:2]
         icc = _srgb_icc()
-        if fmt == "tif":
-            # TIFF 16-bit (EN-08): cv2 encode LZW từ uint16 rồi vá ICC sRGB vào IFD. EXIF
-            # không chép (TIFF chứa EXIF là một IFD con — đợt 2 nếu cần). Atomic như hai
-            # đường kia.
-            ok, buf = cv2.imencode(".tif", payload, params_enc)
-            if not ok:
-                return False
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            part = dst.with_name(dst.name + ".part")
-            ghi_ben(dst, _chen_icc_tiff(buf.tobytes(), icc), part)
-            return True
         # `exif_src is None` (collage/canvas) vẫn là KHÔNG CÓ EXIF ở cả ba mức: một tấm ghép từ
         # nhiều ảnh không có «ngày chụp» nào là thật, và `strip` trên nó chẳng chặn được gì —
         # nó vốn đã câm. Một nhánh riêng ở đây chỉ để dán 32 byte orientation vào là một nhánh
         # nữa phải nhớ khi đọc lại.
         exif = (_exif_nguon(exif_src, out_w, out_h, _muc_exif(settings))
                 if exif_src is not None else None)
+        if fmt == "tif":
+            # TIFF 16-bit (EN-08): cv2 encode LZW từ uint16 rồi vá ICC sRGB + EXIF (IFD0 +
+            # ExifIFD + GPS theo `exifOut`) vào IFD. Atomic như hai đường kia.
+            ok, buf = cv2.imencode(".tif", payload, params_enc)
+            if not ok:
+                return False
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            part = dst.with_name(dst.name + ".part")
+            ghi_ben(dst, _chen_meta_tiff(buf.tobytes(), icc, exif), part)
+            return True
         if fmt in ("jpg", "jpeg"):
             ok, buf = cv2.imencode(".jpg", payload, params_enc)
             if not ok:
@@ -8516,7 +8640,7 @@ def check_source(path: str | Path) -> tuple:
 
 
 #: Lưới MLS của phiên NHÁP — bản tính trong lúc ngón tay còn đang kéo (E2, Đại ca chốt 02/08).
-#: 128 là điểm gãy đã đo trong `engine/bench/PERF-RESHAPE.md` §5-E2: lệch +0,027–0,029 px so với
+#: 128 là điểm gãy đã đo khi kéo tương tác: lệch +0,027–0,029 px so với
 #: lưới 192, đổi lấy MLS nhanh 2,2×. Thả tay ra là khung nét (lưới 192) render lại — ảnh chốt
 #: và ảnh xuất KHÔNG đổi. g ≤ 96 thì ĐỪNG: p95 vượt 1 px (đã đo).
 DRAFT_MLS_GRID = 128

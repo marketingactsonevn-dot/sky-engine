@@ -12,7 +12,7 @@
  */
 import type { MatNa } from '../core/matNa';
 import type { ProbeResult } from '../core/types';
-import { rasterCheTuDo } from '../core/matNaTuDo';
+import { rasterCheTuDo, rasterMatNaTuDo } from '../core/matNaTuDo';
 import { stageCaptionPng } from './textRender';
 
 /** Trần cạnh dài của tấm che: 4K vẽ đủ (≈ 0,3 s), lớn hơn thì co — `scale=rw:rh` phóng lại. */
@@ -27,9 +27,8 @@ export function khoTamChe(probe: ProbeResult | null | undefined): { w: number; h
   return { w: Math.max(1, Math.round(w * co)), h: Math.max(1, Math.round(h * co)) };
 }
 
-/** Tấm che → byte PNG (RGBA xám, alpha 255) qua canvas của webview. */
-export async function pngTamChe(m: MatNa, w: number, h: number): Promise<Uint8Array> {
-  const che = rasterCheTuDo(m, w, h);
+/** Tấm xám 0..255 → byte PNG (RGBA xám, alpha 255) qua canvas của webview. */
+async function pngTuMangXam(che: Uint8ClampedArray, w: number, h: number): Promise<Uint8Array> {
   const canvas: OffscreenCanvas | HTMLCanvasElement =
     typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
   const ctx = canvas.getContext('2d') as OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D | null;
@@ -48,6 +47,16 @@ export async function pngTamChe(m: MatNa, w: number, h: number): Promise<Uint8Ar
   return new Uint8Array(await blob.arrayBuffer());
 }
 
+/** Tấm che (255 = che đen, 0 = giữ hình — cho mặt nạ clip chính) → byte PNG. */
+export async function pngTamChe(m: MatNa, w: number, h: number): Promise<Uint8Array> {
+  return pngTuMangXam(rasterCheTuDo(m, w, h), w, h);
+}
+
+/** Tấm alpha (255 = giữ lớp, 0 = bỏ — cho mặt nạ tự do của lớp điều chỉnh & overlay) → byte PNG. */
+async function pngTamAlpha(m: MatNa, w: number, h: number): Promise<Uint8Array> {
+  return pngTuMangXam(rasterMatNaTuDo(m, w, h), w, h);
+}
+
 /**
  * Vẽ + hạ tấm che của một clip, trả đường PNG. Ném khi không vẽ/không ghi được — người gọi
  * (`stagePlanMatNaTuDo`) biến nó thành một câu trên hàng của clip.
@@ -55,4 +64,10 @@ export async function pngTamChe(m: MatNa, w: number, h: number): Promise<Uint8Ar
 export async function donSanMatNaTuDo(m: MatNa, probe: ProbeResult | null | undefined): Promise<string> {
   const { w, h } = khoTamChe(probe);
   return stageCaptionPng(await pngTamChe(m, w, h));
+}
+
+/** Vẽ + hạ tấm alpha (255 = giữ) cho mặt nạ tự do trên lớp điều chỉnh / ảnh / B-roll. */
+export async function donSanMatNaLopTuDo(m: MatNa, probe: ProbeResult | null | undefined): Promise<string> {
+  const { w, h } = khoTamChe(probe);
+  return stageCaptionPng(await pngTamAlpha(m, w, h));
 }

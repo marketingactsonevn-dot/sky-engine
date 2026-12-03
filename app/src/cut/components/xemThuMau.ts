@@ -1,4 +1,5 @@
-import { matNaCuaClip, type MatNa } from '../core/matNa';
+import { digestMatNa, matNaCuaClip, type MatNa } from '../core/matNa';
+import { rasterMatNaTuDo } from '../core/matNaTuDo';
 /**
  * LỚP XEM THỬ CÓ MÀU CHO KHUNG XEM LỚN — WebGL2 trên chính pixel của thẻ `<video>` (mũi XEM-THỬ, 04/09).
  *
@@ -499,7 +500,7 @@ void main(){
 const F_TRON = `#version 300 es
 precision highp float;
 in vec2 uv; out vec4 ra;
-uniform sampler2D duoi, tren;
+uniform sampler2D duoi, tren, texMask;
 uniform float doMo, opF;
 uniform bool tronRgb, raRgb, daTruoc;
 uniform int hinhMask;
@@ -507,6 +508,7 @@ uniform vec2 tamMask, coMask;
 uniform float mepMask, gocMask, daoMask;
 float alphaMask() {
   if (hinhMask == 0) return 1.0;
+  if (hinhMask == 5) return texture(texMask, vec2(uv.x, 1.0 - uv.y)).r;
   vec2 diemMask = vec2(uv.x, 1.0 - uv.y) - 0.5 / vec2(textureSize(duoi, 0));
   vec2 delta = abs(diemMask - tamMask);
   float d;
@@ -964,6 +966,8 @@ export class LopXemThuMau {
    * XOÁ ngay trong `datThongSo` — cùng lời hứa không rò của LUT.
    */
   private readonly bangHu = new Map<string, WebGLTexture>();
+  /** Texture mặt nạ tự do (`tuDo`) cho lớp điều chỉnh, khoá theo `digest:w:h` (trần 8 mục). */
+  private readonly matNaTex = new Map<string, WebGLTexture>();
 
   private thongSo: ThongSoXemThu | null = null;
   private w = 0;
@@ -1356,7 +1360,40 @@ export class LopXemThuMau {
       gl.uniform1i(gl.getUniformLocation(pt, 'tronRgb'), rgb || rgbMn ? 1 : 0);
       gl.uniform1i(gl.getUniformLocation(pt, 'raRgb'), rgb && cuoiCung ? 1 : 0);
       duoiYuv = !(rgb && cuoiCung);
-      gl.uniform1i(gl.getUniformLocation(pt, 'hinhMask'), mask ? ({ chuNhat: 1, boGoc: 2, elip: 3, tuyenTinh: 4, tuDo: 0, nguoi: 0, vat: 0 }[mask.hinh]) : 0);
+      const hinhCode = mask ? ({ chuNhat: 1, boGoc: 2, elip: 3, tuyenTinh: 4, tuDo: 5, nguoi: 0, vat: 0 }[mask.hinh]) : 0;
+      gl.uniform1i(gl.getUniformLocation(pt, 'hinhMask'), hinhCode);
+      if (hinhCode === 5 && mask) {
+        const key = `${digestMatNa(mask)}:${kho.w}:${kho.h}`;
+        let tex = this.matNaTex.get(key);
+        if (!tex) {
+          tex = this.nhoTex();
+          const a = rasterMatNaTuDo(mask, kho.w, kho.h);
+          const rgba = new Uint8Array(kho.w * kho.h * 4);
+          for (let k = 0; k < a.length; k++) {
+            const p = k * 4;
+            rgba[p] = rgba[p + 1] = rgba[p + 2] = a[k];
+            rgba[p + 3] = 255;
+          }
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, kho.w, kho.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          this.matNaTex.set(key, tex);
+          while (this.matNaTex.size > 8) {
+            const oldKey = this.matNaTex.keys().next().value!;
+            const oldTex = this.matNaTex.get(oldKey)!;
+            gl.deleteTexture(oldTex);
+            const idx = this.texRac.indexOf(oldTex);
+            if (idx >= 0) this.texRac.splice(idx, 1);
+            this.matNaTex.delete(oldKey);
+          }
+        }
+        this.ganTex(pt, 'texMask', 2, tex);
+      } else {
+        this.ganTex(pt, 'texMask', 2, duoi.tex);
+      }
       gl.uniform2f(gl.getUniformLocation(pt, 'tamMask'), mask?.x ?? .5, mask?.y ?? .5);
       gl.uniform2f(gl.getUniformLocation(pt, 'coMask'), mask?.rong ?? .5, mask?.cao ?? .5);
       gl.uniform1f(gl.getUniformLocation(pt, 'mepMask'), mask?.feather ?? 0);

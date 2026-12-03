@@ -232,12 +232,26 @@ def ghep_hop(goc: np.ndarray, sinh_canvas: np.ndarray, mat_na_canvas: np.ndarray
         A, B = np.zeros_like(m), trong.astype(np.float32)
 
     delta = np.zeros(3, np.float32)
+    # Mặt phẳng lệch màu không gian `(c0, cx, cy)` trên toạ độ chuẩn hoá [-1, 1] cho 3 kênh Lab (N30):
+    # nền phông chuyển sáng trái→phải hoặc trên→dưới có thể bị VAE lệch màu khác nhau ở hai mép hộp.
+    # Khi vành đủ rộng, hồi quy bình phương tối thiểu bị kẹp chặt theo độ lệch trung vị; vùng biên hẹp
+    # rơi về hằng số `delta` trung vị an toàn.
+    plane_xy = np.zeros((2, 3), np.float32)
     n_vanh = 0
     if khop_mau:
         # Khoảng cách (px khổ làm việc) từ mỗi điểm NGOÀI mặt nạ tới điểm có mặt nạ gần nhất.
         d_ngoai = cv2.distanceTransform((m <= 0).astype(np.uint8), cv2.DIST_L2, 5)
         vanh = (d_ngoai >= VANH_MAU_LAM_VIEC[0]) & (d_ngoai <= VANH_MAU_LAM_VIEC[1])
         n_vanh = int(vanh.sum())
+        if n_vanh < VANH_TOI_THIEU:
+            # N30: hộp sát mép ảnh hoặc vùng tô lớn (Extend/Replace lớn) có thể thiếu điểm ở dải 24..48 px;
+            # nới dần vào trong (vẫn NGOÀI mặt nạ) để không rơi về delta = 0 gây đường nối màu rõ rệt.
+            for r_min in (8.0, 2.0):
+                vanh_du_phong = (d_ngoai >= r_min) & (d_ngoai <= VANH_MAU_LAM_VIEC[1])
+                if int(vanh_du_phong.sum()) >= VANH_TOI_THIEU:
+                    vanh = vanh_du_phong
+                    n_vanh = int(vanh.sum())
+                    break
         if n_vanh >= VANH_TOI_THIEU:
             # TRUNG VỊ của hiệu TỪNG ĐIỂM, không phải hiệu hai trung bình: sợi tóc mảnh ảnh gốc có mà VAE làm
             # nhoè kéo trung bình sai cả DẤU (ca A 24/09: trung bình −1,9 L — làm tối vùng sinh — trong khi
@@ -245,6 +259,26 @@ def ghep_hop(goc: np.ndarray, sinh_canvas: np.ndarray, mat_na_canvas: np.ndarray
             hieu = (cv2.cvtColor(goc_nho.astype(np.float32) / 255.0, cv2.COLOR_BGR2Lab)[vanh]
                     - cv2.cvtColor(sinh_nho.astype(np.float32) / 255.0, cv2.COLOR_BGR2Lab)[vanh])
             delta = np.median(hieu, axis=0).astype(np.float32)
+            # Khớp thêm độ dốc tuyến tính nhẹ (còn dư sau trừ trung vị) bằng điểm inlier (trong ±2.5 MAD)
+            # để xoá lệch màu hai phía của phông chuyển sáng mà vẫn chống nhiễu tóc/loang.
+            if n_vanh >= 256 and iw >= 64 and ih >= 64:
+                vy, vx = np.nonzero(vanh)
+                nx_v = (vx.astype(np.float32) / max(1.0, float(iw - 1))) * 2.0 - 1.0
+                ny_v = (vy.astype(np.float32) / max(1.0, float(ih - 1))) * 2.0 - 1.0
+                if float(nx_v.std()) > 0.25 and float(ny_v.std()) > 0.25:
+                    res = hieu - delta[None, :]
+                    mad = np.median(np.abs(res), axis=0) + 1e-4
+                    inlier = np.all(np.abs(res) <= 2.5 * mad[None, :], axis=1)
+                    if int(inlier.sum()) >= 128:
+                        A_mat = np.stack([np.ones(int(inlier.sum()), np.float32), nx_v[inlier], ny_v[inlier]], axis=1)
+                        try:
+                            coef, *_ = np.linalg.lstsq(A_mat, res[inlier], rcond=None)
+                            # Kẹp độ dốc tối đa ±6 đơn vị Lab toàn hộp để không ngoại suy quá tay vào trong mặt nạ.
+                            slope = np.clip(coef[1:3].astype(np.float32), -6.0, 6.0)
+                            if float(np.max(np.abs(slope))) >= 0.35:
+                                plane_xy = slope
+                        except np.linalg.LinAlgError:
+                            pass
 
     # ── Áp ở KHỔ GỐC, theo dải hàng, chỉ trong hộp bao phần có mặt nạ ────────────────────────────
     out = goc.copy()
@@ -259,7 +293,8 @@ def ghep_hop(goc: np.ndarray, sinh_canvas: np.ndarray, mat_na_canvas: np.ndarray
         r1 = min(h, int(math.ceil((ys.max() + 3) * h / ih)))
         mx_vung = _ban_do(w, iw, 0.0)[c0:c1]
         my_all = _ban_do(h, ih, 0.0)
-        co_mau = bool(np.any(delta != 0))
+        co_mau = bool(np.any(delta != 0) or np.any(plane_xy != 0))
+        co_doc = bool(np.any(plane_xy != 0))
         for y0 in range(r0, r1, DAI_HANG):
             y1 = min(r1, y0 + DAI_HANG)
             my = my_all[y0:y1]
@@ -286,6 +321,11 @@ def ghep_hop(goc: np.ndarray, sinh_canvas: np.ndarray, mat_na_canvas: np.ndarray
             if co_mau:
                 lab = cv2.cvtColor(sinh_s, cv2.COLOR_BGR2Lab)
                 lab += delta
+                if co_doc:
+                    nx_s = (mx_vung / max(1.0, float(iw - 1))) * 2.0 - 1.0
+                    ny_s = (my / max(1.0, float(ih - 1))) * 2.0 - 1.0
+                    lab += nx_s[None, :, None] * plane_xy[0][None, None, :]
+                    lab += ny_s[:, None, None] * plane_xy[1][None, None, :]
                 sinh_s = cv2.cvtColor(lab, cv2.COLOR_Lab2BGR)
             g_f = g_s.astype(np.float32) / 255.0
             tron = g_f + (sinh_s - g_f) * alpha[..., None]

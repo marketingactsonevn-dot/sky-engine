@@ -71,12 +71,7 @@ const KHO_CHUNG: &str = "/Users/Shared/AI_LIBRARY/SKY_Engine/SDCPP";
 
 /// SỔ TAY CỦA HỌ SDCPP — phần RIÊNG mà `kho_model` đọc (12/09, gộp C43).
 ///
-/// VÌ SAO CÓ FILE CÀI ĐẶT RIÊNG, KHÔNG DÙNG CHUNG `minimax-settings.json`: hai kho là hai thứ
-/// (MiniMax giữ 268 GB gói video, SDCPP giữ 7 GB trọng số ảnh) và Boss có thể muốn để chúng trên
-/// hai ổ. Dùng chung một trường là đổi một chỗ thì chỗ kia lặng lẽ đi theo.
 ///
-/// **Tên file cài đặt là hợp đồng** — nằm cạnh cài đặt MiniMax, KHÔNG trong kho: Boss dời kho
-/// sang ổ ngoài thì đường tới kho ấy vẫn phải còn ở máy để lần mở sau tìm được.
 static HO: HoModel = HoModel {
     ten_ho: "sdcpp",
     kho_chung: KHO_CHUNG,
@@ -152,8 +147,6 @@ fn ten_sidecar() -> String {
     format!("sd-cli-{}{}", env!("SKY_TARGET"), std::env::consts::EXE_SUFFIX)
 }
 
-/// Tìm `sd-cli`: dùng cùng phép tìm sidecar đã được Fast Cut/MiniMax chứng minh,
-/// sau đó mới rơi về tên có target triple của bản dev.
 ///
 /// Bản 5.8 đã đóng đúng `Contents/MacOS/sd-cli`, nhưng hàm cũ lại tìm
 /// `Contents/MacOS/sd-cli-aarch64-apple-darwin`, nên Config Hub báo thiếu engine giả.
@@ -229,8 +222,6 @@ pub fn sdcpp_kho_san_sang(app: AppHandle) -> KhoSanSang {
     trang_thai
 }
 
-/// Hộp thoại chọn thư mục kho. Trả path đã chọn (CHƯA persist — UI xác nhận bằng `sdcpp_dat_kho`),
-/// `None` nếu Đại ca bấm Huỷ. Cùng khuôn `minimax_choose_model_root`.
 #[tauri::command]
 pub async fn sdcpp_chon_kho(app: AppHandle) -> Result<Option<PathBuf>, String> {
     kho_model::chon_kho(app).await
@@ -279,7 +270,7 @@ pub async fn sdcpp_doi_kho(app: AppHandle, kho: String, chuyen_file: bool) -> Re
        `st_ino` — bộ chọn thư mục của macOS trả về cái nào là chuyện của macOS. Vào vòng dời với
        hai tên ấy là `doi_file` chép model đè lên chính nó rồi xoá nốt. `cung_thuc_the` hỏi
        filesystem thay vì đọc chữ; `doi_file` vẫn gác lại cửa này cho từng file. */
-    if chuyen_file && !crate::minimax::models::cung_thuc_the(&cu, &moi) {
+    if chuyen_file && !crate::model_files::cung_thuc_the(&cu, &moi) {
         kho_model::doi_kho_chuyen(app.clone(), &HO, cu, moi).await?;
     }
     sdcpp_dat_kho(app, kho)

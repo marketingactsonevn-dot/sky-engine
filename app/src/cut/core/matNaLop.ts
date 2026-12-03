@@ -1,5 +1,6 @@
-/** Mặt nạ alpha cục bộ của overlay. Feather dùng khoảng cách theo tọa độ 0..1. */
+/** Mặt nạ alpha cục bộ của overlay (4 hình học + Bezier tự do). Feather dùng khoảng cách theo tọa độ 0..1. */
 import type { MatNa } from './matNa';
+import { rasterMatNaTuDo } from './matNaTuDo';
 
 export function alphaMatNaLop(m: MatNa, x: number, y: number): number {
   const dx = Math.abs(x - m.x), dy = Math.abs(y - m.y);
@@ -14,6 +15,20 @@ export function alphaMatNaLop(m: MatNa, x: number, y: number): number {
   const u = m.feather > 0 ? Math.max(0, Math.min(1, 0.5 - d / (2 * m.feather))) : (d <= 0 ? 1 : 0);
   const a = u * u * (3 - 2 * u);
   return m.dao ? 1 - a : a;
+}
+
+/** Raster hoá tấm alpha 0..255 cho mặt nạ lớp (hỗ trợ cả hình tự do Bezier `tuDo`). */
+export function rasterAlphaMatNaLop(m: MatNa, w: number, h: number): Uint8ClampedArray {
+  const W = Math.max(1, Math.round(w));
+  const H = Math.max(1, Math.round(h));
+  if (m.hinh === 'tuDo') return rasterMatNaTuDo(m, W, H);
+  const ra = new Uint8ClampedArray(W * H);
+  for (let y = 0; y < H; y++) {
+    const fy = y / H;
+    const row = y * W;
+    for (let x = 0; x < W; x++) ra[row + x] = Math.round(255 * alphaMatNaLop(m, x / W, fy));
+  }
+  return ra;
 }
 
 /** Cùng signed distance với alphaMatNaLop; GEQ chỉ chạy một lần trên khung mặt nạ tĩnh. */

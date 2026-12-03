@@ -16,7 +16,7 @@ giờ trả. Đo 24/09 (M5 Max 128 GB đang tải nặng — load average 12–1
 
 Tức trọng số chỉ là phần nhỏ: phần lớn là KHO CẤP PHÁT (arena) của ONNX Runtime lớn theo khổ
 kích hoạt 1024² của BiRefNet và không bao giờ co lại chừng nào phiên còn sống. Trên máy 16 GB đó là
-cả cái máy; trên máy Boss đó là 11 GB mà MiniMax/sd.cpp cần cho trọng số của chúng.
+cả cái máy; trên máy Boss đó là 11 GB mà sd.cpp cần cho trọng số của chúng.
 
 Giá phải trả khi nhả (cùng lượt đo): lượt đầu sau khi nhả chậm hơn lượt ấm — LaMa 2 290 → 4 045 ms,
 BiRefNet 4 384 → 5 733 ms — và ra TRÙNG TỪNG BIT với trước khi nhả (max|Δ| = 0 cả hai). Đó là lý
@@ -73,7 +73,6 @@ GIU_MAC_DINH_GIAY = 180.0
 #: sổ và không có tên ở đây là ĐỎ. Chỉ được BỚT danh sách này, không được thêm «cho xanh».
 NGOAI_SO: dict[str, str] = {
     "analyzer": "phiên dựng trong thân hàm, không giữ ở cấp module — tự chết sau mỗi lượt",
-    "phong_to_video": "chạy trong TIẾN TRÌNH CON riêng (`main`, canh stdin) — phiên chết cùng tiến trình",
     "landmarks": "FaceLandmarker 3,8 MB, gọi trên MỌI khung render — nhả rồi nạp lại là thuế mỗi "
                  "lượt mở ảnh; chưa có reset()",
 }

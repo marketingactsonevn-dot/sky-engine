@@ -1262,8 +1262,8 @@ export function applyStyle(layer: DesignLayer, style: LayerStyle): DesignLayer {
   });
   /* HM-RT-29: bốn hiệu ứng theo hình đi CÙNG chuyến (cùng lẽ glow): style không mang khoá nào thì
      layer đích mất khoá ấy (= tắt). Chỉ gắn khoá có mặt ⇒ dán style đời trước ra fx y hệt trước.
-     Lớp VẼ không nhận (bộ vẽ của nó chưa đi đường mặt nạ/hiệu ứng theo hình — nợ HM-RT-29). */
-  if (layer.kind !== 'paint') {
+     Chỉ watermark lưới đứng ngoài (khớp `nhanLopPro`). */
+  if (!(layer.kind === 'logo' && layer.watermark)) {
     const sf = style.fx;
     // Qua `make*` (nhận Partial): preset ngoài thiếu field chỉ được áp THIẾU, không làm hỏng layer.
     if (sf?.alphaStroke) fx.alphaStroke = makeAlphaStroke(sf.alphaStroke);

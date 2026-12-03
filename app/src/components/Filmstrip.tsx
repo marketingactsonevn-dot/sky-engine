@@ -26,8 +26,6 @@
  * trong `index.css` bằng đúng ví dụ này — "a filmstrip thumb" — vì thứ đang nổi lên là TẤM ẢNH,
  * một bề mặt nhỏ dày đặc, không phải một control.
  */
-/* SỔ NEO «§»: «§N»/«§N.M» trơ trong file này trỏ vào bản mô tả màn hình cũ (không còn); sổ mục
-   dịch neo ra chủ đề ở đầu `src/App.tsx`. */
 
 import React from 'react';
 import { Check, CheckSquare, ChevronDown, ChevronUp, Circle, ClipboardCopy, ClipboardPaste, Columns2, FileWarning, Flag, FlagOff, FolderOpen, Funnel, Images, ImageIcon, ImagePlus, Layers, LayoutGrid, MessageSquareText, Plus, Shapes, SlidersHorizontal, Star, Trash2 } from 'lucide-react';
@@ -168,7 +166,7 @@ export function CullBadge({ flag, size = 'sm' }: { flag: CullFlag; size?: 'sm' |
     <span
       aria-hidden
       className={cn(
-        'pointer-events-none absolute z-10 inline-flex items-center justify-center rounded-full shadow-flat',
+        'pointer-events-none absolute z-10 inline-flex items-center justify-center rounded-control shadow-flat',
         box,
         // `text-white` trên nền đặc: huy hiệu nằm TRÊN ảnh, và ảnh thì màu gì cũng có.
         flag === 'pick' ? 'bg-brand text-on-brand' : 'bg-danger text-on-brand',
@@ -207,7 +205,7 @@ function GhiChuBadge({ photoId, size = 'sm' }: { photoId: string; size?: 'sm' | 
     <span
       title={chu}
       className={cn(
-        'absolute z-10 inline-flex items-center justify-center rounded-full bg-ink text-surface shadow-flat',
+        'absolute z-10 inline-flex items-center justify-center rounded-control bg-ink text-surface shadow-flat',
         box,
       )}
     >
@@ -1020,7 +1018,7 @@ function NutBadge({ n, tone = 'brand' }: { n: number; tone?: 'brand' | 'ink' }):
         'pointer-events-none absolute -top-0.5 -right-0.5 z-10 inline-flex size-3.5 items-center justify-center',
         /* text-label-xs (10/14/500) — không cỡ chữ ngoài thang (luật: «chữ không bao giờ bị thu nhỏ để
            trông tối giản»). 14px line-height lấp đúng ô tròn 14px; 500 nằm sẵn trong token. */
-        'rounded-full text-label-xs tabular-nums shadow-flat',
+        'rounded-control text-label-xs tabular-nums shadow-flat',
         tone === 'brand' ? 'bg-brand text-on-brand' : 'bg-ink text-surface',
       )}
     >

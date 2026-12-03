@@ -21,7 +21,7 @@
  *
  * CHẠY (trong khoá máy, sau `cho-ranh.sh`):
  *   SKY_APP_PATH="…/SKY Engine.app" node app/scripts/tukiem/chay-do-nghiemthu.mjs [--chi=vochung,album,dlhuy,mocoi,retouch]
- *     [--updates=<updates.json cạnh DMG>]   dấu build phải trùng `build` của file ấy (không có ⇒ chỉ so bốn workspace với nhau)
+ *     [--updates=<updates.json cạnh DMG>]   dấu build phải trùng `build` của file ấy (không có ⇒ chỉ so ba workspace với nhau)
  *     [--ra=<file.json>]                     ghi toàn bộ bảng
  *     [--giu]                                giữ sân tạm
  * Mã thoát: 0 xanh · 1 đỏ · 3 chỉ còn ⊘ (không đo được) · 2 người lái ném.
@@ -328,14 +328,14 @@ async function main() {
         them.push({ phep: 'người lái: gói log có engine.log, không lộ đường HOME thô (che thành ~)', zip: zips[0], soMuc: ds.length, mau: ds.slice(0, 8), coLog, loHome,
           ...(!coLog ? { loi: 'gói không có engine.log' } : loHome ? { loi: `gói chứa đường HOME thô ${home}` } : {}) });
       }
-      /* Dấu build so với updates.json (bản RC/DMG) — không có file thì so bốn workspace với nhau (trang đã so với Rust). */
+      /* Dấu build so với updates.json (bản RC/DMG) — không có file thì so ba workspace với nhau (trang đã so với Rust). */
       const upd = ARG('updates');
       const buildRust = (kq.bang ?? []).find((h) => String(h.phep).startsWith('app_build_info'))?.build;
       if (upd) {
         const u2 = JSON.parse(readFileSync(upd, 'utf8'));
         them.push({ phep: `người lái: dấu build = updates.json (${basename(dirname(upd))})`, build: buildRust, updates: u2.build, version: u2.version,
           ...(buildRust !== u2.build ? { loi: `«${buildRust}» ≠ «${u2.build}»` } : {}) });
-      } else them.push({ phep: 'người lái: dấu build so updates.json', khongDo: 'không có --updates (bản sân không có updates.json) — trang đã so bốn workspace với app_build_info', build: buildRust });
+      } else them.push({ phep: 'người lái: dấu build so updates.json', khongDo: 'không có --updates (bản sân không có updates.json) — trang đã so ba workspace với app_build_info', build: buildRust });
       tatCa.push(...inBang('VỎ CHUNG — About ×4 · Config Hub 1 024×700 · gom log', kq, them));
     }
 

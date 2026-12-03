@@ -1,30 +1,5 @@
 # WS-RETOUCH-AI — Retouch AI tab
 
-> **Last updated:** 2026-09-27.
-> The Retouch **AI** tab and the AI pieces shared with the engine. Everything runs on this Mac; no external service.
-> **Open when** editing `components/panels/AiPanel.tsx`, `lib/aiErase.ts`, `lib/sdcpp/**`, `components/VungChonOverlay.tsx`,
-> `app/src-tauri/src/{sdcpp,kho_model,yolox,sam,gdino}.rs`, `app/dong-goi-sdcpp.sh` or
-> `engine/retouch/{detect,ground,segment_anything,inpaint_lama,ai_ghep,nha_model}.py`. Paths are relative to `app/src/`
-> unless stated; `engine/…` is the Python engine at the repo root.
-> **Elsewhere:** code map, gates, limits, pitfalls B1–B13 → `WS-RETOUCH.md` §2 · §3 · §4 · §5; pipeline and export →
-> `WS-RETOUCH-ANH.md`; Design and Album → `WS-RETOUCH-THIETKE.md`; open debt → `TRANG-THAI.md`.
-
-<!-- muc-luc: generated from the ## / ### headings — rebuild with `node app/scripts/check-so.mjs --mucluc`, do not edit by hand -->
-**Contents** — read the section you need, not the whole file. Line numbers: `grep -n '^## \|^### ' docs/WS-RETOUCH-AI.md`
-
-- 1 · What the AI tab is
-- 2 · sd-cli
-- 3 · Models and store
-- 4 · Measuring RAM
-- 5 · Progress and cancel
-- 6 · The "no fake buttons" rule
-- 7 · Detect → select → erase
-- 8 · Four generate / transform modes
-- 9 · AI shared with the engine
-<!-- /muc-luc -->
-
----
-
 ## 1 · What the AI tab is
 
 No external service (`check:ai:noimay`). Four jobs:
@@ -34,7 +9,6 @@ No external service (`check:ai:noimay`). Four jobs:
 | Remove object | LaMa (`inpaint_lama.py`, Apache-2.0) | Never rewrite it on `sd-cli` |
 | Find objects | YOLOX-s `/detect` · Grounding DINO `/ground` · SAM 2.1 `/segment` | One list, §7 |
 | Generate / transform | `sd-cli` + FLUX.2-klein-4B | Four modes, §8 |
-| Motion clip (HM-AI-18) | No model: face-tracked PNG at the target aspect, sent by «Mở trong MiniMax» as the F2V start frame | h3 stretches it, so crop first (`WS-MINIMAX.md` §3.8) |
 
 `sd-cli` needs an image plus a ready mask of the same size; it neither pads nor guesses. Extend canvas = the app pads
 (multiple of 64, white mask on the new area). Background swap inverts the Cutout mask (`subject.py` + `matting.py`); never
@@ -42,7 +16,7 @@ build a second segmenter.
 
 ## 2 · sd-cli
 
-`app/dong-goi-sdcpp.sh` (pattern of `dong-goi-h3.sh`) builds the pin in `app/vendor/sdcpp/PINNED_COMMIT.txt` with
+`app/dong-goi-sdcpp.sh` builds the pin in `app/vendor/sdcpp/PINNED_COMMIT.txt` with
 `-DSD_METAL=ON -DSD_SERVER_BUILD_FRONTEND=OFF`, verifies HEAD = pin, `arm64` and `--help`, and copies the MIT LICENSE. Two
 rules: `rm -f` before `cp`, then `codesign -f -s -` (`cp` keeps the inode ⇒ *Killed: 9*, `BAY-NATIVE.md` §N-ter-5);
 and a Metal gate (`strings | grep -i metal`), because without Metal the tab silently runs on CPU. Never use a prebuilt
@@ -140,7 +114,7 @@ GDINO ⇒ object list or brush. Gates `check:detect` · `check:ground` · `check
 
 ## 8 · Four generate / transform modes
 
-`AiPanel.tsx` + `lib/sdcpp/imageInput.ts` + `cuaSinhAnh.ts`: «Tạo ảnh từ mô tả» (text to image) · «Biến đổi ảnh này»
+`AiPanel.tsx` + `retouch/aiErasePort.ts` (source snapshot) + `lib/sdcpp/imageInput.ts` + `cuaSinhAnh.ts`: «Tạo ảnh từ mô tả» (text to image) · «Biến đổi ảnh này»
 (transform the rendered photo, without Design layers) · «Thay vùng đã tô» (replace painted area) · «Mở rộng khung ảnh» (extend
 canvas +10 / 25 / 50 %). Input modes return a **separate PNG**; the source is never overwritten. Working size 512 (default) or
 1024, padded to a multiple of 64; strength 0.25–1, always 4 steps. The app composites back, keeping every pixel outside the
@@ -148,7 +122,7 @@ mask. Quality is EXPERIMENTAL and the UI says so (debt `TRANG-THAI.md` N30).
 
 **«Khổ kết quả: Khổ gốc» (original-size result) for «Thay vùng đã tô»** (HM-AI-09), off by default: `POST /ai/hop` cuts a box
 round the strokes (bbox × 1.5, ≥ 512 px), `sd-cli` generates on it, `POST /ai/ghep` (`ai_ghep.py`) composites back with a
-median Lab colour match in the 24–48 px ring and keeps original bytes outside the mask. Prompt rule: describe the fill
+spatial linear Lab plane fit (MAD-inlier filtered, outer-ring fallback `(8, 48) → (2, 48)`) and keeps original bytes outside the mask. Prompt rule: describe the fill
 («phông studio trơn», plain backdrop), not the object — naming "hair" adds hair. Gate `check:ai:ghep`.
 
 ## 9 · AI shared with the engine

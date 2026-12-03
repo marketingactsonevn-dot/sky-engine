@@ -56,6 +56,19 @@ function chanRacPublic(): Plugin {
   };
 }
 
+// The desktop bundle is distributed offline with its fonts and their OFL notices.
+function fontNotices(): Plugin {
+  return {
+    name: 'sky-font-notices',
+    generateBundle() {
+      for (const [family, pkg] of [['Be-Vietnam-Pro', '@fontsource/be-vietnam-pro'], ['JetBrains-Mono', '@fontsource-variable/jetbrains-mono']]) {
+        const license = readFileSync(new URL('./node_modules/' + pkg + '/LICENSE', import.meta.url), 'utf8');
+        this.emitFile({ type: 'asset', fileName: 'licenses/' + family + '-OFL.txt', source: license });
+      }
+    },
+  };
+}
+
 export default defineConfig({
   /**
    * A SEPARATE DEPENDENCY-OPTIMIZE CACHE PER DRIVER — closes `docs/BAY-NATIVE.md` §C-35 by
@@ -73,7 +86,7 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(pkg.version),
     __LUT_DEFAULT_ROOT__: JSON.stringify(LUT_ROOT_MAC_DINH),
   },
-  plugins: [react(), tailwindcss(), chanRacPublic()],
+  plugins: [react(), tailwindcss(), chanRacPublic(), fontNotices()],
   server: {
     /**
      * THE SAME NUMBER AS `devUrl` IN src-tauri/tauri.conf.json, AND IT HAS TO STAY THAT WAY.

@@ -1,15 +1,9 @@
-/**
+/*
  * PHÓNG/THU TOÀN GIAO DIỆN — Shift + «+» / «−».
- *
- * Đây là nguồn duy nhất cho Retouch, Fast Cut, Download và MiniMax. Bản cũ có hai cơ chế:
- * Retouch đổi `font-size`, còn Fast Cut tự đặt `--ui-zoom` và có bộ nút riêng. Hai thang đo đó làm
- * cùng một cửa sổ đổi kích cỡ khác nhau sau mỗi lần chuyển workspace. Nay toàn app dùng CSS
- * `zoom: var(--ui-zoom)` đã khai ở `index.css`; `h-app-shell` và `max-h-dialog` đã chia ngược theo
- * biến này nên shell/dialog vẫn vừa đúng viewport.
- *
+
  * Lưu theo MÁY (như ngôn ngữ/theme): cỡ giao diện là chuyện của màn hình đang dùng, không phải
  * của ảnh/video — không vào project, preset hoặc undo.
- */
+  */
 
 const KEY = 'skyengine.uiScale.v1';
 const LEGACY_KEYS = ['retouch.uiScale', 'fastcut.uiZoom.v1'] as const;

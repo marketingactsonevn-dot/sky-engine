@@ -103,6 +103,8 @@ export interface PickProgress {
 export interface PickedBatch {
   paths: string[];
   projects: File[];
+  /** File Photoshop (`.psd`/`.psb`) kéo-thả vào app — bản web là `File`, bản desktop là đường dẫn. */
+  psds?: Array<File | string>;
   /**
    * Người dùng bấm Cancel ở hộp thoại — KHÁC «không tìm thấy ảnh» (RT-03). Bản cũ gộp hai ca vào
    * một nhánh im lặng, nên chọn thư mục buổi chụp chỉ có thư mục con là app trông như hỏng.
@@ -112,6 +114,12 @@ export interface PickedBatch {
   fromSubfolders?: number;
   /** Engine cắt lô ở trần 2000 file. */
   truncated?: boolean;
+}
+
+/** File Photoshop `.psd` / `.psb` (bỏ qua file ẩn `._*.psd` trên ổ exFAT). */
+export function isPsdFile(nameOrPath: string): boolean {
+  const base = baseNameOf(nameOrPath);
+  return !base.startsWith('.') && /\.ps[db]$/i.test(base);
 }
 
 /** Trần tầng con khi phải tự gom — khớp `Handler.BROWSE_MAX_DEPTH` bên engine. */
@@ -137,12 +145,17 @@ async function listFolder(dir: string): Promise<PickedBatch> {
   };
 }
 
-/** Tách file dự án khỏi lô — một chỗ, cả chọn file lẫn kéo-thả cùng dùng. */
-function splitProjects(files: File[]): { projects: File[]; rest: File[] } {
-  return {
-    projects: files.filter((f) => isProjectFile(f.name)),
-    rest: files.filter((f) => !isProjectFile(f.name)),
-  };
+/** Tách file dự án và file PSD khỏi lô — một chỗ, cả chọn file lẫn kéo-thả cùng dùng. */
+function splitProjects(files: File[]): { projects: File[]; psds: File[]; rest: File[] } {
+  const projects: File[] = [];
+  const psds: File[] = [];
+  const rest: File[] = [];
+  for (const f of files) {
+    if (isProjectFile(f.name)) projects.push(f);
+    else if (isPsdFile(f.name)) psds.push(f);
+    else rest.push(f);
+  }
+  return { projects, psds, rest };
 }
 
 /**
@@ -369,8 +382,12 @@ function chooseWithInput(opts: {
  * `lib/dropRouter.ts` và đi tiếp bằng `droppedPaths` ngay dưới.
  */
 export async function importDropped(files: File[], onProgress?: PickProgress): Promise<PickedBatch> {
-  const { projects, rest } = splitProjects(files);
-  return { paths: await uploadFrom(rest, onProgress), projects };
+  const { projects, psds, rest } = splitProjects(files);
+  return {
+    paths: await uploadFrom(rest, onProgress),
+    projects,
+    ...(psds.length ? { psds } : {}),
+  };
 }
 
 /**
@@ -390,7 +407,8 @@ export async function droppedPaths(paths: string[]): Promise<PickedBatch> {
   const visible = paths.filter((p) => !baseNameOf(p).startsWith('.'));
   const photos = visible.filter((p) => hasExt(baseNameOf(p), EXTENSIONS));
   const projectPaths = visible.filter((p) => isProjectFile(baseNameOf(p)));
-  /* THẢ THƯ MỤC (RT-03): đường dẫn không có đuôi ảnh/dự án có thể là một thư mục — Finder cho kéo
+  const psdPaths = visible.filter((p) => isPsdFile(baseNameOf(p)));
+  /* THẢ THƯ MỤC (RT-03): đường dẫn không có đuôi ảnh/dự án/PSD có thể là một thư mục — Finder cho kéo
      cả thư mục «Lan&Nam» vào app, và bản cũ lọc nó rụng im lặng vì không có đuôi. Hỏi engine
      (`/browse` trả 404 «Không phải thư mục» cho file lạ → bỏ qua đúng như trước). Thả thư mục là
      ý muốn «nạp cả buổi chụp», nên gom luôn 2 tầng con. */
@@ -399,7 +417,7 @@ export async function droppedPaths(paths: string[]): Promise<PickedBatch> {
   for (const p of visible) {
     const name = baseNameOf(p);
     // Không đoán theo «có dấu chấm»: thư mục «Shoot v1.2» hợp lệ — engine trả lời là thư mục hay không.
-    if (hasExt(name, EXTENSIONS) || isProjectFile(name)) continue;
+    if (hasExt(name, EXTENSIONS) || isProjectFile(name) || isPsdFile(name)) continue;
     try {
       const r = await browseFolder(p, SUBFOLDER_DEPTH);
       photos.push(...r.photos.map((x) => x.path));
@@ -409,7 +427,10 @@ export async function droppedPaths(paths: string[]): Promise<PickedBatch> {
       /* không phải thư mục, hoặc engine chưa dậy — file lạ bị bỏ như trước, không chặn cả lô */
     }
   }
-  const extra = fromSubfolders ? { fromSubfolders, truncated } : { truncated };
+  const extra = {
+    ...(fromSubfolders ? { fromSubfolders, truncated } : { truncated }),
+    ...(psdPaths.length ? { psds: psdPaths } : {}),
+  };
   if (!projectPaths.length) return { paths: photos, projects: [], ...extra };
 
   const { invoke } = await import(/* @vite-ignore */ '@tauri-apps/api/core');

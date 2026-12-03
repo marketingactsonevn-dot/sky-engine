@@ -459,10 +459,10 @@ P('đối chứng §C-45: bàn đo mount VideoPlayer không StrictMode thì bị
      nhận + nhãn người chạy ở dòng tổng kết. Người lái trang vite dev (`doinguon` · `veanh` · `keogian` · `mat` · `nut`)
      đi `nguoiLaiTrangDev` — khối (a); `xemthu-khop` có hợp đồng riêng. Thêm một người lái bản cài ⇒ thêm vào đây. */
   for (const ten of ['chay-do-phat.mjs', 'chay-do-thumb.mjs', 'chay-do-keotay.mjs', 'chay-do-bed.mjs', 'chay-do-dltailai.mjs',
-    'chay-do-mmbocuc.mjs', 'chay-do-speedtest.mjs', 'chay-do-tocdo.mjs', 'chay-do-tocdo-ramp.mjs', 'chay-do-wmnen.mjs', 'chay-do-nhip.mjs',
+    'chay-do-speedtest.mjs', 'chay-do-tocdo.mjs', 'chay-do-tocdo-ramp.mjs', 'chay-do-wmnen.mjs', 'chay-do-nhip.mjs',
     'chay-do-nguon.mjs', 'chay-do-cove.mjs', 'chay-do-crop.mjs', 'chay-do-fc2.mjs', 'chay-do-matna.mjs',
     'chay-do-hieusuat.mjs', 'chay-do-khoahang.mjs', 'chay-tu-kiem.mjs', 'chay-do-mo4k.mjs', 'chay-do-gopben.mjs', 'chay-do-maugoi.mjs',
-    'chay-do-chuai.mjs', 'chay-do-nghiemthu.mjs', 'chay-do-mmgia.mjs', 'chay-do-nghiemthu-fx.mjs']) {
+    'chay-do-chuai.mjs', 'chay-do-nghiemthu.mjs', 'chay-do-nghiemthu-fx.mjs']) {
     const ma = doc(join(TK, ten));
     P(`${ten}: chọn binary qua chonBinary + in biên nhận + nhãn người chạy`,
       /chonBinary\(/.test(ma) && /\binBienNhan\(/.test(ma) && /nhanNguoiChay\(bn\)/.test(ma));

@@ -1,14 +1,5 @@
-/**
- * CONFIRMATION BEFORE A MODEL DOWNLOAD — used by ALL THREE families.
- *
- * Trả lời bốn câu trước khi một cú bấm kéo hàng GB về: tải cái gì · nặng bao nhiêu (cần thêm X,
- * còn Y sau khi tải) · vào thư mục nào · giấy phép gì (ô tick «Tôi chấp nhận» khi họ đòi). Thay
- * cho lời hỏi giấy phép inline của MiniMax và lượt tải ngầm của whisper — không nút nào trong app
- * bắt đầu tải mà không đi qua đây.
- *
- * Số đến từ chỗ gọi (MiniMax: `minimax_download_estimate`; whisper: `trong_byte` của status;
- * sd.cpp: chưa có ước tính ⇒ chỉ dung lượng). Thiếu số nào thì dòng ấy KHÔNG vẽ — không bịa.
- */
+/*
+ * CONFIRMATION BEFORE A MODEL DOWNLOAD — used by ALL THREE families. */
 import * as React from 'react';
 import { Download } from 'lucide-react';
 import { Button, DialogShell, StatRow, Toolbar } from '../ui';
@@ -24,7 +15,7 @@ export interface ConfirmDownloadDialogProps {
   /** «còn Y sau khi tải». */
   freeAfterLabel?: string | null;
   folder?: string;
-  /** Tên giấy phép (Apache-2.0, MIT, MiniMax H3 model license). */
+
   license?: string;
   /** Có thì bắt tick «Tôi chấp nhận» trước khi nút Tải mở. */
   licenseRequired?: boolean;

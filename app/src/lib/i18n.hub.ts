@@ -12,6 +12,8 @@
  */
 
 export const VI_MANH_HUB: Record<string, string> = {
+  'The image-generation weights (~7 GB) live outside the app, so an app update never re-downloads them.': 'Trọng số sinh ảnh (~7 GB) nằm ngoài app. Khi cập nhật app, bạn không cần tải lại.',
+  'Two photo ONNX files (~64 MB each) live outside the app, next to the image-generation weights, so an app update never re-downloads them.': 'Hai file ONNX phóng to ảnh (mỗi file khoảng 64 MB) nằm ngoài app, cạnh trọng số sinh ảnh. Khi cập nhật app, bạn không cần tải lại.',
   /* ── CÂU LỖI TẢI MODEL — MỘT CÂU CHO MỖI MÃ (12/09, phát hiện C41) ─────────────────────
      Trước hôm nay bảy thẻ Retouch in ĐÚNG MỘT câu cho NĂM mã lỗi, và hai ca câu ấy nói dối:
      đĩa đầy thì chưa tải một byte nào mà màn hình hứa «tiếp tục từ chỗ đang dở», sai băm thì
@@ -47,7 +49,6 @@ export const VI_MANH_HUB: Record<string, string> = {
   'Config Hub': 'Trung tâm cấu hình',
   'Face overlay': 'Lớp phủ khuôn mặt',
   'Fast Cut': 'Fast Cut',
-  'MiniMax': 'MiniMax',
   'Retouch': 'Retouch',
   'Free up disk space': 'Giải phóng dung lượng',
   'Maintenance & logs': 'Bảo trì & nhật ký',
@@ -87,12 +88,10 @@ export const VI_MANH_HUB: Record<string, string> = {
   'Ready': 'Sẵn sàng',
   'AI models': 'Model AI',
   '{n} models': '{n} model',
-  '{n} packs': '{n} gói',
   'Cutting & timeline': 'Cắt & timeline',
   'Adding links': 'Thêm link',
   'Build': 'Bản dựng',
   'Released': 'Phát hành',
-  'Pinned revision': 'Revision ghim',
   'Browser cookies': 'Cookie trình duyệt',
   'The app asks before adding a link it finds. It never adds anything on its own.': 'App hỏi trước khi thêm link tìm thấy. Không bao giờ tự thêm.',
 
@@ -115,13 +114,11 @@ export const VI_MANH_HUB: Record<string, string> = {
   'I accept the license': 'Tôi chấp nhận giấy phép',
   'A download is running — wait for it to finish first.': 'Đang có lượt tải — đợi xong trước.',
   'Not enough free space on that drive.': 'Ổ đĩa không đủ chỗ trống.',
-  'MiniMax H3 model license': 'Giấy phép model MiniMax H3',
 
   /* ── sd.cpp (Retouch) ──────────────────────────────────────────────────────────────── */
   'Image generation (sd.cpp)': 'Sinh ảnh (sd.cpp)',
   'Image generation in the AI tab': 'Sinh ảnh ở tab AI',
   'Needs about 16 GB of free RAM while generating.': 'Cần ~16 GB RAM trống khi sinh ảnh.',
-  'The image-generation weights (~7 GB) live outside the app, next to the MiniMax packs, so an app update never re-downloads them.': 'Trọng số sinh ảnh (~7 GB) nằm ngoài app, cạnh gói MiniMax, nên cập nhật app không phải tải lại.',
 
   /* ── Fast Cut ──────────────────────────────────────────────────────────────────────── */
   'Speech model (whisper)': 'Model nghe (whisper)',
@@ -147,9 +144,6 @@ export const VI_MANH_HUB: Record<string, string> = {
   /* ── Kho trọng số PHÓNG TO AI (04/09) — thẻ Retouch, `MO_TA_KHO.esrgan` ───────────────── */
   'Enlarge ×2/×4 on export': 'Phóng to ×2/×4 khi Xuất',
   'Only ×{list} works — still missing: {files}': 'Mới dùng được ×{list} — còn thiếu: {files}',
-  'Two photo ONNX files (~64 MB each) and one video ONNX file (~5 MB) live outside the app, next to the image-generation weights, so an app update never re-downloads them.': 'Hai file ONNX cho ảnh (~64 MB mỗi cái) và một file ONNX cho video (~5 MB) nằm ngoài app, cạnh trọng số sinh ảnh, nên cập nhật app không tải lại chúng.',
-  'Video (MiniMax)': 'Video (MiniMax)',
-  'Photo ×2/×4 ready — MiniMax AI video upscaling still needs {file}': 'Ảnh ×2/×4 đã dùng được — phóng to video bằng AI của MiniMax còn cần {file}',
   /* ── Kho trọng số DÒ VẬT THỂ (04/09) — thẻ Retouch, `MO_TA_KHO.yolox` ─────────────────── */
   'Object finding': 'Dò vật thể',
   /* NGẮN dưới 25 ký có chủ ý: `check:chu` đếm mọi chuỗi ≥ 25 ký hiện thường trực ở Config Hub
@@ -189,9 +183,7 @@ export const VI_MANH_HUB: Record<string, string> = {
   'Detail restoration': 'Phục hồi chi tiết',
   'Face + skin detail knobs': 'Mở hai núm phục hồi',
 
-  /* ── Hệ thống › Khởi động lại engine, bản cho Download/MiniMax (05/09, R-12) ─────────────
-     Vế «ảnh đang xem giữ nguyên, khung mới dựng lại» là chuyện của Retouch; hai workspace kia
-     không có ảnh nào đang xem. */
+
   'Stop the Python engine and start it again — use after updating the app so the engine picks up new code. Takes a few seconds.':
     'Tắt engine Python rồi mở lại — dùng sau khi cập nhật app để engine nạp mã mới. Mất vài giây.',
   /* ══ VÒNG 3, MỤC 2 — BẢNG DẪN ĐƯỜNG THAY CÂU «CHƯA KÊ: 9 NHÓM» ═══════════════════════════
@@ -266,17 +258,9 @@ export const VI_MANH_HUB: Record<string, string> = {
   'Scales': 'Tỉ lệ',
   'Classes': 'Số lớp',
   'Engine binary': 'File chạy engine',
-
-  /* ══ VÒNG 4, CH-02 — BỐN HUB MỘT NGÔN NGỮ ═══════════════════════════════════════════════
-     «Model packs» là nhãn mục của hai gói MiniMax, đối xứng với «Model AI · 7» của Retouch.
-     Hai khả năng dưới nó là VAI CHÍNH của hai thẻ (khuôn ② của §Q10) — tên gói («Core Video
-     Pack») và mã («FL2VA») không mất, chúng xuống dòng danh tính. */
-  'Model packs': 'Gói model',
   'Image engine knobs': 'Núm engine ảnh',
   'Every knob the image engine exposes, grouped the way the engine groups them. Changes here apply to the next render; nothing is written until you press Save.':
     'Mọi núm mà engine ảnh chìa ra, xếp đúng cách engine xếp chúng. Đổi ở đây có hiệu lực từ lượt dựng sau; chưa gì được ghi cho tới khi bấm Lưu.',
-  'Video generation': 'Sinh video',
-  'Generate from a reference': 'Sinh theo tham chiếu',
   /* Câu ở chấm «?» của mục «Nâng cao» (Fast Cut) — KHÔNG thường trực, nên không vào trần
      `check:chu`; nó trả lời «ba cái chevron này là gì» ở một tab trước đây mở thẳng vào chúng. */
 

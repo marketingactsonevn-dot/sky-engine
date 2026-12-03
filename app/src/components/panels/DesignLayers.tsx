@@ -73,7 +73,7 @@ import { getLang, translate, useT } from '../../lib/i18n';
 import { useDesignStore } from '../../store/useDesignStore';
 import { useStore } from '../../store/useStore';
 import { chotNgay } from '../../store/designGhiLichSu';
-import { ContextMenu, ContextMenuItem } from '../../cut/components/ui/ContextMenu';
+import { ContextMenu, ContextMenuItem } from '../ui/ContextMenu';
 import { gopXuongLop, xuatPngLop } from '../design/lopRieng';
 import { coHieuUngHinh, makeMask, nhanLopPro } from '../../lib/designLopPro';
 import { MatNaThumb } from './DesignLopPro';

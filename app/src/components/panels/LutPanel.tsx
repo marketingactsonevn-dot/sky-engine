@@ -508,7 +508,7 @@ function LookCuoiRow({ ctx }: { ctx: PanelContext }) {
 export interface LutPanelProps extends PanelProps {
   /** `photo.afterUrl` — cùng nguồn với ColorPanel: biểu đồ phải cho thấy KẾT QUẢ của LUT đang chọn. */
   src?: string | null;
-  /** `photo.analysis` NGUYÊN KHỐI cho hàng thông số chụp — App.tsx truyền sẵn cho mọi panel. */
+  /** `photo.analysis` NGUYÊN KHỐI cho hàng thông số chụp — RetouchWorkspace.tsx truyền sẵn cho mọi panel. */
   analysis?: Record<string, unknown> | null;
 }
 

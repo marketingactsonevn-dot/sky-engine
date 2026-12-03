@@ -16,19 +16,14 @@ export const KHO_CHUNG = '/Users/Shared/AI_LIBRARY/SKY_Engine/ESRGAN';
 
 export interface TrongSoEsrgan {
   readonly ten: string;
-  /** Tỉ lệ phóng to ẢNH mà file này mở khoá. `null` = model VIDEO của MiniMax (HM-AI-30) — không mở
-      khoá nút nào của hộp thoại Xuất ảnh. */
-  readonly tyLe: 2 | 4 | null;
+  readonly tyLe: 2 | 4;
   readonly byte: number;
 }
 
-/** Model phóng to VIDEO (Real-ESRGAN compact, BSD-3) — khớp `TEN_MODEL_VIDEO` ở `esrgan.rs`. */
-export const TEN_MODEL_VIDEO = 'realesr-general-x4v3.onnx';
 
 export const DANH_SACH_TRANG: readonly TrongSoEsrgan[] = [
   { ten: 'real_esrgan_x2.onnx', tyLe: 2, byte: 67_073_434 },
   { ten: 'real_esrgan_x4.onnx', tyLe: 4, byte: 67_051_616 },
-  { ten: TEN_MODEL_VIDEO, tyLe: null, byte: 4_866_417 },
 ];
 
 export function tongByte(): number {

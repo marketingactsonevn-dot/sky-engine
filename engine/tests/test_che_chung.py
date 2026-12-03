@@ -29,3 +29,8 @@ def test_fixture_chung_khop_nhatky(monkeypatch) -> None:
     # Đối chứng: fixture phải có cả ca BỊ che lẫn ca giữ nguyên, và không ca «bị che» nào còn thư mục nhà giả.
     assert sum(v != r for v, r in d["ca"]) >= 10 and sum(v == r for v, r in d["ca"]) >= 5
     assert not [r for _, r in d["ca"] if d["nha"] in r]
+
+
+if __name__ == "__main__":
+    import pytest
+    raise SystemExit(pytest.main([__file__, "-q"]))

@@ -22,6 +22,7 @@ import {
   apNoiLai,
   bangNoiLai,
   boQuaNoiLai,
+  chonFileThuCong,
   chonUngVien,
   dungQuet,
   ganHopNoiLai,
@@ -49,6 +50,7 @@ function nhanVai(t: TFunction, vai: VaiFile): string {
 }
 
 function chipTrangThai(t: TFunction, h: HangNoiLai): { tone: ChipTone; nhan: string; goiY?: string } {
+  if (h.chon) return { tone: 'green', nhan: t('Chosen') };
   const r = h.ketQua;
   if (!r) return { tone: 'neutral', nhan: t('Not searched') };
   if (r.lyDo === 'khop') {
@@ -57,15 +59,15 @@ function chipTrangThai(t: TFunction, h: HangNoiLai): { tone: ChipTone; nhan: str
     }
     return { tone: 'green', nhan: t('Found') };
   }
-  if (r.lyDo === 'mo-ho') return h.chon ? { tone: 'green', nhan: t('Chosen') } : { tone: 'amber', nhan: t('Pick one') };
+  if (r.lyDo === 'mo-ho') return { tone: 'amber', nhan: t('Pick one') };
   if (r.lyDo === 'khac-dung-luong') return { tone: 'amber', nhan: t('Different size') };
   return { tone: 'neutral', nhan: t('Not found') };
 }
 
-/** Dòng phụ: đường cũ (chưa tìm) · đường mới (khớp) · ô chọn (mơ hồ) · lời giải thích (còn lại). */
+/** Dòng phụ: đường đã chọn tay · ô chọn (mơ hồ) · đường mới (khớp) · lời giải thích · đường cũ. */
 function DongPhu({ t, h }: { t: TFunction; h: HangNoiLai }): React.ReactElement {
   const r = h.ketQua;
-  if (r?.lyDo === 'mo-ho') {
+  if (r?.lyDo === 'mo-ho' && (!h.chon || r.ungVien.includes(h.chon))) {
     return (
       <Select
         size="sm"
@@ -82,6 +84,13 @@ function DongPhu({ t, h }: { t: TFunction; h: HangNoiLai }): React.ReactElement 
           </option>
         ))}
       </Select>
+    );
+  }
+  if (h.chon) {
+    return (
+      <span className="block truncate text-mono-sm text-ink" title={h.chon}>
+        {h.chon}
+      </span>
     );
   }
   if (r?.lyDo === 'khac-dung-luong') {
@@ -195,6 +204,16 @@ export function HopNoiLaiNguon(): React.ReactElement | null {
                   <Chip tone={chip.tone} title={chip.goiY}>
                     {chip.nhan}
                   </Chip>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={quet}
+                    onClick={() => void chonFileThuCong(h.file.duong)}
+                    data-noi-lai-chon={h.file.duong}
+                    title={t('Pick a replacement file for {name}', { name: h.file.ten })}
+                  >
+                    {t('Pick file…')}
+                  </Button>
                 </span>
               }
             />

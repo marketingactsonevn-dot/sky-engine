@@ -257,53 +257,14 @@ try {
   }
 }
 
-/* MINIMAX ENGINE IN THE INSTALLER: sky-h3-bridge must actually RUN (being present is not enough —
-   see the yt-dlp lesson at the top of this file), the shader resources and the MIT licence must
-   ship in the bundle, and NOT ONE byte of model weights may enter the .app. */
 {
-  const bridge = join(macos, 'sky-h3-bridge');
-  if (!existsSync(bridge)) {
-    console.error('✗ sky-h3-bridge: KHÔNG có trong Contents/MacOS — MiniMax sẽ chết ENGINE_MISSING.');
-    bad += 1;
-  } else {
-    // Bridge chào bằng đúng MỘT dòng ready rồi thoát 0 khi shutdown — kiểm cả chạy được lẫn protocol.
-    const r = spawnSync(bridge, [], {
-      encoding: 'utf8',
-      timeout: 30_000,
-      input: '{"v":1,"id":"bundle","cmd":"shutdown"}\n',
-    });
-    const dongDau = String(r.stdout ?? '').split('\n')[0] ?? '';
-    if (r.status === 0 && /"type":"ready"/.test(dongDau)) {
-      console.log(`  ✓ sky-h3-bridge — ${dongDau.slice(0, 70)}`);
-    } else {
-      console.error(`✗ sky-h3-bridge KHÔNG CHẠY ĐƯỢC trong bản cài (exit=${r.status}) — ${String(r.stderr).split('\n')[0]}`);
-      bad += 1;
-    }
-  }
-  const h3Res = join(macos, '..', 'Resources', 'h3');
-  if (!existsSync(join(h3Res, 'h3_shaders.metal'))) {
-    console.error('✗ Thiếu Resources/h3/h3_shaders.metal — h3 mở shader theo CWD, thiếu là generate chết.');
-    bad += 1;
-  } else {
-    console.log('  ✓ Resources/h3/h3_shaders.metal có mặt');
-  }
-  if (!existsSync(join(h3Res, 'LICENSE'))) {
-    console.error('✗ Thiếu Resources/h3/LICENSE — h3-metal là MIT, notice phải theo bundle (spec §15).');
-    bad += 1;
-  } else {
-    console.log('  ✓ license MIT của h3-metal theo bundle');
-  }
-  // KHÔNG MODEL TRONG .APP: một file weights lọt vào là DMG thành model installer 144 GB.
   const appRoot = join(BUNDLE, app);
   const CAM = [/\.safetensors$/i, /\.gguf$/i];
-  // `MiniMax-H3` is the default model-store FOLDER name: a careless stage that copies the whole
-  // store into Resources is caught even if the files inside were renamed.
-  const CAM_DIR = new Set(['FL2VA', 'Ref2VA', 'MiniMax-H3']);
   const laVi = [];
   for (const f of readdirSync(appRoot, { recursive: true })) {
     const ten = String(f);
     const goc = ten.split('/').pop() ?? ten;
-    if (CAM.some((m) => m.test(goc)) || ten.split('/').some((phan) => CAM_DIR.has(phan))) {
+    if (CAM.some((m) => m.test(goc))) {
       laVi.push(ten);
     }
   }
@@ -311,7 +272,7 @@ try {
     console.error(`✗ MODEL WEIGHTS TRONG .APP (cấm tuyệt đối): ${laVi.slice(0, 3).join(', ')}${laVi.length > 3 ? '…' : ''}`);
     bad += 1;
   } else {
-    console.log('  ✓ không một file model (safetensors/gguf/FL2VA/Ref2VA/MiniMax-H3) nào trong .app');
+    console.log('  ✓ không một file model (safetensors/gguf) nào trong .app');
   }
 }
 

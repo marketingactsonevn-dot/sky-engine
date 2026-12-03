@@ -131,3 +131,7 @@ def test_route_http(tmp_path):
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-q"]))

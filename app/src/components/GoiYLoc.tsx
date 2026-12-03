@@ -59,7 +59,7 @@ export function GoiYBadge({ goiY, size = 'sm' }: { goiY: GoiYLoc | undefined; si
       aria-label={lyDo}
       title={lyDo}
       className={cn(
-        'absolute z-10 inline-flex items-center justify-center rounded-full bg-surface text-warn-ink shadow-flat',
+        'absolute z-10 inline-flex items-center justify-center rounded-control bg-surface text-warn-ink shadow-flat',
         box,
       )}
     >

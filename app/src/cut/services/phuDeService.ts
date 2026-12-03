@@ -26,25 +26,8 @@
  *      `00:00:14,140 --> 00:00:14,140`. Bộ lọc dưới đây là thứ bắt buộc, không phải đề phòng.
  */
 
-/** Một dòng thoại. Giây, gốc là đầu clip (KHÔNG phải đầu timeline) — phụ đề đi liền tiếng của clip. */
-export interface CuePhuDe {
-  batDau: number;
-  ketThuc: number;
-  chu: string;
-  /**
-   * HM-FC-18 — MỐC TỪNG TỪ máy NGHE được (cùng giờ cue), chỉ có khi lượt nghe bật «Mốc từng từ» (`-dtw`).
-   * Là thứ máy nghe, KHÔNG phải thứ đang hiện: sửa chữ cue thì `mocTuCue` (core/phuDeTheoTu.ts) khớp lại
-   * từ nghe ↔ từ hiện. Vắng ⇒ chữ chạy đều theo ký tự. Chỉ cắn (vào `.ass` và con dấu) khi
-   * `KieuPhuDe.theoTu` khác 'dong'.
-   */
-  tu?: TuPhuDe[];
-}
-
-/** Một từ nghe được: mốc ĐẦU từ (giây, giờ cue) + chữ máy nghe ra. Hết từ = mốc từ kế (xem `mocTuCue`). */
-export interface TuPhuDe {
-  batDau: number;
-  chu: string;
-}
+import { catBom, KY_TU_MOT_DONG_PHU_DE, type CuePhuDe } from '../core/srt';
+export { catBom, docSrt, vietSrt, SAN_THOI_LUONG_CUE, KY_TU_MOT_DONG_PHU_DE, type CuePhuDe, type TuPhuDe } from '../core/srt';
 
 /* Catalog font là DỮ LIỆU thuần (chỉ `isFontAvailable` mới chạm `document`, và có bọc try) —
    nhập vào đây không phá luật «không I/O, không Tauri» của file này. */
@@ -134,120 +117,6 @@ export interface BangPhuDe {
    * không đọc — đổi nó không đổi một byte file ra). Vắng = lượt nghe không có VAD, hoặc dự án trước W02.
    */
   vungLoi?: VungLoiNguon;
-}
-
-/**
- * SÀN THỜI LƯỢNG MỘT CUE — 0,05 giây.
- *
- * Dưới sàn này thì cue là RÁC do `-ml` + `-sow` + `-osrt` của whisper đẻ ra: libass sẽ vẽ nó
- * nhấp nháy đúng một khung rồi biến mất, trên băng ĐÃ GIAO KHÁCH. Đo thật 31/08: băng thử 14 giây
- * đẻ ngay một cue `14,140 --> 14,140` (đúng 0 giây).
- *
- * Vì sao 0,05 chứ không phải 0: một cue 0,02 giây cũng vô nghĩa với mắt người (dưới một khung ở
- * 25 fps) nhưng KHÔNG bị bắt bởi phép so `> 0`. Sàn phải là một khoảng, không phải một điểm.
- */
-export const SAN_THOI_LUONG_CUE = 0.05;
-
-/** Bỏ BOM UTF-8 nếu có. Xem `docSrt` để biết vì sao đây là một hàm riêng chứ không một dòng inline. */
-export function catBom(raw: string): string {
-  return raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
-}
-
-function docMoc(s: string): number | null {
-  // SRT: `00:01:02,345`. Chấp cả dấu chấm — vài công cụ ghi `.` thay `,` và libass đọc được cả hai.
-  const m = /^(\d+):(\d{2}):(\d{2})[,.](\d{1,3})$/.exec(s.trim());
-  if (!m) return null;
-  return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number(m[4].padEnd(3, '0')) / 1000;
-}
-
-/**
- * ĐỌC `.srt` → danh sách cue ĐÃ LỌC RÁC.
- *
- * Ba việc, theo đúng thứ tự này:
- *   1. **Cắt BOM.** whisper ghi UTF-8 KHÔNG BOM. Nhưng nếu Đại ca mở file bằng một app ngoài rồi
- *      lưu lại, app ấy có thể thêm BOM — và khi ấy `﻿1` không còn khớp số thứ tự cue nào,
- *      nên **cả cue đầu tiên biến mất**. Mất một dòng thoại mà không một thông báo nào: đúng loại
- *      lỗi im lặng mà gate phải canh.
- *   2. **Tách khối theo dòng trống**, đọc mốc, gộp mọi dòng chữ còn lại bằng `\n`.
- *   3. **Lọc rác**: bỏ cue rỗng sau khi trim, và bỏ cue ngắn hơn `SAN_THOI_LUONG_CUE`.
- *
- * KHÔNG ném lỗi khi gặp khối hỏng — bỏ qua khối ấy và đi tiếp. Một file phụ đề 400 cue mà một
- * khối lỗi làm mất trắng 399 cue kia là đánh đổi tồi; người dùng thấy thiếu một dòng thì sửa tay
- * được, thấy bảng trống thì không.
- */
-export function docSrt(raw: string): CuePhuDe[] {
-  const text = catBom(raw).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-  const cues: CuePhuDe[] = [];
-  for (const khoi of text.split(/\n{2,}/)) {
-    const dong = khoi.split('\n').filter((d, i) => !(i === 0 && /^\d+$/.test(d.trim())));
-    if (dong.length < 2) continue;
-    const moc = /^(.+?)\s*-->\s*(.+?)$/.exec(dong[0].trim());
-    if (!moc) continue;
-    const batDau = docMoc(moc[1]);
-    const ketThuc = docMoc(moc[2]);
-    if (batDau === null || ketThuc === null) continue;
-    const chu = dong.slice(1).join('\n').trim();
-    if (!chu) continue; // rác loại 1 — cue RỖNG. Cái này thì vẫn bị vứt.
-    cues.push({ batDau, ketThuc, chu });
-  }
-  return vaMocSap(cues);
-}
-
-/**
- * CHỮA MỐC SẬP — cue CÓ CHỮ mà dài 0 giây thì KÉO ĐUÔI, không vứt.
- *
- * ⚠️ ĐÂY LÀ CHỖ SỬA MỘT LỖI MẤT CHỮ IM LẶNG (mũi F16, 31/08). Bản cũ viết
- * `if (ketThuc - batDau < SAN_THOI_LUONG_CUE) continue;` — nghĩa là một cue có ĐỦ CHỮ nhưng mốc
- * sập thì biến mất khỏi bảng, khỏi `.ass`, khỏi băng giao khách, **không một dòng thông báo nào**.
- *
- * Số đo trên chính file `do-that-31-08.srt` (băng thử 31/08):
- * whisper đẻ **5** khối → `docSrt` cũ giữ **4**. Câu bị nuốt là
- * «bình chủ sự thánh lễ hôn phối xin chúa chúc» — một câu THẬT, mất trắng. Bản trước đọc cue
- * `14,140 --> 14,140` ấy là «cue rác 0 giây» và bịt bằng cái sàn; đo lại thì nó KHÔNG rác, nó là
- * một câu có mốc hỏng. Sàn ấy bịt nhầm chỗ.
- *
- * Và đây chính là cơ chế của câu Đại ca báo «clip 3 khúc có voice mà chỉ ra được 1 khúc»: mỗi mốc
- * sập ăn mất một khúc. Đo thật trên clip ba khúc tiếng Việt (băng thử 11,4 s của mục «ĐỔI MODEL» dưới):
- * 3 khối → 2 dòng với model cũ.
- *
- * Luật chữa, theo đúng thứ tự:
- *   1. Kéo đuôi tới mốc BẮT ĐẦU của cue kế — đó là quãng cue này thật sự chiếm, whisper chỉ đánh
- *      sập cái ranh giới chứ không đánh sập nội dung.
- *   2. Không có cue kế (hoặc cue kế cũng cùng mốc — cả cụm sập) thì cho nó đúng
- *      `SAN_THOI_LUONG_CUE`. Một cue 0,05 giây là chớp mắt trên băng, NHƯNG nó còn TỒN TẠI trong
- *      bảng sửa tay để Đại ca đọc thấy và chữa. Còn chữ để chữa thì hơn mất chữ không biết đường mò.
- *
- * Đường chữa này là LƯỚI AN TOÀN, không phải đường chính: với model
- * `large-v3-turbo` (xem `MODEL_NGHE`) mốc ra đúng và không cue nào phải chữa — đo thật 3/3 dòng,
- * MẤT 0. Nó ở đây để canh ngày một model khác lại trả mốc hỏng.
- */
-function vaMocSap(cues: CuePhuDe[]): CuePhuDe[] {
-  return cues.map((c, i) => {
-    if (c.ketThuc - c.batDau >= SAN_THOI_LUONG_CUE) return c;
-    /* `?? Infinity` cho cue CUỐI là một cái bẫy đã sập một lần lúc viết dòng này: `Infinity` lọt
-       qua phép so rồi thành đuôi cue, và một cue `--> Infinity` biến thành `NaN:NaN` trong file
-       `.ass`. Cue cuối KHÔNG có mốc nào để mượn, nên nó phải rơi thẳng xuống sàn. */
-    const keTiep = cues[i + 1]?.batDau;
-    const muonDuoc = keTiep !== undefined && keTiep - c.batDau >= SAN_THOI_LUONG_CUE;
-    return { ...c, ketThuc: muonDuoc ? keTiep : c.batDau + SAN_THOI_LUONG_CUE };
-  });
-}
-
-function mocSrt(giay: number): string {
-  const t = Math.max(0, giay);
-  const h = Math.floor(t / 3600);
-  const m = Math.floor((t % 3600) / 60);
-  const s = Math.floor(t % 60);
-  const ms = Math.round((t - Math.floor(t)) * 1000);
-  const p = (n: number, w = 2) => String(n).padStart(w, '0');
-  return `${p(h)}:${p(m)}:${p(s)},${p(ms, 3)}`;
-}
-
-/** GHI `.srt` — định dạng LÀM VIỆC, thứ được lưu vào dự án và giao được cho người khác. */
-export function vietSrt(cues: CuePhuDe[]): string {
-  return cues
-    .map((c, i) => `${i + 1}\n${mocSrt(c.batDau)} --> ${mocSrt(c.ketThuc)}\n${c.chu}\n`)
-    .join('\n');
 }
 
 function thoatRegex(s: string): string {
@@ -567,17 +436,64 @@ export function sinhAss(
   const canLe = CAN_LE_ASS[k.align] + BU_VI_TRI_ASS[k.viTri];
   /* Hộp nền = `BorderStyle 3`: libass tô hộp sau chữ bằng OutlineColour (kênh 3, cả độ trong `\3a`),
      `Outline` là ĐỆM hộp; BackColour ở CẢ HAI chế độ chỉ là màu BÓNG.
-     ĐO 24/09 (sidecar ffmpeg + libass của app, đốt lên nền xám): bản cũ đặt màu hộp vào BackColour
-     ⇒ hộp ra đúng MÀU VIỀN đặc (21 051 điểm ảnh xanh dương cho kiểu hộp đỏ 30 % viền xanh); override
-     `\3a&HFF&` trên một từ làm mất phần hộp sau từ ấy ⇒ hộp đi theo kênh 3. Khung xem
-     (`kieuChuPhuDe` → pill) vẽ đúng boxColor@boxOpacity nên file ra phải theo nó.
-     Không hộp (`BorderStyle 1`): OutlineColour = màu viền, BackColour = bóng đen 50 % — đúng từng
-     byte như trước (IDENTITY, `check:cut:phude:nung` khối T ghim). */
+     Khi BẬT HỘP VÀ VIỀN > 0 (`coVienHop`): một `Style` `BorderStyle 3` duy nhất không vẽ được viền
+     chữ vì kênh 3 đã dùng cho hộp (nợ libass boxed outlines). Giải pháp hai lớp ASS chuẩn:
+       · Layer 0 (`Style: SKY`, `BorderStyle 3`) — chỉ vẽ HỘP NỀN đứng yên (`Primary`/`Secondary`
+         trong suốt `&HFF000000&`, `Shadow = 0` để không đổ bóng hai lần).
+       · Layer 1 (`Style: SKY_TXT`, `BorderStyle 1`) — vẽ CHỮ + VIỀN CHỮ thật (`OutlineColour` =
+         `strokeColor`, `Outline = vien`) + bóng, kể cả karaoke / hiện dần từng từ.
+     Khi KHÔNG hộp hoặc `strokeWidth === 0`: một `Style: SKY` và một `Dialogue: 0` duy nhất — trùng
+     từng byte với bản trước (IDENTITY). */
+  const coVienHop = k.box && vien > 0;
   const kieuVien = k.box ? 3 : 1;
   const mauBong = mauAss('#000000', '#000000', 0.5);
-  const mauKenh3 = k.box
-    ? mauAss(k.boxColor, MAC_DINH_KIEU_PHU_DE.boxColor, k.boxOpacity)
-    : mauAss(k.strokeColor, MAC_DINH_KIEU_PHU_DE.strokeColor);
+  const mauChinh = mauAss(
+    k.theoTu === 'karaoke' ? k.mauTo : k.color,
+    k.theoTu === 'karaoke' ? MAC_DINH_KIEU_PHU_DE.mauTo : MAC_DINH_KIEU_PHU_DE.color,
+    k.opacity,
+  );
+  const mauPhu = mauAss(k.color, MAC_DINH_KIEU_PHU_DE.color, k.opacity);
+  const mauHop = mauAss(k.boxColor, MAC_DINH_KIEU_PHU_DE.boxColor, k.boxOpacity);
+  const mauVien = mauAss(k.strokeColor, MAC_DINH_KIEU_PHU_DE.strokeColor);
+  const mauKenh3 = k.box ? mauHop : mauVien;
+  const trongSuot = '&HFF000000&';
+  const chungStyle = [
+    font,
+    String(co),
+  ];
+  const duoiStyle = (borderStyle: number, doDay: number, bong: string): string[] => [
+    /* Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle. ASS ghi
+       «bật» là -1 chứ không phải 1 — libass đọc 1 là «bật» luôn, nhưng Aegisub thì không. */
+    `${k.bold ? -1 : 0},${k.italic ? -1 : 0},0,0,100,100,0,0,${borderStyle}`,
+    String(doDay),
+    bong,
+    String(canLe),
+    /* MarginL, MarginR, MarginV, Encoding — ba lề đọc chung với khung xem trước (`hinhHocPhuDe`). */
+    `${k.leNgang},${k.leNgang},${k.leDoc},1`,
+  ];
+  /* Trong libass, `BorderStyle 3` với `Outline 0` KHÔNG vẽ hộp nền nào — phải có đệm ≥ 2 khi bật hộp
+     để kiểu phổ biến «hộp nền + chữ không viền» (`box: true, strokeWidth: 0`) vẫn đốt ra hộp thật. */
+  const demHop = k.box ? Math.max(2, vien) : vien;
+  const styleSky = [
+    'Style: SKY',
+    ...chungStyle,
+    coVienHop ? trongSuot : mauChinh,
+    coVienHop ? trongSuot : mauPhu,
+    mauKenh3,
+    mauBong,
+    ...duoiStyle(kieuVien, demHop, !coVienHop && k.shadow ? String(k.shadowDepth) : '0'),
+  ].join(',');
+  const styleTxt = coVienHop
+    ? [
+        'Style: SKY_TXT',
+        ...chungStyle,
+        mauChinh,
+        mauPhu,
+        mauVien,
+        mauBong,
+        ...duoiStyle(1, vien, k.shadow ? String(k.shadowDepth) : '0'),
+      ].join(',')
+    : null;
   const dau = [
     '[Script Info]',
     '; Sinh bởi SKY Engine — Fast Cut / phụ đề. KHÔNG sửa tay file này: nó bị ghi đè mỗi lần render.',
@@ -611,37 +527,29 @@ export function sinhAss(
     'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour,' +
       ' Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline,' +
       ' Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
-    [
-      'Style: SKY',
-      font,
-      String(co),
-      /* PrimaryColour mang alpha theo `opacity` (00 = đặc — xem `mauAss`); SecondaryColour cùng
-         màu khi không karaoke; OutlineColour = viền (không hộp) hoặc HỘP (hộp); BackColour = bóng.
-         HM-FC-18 karaoke: libass vẽ âm tiết CHƯA tới giờ bằng Secondary, ĐÃ tô bằng Primary ⇒ Primary =
-         `mauTo` (đã nói), Secondary = `color` (chưa nói). Kiểu khác giữ đúng hai ô cũ. */
-      mauAss(k.theoTu === 'karaoke' ? k.mauTo : k.color, k.theoTu === 'karaoke' ? MAC_DINH_KIEU_PHU_DE.mauTo : MAC_DINH_KIEU_PHU_DE.color, k.opacity),
-      mauAss(k.color, MAC_DINH_KIEU_PHU_DE.color, k.opacity),
-      mauKenh3,
-      mauBong,
-      /* Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle. ASS ghi
-         «bật» là -1 chứ không phải 1 — libass đọc 1 là «bật» luôn, nhưng Aegisub thì không. */
-      `${k.bold ? -1 : 0},${k.italic ? -1 : 0},0,0,100,100,0,0,${kieuVien}`,
-      String(vien),
-      k.shadow ? String(k.shadowDepth) : '0',
-      String(canLe),
-      /* MarginL, MarginR, MarginV, Encoding — ba lề đọc chung với khung xem trước (`hinhHocPhuDe`). */
-      `${k.leNgang},${k.leNgang},${k.leDoc},1`,
-    ].join(','),
+    styleSky,
+    ...(styleTxt ? [styleTxt] : []),
     '',
     '[Events]',
     'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text',
   ];
-  const than = cues.map(
-    (c) =>
-      `Dialogue: 0,${mocAss(c.batDau)},${mocAss(c.ketThuc)},SKY,,0,0,0,,${
+  const than = cues.flatMap((c) => {
+    const vao = mocAss(c.batDau);
+    const ra = mocAss(c.ketThuc);
+    if (coVienHop) {
+      /* Layer 0 vẽ hộp nền trọn câu (chữ trong suốt); Layer 1 vẽ chữ + viền + bóng (kể cả từng từ). */
+      const noiDungTxt = k.theoTu === 'dong' ? thoatAss(c.chu) : chuAssTheoTu(c, { ...k, box: false }, mauBong);
+      return [
+        `Dialogue: 0,${vao},${ra},SKY,,0,0,0,,${thoatAss(c.chu)}`,
+        `Dialogue: 1,${vao},${ra},SKY_TXT,,0,0,0,,${noiDungTxt}`,
+      ];
+    }
+    return [
+      `Dialogue: 0,${vao},${ra},SKY,,0,0,0,,${
         k.theoTu === 'dong' ? thoatAss(c.chu) : chuAssTheoTu(c, k, mauBong)
       }`,
-  );
+    ];
+  });
   return [...dau, ...than, ''].join('\n');
 }
 
@@ -758,10 +666,9 @@ function dauKieu(clip: KieuPhuDe | undefined, duAn: KieuPhuDe | null | undefined
     khac(hd.viTri, md.viTri),
     khac(hd.leDoc, md.leDoc),
     khac(hd.leNgang, md.leNgang),
-    /* `k3`: hộp tô bằng kênh 3 thay cho BackColour ⇒ file ra của MỌI clip bật hộp đổi, nên
-       con dấu của đúng những clip ấy phải đổi MỘT lần để chúng hiện «cần render lại». Clip không hộp
-       không mang mốc này ⇒ con dấu y nguyên. */
-    hd.box ? `x${hd.boxColor}@${hd.boxOpacity}k3` : '',
+    /* `k3v2`: hộp bật + viền > 0 tách hai lớp ASS (Layer 0 hộp nền + Layer 1 chữ có viền thật),
+       và hộp bật + viền 0 giữ đệm tối thiểu 2 để libass luôn vẽ hộp nền. Clip không hộp giữ nguyên con dấu cũ. */
+    hd.box ? `x${hd.boxColor}@${hd.boxOpacity}k3v2` : '',
     hd.shadow ? khac(hd.shadowDepth, md.shadowDepth) : '',
   ];
   return moi.some(Boolean) ? `${cu}|${moi.join(',')}` : cu;
@@ -819,14 +726,7 @@ export function buildTachWavArgs(req: {
   return args;
 }
 
-/**
- * KÝ TỰ TỐI ĐA MỘT DÒNG PHỤ ĐỀ — 42, chuẩn phụ đề phát sóng (cỡ một cái liếc mắt).
- *
- * MỘT số cho HAI cửa đẻ dòng: `-ml` của whisper (`buildNgheArgs` ngay dưới) và phép ngắt lời dán tay
- * (`core/kichBanPhuDe.ts`, HM-FC-20). Dòng dán và dòng máy nghe phải cùng một khuôn — hai số là
- * hai kiểu dòng trên cùng một băng.
- */
-export const KY_TU_MOT_DONG_PHU_DE = 42;
+
 
 /**
  * LƯỢT NGHE — chặng [2].

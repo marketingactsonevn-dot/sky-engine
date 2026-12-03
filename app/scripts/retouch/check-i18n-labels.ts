@@ -54,13 +54,7 @@ const files = [
      và gate này trước đây chỉ soi layoutCatalog + panels.
      Hệ quả đã suýt xảy ra: khoá «Rotate the overlay in 15° steps» của FC-12 thiếu bản VI thì bảng
      hiện một dòng tiếng Anh giữa các dòng tiếng Việt mà KHÔNG máy nào kêu. Bảng phím tắt lại đúng
-     là nơi duy nhất người dùng đọc được «có gì bấm được», nên nó là chỗ ít được phép lọt nhất.
-
-     07/09 — HAI FILE thay vì một, và cổng mạnh lên chứ không yếu đi. Bảng phím nay dùng chung
-     cho cả bốn workspace: `lib/phimTat/dangKy.ts` giữ nhãn của «chung» · Retouch · Download ·
-     MiniMax, còn `cut/shortcuts/shortcutBindings.ts` vẫn là sổ gốc của Fast Cut (bảng chung đọc
-     nó qua adapter — xem docstring file ấy). Trước đây chỉ 34 dòng Fast Cut được canh; nay là cả
-     bốn phạm vi. `ShortcutsDialog.tsx` đã xoá, nên trỏ vào nó là gate chết vì ENOENT. */
+     là nơi duy nhất người dùng đọc được «có gì bấm được», nên nó là chỗ ít được phép lọt nhất. */
   join(SRC, 'cut', 'shortcuts', 'shortcutBindings.ts'),
   join(SRC, 'lib', 'phimTat', 'dangKy.ts'),
 ];

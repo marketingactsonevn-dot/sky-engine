@@ -1,153 +1,27 @@
 # Release Procedure (macOS)
 
-> **Last updated:** 2026-10-06.
->
-> **Scope:** the default path from green code to a verified `SKY Engine <X.Y>.dmg` plus `updates.json`, in the order
-> the scripts require: each step's command, what "done" looks like, and the check that proves it.
-> **Read when:** Boss orders an installer build (agents never build unasked), or a script or gate points here.
-> **Not here:** one-time machine setup, sidecar rebuilds, yard and worktree problems, update-host changes and the
-> failure table → `PHAT-HANH-SU-CO.md` · kept installers and release rows → `BAN-GIAO.md` §2 · Boss-only steps →
-> `USER-CAN-KIEM-TRA-BANG-TAY.md` · check-selection policy → `README.md` · open debt → `TRANG-THAI.md` · Windows →
-> `BO-CAI-WINDOWS.md` · pitfalls → `BAY-VA-BAT-BIEN.md`.
+## 0 · macOS release prerequisites
 
-<!-- muc-luc: generated from the ## / ### headings — rebuild with `node app/scripts/check-so.mjs --mucluc`, do not edit by hand -->
-**Contents** — read the section you need, not the whole file. Line numbers: `grep -n '^## \|^### ' docs/PHAT-HANH.md`
-
-- 0 · Release map
-  - Paths and toolchain — paste into every build terminal
-- 1 · Step ① — green before building
-  - 1.1 · Automatic gates
-  - 1.2 · Step ①b — exempt gates the machine never runs by itself
-- 2 · Step ② — bump the version first, then package the engine
-- 3 · Step ③ — build the .app in a yard outside the repo, with SKY_GIT_HASH
-- 4 · Steps ④ + ⑤ — gates on the .app, then make-dmg
-  - 4.1 · Exempt gates run per batch, not per release
-  - 4.2 · 🔒 Unlocked screen required for .app gates and WKWebView measurements
-- 4-bis · Memory and playback cadence on the installer — tools, not a table of numbers
-- 5 · Step ⑥ — verify the installer (machine part)
-- 5-bis · Installer numbering — Boss's rules
-- 6 · Step ⑦ — updates.json: host, template, switch
-  - 6.1 · What the update check does and does not do
-  - 6.2 · Where the file lives — Boss's Drive folder
-  - 6.3 · The JSON — generated, then restore the committed url
-- 7 · Step ⑧ — record
-- 9 · Manual acceptance — Boss's own list
-<!-- /muc-luc -->
-
----
-
-## 0 · Release map
-
-| Step | Run | Done when | Proved by |
-|---|---|---|---|
-| ① Green (§1) | the checks for contracts changed since the previous installer | every chosen check green, receipt written | each check's summary line |
-| ①b Exempt network/GPU gates (§1.2) | the keys whose area the batch touched | green, or recorded as not run | the gate's `PASS` line |
-| ② Version, then payload (§2) | `phien-ban.mjs --minor`, then `dong-goi-engine.sh` | six sources show the new number; payload rebuilt | `npm run check:version`; `VERSION` grep on the payload |
-| ③ Build (§3) | `npm run desktop:build` in `/tmp/sky-build` | `.app` in the yard, stamp names the commit | `check-engine-payload.mjs` (`beforeBuildCommand`); stamp grep |
-| ④ Gates on the `.app` (§4) | `check:bundle` · `check:minimax:bundle` · `:app` keys of changed paths | all exit 0, no `⊘` | each gate's summary |
-| ⑤ DMG (§4) | `make-dmg.sh` | `.dmg` and `updates.json` written | the script's own seal check and manifest step |
-| ⑥ Verify (§5) | the DMG block | seal, CDHash, `.pyc`, `VERSION`, recipe all as expected | the §5 block |
-| ⑦ `updates.json` (§6) | restore the committed `url` | diff shows only `version` · `seq` · `build` · `sha256` | `git diff`, `shasum` |
-| ⑧ Record (§7) | one `BAN-GIAO.md` §2 row | rows as `DOC-TRUOC.md` §4 asks, one marked latest | `npm run check:so` |
-
-- **Boss's order only:** building an installer, `check:tatca`, `engine/tests/run_all.py`. An order to build does not
-  include the parent gate.
-- **Never use `npm run desktop:dmg`:** it runs `tauri build` inside the repo tree, where macOS kills it (§3). Run its
-  members in the order below.
-- **No model weights in the installer.** MiniMax H3 packs live in `/Users/Shared/AI_LIBRARY/SKY_Engine/MiniMax-H3`
-  (`KHO_CHUNG`, `app/src-tauri/src/minimax/paths.rs`); the `.app` carries `sky-h3-bridge` + shaders + LICENSE and
-  `llama-server` + LICENSE, never the Qwen3-4B model. `check:bundle` and `check:minimax:bundle` fail on weights.
-- **Inputs not in Git:** `app/node_modules`, `engine/.venv`, the yt-dlp + deno sidecars and the DMG's Python package
-  are rebuilt from pinned sources. After a fresh checkout, or when one is missing, run `README.md` "Setup after a fresh
-  checkout" before step ①.
-
-### Paths and toolchain — paste into every build terminal
+Run from the checkout to be packaged. Use an external build directory, the pinned sidecars, Python 3.12, Rust and Xcode. Restore missing tools using [release troubleshooting](PHAT-HANH-SU-CO.md). Keep external model packs outside the bundle.
 
 ```bash
-REPO="$HOME/Documents/Code App/App SKY Engine"
-SAN="/tmp/sky-build"                         # build yard outside the repo (§3)
-GIT=/Applications/Xcode.app/Contents/Developer/usr/bin/git
-TC=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
-export PATH="$HOME/.cargo/bin:$TC:/Applications/Xcode.app/Contents/Developer/usr/bin:$PATH"
-export CC="$TC/clang" CXX="$TC/clang++" AR="$TC/ar" \
-       SDKROOT=/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk
+REPO="$(git rev-parse --show-toplevel)"
+SAN="$(mktemp -d /private/tmp/sky-release.XXXXXX)"
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+GIT="$DEVELOPER_DIR/usr/bin/git"
+TC="$DEVELOPER_DIR/Toolchains/XcodeDefault.xctoolchain/usr/bin"
+export PATH="$HOME/.cargo/bin:$TC:$DEVELOPER_DIR/usr/bin:$PATH"
+export CC="$TC/clang" CXX="$TC/clang++" AR="$TC/ar"
+export SDKROOT="$DEVELOPER_DIR/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
 ```
 
-It bypasses the `/usr/bin` shims that refuse to run when the Xcode licence is not accepted (`cargo` on C crates,
-`strings`, `swift` in `make-dmg.sh`). Licence and first-time setup: `PHAT-HANH-SU-CO.md` §A.
+## 1 · Choose checks for the changed behaviour
 
----
+Use the [development workflow](../README.md). Record a missing fixture or inconclusive measurement with its actual outcome.
 
-## 1 · Step ① — green before building
+### 1.2 · Optional checks
 
-No later step rescues a build from red code. Read the numbers, not the colour.
-
-- **Choose** checks with `README.md` "Choosing checks": the contracts changed since the previous installer. The
-  `BAN-GIAO.md` §2 row carries one receipt per check — run / reused / skipped, and why — and says so when the parent gate
-  was not run.
-- **Reuse** a green result only when every input it depends on is unchanged since it ran; otherwise rerun it. A rebuilt
-  `.app` is a new artifact even from the same commit (new build stamp).
-- **Stop every `vite` preview first** (`pgrep -fl vite`): a parallel preview breaks gate pages through the shared
-  `node_modules/.vite`; the sign is a timeout, not an assertion (`BAY-NATIVE.md` §C-35).
-- **Test media lives outside the repo** (`Demo/`, `Asset Use For Testing/`, `engine/bench/corpus/images/`): every gate
-  that reads it, `check:engine:nhanh` among them, is red until Boss restores those folders to their original paths; RAW
-  samples come back with `engine/.venv/bin/python engine/bench/lay_raw_mau.py`. Record such a check as skipped (missing
-  media), never as green, and never repoint code at another folder.
-
-| Check | Rerun when any of these changed |
-|---|---|
-| `check:version` | the six version files (§5-bis) |
-| `cargo test` | `app/src-tauri` sources, `Cargo.lock`, the Rust/Xcode toolchain, the sidecars in `binaries/` |
-| `check:engine:nhanh`, `run_all.py` | `engine/` code, `engine/.venv`, `engine/models`, test fixtures, `RETOUCH_*` flags |
-| `check:so`, `check:anchor` | `docs/`, code and scripts the docs cite, `package.json` keys, `MIEN_TRU` |
-| `check-engine-payload.mjs` | `engine/` or `app/src-tauri/engine-payload/` |
-| `check:sdcpp:bundle`, `check:whisper:bundle` | `binaries/sd-cli-*` or `binaries/whisper-cli-*`, their licences, `tauri.conf.json` |
-| `check:bundle`, `check:minimax:bundle`, every `:app` key | the built `.app`; also the repo `engine/`, `vendor/luts` and lock files they compare with; for `:app` keys also their fixtures and an unlocked screen (§4.2) |
-| §5 DMG checks, `updates.json` | the `.dmg` file (its sha256) |
-
-### 1.1 · Automatic gates
-
-```bash
-cd "$REPO/app" && npm run check:so                 # docs or doc-cited code changed
-cd "$REPO/app/src-tauri" && cargo test             # Rust changed (toolchain §0)
-cd "$REPO/app" && npm run check:engine:nhanh       # engine code changed
-# Boss's order only:
-cd "$REPO/app" && npm run check:tatca              # parent gate: prints gates · tests · ✗ · ⊘ and the exemption table
-cd "$REPO" && engine/.venv/bin/python -u engine/tests/run_all.py   # full engine suite, over an hour
-```
-
-- `cargo test` prints one «test result» line per target and a separate doctest line; read them all
-  (`BAY-CHUNG.md` §C-32, `check:rust:doc`). If `cargo` dies in the repo tree, run it in the yard.
-- `check:tatca`: fewer gates than the last run means a silent gate; the count's only owner is `TRANG-THAI.md` §1.
-  `npm run so:vasua` copies counts from the last parent run, even a red one from another session — run it only right
-  after your own green `check:tatca` (`DOC-TRUOC.md` §4, rule 7).
-- `run_all.py`: in the background, `python -u`, one instance, never `-x`. Pass = no NEW failing test name compared with
-  the known-red list in `TRANG-THAI.md`, not just the count.
-
-### 1.2 · Step ①b — exempt gates the machine never runs by itself
-
-`check:tatca` skips every key of `MIEN_TRU` (`app/scripts/cong-cha-mien-tru.mjs`) and prints the list with reasons.
-`check:so` SO-7 requires an `npm run <key>` line for each of them in this file (network and GPU here; the built app in
-§4 and §4.1).
-
-```bash
-cd "$REPO/app"
-npm run check:download:live     # run when Download / yt-dlp changes or yt-dlp is repackaged (real network)
-npm run check:minimax:live      # run when the MiniMax model manifest or download changes (real network, Hugging Face)
-npm run check:minimax:gen-that  # never run without explicit Boss authorisation — generates real MiniMax video
-npm run check:minimax:acc27     # never run without explicit Boss authorisation — generates real MiniMax video
-```
-
-> 🚫 **Agents never generate MiniMax video** — neither these two keys nor any T2V · F2V · reference · continuation ·
-> queue-bench run or direct generation call (`TAY-E5` in `USER-CAN-KIEM-TRA-BANG-TAY.md`). Installer acceptance uses the
-> fake bridge `app/scripts/tukiem/chay-do-mmgia.mjs`; generation-dependent cases stay UNVERIFIED. Without weights both
-> keys print `bỏ qua … thiếu gói FL2VA` and exit 0 — not «checked»; look for `PASS`.
-
-**Adding an exempt key** needs a physical reason (real network; hardware or data a normal machine lacks; meaningful only
-after `tauri build`; another live process), a light gate in `check:tatca` guarding the same contract, named in its
-`MIEN_TRU` reason, and an `npm run` line here with a «run when …» note.
-
----
+External services, model-specific probes and native measurements have individual commands in `app/package.json`. Select the ones relevant to this release.
 
 ## 2 · Step ② — bump the version first, then package the engine
 
@@ -182,8 +56,6 @@ crash» (`BAY-RETOUCH.md` §C-9) does not cover two of them:
 Nets: the MODEL group of `engine/tests/test_bat_bien_du_an.py`, the `models` tree in `check-engine-payload.mjs`, and
 `check:bundle`.
 
----
-
 ## 3 · Step ③ — build the `.app` in a yard outside the repo, with `SKY_GIT_HASH`
 
 macOS blocks `clonefile` and bulk writes in this repo tree: `tauri build` dies midway and copying the ~1.5 GB `.app`
@@ -192,18 +64,17 @@ back is killed too. Build in `/tmp/sky-build`; never copy the `.app` back (`make
 
 ```bash
 # (toolchain block from §0 pasted)
-rsync -a --delete --exclude target "$REPO/app/" "$SAN/app/"   # carries app/node_modules (missing ⇒ §0)
-rsync -a --delete "$REPO/vendor/" "$SAN/vendor/"
-rsync -a --delete --exclude .venv --exclude bench --exclude tests "$REPO/engine/" "$SAN/engine/"
+rsync -a --exclude target --exclude node_modules "$REPO/app/" "$SAN/app/"
+rsync -a "$REPO/vendor/" "$SAN/vendor/"
+rsync -a --exclude .venv --exclude bench --exclude tests "$REPO/engine/" "$SAN/engine/"
 ln -sfn "$REPO/engine/.venv" "$SAN/engine/.venv"   # check-engine-payload reads only package names from it
 H="$("$GIT" -C "$REPO" rev-parse --short HEAD)"
 [ -z "$("$GIT" -C "$REPO" status --porcelain --untracked-files=no)" ] || H="$H+"   # dirty tracked files ⇒ «+»
 cd "$SAN/app"
+npm ci
 SKY_GIT_HASH="$H" SKY_REPO="$REPO" CARGO_PROFILE_RELEASE_STRIP=none CARGO_BUILD_JOBS=4 npm run desktop:build
 ```
 
-- **`--delete` everywhere:** the yard persists; a file deleted from the repo would otherwise stay and fail
-  `check-engine-payload.mjs` («Gói THIẾU»).
 - **`SKY_GIT_HASH`:** the yard has no `.git`, so `build.rs` would stamp `nogit <date>` and cannot see a dirty tree.
   The stamp (`vongdoi::SKY_BUILD`, `"<hash> YYYY-MM-DDTHH:MM"`) shows in About and `/health.build` and drives the update
   check (§6); the `+` line above is the only dirty-tree detection a yard build gets.
@@ -224,8 +95,6 @@ strings "$SAN/app/src-tauri/target/release/bundle/macos/SKY Engine.app/Contents/
 A release should be clean. An acceptance build from uncommitted code keeps the `+`, stores the diff and its SHA-256 with
 the build record, and writes the `+` in the `BAN-GIAO.md` §2 row. Never `git stash` the whole tree to get clean.
 
----
-
 ## 4 · Steps ④ + ⑤ — gates on the `.app`, then `make-dmg`
 
 > 🔒 **Unlock the screen first** (§4.2). Locked, every `:app` gate prints `⊘ BỎ QUA —` or returns
@@ -235,14 +104,13 @@ the build record, and writes the `+` in the `BAN-GIAO.md` §2 row. Never `git st
 export SKY_APP_PATH="$SAN/app/src-tauri/target/release/bundle/macos/SKY Engine.app"
 cd "$REPO/app"
 npm run check:bundle             # see below; red ⇒ stop
-npm run check:minimax:bundle     # adds the bridge identity (Mach-O UUID = pinned build); the rest repeats check:bundle
-npm run check:app                # batch crosses workspaces; otherwise only the :app keys of changed paths (below)
+# Run the selected signed-app scenarios here (see §4.1).
 bash "$REPO/app/scripts/make-dmg.sh"   # the repo copy; SKY_APP_PATH points it at the yard's .app
 ```
 
 **`check:bundle`** runs the version check, then works on the signed `.app`: runs every sidecar inside it (with the yt-dlp
 plugin, ffmpeg's libmp3lame, `llama-server` at its pinned version and patch), and checks the Whisper VAD model, the LUT
-count against the repo (never pin it in docs), the MiniMax bridge, shaders and licences, zero weights, the engine
+count against the repo (never pin it in docs), zero weights, the engine
 byte-for-byte against the repo `engine/`, `codesign -v --deep --strict` and `LSMinimumSystemVersion ≥ 13.3`.
 `tauri build` re-signs `Contents/MacOS/` binaries; with hardened runtime yt-dlp dies («different Team IDs»), so
 `bundle.macOS.hardenedRuntime` stays `false` (`WS-DOWNLOAD.md` §6.1).
@@ -252,117 +120,13 @@ byte-for-byte against the repo `engine/`, `codesign -v --deep --strict` and `LSM
 self-test page and read the result from outside; `check:tukiem:app` spawns no Python engine and checks the seal before
 and after. Red ⇒ stop; do not build the DMG. Variables and profile isolation: `BAY-NATIVE.md` §L-6.
 
-Members of `check:app`:
+### 4.1 · Workspace smoke checks
 
-```bash
-npm run check:tukiem:app          # run when self-test, WebView/CSP, asset protocol or drag-and-drop changes (BAY §L-6, §L-7)
-npm run check:cut:bed:app         # run when Fast Cut playback or split audio changes — what the user hears (BAY §L-10)
-npm run check:design:cove:app     # run when the Design brush or canvas pointer handling changes (BAY §L-12)
-npm run check:cut:phat:app        # run when playback across joins, external music or REC scrubbing changes
-npm run check:retouch:crop:app    # run when Retouch crop, brush or UI scale changes
-npm run check:cut:wmnen:app       # run when background watermark removal, the LaMa worker or the job chip changes
-npm run check:download:tailai:app # run when Download retry (↻), format switching or the sidecars change
-npm run check:minimax:bocuc:app   # run when the MiniMax layout, drafts or Upscale changes
-npm run check:cut:tocdo:app       # run when clip speed playback or speed export changes
-npm run check:cut:matna:app       # run when masks or 2D overlays change (preview and output must agree)
-npm run check:cut:fc2:app         # run when B-roll, parameter curves, hidden tracks or transitions change
-```
+`check:app` lists the native scenarios in `app/package.json`. Run each selected scenario once on the signed artifact. For new or rebuilt sidecars, exercise the actual bundled binary.
 
-Outside `check:app`:
+### 4.2 · Unlocked desktop
 
-```bash
-npm run check:cut:xemthu:khop:app    # run when preview rendering or the export path changes
-npm run check:cut:tocdo:ramp:app     # run when the «Tuỳ chỉnh» (custom) speed-ramp editor changes
-npm run check:cut:mo4k:app           # run when asset://, VideoPlayer or source loading changes
-npm run check:cut:khoahang:app       # run when track locking, clip badges, panels, the add menu, stage drag or key hooks change
-npm run check:design:gopben:app      # run when Design merge/import/session, projectFile, assetLibrary or tukiem.rs changes
-npm run check:cut:maugoi:app         # run when Fast Cut templates, run_cut resource copying or save_text_file changes
-npm run check:download:speedtest:app # run when the speed test or the CSP changes (real network)
-```
-
-These keys mean something only after `tauri build`; their Chrome/jsdom versions are not evidence for the installer
-(`BAY-NATIVE.md` §L-10, §L-12). What each asserts: the head of its driver and its `MIEN_TRU` reason.
-
-- **Read the verdict, not the exit code:** capture `ma=$?` right after the command (`echo "$(date) $?"` prints
-  `date`'s code) and read each summary line. `check:cut:bed:app` must print «kích hoạt cửa sổ» (window activated);
-  without it the verdict is void.
-- **First run of a fresh `.app` is often red with no code fault** (signature scan, cold caches): rerun once; red twice is
-  real. Never loosen thresholds (`BAY-NATIVE.md` §C-50; open debt N-l in `TRANG-THAI.md`).
-- **`het-gio` (timeout)** means a locked screen (§4.2) or a dead test page; the watchdog names the step it stopped at
-  and the driver prints the app's stderr — read that before guessing (`BAY-CHUNG.md` §C-33).
-
-**`make-dmg.sh`** reads the version from `tauri.conf.json` and writes `releases/SKY Engine <X.Y>.dmg` (no date)
-holding `SKY Engine.app`, an `Applications` link, `CAI PYTHON 3.12.pkg` (from
-`app/src-tauri/installer/python-3.12.10-macos11.pkg`; missing ⇒ `bash app/dong-goi-python.sh`) and `HUONG DAN.rtfd`
-(from `app/src-tauri/huong-dan-ban-cai.html`), then runs `sinh-updates-json.mjs`.
-
-- **Done:** it prints `✓ …/SKY Engine <X.Y>.dmg (<size>)`, `✓ …/updates.json` and `dấu build trong binary: <stamp>`,
-  and exits 0.
-- **Its own checks:** an existing DMG name stops it (§5-bis); it strips `.pyc` from its staging copy and stops unless
-  `codesign -v --deep --strict` passes; a manifest without a readable build stamp exits 2.
-- **Do not open the app by hand between steps ③ and ⑤:** a normal launch runs the packed engine inside the signed
-  bundle, and any write there breaks the seal. Gate runs are expected; `make-dmg.sh` re-checks the seal after them.
-- It detaches only the volume of the version being built (busy ⇒ stop), so an older installer may stay open.
-- The first terminal run asks for Finder Automation (Boss's click); without it the approved layout
-  `src-tauri/dmg-layout/DS_Store` is copied. Layout and art work: `PHAT-HANH-SU-CO.md` §D.
-
-### 4.1 · Exempt gates run per batch, not per release
-
-A batch that touches their area must run them.
-
-Against the installed build (`SKY_APP_PATH` set, as in §4):
-
-```bash
-npm run check:cut:nguon:app    # run when the source list, source order or source removal changes
-npm run check:cut:thumb:app    # run when timeline thumbnails change (WebKit only queues a seek; jsdom is blind)
-npm run check:cut:nhip:app     # run when timeline render cadence changes (rAF/s, longest rAF gap)
-npm run check:cut:keotay:app   # run when real-pointer dragging on audio tracks changes
-```
-
-Against the dev build — `unset SKY_APP_PATH` and keep `npm run desktop` (vite 5174) running; their pages exist only on
-the dev server, so with `SKY_APP_PATH` set they print `⊘ KHÔNG PHẢI BẢN CÀI —` and exit 4 without measuring:
-
-```bash
-npm run check:cut:doinguon:app # run when source switching or loading many sources changes (the 16-source, 4-visible bug)
-npm run check:cut:veanh:app    # run when the player's frame drawing (drawImage on <video>) changes
-npm run check:cut:nut          # run when the zoom buttons or hand cadence change
-```
-
-### 4.2 · 🔒 Unlocked screen required for `.app` gates and WKWebView measurements
-
-Locked ⇒ WebKit stops `requestAnimationFrame` and throttles timers; a number taken then is WRONG, not missing. Check
-first:
-
-```bash
-python3 -c "import subprocess,plistlib;d=plistlib.loads(subprocess.run(['ioreg','-n','Root','-d1','-a'],capture_output=True).stdout);print('khoá màn:',d['IOConsoleUsers'][0].get('CGSSessionScreenIsLocked',False))"
-```
-
-`caffeinate -u` does not unlock; a person must. Schedule builds while someone is at the Mac, and keep the previous
-installer until any catch-up run is done. Fences and rules: `BAY-NATIVE.md` §L-13.
-
----
-
-## 4-bis · Memory and playback cadence on the installer — tools, not a table of numbers
-
-Probes, not gates; run them when a batch touches caches, models or preview, on an idle machine, at least three times,
-and record the range. Never call `engine.probe()` in the self-test page. Meters and baselines: `WS-FAST-CUT-TIENG.md`
-§3–§4 and `WS-RETOUCH-ANH.md` §3. Worse than baseline ⇒ STOP, not «note and release».
-
-- **P-A memory:** `node app/scripts/tukiem/do-rss-lo-45mp.mjs` (RSS of the `.app` and its engine child on a 45 MP
-  batch — it must plateau) and the engine's `/cache` › `footprintBytes` (`WS-RETOUCH-ANH.md` §2).
-- **P-B playback cadence:** `node app/scripts/tukiem/chay-do-pb-chrome.mjs` (Chrome: the self-test window is not
-  composited, so rAF stalls — `BAY-NATIVE.md` §C-39) and the installed-build scenarios below.
-- **P-C concurrency:** not measured (small-RAM machines; export + playback + AI at once).
-
-```bash
-export SKY_APP_PATH="/Volumes/SKY Engine $VER/SKY Engine.app"   # or the yard's app; $VER as in §5
-node app/scripts/tukiem/chay-do-hieusuat.mjs --cut --nhan=<label>          # add --check to grade against nganSach.mjs
-node app/scripts/tukiem/chay-do-hieusuat.mjs --retouch --nhan=<label>      # add --restore for the Restore case
-node app/scripts/tukiem/chay-do-hieusuat.mjs --cut --moinoi --nhan=<label> # joins X1–X5
-node app/scripts/tukiem/chay-do-phat.mjs --giu --nhip                      # continuous playback, keeps raw JSON
-```
-
----
+Native UI checks need an unlocked, composited window. A timeout or missing sample is inconclusive. Use a disposable app profile and serialize performance measurements.
 
 ## 5 · Step ⑥ — verify the installer (machine part)
 
@@ -386,10 +150,7 @@ grep '^PIPELINE_VERSION_CURRENT' "$APP/Contents/Resources/engine/retouch/params.
 hdiutil detach "/Volumes/SKY Engine $VER"
 ```
 
-The **manual part** (install, open each workspace, look and listen) is Boss's (§9). Agents never mark it passed; the
-`BAN-GIAO.md` §2 row says «no Boss receipt yet» until there is one.
-
----
+Record observed app behaviour separately from subjective user acceptance.
 
 ## 5-bis · Installer numbering — Boss's rules
 
@@ -420,17 +181,11 @@ never decreases. `KY_DANH_SO` must be equal in both files. To reset the number a
 `CHO_PHEP_LUI=1 node app/scripts/phien-ban.mjs <version>`, and add an old → new → next case to the `ky_danh_so_thang_so`
 test in `vongdoi.rs`. Names repeat across epochs: cite old installers with epoch or date.
 
-**Retention:** `releases/` keeps ONLY the newest installer (Boss's rule: the repo as light as possible). Once the new
-one is verified and no lane still uses the previous one, move the previous DMG to `_RAC_TONG_HOP/5-ban-cai-cu/` (the
-Git-ignored review folder); Boss deletes it from there. Copy installers with `ditto --rsrc --extattr` (the DMG's file
-icon is Finder metadata outside the content SHA). Git history policy (compact after a batch and before the final build, so
-the build stamp resolves): `README.md` "Git history".
+**Retention:** `releases/` keeps ONLY the newest installer so the repo stays light. Once the new one is verified, delete the superseded DMG instead of archiving old copies in the repo. Copy installers with `ditto --rsrc --extattr` (the DMG's file icon is Finder metadata outside the content SHA).
 
 **Rebuilding the same number** needs Boss's order and `GHI_DE_BAN_CU=1 bash app/scripts/make-dmg.sh`, typed on
 purpose. `seq` stays the same, so clients decide by the date in `build`. Keeping a number and overwriting go together:
 if Boss states only one, ask about the other.
-
----
 
 ## 6 · Step ⑦ — `updates.json`: host, template, switch
 
@@ -468,38 +223,13 @@ node -e 'const [f,c]=process.argv.slice(1),fs=require("fs");const m=JSON.parse(f
 shasum -a 256 "$DMG"                                       # = "sha256"
 ```
 
-```json
-{
-  "version": "1.1.0",
-  "seq": 4010100,
-  "build": "<hash> <YYYY-MM-DDTHH:MM>",
-  "url": "https://drive.google.com/drive/folders/<FOLDER_ID>?usp=drive_link",
-  "minMacos": "13.3",
-  "sha256": "<sha256 of the .dmg>"
-}
-```
-
 - **Done:** `version` = `$VER_DAY`, `seq` per §5-bis, `build` = the stamp of §3, `url` unchanged, `sha256` = the DMG.
 - `version` and `url` are required; `seq` and `build` are always generated. Optional `notes` (an `https://` URL) adds
   «Xem ghi chú». A non-`https://` `url` or `notes` makes Rust reject the manifest; a `build` without a date keeps the app
   silent on equal versions.
 
----
+## 7 · Release record
 
-## 7 · Step ⑧ — record
+Update [the installer handover](BAN-GIAO.md) with version, build stamp, SHA-256 and verification on this artifact. Preserve measured limitations. Publication is a separate user action.
 
-Add ONE row to the release table in `BAN-GIAO.md` §2, formatted like the rows there (rules: `DOC-TRUOC.md` §4):
-date/time · version and epoch · commit (`+` if dirty) · DMG bytes · SHA-256 + build stamp + `seq` · contents and checks,
-each check marked run / reused / skipped, **saying so when the parent gate was NOT run** · manual acceptance («no Boss
-receipt yet» until Boss approves). Keep only the rows `DOC-TRUOC.md` §4 asks for; move the latest-installer label so
-only one row has it. If the release pays off a debt item, delete that row from `TRANG-THAI.md`.
-
----
-
-## 9 · Manual acceptance — Boss's own list
-
-The manual installer checks (Retouch export · Fast Cut render · Download · MiniMax generation, the last only on Boss's
-order), standing eye/hand/ear items and the MiniMax lifecycle items machines cannot close live in
-`USER-CAN-KIEM-TRA-BANG-TAY.md`. Anything a gate guards is not on that list; gate tables are in `WS-FAST-CUT.md` ·
-`WS-RETOUCH.md` · `WS-DOWNLOAD.md` · `WS-MINIMAX.md`. An area with no gate goes back onto the manual list. Without
-Python 3.12 the app shows «Mở bộ cài Python» (Open Python installer) — by design; only Retouch needs Python.
+Only compact Git history on explicit request (keeping the latest 2 commits when pruning history to save disk space).

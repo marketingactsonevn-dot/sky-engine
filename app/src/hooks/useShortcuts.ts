@@ -106,7 +106,7 @@ export interface ShortcutHandlers {
   onOpenControlCenter?: () => void;
   onClearAll?: () => void;
   onToggleHistory?: () => void;
-  /** ĐỔI WORKSPACE bằng ⌘1…⌘4 (07/09). Header nối vào đúng `onWorkspaceChange` mà thanh chuyển
+  /** ĐỔI WORKSPACE bằng ⌘1…⌘3 (07/09). Header nối vào đúng `onWorkspaceChange` mà thanh chuyển
       đang dùng, nên phím tắt đi qua CÙNG cửa với cú bấm — kể cả những cửa chặn mà `App` đặt ở đó
       (đang tải dở thì không cho rời Download). Một luật chặn, một chỗ giữ. */
   onDoiWorkspace?: (w: Workspace) => void;
@@ -169,14 +169,10 @@ export function useShortcuts(handlers: ShortcutHandlers): void {
       const mod = event.metaKey || event.ctrlKey;
       const store = useStore.getState();
 
-      /* ── PHÓNG/THU LÀ CỦA TOÀN APP ────────────────────────────────────────────────────────
-       * Header là component duy nhất có mặt ở cả Retouch, Fast Cut, Download và MiniMax, nên
-       * listener này là cửa đúng để bốn workspace dùng chung Shift+Cộng / Shift+Trừ. Đặt trước
-       * hàng rào Retouch dưới đây; nếu đặt sau thì Download/MiniMax lại im lặng. Không nhận thêm
-       * Cmd/Ctrl: Fast Cut đời cũ dùng Cmd+Cộng và đã bỏ để tránh hai quy ước cho một việc. */
+
       /* TỪ 07/09 BỐN PHÍM «CHUNG» ĐI QUA SỔ `lib/phimTat` — Boss: «ngoài các chức năng có thể
          universal cho toàn app thì mỗi workspace sẽ có những phím tắt riêng». Phóng/thu, ⌘, và
-         ⌘1…⌘4 là bốn thứ sống ở CẢ BỐN workspace, nên chúng phải nằm trong sổ để bảng phím của
+         ⌘1…⌘3 là bốn thứ sống ở CẢ BA workspace, nên chúng phải nằm trong sổ để bảng phím của
          workspace nào cũng kê được chúng và gán lại được chúng.
          Đứng ĐÚNG CHỖ CŨ trong thứ tự: trước cửa `modalOpen()` (thu giao diện phải chạy được cả
          khi một hộp dài đang mở — lý do đầy đủ ở khối ngay dưới) và trước hàng rào workspace. */
@@ -192,13 +188,12 @@ export function useShortcuts(handlers: ShortcutHandlers): void {
         return;
       }
       if (idChung === 'chung.wsCut' || idChung === 'chung.wsRetouch'
-          || idChung === 'chung.wsDownload' || idChung === 'chung.wsMiniMax') {
+          || idChung === 'chung.wsDownload') {
         event.preventDefault();
         ref.current.onDoiWorkspace?.(
           idChung === 'chung.wsCut' ? 'cut'
             : idChung === 'chung.wsRetouch' ? 'retouch'
-              : idChung === 'chung.wsDownload' ? 'download'
-                : 'minimax',
+              : 'download',
         );
         return;
       }
@@ -209,10 +204,7 @@ export function useShortcuts(handlers: ShortcutHandlers): void {
          để thấy trọn một hộp dài. Ô nhập vẫn được nhả ở cửa `isTypingTarget` phía trên. */
       if (modalOpen()) return;
 
-      /* ── CỬA CHẶN THỨ TƯ: PHẦN CÒN LẠI CHỈ THUỘC WORKSPACE RETOUCH ───────────────────────
-       * Fast Cut có bảng dựng riêng; Download và MiniMax không được để P/1–9/⌘E âm thầm sửa
-       * phiên Retouch đang khuất. Hai lệnh toàn app được đi qua là UI scale ở trên và ⌘, mở
-       * Control Center ở dưới. Đọc bằng `getState()` ngay lúc bấm, không đăng ký selector. */
+
       if (store.workspace !== 'retouch') {
         if (idChung === 'chung.hub') {
           event.preventDefault();

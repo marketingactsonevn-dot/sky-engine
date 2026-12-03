@@ -63,8 +63,8 @@ import { donSanChongRung, quenSanChongRung } from './chongRungStage';
    mà mượn `stage_merge_dir` + `save_text_file`: xem đầu `phuDeStage.ts`. */
 import { donSanPhuDe, quenSanPhuDe } from './phuDeStage';
 import { donSanTrangDa, quenSanTrangDa } from './trangDaStage';
-import { donSanMatNaTuDo } from './matNaTuDoStage';
-import { stagePlanBanDoc, type LayMauMat } from './banDocStage';
+import { donSanMatNaLopTuDo, donSanMatNaTuDo } from './matNaTuDoStage';
+import { stagePlanBanDoc, type LayMauMat, type TrangThaiBanDoc } from './banDocStage';
 import type { KieuPhuDe } from './phuDeService';
 import { digestPhuDe, sinhAss, kieuHieuDung, MAC_DINH_KIEU_PHU_DE } from './phuDeService';
 import type { RasterisedCaptions } from './textRender';
@@ -1206,6 +1206,8 @@ export interface ExportPlanItem {
   /** R06: định danh bộ dò đã dựng file bám mặt của item (`stagePlanBanDoc`); RỖNG khi rơi về giữa khung.
    *  Vắng = lô không bám mặt hoặc item không có đích ngang. Hộp RENDER đóng nó vào con dấu clip. */
   dinhDanhBamMat?: string;
+  /** Phân biệt bám mặt thành công vs không thấy mặt (giữa cố ý) vs lỗi/thiếu engine (rơi về giữa). */
+  banDocTrangThai?: TrangThaiBanDoc;
 }
 
 export interface ExcludedSegment {
@@ -2248,6 +2250,7 @@ export async function stagePlanMatNaTuDo(
   cheDoLo: CheDoLo,
   probeChung?: ProbeResult | null,
   ghi: (m: MatNa, probe: ProbeResult | null | undefined) => Promise<string> = donSanMatNaTuDo,
+  ghiLop: (m: MatNa, probe: ProbeResult | null | undefined) => Promise<string> = ghi === donSanMatNaTuDo ? donSanMatNaLopTuDo : ghi,
 ): Promise<boolean> {
   const { globalMode, epKho } = doCheDoLo(cheDoLo);
   let staged = false;
@@ -2258,18 +2261,62 @@ export async function stagePlanMatNaTuDo(
       tag,
       reason: e instanceof Error ? e.message : String(e),
     });
+  /** Dọn sân mặt nạ tự do cho các lớp điều chỉnh / ảnh / B-roll trong một bộ add-in. */
+  const donLop = async <T extends { matNa?: { hinh?: string; pngPath?: string } }>(
+    ds: readonly T[] | undefined,
+    probe: ProbeResult | null | undefined,
+    tag: string,
+    lois: string[],
+  ): Promise<{ ds: T[] | undefined; doi: boolean }> => {
+    if (!ds?.length) return { ds: ds as T[] | undefined, doi: false };
+    let doi = false;
+    const ra: T[] = [];
+    for (const item of ds) {
+      const m = matNaCuaClip(item.matNa as MatNa | undefined);
+      if (m?.hinh !== 'tuDo' || item.matNa?.pngPath) {
+        ra.push(item);
+        continue;
+      }
+      doi = true;
+      touched = true;
+      try {
+        const duong = await ghiLop(m, probe ?? probeChung);
+        staged = true;
+        ra.push({ ...item, matNa: { ...m, pngPath: duong } });
+      } catch (e) {
+        lois.push(cauLoi(tag, e));
+        ra.push({ ...item, matNa: undefined });
+      }
+    }
+    return { ds: doi ? ra : (ds as T[]), doi };
+  };
   /** Một bộ add-in: điền PNG, hay gỡ mặt nạ khi hỏng. `null` = không có gì để làm. */
   const don = async (a: ClipAddIns | null | undefined, probe: ProbeResult | null | undefined, tag: string) => {
-    const m = matNaCuaClip(a?.matNa);
-    if (!a || m?.hinh !== 'tuDo' || a.matNa?.pngPath) return null;
-    touched = true;
-    try {
-      const duong = await ghi(m, probe ?? probeChung);
-      staged = true;
-      return { addIns: { ...a, matNa: { ...m, pngPath: duong } } as ClipAddIns, loi: null };
-    } catch (e) {
-      return { addIns: { ...a, matNa: undefined } as ClipAddIns, loi: cauLoi(tag, e) };
+    if (!a) return null;
+    const lois: string[] = [];
+    let next: ClipAddIns = a;
+    let doi = false;
+    const m = matNaCuaClip(a.matNa);
+    if (m?.hinh === 'tuDo' && !a.matNa?.pngPath) {
+      doi = true;
+      touched = true;
+      try {
+        const duong = await ghi(m, probe ?? probeChung);
+        staged = true;
+        next = { ...next, matNa: { ...m, pngPath: duong } };
+      } catch (e) {
+        lois.push(cauLoi(tag, e));
+        next = { ...next, matNa: undefined };
+      }
     }
+    const dc = await donLop(next.dieuChinh, probe, tag, lois);
+    if (dc.doi) { doi = true; next = { ...next, dieuChinh: dc.ds }; }
+    const imgs = await donLop(next.images, probe, tag, lois);
+    if (imgs.doi) { doi = true; next = { ...next, images: imgs.ds }; }
+    const vids = await donLop(next.videos, probe, tag, lois);
+    if (vids.doi) { doi = true; next = { ...next, videos: vids.ds }; }
+    if (!doi) return null;
+    return { addIns: next, loi: lois[0] ?? null };
   };
 
   for (const item of plan.items) {

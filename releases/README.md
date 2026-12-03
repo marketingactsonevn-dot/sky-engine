@@ -1,7 +1,7 @@
 # SKY Engine — macOS installers
 
-SKY Engine is an all-local post-production app with four workspaces: Retouch (portrait photos), Fast Cut (cut long
-footage by a shot log), Download (save online video/audio) and MiniMax (on-device AI video). No account, no cloud:
+SKY Engine is an all-local post-production app with three workspaces: Retouch (portrait photos), Fast Cut (cut long
+footage by a shot log) and Download (save online video/audio). No account, no cloud:
 photos, footage and prompts stay on this Mac.
 
 ## What this folder holds
@@ -14,15 +14,13 @@ photos, footage and prompts stay on this Mac.
 
 The build procedure is `docs/PHAT-HANH.md`; the current release (version, `seq`, build stamp, sha256) is recorded in
 `docs/BAN-GIAO.md` §2. The short guide inside the DMG (`HUONG DAN.rtfd`) is generated from
-`app/src-tauri/huong-dan-ban-cai.html`; keep its model-pack size (~144 GB) and model folder
-(`/Users/Shared/AI_LIBRARY/SKY_Engine`) consistent with this file.
+`app/src-tauri/huong-dan-ban-cai.html`; keep installation instructions consistent with that guide.
 
 ## Requirements
 
 - macOS 13.3 Ventura or later, Apple Silicon (M1 or newer). There is no Intel build.
-- About 1.5 GB of disk for the app. MiniMax needs ~150 GB more per model pack (~290 GB for both), downloaded
-  separately.
-- 8 GB RAM works; 16 GB is smooth for photos above 40 MP. MiniMax holds ~26 GB in RAM; below 96 GB choose «Low Memory».
+- About 1.5 GB of disk for the app.
+- 8 GB RAM works; 16 GB is smooth for photos above 40 MP.
 - Nothing else to install: FFmpeg, yt-dlp, the image engine and its models are inside. Python 3.12 ships as a separate
   package in the DMG and only Retouch needs it.
 
@@ -51,7 +49,7 @@ The build procedure is `docs/PHAT-HANH.md`; the current release (version, `seq`,
   «Operation not permitted»; re-enable it in System Settings → Privacy & Security → Files and Folders → SKY Engine, then
   restart the engine.
 - The image engine needs 10–20 seconds to start (it loads the face models). The version chip in the header is grey
-  when ready and red when not; «Khởi động lại engine» (Restart engine) sits next to it. Fast Cut, Download and MiniMax
+  when ready and red when not; «Khởi động lại engine» (Restart engine) sits next to it. Fast Cut and Download
   work immediately.
 
 ## Verify an installer
@@ -68,15 +66,6 @@ The installer name carries the version; the exact build is the stamp `<hash> YYY
 line in Control Center (or on hover over the version chip). It must equal `build` in `updates.json`. Check the seal on
 the app inside the DMG: launching the installed app lets the engine write cache files into its bundle.
 
-## MiniMax model packs (not in the installer)
-
-MiniMax H3 needs model packs of ~144 GB each, downloaded once per Mac in Control Center → MiniMax: the core video pack
-(FL2VA) unlocks T2V and F2V; the reference pack (Ref2VA) unlocks Reference. Downloads resume after a pause or quit. The
-default folder is `/Users/Shared/AI_LIBRARY/SKY_Engine`, outside the app, so app updates never re-download the models.
-The folder can be changed only while no pack is mid-download. The app warns (without blocking) when a download would
-leave less than 400 GiB free. Putting the weights in the DMG is deliberately avoided: every update would re-download
-hundreds of gigabytes.
-
 ## Updates
 
 - The app reads `updates.json` from Boss's public Drive folder «SKY Engine Update» at most once per ~20 hours, and on
@@ -92,11 +81,11 @@ hundreds of gigabytes.
 ## Reporting a problem
 
 Control Center → «Gom log để gửi» (Collect logs to send) creates `SKY-Engine-log-<date>-<time>.zip` on the Desktop:
-engine log, startup log, session and machine info, no photos and no MiniMax prompts. «Mở thư mục log» (Open log folder)
+engine log, startup log, session and machine info, no photos. «Mở thư mục log» (Open log folder)
 opens `~/Library/Application Support/RetouchEngine/logs`. Include the «build …» line from Control Center.
 
 ## What the installer contains
 
 The app, the image engine with its Python libraries and seven AI models (face detection, subject segmentation, object
-removal), static FFmpeg + ffprobe (GPL v3), yt-dlp + Deno, the MiniMax H3 bridge (`sky-h3-bridge` + Metal shaders),
-`llama-server`, and the LUT library with previews. No model weights for MiniMax or AI text are bundled.
+removal), static FFmpeg + ffprobe (GPL v3), yt-dlp + Deno,
+`llama-server`, and the LUT library with previews. No weights for AI text are bundled.

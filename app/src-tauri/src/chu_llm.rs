@@ -47,10 +47,6 @@
 //! côi (6 lượt phép, 5 từ trong .app). Nút vẫn chỉ sáng khi bộ chạy CÓ MẶT (`co_engine` = chốt ∧
 //! `tim_bo_chay()`) — bản dựng thiếu sidecar vẫn nói «chưa có bộ chạy».
 //!
-//! Vì sao một tiến trình MỖI LƯỢT, không giữ server sống: nút gợi ý chữ là việc thưa (vài lượt một
-//! buổi), nạp model đo được vài giây, còn một server sống suốt phiên là 2,5 GB RAM ngồi không cạnh
-//! h3 của MiniMax (luật 32(d): sinh AI xếp sau render). Lô nhãn 3 000 ảnh (lát sau) mới cần giữ
-//! server — lúc đó đổi vòng đời, không đổi hợp đồng.
 
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
@@ -295,8 +291,6 @@ fn khoa_mot_luot() -> Result<String, String> {
     Ok(b.iter().map(|x| format!("{x:02x}")).collect())
 }
 
-/// Sổ MỘT lượt sinh — cùng khuôn bia mộ của `minimax/phongto.rs`: cú Huỷ tới trong khe «đã nhận,
-/// chưa spawn» cắm `huy`; chỗ đăng ký con đọc thấy thì giết ngay.
 #[derive(Default)]
 pub struct SoLlm(Mutex<LuotLlm>);
 
@@ -431,9 +425,6 @@ pub fn sinh_voi(so: &SoLlm, bo_chay: &Path, model: &Path, yc: &YeuCauLlm, han_na
 #[tauri::command]
 pub async fn llm_sinh(app: AppHandle, yeu_cau: YeuCauLlm) -> Result<KetQuaLlm, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        if app.state::<crate::minimax::MiniMaxRuntime>().is_generating() {
-            return Err("llm-ban:minimax".to_string());
-        }
         let tt = {
             let kho = sdcpp::kho_chu(&app);
             let ts = sdcpp::trong_so_chu();

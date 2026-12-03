@@ -1,7 +1,7 @@
 /**
  * CANH VIỆC TREO — cửa JS của `src-tauri/src/giamsat.rs` (HM-AI-10 + HM-KT-09, cụm C5).
  *
- * Rust canh khoảng im giữa hai dòng tiến độ của mỗi việc dài (sd-cli · whisper · h3 · curl tải
+ * Rust canh khoảng im giữa hai dòng tiến độ của mỗi việc dài (sd-cli · whisper · curl tải
  * model) theo NGƯỠNG CỦA PHA, tick 1 s ở Rust, và CHỈ PHÁT khi mức của một việc đổi (`ok` →
  * `nghi` → `nang`, `hoan` khi Boss bấm «Vẫn chạy bình thường»). File này là NGƯỜI NGHE DUY NHẤT
  * của kênh `canh-treo`: nó dịch cặp khoá bên Rust `(loai, viec)` thành khoá Ô của chip header
@@ -43,7 +43,6 @@ export function khoaChoCanh(loai: string, viec: string): string | null {
   switch (loai) {
     case 'sdcpp': return `sdcpp:${viec}`; // lib/sdcpp/chipNen.ts — `batChipSinhAnh(id)`
     case 'phude': return `phude:${viec}`; // cut/services/chipNenPhuDe.ts — `theoDoiNghe(taskId…)`
-    case 'minimax': return viec === 'sinh' ? 'minimax-sinh' : null; // minimax/services/chipNen.ts
     case 'model': return 'model-kho'; // lib/chipNenModel.ts — sổ tải model (whisper qua `phude.rs`)
     default: return null;
   }

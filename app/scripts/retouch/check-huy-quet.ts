@@ -1,32 +1,25 @@
-/**
+/*
  * GATE «NÚT HUỶ CỦA LƯỢT QUÉT MẶT CẢ QUYỂN» — `npm run check:album:huy` (mũi HUỶ-QUÉT, 30/08).
- *
+
  * ══════════════════════════════════════════════════════════════════════════════════════════
  * BỐN BỆNH, CẢ BỐN ĐỀU ĐO ĐƯỢC TRƯỚC KHI VÁ
  * ══════════════════════════════════════════════════════════════════════════════════════════
  * Bấm «Canh mặt» trên một quyển album cưới là bắn hàng trăm lượt `/render-size` + `/landmarks`
  * NỐI ĐUÔI nhau. Trước mũi này:
- *
+
  * 1. KHÔNG CÓ NÚT NÀO. `useAlbumStore.huyQuetMat` là hàm 0-caller từ lúc sinh ra (chú thích
  *    ngay trên nó thừa nhận: «thiếu đúng một cái nút»). Thanh tiến độ chạy mà không có đường
  *    thoát — lỡ bấm trên quyển 300 tấm thì chỉ còn cách ngồi đợi hoặc tắt app.
- *
- * 2. CÁI CỜ KHÔNG CẮT ĐƯỢC GÌ. `huyQuetMat` chỉ dựng một biến module, và vòng lặp chỉ đọc biến
- *    ấy Ở GIỮA hai ảnh. Đo ngày 30/08 bằng engine giả treo lời gọi đầu: **500 ms sau cú bấm
- *    Huỷ, `quetMat` vẫn `{chay:true, xong:0}`** — vòng nằm chờ lời gọi đang bay. Chờ bao lâu?
- *    `/render-size` có hạn 120 s (nó có thể phải dựng phiên preview 45 MP), còn `/landmarks`
- *    KHÔNG CÓ HẠN NÀO. Tức nút Huỷ, nếu chỉ có cái cờ, là một nút không làm gì trong mắt
- *    người dùng — đúng hình dạng bug §N6 mà đợt 1 vừa vá cho MiniMax.
- *
+
  * 3. TIẾN ĐỘ MA. Vòng cũ ra về bằng `set({...quetMat, chay:false})`, để `{xong:7, tong:240}`
  *    nằm lại trong state. Đo được: state cuối đúng là số cũ.
- *
+
  * 4. HUỶ LÀM HỎNG DỮ LIỆU — bệnh nặng nhất và im lặng nhất. Nhánh `catch` của vòng dò mặt ghi
  *    `mat[id] = null`, mà `null` trong sổ ấy nghĩa là «ĐÃ ĐO, không có mặt». Một cú abort đi
  *    vào đúng nhánh đó. Bộ lọc `canDo` bỏ qua mọi khoá đã có trong sổ ⇒ tấm bị cắt giữa chừng
  *    VĨNH VIỄN không được đo lại: bấm Huỷ một lần rồi bấm «Canh mặt» lại cũng vô ích, ô đó
  *    thôi bám mặt cho tới khi xoá cả quyển.
- *
+
  * ══════════════════════════════════════════════════════════════════════════════════════════
  * BẢY PHÉP
  * ══════════════════════════════════════════════════════════════════════════════════════════
@@ -43,22 +36,22 @@
  *   HQ-6  BIA MỘ KHÔNG GIẾT LƯỢT SAU: bấm Huỷ khi chẳng có lượt nào, rồi quét — lượt ấy phải
  *         chạy trọn.
  *   HQ-7  I18N EN+VI: hai khoá nút đọc được ở cả hai thứ tiếng.
- *
+
  * ĐỎ ĐƯỢC — bốn phép nghịch, chạy thật ngày 30/08, mỗi cái trả một con số:
  *   · bỏ `coHuy` khỏi hai lời gọi `renderSize`/`landmarks`   ⇒ 3 ✗ (HQ-1 hai phép + HQ-3).
  *   · trả cửa ra về về `set({...s.quetMat, chay:false})`     ⇒ 1 ✗ (HQ-3: `tong` 12 nằm lại).
  *   · bỏ `if (huyQuet) break;` trong `catch` của vòng dò mặt ⇒ 2 ✗ (HQ-4).
  *   · gỡ nút khỏi `AlbumScreen`                              ⇒ 3 ✗ (HQ-5).
- *
+
  * MỘT CÁI BẪY ĐÃ SẬP MỘT LẦN, ghi lại để người sau khỏi sập lại: bản đầu của HQ-4 dùng chung
  * khoảnh huỷ với HQ-1, mà HQ-1 cắt lúc `/render-size` đang bay — tức vòng THỨ NHẤT. Nhánh
  * `catch` ghi `mat[id] = null` nằm ở vòng THỨ HAI, nên phép nghịch số ba chạy mà gate VẪN XANH:
  * nó đang canh một đoạn mã nó không hề đi qua. HQ-4 nay nạp sẵn `khoAnh` để lượt quét vào thẳng
  * `/landmarks`, và tự kiểm điều đó bằng một phép riêng («đang treo ở /landmarks»).
- *
+
  * Chạy qua run-vite (màn album kéo theo asset/CSS của cây React thật):
  *   node scripts/retouch/run-vite.mjs scripts/retouch/check-huy-quet.ts
- */
+  */
 import { moMoiTruong } from '../cut/dom-that';
 
 const { win } = moMoiTruong();

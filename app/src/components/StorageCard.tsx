@@ -28,7 +28,7 @@ import { useT } from '../lib/i18n';
 import { storagePurge, storageReport, type StorageKey, type StorageRow } from '../lib/storage';
 // Thư mục tải về người dùng đã chọn — hàng downloadTemp phải đo và dọn ĐÚNG chỗ đó, không phải
 // Downloads mặc định của hệ (audit 20/08 bắt được cảnh đo một nơi dọn một nẻo).
-import { useStore as useDownloadStore } from '../download/store/useStore';
+import { downloadOutputDirectory } from '../download/host';
 import { useStore } from '../store/useStore';
 import { Button, Chip } from './ui';
 
@@ -39,7 +39,6 @@ const ROWS: Array<{ key: StorageKey; label: string; note: string }> = [
   { key: 'webviewCache', label: 'Embedded browser cache', note: 'Only web assets the app itself re-downloads.' },
   { key: 'cutStaging', label: 'Fast Cut staging folders', note: 'Only folders older than 24 hours — a render running right now is left alone.' },
   { key: 'downloadTemp', label: 'Download temp folder', note: 'The hidden .retouch-download-tmp folder left in your download folder.' },
-  { key: 'minimaxTemp', label: 'MiniMax temporary previews', note: 'Orphaned preview frames older than 24 hours. Model packs and finished videos are never touched.' },
   { key: 'engineImported', label: 'Imported photos', note: 'These are original photos your presets point at. Open the folder and choose yourself.' },
   { key: 'engineLibrary', label: 'Shared library', note: 'Cleaned by its own sweep tool with a dry run, never by a delete button.' },
   { key: 'enginePresets', label: 'Presets and knob table', note: 'Your own work. Never removed by this screen.' },
@@ -58,7 +57,7 @@ export function StorageCard() {
   const [soRam, setSoRam] = React.useState<{ tranMb: number; phien: number; cheDoGb: number } | null>(null);
 
   const scan = React.useCallback(async () => {
-    setRows(await storageReport(useDownloadStore.getState().settings.outputDir || null));
+    setRows(await storageReport(downloadOutputDirectory()));
     // Ba con số KHAI BÁO của engine (`/cache` và `/health` cùng mang): engine cũ không có trường
     // thì giấu dòng, đúng lệ «vắng cờ = không làm được» của bảng này.
     try {
@@ -86,7 +85,7 @@ export function StorageCard() {
     setConfirm(null);
     setBusy(key);
     try {
-      const freed = await storagePurge(key, useDownloadStore.getState().settings.outputDir || null);
+      const freed = await storagePurge(key, downloadOutputDirectory());
       pushToast('ok', t('Freed {size}.', { size: formatBytes(freed) }));
       await scan();
     } catch (error) {

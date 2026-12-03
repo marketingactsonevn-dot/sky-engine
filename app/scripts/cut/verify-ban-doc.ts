@@ -312,6 +312,12 @@ console.log('\n─── D · ARGV + SÂN');
   check('R06 sân: bộ dò chạy xong mà KHÔNG thấy mặt ⇒ cửa sổ giữa CỐ Ý, định danh X (không phải rơi-về-giữa)',
     (q4.items[0].addIns?.quyDaoDoc ?? []).every((m) => m.giaTri === 50) && q4.items[0].dinhDanhBamMat === dinhDanhBamMat(X),
     JSON.stringify([q4.items[0].addIns?.quyDaoDoc, q4.items[0].dinhDanhBamMat]));
+  check('phân biệt 3 trạng thái 9:16 (bám được / không thấy mặt / rơi về giữa) + ghi chú khi không thấy mặt',
+    q1.items[0].banDocTrangThai === 'bamDuoc' &&
+    q2.items[0].banDocTrangThai === 'roiVeGiua' &&
+    q4.items[0].banDocTrangThai === 'khongThayMat' &&
+    q4.items[0].addInNotes.some((n) => n.includes('A')),
+    JSON.stringify({ q1: q1.items[0].banDocTrangThai, q2: q2.items[0].banDocTrangThai, q4: q4.items[0].banDocTrangThai, notes: q4.items[0].addInNotes }));
   let luot = 0;
   const doiGiua: LayMauMat = async (p, a, b) => ((luot += 1), { ...(await totX(p, a, b)), dinhDanh: luot === 1 ? X : Y } as never);
   const q5: PlanChoBanDoc = { addInNotes: [], items: [{ tag: 'G', start: 0, end: 4, addIns: null, addInNotes: [], pieces: [

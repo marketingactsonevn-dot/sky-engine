@@ -1,16 +1,8 @@
-/**
+/*
  * GATE `check:ai:vedia` — ĐƯỜNG KẾT QUẢ AI VỀ ĐĨA + CỬA HUỶ CỦA NÓ (mũi A1, 31/08).
- *
- * ==========================================================================================
- * NÓ CANH CÁI GÌ, VÀ VÌ SAO KHÔNG GATE NÀO KHÁC CANH ĐƯỢC
- * ==========================================================================================
- * Ba gate IPC hiện có (`check:cut:ipc`, `check:download:ipc`, `check:minimax:ipc`) **chỉ quét
- * workspace của mình**, và tab AI thuộc Retouch nên nằm NGOÀI cả ba. Thứ duy nhất chạm tới nó
- * là phép 5 của `check-drop.mjs` — mà phép ấy chỉ hỏi «lệnh có đăng ký không», không hỏi «lệnh
- * có ghi đè ảnh gốc không».
- *
+
  * Sáu luật, mỗi luật canh một thứ mất-là-mất-hẳn:
- *
+
  *   V1  ĐÚNG MỘT LỆNH GHI FILE KẾT QUẢ. Hai đường ghi = hai bộ cửa chặn phải nhớ giữ đồng bộ,
  *       và cái bị quên là cái đè lên ảnh cưới của khách.
  *   V2  BA LỆNH ĐỀU CÓ TRONG `generate_handler!`. Vết xe `drag_text` 20/08: hàm viết xong, JS
@@ -21,7 +13,7 @@
  *   V4  NHÁNH «BỎ» CÓ GỌI XOÁ. Một nút Bỏ không xoá gì là một kho rác không ai biết (§10.2).
  *   V5  MẶT NẠ ĐÚNG HỢP ĐỒNG ENGINE — `mode:'ai'` (nét rà), không trường lạ, tô bớt gọt được.
  *   V6  CỬA HUỶ CÓ MẶT Ở CẢ BA KHOẢNH. §12.6 phép 1·2·3·4·5, diễn bằng bốn van treo được.
- *
+
  * ==========================================================================================
  * TỰ KIỂM — QUAN TRỌNG HƠN CHÍNH SÁU LUẬT
  * ==========================================================================================
@@ -30,11 +22,11 @@
  * «xanh» mãi mãi. Nên mọi luật TĨNH ở đây bị bắn một **bản mã ĐÃ BỊ PHÁ** và phải bắt được; và
  * mọi luật ĐỘNG có **đối chứng dương** (không bấm Huỷ thì việc phải chạy trọn) bên cạnh đối
  * chứng âm — thiếu nó thì một hàm ném ngay dòng đầu cũng «qua» mọi phép «không được gọi».
- *
+
  * PHÉP NGHỊCH CỦA KẾ HOẠCH, nguyên văn: *«Trỏ đường ghi về CHÍNH FILE GỐC ⇒ `check:ai:vedia`
  * phải đỏ»*. Đó là tự-kiểm V3 dưới đây: bản mã bị phá gỡ đúng cửa chặn `dich == source_that`
  * và gỡ hậu tố `_AI_`, và luật V3 phải đỏ trên nó.
- */
+  */
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

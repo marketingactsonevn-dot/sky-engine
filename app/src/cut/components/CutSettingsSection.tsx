@@ -303,10 +303,7 @@ export function CutSettingsSection() {
             onCheck={kiemApp.check}
           />
 
-          {/* NHÃN MỤC CỦA KHU MODEL (05/09 vòng 4, CH-02) — Retouch có «Model AI · 7», MiniMax có
-              «Gói model · 2»; ở đây thẻ whisper mọc thẳng dưới khối engine, không nhãn. Con số là
-              hằng có thật: Fast Cut có ĐÚNG một họ model (nghe), catalog nhiều bản là chuyện của
-              nút «Dùng model khác…» bên trong thẻ. */}
+
           <HubMuc
             data-hub-muc="cut-model"
             icon={<Package />}
@@ -318,7 +315,7 @@ export function CutSettingsSection() {
           {/* HÀNG MODEL CỦA FAST CUT VỀ ĐÚNG KHUÔN ② (05/09 vòng 4, CH-02).
               Vòng 3 cố ý KHÔNG truyền `capability` ở đây — Đại ca chưa phàn nàn về màn này, và
               đổi nó là đổi ba màn cho không. Vòng 4 thì lệnh nguyên văn đòi «dùng chung ngôn ngữ
-              thiết kế cho card/hàng setting… ở cả bốn workspace», nên nó vào khuôn:
+              thiết kế cho card/hàng setting… ở mọi workspace», nên nó vào khuôn:
                 · «Phụ đề tự động» là KHẢ NĂNG ⇒ vai chính (trước là `unlocks` ở dòng phụ);
                 · `ModelRootRow` KHÔNG còn nằm trần dưới thẻ — đúng cái «ba khối rời» mà §Q10
                   đã cấm ở Retouch nhưng màn này vẫn giữ;

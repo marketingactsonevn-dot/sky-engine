@@ -88,15 +88,8 @@ export interface PopoverAnchorProps {
    * trái/phải đo bằng px và sẽ tính sai, hộp mọc ra ngoài mép cửa sổ.
    */
   rong?: 'sm' | 'md';
-  /**
-   * Hộp bung XUỐNG (mặc định, đúng chỗ của panel phải) hay BUNG LÊN.
-   *
-   * THÊM 28/08 (mũi FOOTER) và cố ý là một prop TUỲ CHỌN có mặc định giữ nguyên hành vi cũ: mọi
-   * chỗ gọi sẵn có không phải sửa một ký tự. `'up'` sinh ra vì dải đáy của MiniMax nằm sát cạnh
-   * dưới cửa sổ — một hộp `top-full` ở đó mở thẳng ra ngoài màn hình, tức nút Huỷ (nút AN TOÀN,
-   * xem khối tiêu điểm ở đầu file) là thứ đầu tiên bị cắt mất. Cùng lẽ với `placement="up"` mà
-   * `StartPopover` của dải phim Retouch đã dùng: mọi popover của một thanh đáy đều bung lên.
-   */
+  /*
+   * Hộp bung XUỐNG (mặc định, đúng chỗ của panel phải) hay BUNG LÊN. */
   placement?: 'down' | 'up';
 }
 

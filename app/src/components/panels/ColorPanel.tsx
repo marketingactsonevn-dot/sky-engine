@@ -111,7 +111,7 @@ import type { SliderKind } from '../ui';
 import { cn } from '../ui/cn';
 import { useT } from '../../lib/i18n';
 import { engineFeatures } from '../../lib/api';
-import { BW_CHANNELS, defaultParams, HOAN_THIEN_MUON_FEATURE, LOCAL_ADJ_FEATURE, NR_WAVELET_FEATURE, SHARPEN_RLD_FEATURE, TONE_LOCAL_FEATURE } from '../../lib/types';
+import { BW_CHANNELS, defaultParams, DEFRINGE_FEATURE, HOAN_THIEN_MUON_FEATURE, LOCAL_ADJ_FEATURE, NR_WAVELET_FEATURE, SHARPEN_RLD_FEATURE, TONE_LOCAL_FEATURE } from '../../lib/types';
 import { nhomChiTietLamNet } from './LamNetRld';
 import { TONG_CUC_BO_GROUP } from './TongCucBo';
 import { taoNhomChinhCucBo } from './ChinhCucBo';
@@ -803,6 +803,31 @@ const NR_WAVELET_ROWS: readonly RowDef[] = [
     default: 0,
     title: 'Hot pixels and dust specks on dark backdrops',
     info: 'Finds single pixels that stand out from every neighbour — hot pixels, dust on a dark backdrop — and replaces them with the colour of the clean pixels around them. Runs before the other noise sliders, so a speck is never smeared into a blotch; every other pixel stays exactly as it was. Low values touch almost nothing on a clean photo; near 100, fine texture such as fabric can start to be caught.',
+  },
+];
+
+const DEFRINGE_ROWS: readonly RowDef[] = [
+  {
+    kind: 'slider',
+    label: 'Colour Fringe',
+    path: 'noise.defringe',
+    polarity: 'unipolar',
+    default: 0,
+    title: 'Purple and green fringes along high-contrast edges (skin and lips stay protected)',
+    info: 'Removes purple/magenta and green chromatic aberration fringes along high-contrast edges such as backlit hair, white dresses or jewellery, while leaving edge sharpness, skin tones and lips intact.',
+  },
+  {
+    kind: 'slider',
+    label: 'Fringe Radius',
+    path: 'noise.defringe_radius',
+    polarity: 'unipolar',
+    default: 1.5,
+    min: 0.5,
+    max: 5.0,
+    step: 0.1,
+    format: (v) => `${v.toFixed(1)} px`,
+    title: 'Fringe width scaled automatically with photo size',
+    disabledWhen: (get) => Number(get('noise.defringe') ?? 0) <= 0,
   },
 ];
 
@@ -1747,6 +1772,8 @@ export function ColorPanel({ src, analysis, className, ...ctx }: ColorPanelProps
   /* Cờ `nrWavelet` (HM-RT-22) — hỏi MỘT lần lúc panel mount, cùng lệ `regionXray` của ReshapePanel: engine
      đổi bản là app khởi động lại phiên. `engineFeatures()` trả `[]` cho mọi thất bại ⇒ hai hàng giấu. */
   const [nrWavelet, setNrWavelet] = React.useState(false);
+  /* Cờ `defringe` (HM-RT-23) — khử viền màu tím/lục quanh mép tương phản cao, bảo vệ da và môi. */
+  const [coDefringe, setCoDefringe] = React.useState(false);
   /* Cờ `hoanThienMuon` (HM-RT-05) — cùng lượt hỏi: engine cũ không biết nhóm `bw` ⇒ nhóm Đen trắng GIẤU. */
   const [coBw, setCoBw] = React.useState(false);
   /* Cờ `toneLocal` (HM-RT-07) — cùng lượt hỏi, cùng luật GIẤU (engine cũ ⇒ bảy thanh câm). */
@@ -1760,6 +1787,7 @@ export function ColorPanel({ src, analysis, className, ...ctx }: ColorPanelProps
     void engineFeatures().then((features) => {
       if (!live) return;
       setNrWavelet(features.includes(NR_WAVELET_FEATURE));
+      setCoDefringe(features.includes(DEFRINGE_FEATURE));
       setToneLocal(features.includes(TONE_LOCAL_FEATURE));
       setLocalAdj(features.includes(LOCAL_ADJ_FEATURE));
       setSharpenRld(features.includes(SHARPEN_RLD_FEATURE));
@@ -2204,9 +2232,12 @@ export function ColorPanel({ src, analysis, className, ...ctx }: ColorPanelProps
 
         {/* ── DETAIL: LÀM NÉT · NHIỄU ────────────────────────────────────────────────────── */}
         <GroupList
-          groups={((g) => (sharpenRld ? nhomChiTietLamNet(g, ctx.get('sharpen.method') === 'rld') : g))(
-            nrWavelet ? DETAIL_GROUPS_NR_WAVELET : DETAIL_GROUPS,
-          )}
+          groups={((g) => {
+            const withFringe = coDefringe
+              ? g.map((gr) => (gr.id === 'noise.reduce' ? { ...gr, rows: [...gr.rows, ...DEFRINGE_ROWS] } : gr))
+              : g;
+            return sharpenRld ? nhomChiTietLamNet(withFringe, ctx.get('sharpen.method') === 'rld') : withFringe;
+          })(nrWavelet ? DETAIL_GROUPS_NR_WAVELET : DETAIL_GROUPS)}
           ctx={ctx}
         />
 

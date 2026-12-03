@@ -28,8 +28,6 @@ export interface KhoEsrgan {
   readonly thieu: readonly string[];
   readonly kho: string;
   readonly tongByte: number;
-  /** Có model phóng to VIDEO (compact) — mở khoá lựa chọn «AI» ở tab Phóng to của MiniMax. */
-  readonly video: boolean;
 }
 
 export async function khoSanSang(): Promise<KhoEsrgan> {

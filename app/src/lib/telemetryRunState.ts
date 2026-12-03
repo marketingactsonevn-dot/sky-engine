@@ -6,7 +6,7 @@
  *   · `Header.tsx`        nghe `service-restarted` của Rust (engine chết sau READY),
  *   · `main.tsx`          hỏi Rust cờ webview vừa sập + nghe `window.onerror`,
  *   · `ErrorBoundary.tsx` bắt lỗi render (một CLASS component, không dùng hook được),
- *   · `App.tsx`           thấy lô xuất kết thúc ở `failed`.
+ *   · `RetouchBackground.tsx`           thấy lô xuất kết thúc ở `failed`.
  * Không chỗ nào trong bốn chỗ ấy là con của một chỗ khác, và ErrorBoundary thì nằm NGOÀI `<App>`
  * — nghĩa là không có store zustand nào cả bốn cùng chạm tới được. Một sổ cấp module thì có.
  *

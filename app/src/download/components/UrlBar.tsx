@@ -23,7 +23,7 @@ import { useStore } from '../store/useStore';
 import { notify } from '../host';
 import { O_LINK } from '../hooks/usePhimTatDownload';
 
-export function UrlBar({ dragOver }: { dragOver: boolean }) {
+export function UrlBar({ dragOver, onAdded }: { dragOver: boolean; onAdded?: () => void }) {
   const t = useT();
   const addUrls = useStore((s) => s.addUrls);
   const [text, setText] = useState('');
@@ -31,6 +31,7 @@ export function UrlBar({ dragOver }: { dragOver: boolean }) {
   const add = (raw: string) => {
     if (!raw.trim()) return;
     const { added, duplicates } = addUrls(raw);
+    if (added) onAdded?.();
     setText('');
     if (added === 0 && duplicates > 0) {
       notify('info', t('Already in the list — every link pasted is a duplicate.'));
@@ -44,8 +45,9 @@ export function UrlBar({ dragOver }: { dragOver: boolean }) {
   };
 
   return (
-    <Card padding="sm" className={cn('shrink-0 transition-colors', dragOver && 'bg-brand-tint')}>
+    <Card padding="sm" className={cn('transfer-prompt shrink-0 transition-colors', dragOver && 'bg-brand-tint')}>
       <Toolbar grow>
+        <span aria-hidden="true" className="studio-input-prompt">&gt;_</span>
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}

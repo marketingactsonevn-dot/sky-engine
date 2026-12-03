@@ -303,10 +303,10 @@ interface DesignState {
    */
   clearAll(): void;
   /**
-   * Gắn lại doc từ file phiên. KHÔNG ĐÈ doc đang có: người dùng có thể đã vẽ gì đó trong lúc
-   * chờ engine dậy, và việc mới thắng — cùng luật với `restoreSession` bên `useStore`.
+   * Gắn lại doc + phương án (snapshot) từ file phiên. KHÔNG ĐÈ doc/phương án đang có: người dùng có
+   * thể đã vẽ hoặc chụp phương án mới trong lúc chờ engine dậy, và việc mới thắng.
    */
-  restoreDocs(docs: Record<string, DesignDoc>): void;
+  restoreDocs(docs: Record<string, DesignDoc>, phuongAn?: Record<string, PhuongAn[]>): void;
 
   copyDoc(photoId: string): void;
   pasteDoc(photoId: string): void;
@@ -400,7 +400,11 @@ export const useDesignStore = create<DesignState>((set, get) => ({
      nhận `Partial<DesignLayer>` nên gọi nó với `{strokes}` là hợp lệ về kiểu KỂ CẢ khi layer là
      text — một cái bẫy im lặng. Ở đây kiểm `kind === 'paint'` một lần, đúng cửa. */
 
-  setBrush: (patch) => set((s) => ({ brush: { ...s.brush, ...patch } })),
+  setBrush: (patch) =>
+    set((s) => ({
+      brush: { ...s.brush, ...patch },
+      ...(patch.on === true ? { matNaVe: null } : null),
+    })),
 
   addStroke: (photoId, layerId, stroke) =>
     set((s) => {
@@ -417,7 +421,11 @@ export const useDesignStore = create<DesignState>((set, get) => ({
       return { docs: { ...s.docs, [photoId]: { ...doc, layers } } };
     }),
 
-  setMatNaVe: (v) => set({ matNaVe: v }),
+  setMatNaVe: (v) =>
+    set((s) => ({
+      matNaVe: v,
+      ...(v ? { brush: { ...s.brush, on: false } } : null),
+    })),
   setBienDoiVe: (v) => set({ bienDoiVe: v, ...(v ? { cropLayerId: null } : null) }),
   setCoMatNa: (patch) => set((s) => ({ coMatNa: { ...s.coMatNa, ...patch } })),
 
@@ -968,17 +976,35 @@ export const useDesignStore = create<DesignState>((set, get) => ({
       }),
     ),
 
-  restoreDocs: (docs) =>
+  restoreDocs: (docs, phuongAn) =>
     ngoai(() => set((s) => {
       const merged = { ...s.docs };
-      let hit = false;
+      let hitDocs = false;
       for (const [photoId, doc] of Object.entries(docs)) {
         if (merged[photoId] && merged[photoId].layers.length > 0) continue; // việc mới thắng
         if (!doc.layers.length) continue;
         merged[photoId] = migrateDoc(doc);
-        hit = true;
+        hitDocs = true;
       }
-      return hit ? { docs: merged } : s;
+      const mergedPa = { ...s.phuongAn };
+      let hitPa = false;
+      if (phuongAn) {
+        for (const [photoId, ds] of Object.entries(phuongAn)) {
+          if (mergedPa[photoId]?.length) continue; // phương án mới trong phiên thắng
+          const sach = ds
+            .filter((pa) => pa.doc.layers.length > 0)
+            .map((pa) => ({ ...pa, doc: migrateDoc(pa.doc) }))
+            .slice(-PHUONG_AN_TOI_DA);
+          if (!sach.length) continue;
+          mergedPa[photoId] = sach;
+          hitPa = true;
+        }
+      }
+      if (!hitDocs && !hitPa) return s;
+      return {
+        ...(hitDocs ? { docs: merged } : {}),
+        ...(hitPa ? { phuongAn: mergedPa } : {}),
+      };
     })),
 
   copyDoc: (photoId) => {

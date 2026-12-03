@@ -55,21 +55,12 @@ pub fn lenh(program: impl AsRef<std::ffi::OsStr>) -> Command {
     Command::new(program)
 }
 
-/* ══════════════════════════════════════════════════════════════════════════════════════════
-   `kill_group()`
-   ══════════════════════════════════════════════════════════════════════════════════════════
-   GỘP 30/08 (mũi DỌN-MÃ): `download.rs:880` và `minimax/bridge.rs:66` mỗi file mang một bản
-   `kill_group` TRÙNG TỪNG BYTE thân hàm — bản thứ hai còn tự khai trong doc của nó là «nguyên
-   văn khuôn download.rs». Đúng một hạng với ba bản `command()` đã gộp về file này ngày 27/08,
-   và gộp vì đúng lý do ấy: hai bản là hai chỗ để một lần sửa quên một chỗ, mà thứ đang sửa là
-   đường DỪNG một tiến trình đang ghi vào thư mục của khách. Thân hàm dời sang đây nguyên văn,
-   kể cả 120 ms ngủ giữa TERM và KILL.
-   ══════════════════════════════════════════════════════════════════════════════════════════ */
+
 
 /// Giết cả nhóm tiến trình của `pid`, không chỉ mỗi tiến trình đó.
 ///
 /// **Vì sao không dùng `child.kill()` một mình:** những chương trình ta spawn ở đây tự spawn tiếp
-/// (yt-dlp gọi ffmpeg để ghép hình với tiếng; `h3` cũng gọi ffmpeg để đóng MP4), mà `Child::kill`
+/// (yt-dlp gọi ffmpeg để ghép hình với tiếng), mà `Child::kill`
 /// chỉ gửi tín hiệu cho con TRỰC TIẾP. Đứa cháu mồ côi sẽ ghi tiếp vào thư mục người dùng sau khi
 /// họ đã bấm Dừng — cùng họ với bug đã có tiền lệ trong repo này («đóng cửa sổ mà còn tiến trình
 /// chạy nền»).
@@ -78,13 +69,6 @@ pub fn lenh(program: impl AsRef<std::ffi::OsStr>) -> Command {
 /// `cmd.process_group(0)` TRƯỚC `spawn` — nếu không `pid` không phải một pgid, `killpg` trả ESRCH
 /// và hàm về NGAY (không còn ngủ suông 120 ms như bản trước HM-KT-01).
 ///
-/// **HM-KT-01 — giấc ngủ cứng thành vòng kiểm.** Bản cũ: `/bin/kill -TERM`, ngủ CỨNG
-/// 120 ms, `/bin/kill -KILL` — hai lượt spawn và 120 ms kể cả khi cả nhóm đã chết sau 2 ms; chú
-/// thích cũ nói dùng `/bin/kill` «để không thêm dependency» nhưng `libc` đã là dependency trực tiếp
-/// (`Cargo.toml`, `statvfs` của `minimax/models.rs`). Nay: `libc::killpg(TERM)` → hỏi
-/// `killpg(pgid, 0)` mỗi `NHIP_KIEM` tới `HAN_TERM_MAC_DINH` (VẪN 120 ms — ca xấu nhất y hệt bản
-/// cũ, ca thường về sớm) → còn ai sống thì `killpg(KILL)`. Hàm này KHÔNG cầm `Child` nên không gặt
-/// được xác con — người gọi vẫn `kill()` + `wait()` như cũ; đường có `Child` là `dung_nhom`.
 #[cfg(unix)]
 pub fn kill_group(pid: u32) {
     // TERM trước để tiến trình kịp đóng file đang ghi, KILL sau cho ca nó không phản hồi.

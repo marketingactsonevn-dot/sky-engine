@@ -31,7 +31,7 @@
  */
 
 import { giayClipTaiGiayNguon, giayNguonTaiGiayClip, laTocDoThuong, nhanTocDo, rateCuaClip } from '../../core/tocDo';
-import { giayGiuCuoi, giayGiuDau, tongGiuKhung } from '../../core/giuKhung';
+import { LUI_KHUNG_CUOI_SEC, giayGiuCuoi, giayGiuDau, tongGiuKhung } from '../../core/giuKhung';
 import { uiZoomOf } from './laneMetrics';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { chuanHoa as chuanHoaMoc } from '../../core/duongCong';
@@ -65,7 +65,7 @@ import { DauNho, lopPhu } from './DauTrangThai';
 import { Button, Callout, Card, Field, IconButton, SegmentedControl, Toolbar } from '../ui';
 // Import THẲNG chứ không qua barrel `../ui`: hộp này chưa phải primitive dùng chung — xem chú
 // thích ở `cut/components/ui/index.ts`.
-import { ContextMenu, ContextMenuItem } from '../ui/ContextMenu';
+import { ContextMenu, ContextMenuItem } from '../../../components/ui/ContextMenu';
 import { CLIP_COLORS, CLIP_TINT_ALPHA, withAlpha } from './clipColors';
 import { BLADE_CURSOR } from './bladeCursor';
 import { useT } from '../../../lib/i18n';
@@ -790,6 +790,8 @@ const SegmentCardImpl: React.FC<SegmentCardProps> = ({
     // Section headers are pinned by `reorderedSegments` — they span the rows inside them and
     // are never renumbered — so one never slides, and dragging one moves nothing else either.
     if (segment.isGroup) return 0;
+    // With MAGNET off, free layout never packs neighbours on drop — preview must promise 0.
+    if (!s.mainTrackMagnet) return 0;
     return dayChoThe(bangDayKhiKeo(s.segments, drag.memberIds), segment.id, drag.targetIndex);
   });
 
@@ -1081,6 +1083,22 @@ const SegmentCardImpl: React.FC<SegmentCardProps> = ({
   const showThumb =
     !daiPhimBat && widthPx >= THUMB_CARD_PX + Math.max(0, thumbW - 64) && !isGroup;
   const thumb = useSegmentThumbnail(thumbUrl, thumbPath, segment.startTime, thumbFloorSec, showThumb);
+  /* ẢNH KHUNG TĨNH CHO VÙNG GIỮ KHUNG (HM-FC-07): cùng hàng đợi + LRU cache `thumbnailService`,
+     không mở decoder thứ hai. Khi clip không giữ khung thì `enabled = false` ⇒ 0 chi phí. */
+  const giuDauThumb = useSegmentThumbnail(
+    thumbUrl,
+    thumbPath,
+    segment.startTime,
+    thumbFloorSec,
+    daiPhimBat && giuDauPx > 0,
+  );
+  const giuCuoiThumb = useSegmentThumbnail(
+    thumbUrl,
+    thumbPath,
+    Math.max(segment.startTime, segment.endTime - LUI_KHUNG_CUOI_SEC),
+    thumbFloorSec,
+    daiPhimBat && giuCuoiPx > 0,
+  );
   /**
    * CỬA SỔ NHÌN ĐỔI SANG TOẠ ĐỘ CLIP — nguyên văn hợp đồng của `<Filmstrip>`.
    *
@@ -2799,7 +2817,7 @@ const SegmentCardImpl: React.FC<SegmentCardProps> = ({
           >
             <span
               aria-hidden="true"
-              className={`h-6 w-[3px] rounded-full transition-opacity ${
+              className={`h-6 w-[3px] rounded-control transition-opacity ${
                 /* Tay nắm hiện khi ĐANG CHỌN **hoặc** khi rê chuột tới: chỉ `group-hover` thì một clip đã chọn mà con trỏ
                    ở chỗ khác không có dấu hiệu nào nói «hai đầu này kéo được». Vùng bấm 10px thì KHÔNG đổi ở nhánh nào: nó
                    đã là mục tiêu nhỏ nhất trên màn hình. */
@@ -2829,7 +2847,7 @@ const SegmentCardImpl: React.FC<SegmentCardProps> = ({
           >
             <span
               aria-hidden="true"
-              className={`h-6 w-[3px] rounded-full transition-opacity ${
+              className={`h-6 w-[3px] rounded-control transition-opacity ${
                 /* Cùng luật với tay nắm trái — xem chú thích ở đó. */
                 isTrimmingRight
                   ? 'bg-brand opacity-100'
@@ -2947,7 +2965,7 @@ const SegmentCardImpl: React.FC<SegmentCardProps> = ({
                 data-clip-keep={segment.isRetained ? '1' : '0'}
                 // `min-w-0` rather than `shrink-0`: this is the half of the row that gives way —
                 // see NUT_MICRO. Nothing about when it fires or what it toggles changes with it.
-                className="inline-flex min-w-0 shrink-0 cursor-pointer rounded-full px-1"
+                className="inline-flex min-w-0 shrink-0 cursor-pointer rounded-control px-1"
                 title={
                   isGroup && segment.isRetained
                     ? t('WARNING: this is a section header covering row(s) {rows}. It is queued for export, so that footage will be written twice - once here and once by the rows inside it. Click to untick.', {
@@ -3441,9 +3459,25 @@ const SegmentCardImpl: React.FC<SegmentCardProps> = ({
                 aria-hidden="true"
                 data-giu-khung-vung="dau"
                 className="pointer-events-none absolute inset-y-0 left-0 z-[1] flex items-center justify-center overflow-hidden border-r border-hairline bg-sunken text-ink-soft"
-                style={{ width: giuDauPx, backgroundImage: GACH_GIU_KHUNG }}
+                style={{ width: giuDauPx }}
               >
-                {giuDauPx >= GIU_KHUNG_ICON_MIN_PX && <Snowflake className="size-3.5" aria-hidden />}
+                {giuDauThumb && (
+                  <img
+                    src={giuDauThumb}
+                    alt=""
+                    aria-hidden
+                    draggable={false}
+                    data-giu-khung-anh="dau"
+                    className="absolute inset-x-0 top-0 w-full object-cover opacity-80"
+                    style={{ height: `${daiCaoPx}px` }}
+                  />
+                )}
+                <div className="absolute inset-0" style={{ backgroundImage: GACH_GIU_KHUNG }} />
+                {giuDauPx >= GIU_KHUNG_ICON_MIN_PX && (
+                  <span className="relative z-10 flex size-5 items-center justify-center rounded-nub bg-surface/80 text-ink shadow-flat">
+                    <Snowflake className="size-3.5" aria-hidden />
+                  </span>
+                )}
               </div>
             )}
             {giuCuoiPx > 0 && (
@@ -3451,9 +3485,25 @@ const SegmentCardImpl: React.FC<SegmentCardProps> = ({
                 aria-hidden="true"
                 data-giu-khung-vung="cuoi"
                 className="pointer-events-none absolute inset-y-0 right-0 z-[1] flex items-center justify-center overflow-hidden border-l border-hairline bg-sunken text-ink-soft"
-                style={{ width: giuCuoiPx, backgroundImage: GACH_GIU_KHUNG }}
+                style={{ width: giuCuoiPx }}
               >
-                {giuCuoiPx >= GIU_KHUNG_ICON_MIN_PX && <Snowflake className="size-3.5" aria-hidden />}
+                {giuCuoiThumb && (
+                  <img
+                    src={giuCuoiThumb}
+                    alt=""
+                    aria-hidden
+                    draggable={false}
+                    data-giu-khung-anh="cuoi"
+                    className="absolute inset-x-0 top-0 w-full object-cover opacity-80"
+                    style={{ height: `${daiCaoPx}px` }}
+                  />
+                )}
+                <div className="absolute inset-0" style={{ backgroundImage: GACH_GIU_KHUNG }} />
+                {giuCuoiPx >= GIU_KHUNG_ICON_MIN_PX && (
+                  <span className="relative z-10 flex size-5 items-center justify-center rounded-nub bg-surface/80 text-ink shadow-flat">
+                    <Snowflake className="size-3.5" aria-hidden />
+                  </span>
+                )}
               </div>
             )}
           </>

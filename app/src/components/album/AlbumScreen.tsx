@@ -678,20 +678,7 @@ export function AlbumScreen(): React.ReactElement | null {
             · công cụ của editor (hoàn tác · làm lại · thước · canh mặt · xuất) xuống một dải nằm
               NGAY TRÊN canvas — lệnh «mấy cái chức năng canh mặt hay hiện thước đo cần chuyển
               thành các nút chức năng gần canvas chứ ko để ở header». */}
-      {/* ── TIẾN ĐỘ QUÉT MẶT + NÚT HUỶ (mũi HUỶ-QUÉT, 30/08) ─────────────────────────────
-          Quét cả quyển là việc DÀI: một album cưới có hàng trăm ảnh, mỗi ảnh một lượt
-          `/landmarks` nối đuôi. Trước mũi này thanh tiến độ chạy mà KHÔNG có đường thoát —
-          người dùng lỡ bấm «Canh mặt» trên quyển 300 tấm thì chỉ còn cách ngồi đợi.
 
-          KHUÔN LẤY NGUYÊN từ nút Dừng lô xuất ⌘E trên `Header.tsx` (mũi VIDEOPLAYER, cùng đợt),
-          thứ chính nó lấy từ nút Dừng của MiniMax: `IconButton` `sm` + `ghost` + `SquareStop`,
-          mờ đi khi đang dừng, `title` nói rõ DỪNG CÁI GÌ. KHÔNG bịa kiểu nút mới — ba chỗ dừng
-          việc trong app phải trông như nhau thì mắt mới nhận ra chúng là cùng một hành động.
-
-          Con số «12/240» đứng cạnh thanh vì một thanh trơn không trả lời được câu hỏi thật của
-          người đang cân nhắc bấm Huỷ: «còn bao lâu nữa?». Khi đã bấm thì chính chỗ ấy đổi thành
-          «Đang dừng…» — khoảng giữa cú bấm và lúc lời gọi đang bay bung ra là có thật, và một
-          khoảng im lặng là thứ khiến người ta bấm thêm ba lần nữa. */}
       {quetChay ? (
         <div className="flex shrink-0 items-center gap-2 px-4 py-2">
           <ProgressBar

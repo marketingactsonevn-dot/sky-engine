@@ -4,7 +4,7 @@
  * Theo lệ `fastcut.settings.v1` (`cut/services/settingsService.ts`): mọi cửa vào đều phòng thủ —
  * `localStorage` NÉM trong cửa sổ riêng tư và trong webview tắt storage, và một giá trị hỏng không
  * bao giờ được kéo app chết theo. Lưu là TỰ ĐỘNG khi đổi (lệ của app chủ, không có nút SAVE);
- * việc nghe-và-lưu nằm ở `host.ts::initDownloadSettings`, file này chỉ biết đọc/ghi.
+ * việc nghe-và-lưu nằm ở `settingsAutosave.ts`, file này chỉ biết đọc/ghi.
  *
  * WHAT IS SAVED: exactly `DownloadSettings` + the clipboard-suggestion switch. The queue is NOT
  * saved — it lives only for the session and is not restored after relaunch (`WS-DOWNLOAD.md` §3.2).

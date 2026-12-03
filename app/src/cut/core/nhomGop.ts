@@ -34,16 +34,18 @@
 import { nhoTheoThamChieu } from './nhoTheoThamChieu';
 import type { VideoSegment } from '../types';
 
-/** Hai bảng tra dựng trong một lượt quét. */
+/** Ba bảng tra dựng trong một lượt quét. */
 export interface BangNhomGop {
   /** id clip → nó là mảnh thứ mấy (đếm từ 1) trong nhóm của nó. Clip không thuộc nhóm: vắng mặt. */
   readonly thu: ReadonlyMap<string, number>;
   /** mergeGroupId → tổng số mảnh KHÔNG-nguồn mang id nhóm ấy. */
   readonly tong: ReadonlyMap<string, number>;
+  /** mergeGroupId → các mảnh KHÔNG-nguồn đã sắp theo `timelineStart` (dùng chung cho moiNoi, Timeline, Inspector). */
+  readonly nhom: ReadonlyMap<string, readonly VideoSegment[]>;
 }
 
 /**
- * Dựng cả hai bảng cho MỌI nhóm trong một lượt quét + một lượt sắp mỗi nhóm.
+ * Dựng cả ba bảng cho MỌI nhóm trong một lượt quét + một lượt sắp mỗi nhóm.
  *
  * Sắp theo `timelineStart` vì đó chính là thứ tự các mảnh sẽ được nối khi render — cùng lý lẽ đã
  * ghi ở hai selector cũ. `Array.prototype.sort` của V8 ỔN ĐỊNH, và các nhóm được gom theo đúng
@@ -67,6 +69,6 @@ export const bangNhomGop = nhoTheoThamChieu(
       // `has` chứ không ghi đè: mảng có hai mảnh trùng id thì `findIndex` cũ trả về mảnh ĐẦU.
       for (let i = 0; i < bo.length; i += 1) if (!thu.has(bo[i].id)) thu.set(bo[i].id, i + 1);
     }
-    return { thu, tong };
+    return { thu, tong, nhom: theoNhom };
   },
 );

@@ -3,9 +3,9 @@
  *
  * =================================================================================================
  * VÌ SAO CÓ FILE NÀY (06/09 vòng 7, lệnh Boss «redesign lại toàn bộ UX/UI cho các mục trong Config
- * Hub của TẤT CẢ 4 workspace, không chỉ mục engine và model»)
+ * Hub của tất cả workspace, không chỉ mục engine và model»)
  * =================================================================================================
- * ĐO TRƯỚC KHI SỬA, trên chính bản 2.8 (trang xem dựng thẳng `ControlCenter`, bốn workspace × mọi
+ * ĐO TRƯỚC KHI SỬA, trên chính bản 2.8 (trang xem dựng thẳng `ControlCenter`, các workspace × mọi
  * tab): hai mươi tư đầu mục của hub đều là `SectionLabel` — tức **10 hoặc 11 px, chữ MỜ**. Ngay
  * dưới chúng là tên thẻ model 13 px và chữ thân 13 px. Thang chữ vì thế **đi ngược**: cái đặt tên
  * cho cả một mục lại nhỏ và nhạt hơn từng dòng nội dung nó gom.

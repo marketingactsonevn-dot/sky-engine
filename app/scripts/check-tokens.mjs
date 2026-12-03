@@ -10,7 +10,7 @@
  * vẫn là luật T1 dưới đây, không đổi một chữ.
  *
  * Đợt 29/08 đo lại TOÀN APP bằng máy quét DOM thật (`scripts/do-khuon.js`, chạy trong Chrome trên
- * cả 4 workspace + 4 Config Hub, đọc `getComputedStyle` chứ không đọc mã nguồn) và tìm ra bốn lớp
+ * các workspace và Config Hub tương ứng, đọc `getComputedStyle` chứ không đọc mã nguồn) và tìm ra bốn lớp
  * lỗi mà gate cũ không với tới, vì chúng KHÔNG phải token ma — chúng là số gõ tay hợp lệ với
  * Tailwind nhưng nằm ngoài hệ thống:
  *
@@ -354,17 +354,12 @@ export function quetCapsNative(ma) {
    thật sự viết hoa hay không», vì chuỗi đến từ `t()` và bản dịch đổi được. Ở một primitive nhận
    nhãn qua PROP thì câu ấy còn không trả lời được lúc viết mã.
 
-   ĐO ĐƯỢC 29/08: `ui/StatRow.tsx` dán `text-caption tracking-caps` cho MỌI nhãn, và ba nhãn viết
-   thường đi qua đó — «Engine chỉnh ảnh (Python + model)» (Hub Retouch), «yt-dlp» (Hub Download),
-   «Runtime MiniMax H3 (sky-h3-bridge)» (Hub MiniMax) — bị giãn như chữ hoa. Cùng lớp lỗi mà
-   `capsTracking.ts` đã sinh ra để chữa cho `<Button>` và `<SegmentedControl>` từ trước.
-
    NÊN LUẬT LÀ MỘT CÂU VỀ CHỖ, KHÔNG PHẢI VỀ CHUỖI: dưới `components/ui/` — nơi mọi thứ đều nhận
    nội dung từ người gọi — `tracking-caps` phải đến từ `trackingChoCaps()`, không được gõ thẳng.
    Ngoại lệ duy nhất là chính `capsTracking.ts` (nó là nơi chuỗi ấy được SINH ra) và `cn.ts`
    (nó chỉ kể tên các nhóm merge). Ngoài thư mục ấy luật này im lặng: ở đó người viết mã nhìn
    thấy chính chuỗi mình đang đặt vào.
-   ═══════════════════════════════════════════════════════════════════════════════════════════ */
+   ═══════════════════════════════════════════════════════════════════════════════════════════  */
 const UI_TU_LO = /(^|\/)(capsTracking|cn)\.tsx?$/;
 export function quetCapsPrimitive(ma, duong) {
   if (!/(^|\/)components\/ui\//.test(duong) || UI_TU_LO.test(duong)) return [];
@@ -657,18 +652,7 @@ export function quetTrangThaiChon(ma, duong) {
   return loi;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════════════════
-   T13 · `truncate` MÀ CẤM CO THÌ KHÔNG BAO GIỜ CẮT (13/09 — Boss chụp nhóm Formats bên Download)
-   ═══════════════════════════════════════════════════════════════════════════════════════════
-   `truncate` chỉ cắt «…» khi phần tử HẸP HƠN chữ của nó. Trong một hàng flex, `shrink-0` (hay
-   `flex-none`) nói «đừng bao giờ hẹp hơn nội dung» — nên cặp ấy là một lời tự mâu thuẫn: chữ ngắn thì
-   không sao, chữ DÀI (tên video, tên file, bản dịch tiếng Việt) thì phần tử phình theo chữ, ép anh em
-   về rộng 0 và chạy ra ngoài thẻ. Đo trên Browser pane 13/09, nhóm Formats: `<h3>` **0 px**, tên video
-   **406 px** trong hàng 292 px, tràn **132 px**. Soát chéo tìm thêm hai chỗ cùng khuôn đang sống
-   (thanh quét Highlight: nút Huỷ ra ngoài hàng 216 px; thẻ clip có LUT: menu bị xén 68 px).
-   HỢP LỆ khi phần tử có BỀ NGANG RIÊNG — `w-*`, `max-w-*`, `basis-*`, `size-*`: khi ấy `truncate` cắt
-   trong chính bề ngang đó (vd. chip `max-w-56 shrink-0 truncate` của MiniMax). Quét từng CHUỖI class
-   (một literal), không quét cả dòng — hai chuỗi của hai phần tử cạnh nhau không được ghép thành lỗi. */
+
 const CHUOI_LOP = /(['"`])((?:\\.|(?!\1)[^\\])*)\1/g;
 export function quetCatMaCamCo(ma) {
   const loi = [];

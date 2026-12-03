@@ -1,4 +1,4 @@
-import { alphaMatNaLop } from '../core/matNaLop';
+import { alphaMatNaLop, rasterAlphaMatNaLop } from '../core/matNaLop';
 import { matNaCuaClip, type MatNa } from '../core/matNa';
 import { coMoc } from '../core/duongCong';
 /**
@@ -255,9 +255,17 @@ export async function renderCaptionPng(spec: CaptionSpec): Promise<Uint8Array> {
 
   if (local && mask) {
     const pixels = paintCtx.getImageData(0, 0, width, height);
-    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-      const i = (y * width + x) * 4 + 3;
-      pixels.data[i] *= alphaMatNaLop(mask, x / width, y / height);
+    if (mask.hinh === 'tuDo') {
+      const alpha = rasterAlphaMatNaLop(mask, width, height);
+      for (let k = 0; k < alpha.length; k++) {
+        const i = k * 4 + 3;
+        pixels.data[i] = Math.round((pixels.data[i] * alpha[k]) / 255);
+      }
+    } else {
+      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4 + 3;
+        pixels.data[i] *= alphaMatNaLop(mask, x / width, y / height);
+      }
     }
     paintCtx.putImageData(pixels, 0, 0);
     ctx.drawImage(local, 0, 0);

@@ -23,15 +23,8 @@ export interface CalloutProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
   icon?: React.ReactNode;
   /** Right-hand slot: a "Choose folder" button, a dismiss control. */
   actions?: React.ReactNode;
-  /**
-   * ĐẶT `actions` XUỐNG DƯỚI THÂN, chiếm trọn bề ngang — thêm 11/09.
-   *
-   * Ổ `actions` mặc định là một cột PHẢI `shrink-0`: nút giữ nguyên bề ngang của nó và phần chữ
-   * nhận những gì còn lại. Trong một panel 300px với một nút «Mở Trung tâm cấu hình» (~180px),
-   * phần còn lại là ~90px — câu hai dòng bị ép thành sáu dòng, đúng cái Boss nhìn thấy ở panel
-   * Create của MiniMax. Bật cờ này thì thân xuống hàng: chữ dùng trọn bề ngang, nút đứng dưới.
-   * Chỉ bật khi biết chắc chỗ đặt là hẹp — một callout rộng thì nút bên phải vẫn gọn hơn.
-   */
+  /*
+   * ĐẶT `actions` XUỐNG DƯỚI THÂN, chiếm trọn bề ngang — thêm 11/09. */
   actionsBelow?: boolean;
 }
 

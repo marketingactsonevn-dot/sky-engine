@@ -662,6 +662,8 @@ function ChoiceRow({ def, ctx, disabled }: RowProps<ChoiceRowDef>) {
       </div>
       <SegmentedControl
         fullWidth
+        size={def.options.length >= 5 ? 'sm' : 'md'}
+        className={def.options.length >= 5 ? 'text-caption [&>button]:min-w-0 [&>button]:flex-auto [&>button]:px-1.5' : undefined}
         options={def.options.map((option) => ({
           value: option.value,
           label: option.label,

@@ -1,0 +1,213 @@
+/* Terminal chrome shared by the application root, status rail, and portaled overlays. */
+.studio-window {
+  display: grid;
+  grid-template-rows: 44px minmax(0, 1fr) 28px;
+  grid-template-columns: minmax(0, 1fr);
+  height: calc(100vh / var(--ui-zoom, 1));
+  background: var(--studio-canvas);
+}
+.studio-editor { min-height: 0; min-width: 0; overflow: hidden; }
+.studio-editor .h-app-shell { height: 100%; width: 100%; }
+
+.studio-topbar {
+  border-bottom: 1px solid var(--studio-rule-strong);
+  background: var(--color-sunken);
+}
+.studio-topbar h1, .studio-tabs, .studio-status, .studio-chip,
+.studio-section, .studio-card-heading, .studio-dialog-heading h2, kbd {
+  font-family: var(--studio-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.studio-topbar h1 { font-size: 13px; letter-spacing: -0.01em; font-weight: 600; }
+
+.studio-tabs { padding: 0; gap: 2px; border: 0; }
+.studio-tabs button { font-size: 12px; }
+.studio-tabs button[aria-pressed='true'] {
+  background: var(--color-brand-tint);
+  color: var(--color-brand-ink);
+  box-shadow: inset 0 -2px 0 var(--color-brand);
+}
+.studio-tabs button:not([aria-pressed='true']):hover {
+  background: var(--color-sunken);
+  color: var(--color-ink);
+}
+
+.studio-section { letter-spacing: 0.04em; }
+.studio-card-heading { font-size: 13px; letter-spacing: -0.01em; line-height: 1.4; }
+.studio-card-head { padding-bottom: 10px; border-bottom: 1px solid var(--color-hairline); }
+.studio-dialog-heading {
+  border-top: 2px solid var(--color-brand);
+  border-bottom: 1px solid var(--color-hairline);
+  background: var(--color-sunken);
+}
+.studio-dialog-heading h2 { letter-spacing: -0.02em; }
+.studio-dialog-foot { border-top: 1px solid var(--color-hairline); background: var(--color-sunken); }
+.studio-chip { font-variant-numeric: tabular-nums; }
+
+/* Hardware 28px terminal status rail — always darkroom contrast in both themes (STUDIO.DS). */
+.studio-status {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--studio-rule-strong);
+  background: var(--studio-status-bg);
+  color: var(--studio-status-fg);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+.studio-status > * {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+.studio-status .studio-mode-badge {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  padding-inline: 10px;
+}
+.studio-status .studio-path {
+  color: var(--studio-status-fg);
+  font-weight: 500;
+}
+.studio-status .studio-path svg {
+  width: 12px;
+  height: 12px;
+  color: var(--studio-status-muted);
+}
+.studio-status .studio-count {
+  color: var(--studio-status-muted);
+  padding-left: 4px;
+}
+.studio-status .studio-count::before {
+  content: '·';
+  margin-right: 4px;
+  opacity: 0.5;
+}
+.studio-status button {
+  color: var(--studio-status-muted);
+  cursor: pointer;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.studio-status button:first-of-type { margin-left: auto; }
+.studio-status button:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--studio-status-fg);
+}
+.studio-status button:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: -2px;
+}
+.studio-status kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--studio-status-fg);
+  font-size: 10px;
+  line-height: 1;
+}
+.studio-status svg { width: 13px; height: 13px; }
+
+/* Command Palette */
+.studio-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--studio-radius);
+  background: var(--color-surface);
+  padding: 6px 10px;
+}
+.studio-search svg { color: var(--color-brand-ink); width: 15px; height: 15px; flex: none; }
+.studio-search input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  outline: none;
+  font: 13px/1.5 var(--studio-font-mono);
+}
+.studio-search input::placeholder { color: var(--color-ink-mute); }
+.studio-search:focus-within { border-color: var(--color-brand); box-shadow: 0 0 0 1px var(--color-brand); }
+
+.studio-commands {
+  margin-top: 8px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--studio-radius);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.studio-commands [role='option'] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  text-align: left;
+  border-left: 2px solid transparent;
+  font-size: 13px;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.studio-commands .command-current-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-brand);
+  flex-shrink: 0;
+}
+.studio-commands [aria-selected='true'] {
+  color: var(--color-brand-ink);
+  background: var(--color-brand-tint);
+  border-left-color: var(--color-brand);
+}
+.studio-commands code {
+  margin-left: auto;
+  font: 11px var(--studio-font-mono);
+  color: var(--color-ink-mute);
+}
+.studio-commands [aria-selected='true'] code { color: var(--color-brand-ink); }
+.studio-cmd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font: 11px/1.4 var(--studio-font-mono);
+  color: var(--color-ink-soft);
+}
+.studio-cmd-foot kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: 2px;
+  background: var(--color-surface);
+  font-size: 10px;
+}
+
+.command-group {
+  padding: 8px 12px 4px;
+  color: var(--color-ink-mute);
+  border-top: 1px solid var(--color-hairline);
+  background: var(--color-sunken);
+  font: 600 10px/1.4 var(--studio-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.command-group:first-child { border-top: 0; }
+
+@media (max-width: 1060px) {
+  .studio-topbar h1 { font-size: 12px; }
+  .studio-status > * { padding-inline: 8px; }
+}
+::selection { background: var(--color-brand); color: var(--color-on-brand); }

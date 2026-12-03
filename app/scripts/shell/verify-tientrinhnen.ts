@@ -116,10 +116,10 @@ async function main(): Promise<number> {
   await nhom('5. Hai LOẠI việc cùng chạy: việc sau không đè chip việc trước', () => {
     _resetChoPhepThu();
     batDau({ loai: 'watermark', nhan: 'W', phanTram: 10 });
-    batDau({ loai: L('minimax'), nhan: 'M', phanTram: 3 });
-    check('watermark vẫn là W sau khi MiniMax mở lô', tienTrinhNen('watermark')?.nhan === 'W',
+    batDau({ loai: L('phude'), nhan: 'M', phanTram: 3 });
+    check('watermark vẫn là W sau khi Fast Cut mở lô', tienTrinhNen('watermark')?.nhan === 'W',
       `thấy ${tienTrinhNen('watermark')?.nhan ?? 'null'}`);
-    check('MiniMax đọc ra M', tienTrinhNen(L('minimax'))?.nhan === 'M');
+    check('Fast Cut đọc ra M', tienTrinhNen(L('phude'))?.nhan === 'M');
     const ds = danhSachNen();
     check('danh sách có ĐÚNG hai mục, theo thứ tự loại', ds.length === 2 && ds[0].nhan === 'W' && ds[1].nhan === 'M',
       JSON.stringify(ds.map((x) => x.nhan)));
@@ -128,22 +128,22 @@ async function main(): Promise<number> {
   await nhom('6. Mã lô chặn callback cũ THEO TỪNG Ô — lô của loại khác không làm lô này thành «cũ»', async () => {
     _resetChoPhepThu();
     const idW = batDau({ loai: 'watermark', nhan: 'W 0/4', phanTram: 0 });
-    const idM = batDau({ loai: L('minimax'), nhan: 'M', phanTram: null });
+    const idM = batDau({ loai: L('phude'), nhan: 'M', phanTram: null });
     capNhat(idW, { nhan: 'W 2/4', phanTram: 50 });
     check('capNhat của W SAU khi M mở lô vẫn tới W', tienTrinhNen('watermark')?.nhan === 'W 2/4',
       `thấy ${tienTrinhNen('watermark')?.nhan ?? 'null'}`);
-    check('…và không rơi nhầm vào M', tienTrinhNen(L('minimax'))?.nhan === 'M');
+    check('…và không rơi nhầm vào M', tienTrinhNen(L('phude'))?.nhan === 'M');
     ketThuc(idW, { nhan: 'W xong', ketCuc: 'ok' }, 30);
-    check('ketThuc của W không đụng M', tienTrinhNen(L('minimax'))?.pha === 'chay');
+    check('ketThuc của W không đụng M', tienTrinhNen(L('phude'))?.pha === 'chay');
     await cho(60);
-    check('hẹn giờ ẩn của W KHÔNG ẩn M', tienTrinhNen(L('minimax'))?.nhan === 'M');
+    check('hẹn giờ ẩn của W KHÔNG ẩn M', tienTrinhNen(L('phude'))?.nhan === 'M');
     check('W đã tự ẩn đúng hạn của nó', tienTrinhNen('watermark') === null);
     // Lô W MỚI mở; hẹn giờ/callback của lô W CŨ (idW) không được đụng nó.
     const idW2 = batDau({ loai: 'watermark', nhan: 'W2', phanTram: null });
     capNhat(idW, { nhan: 'W cũ muộn' });
     check('capNhat của lô W cũ không đụng lô W mới', tienTrinhNen('watermark')?.nhan === 'W2' && idW2 > idM);
     ketThuc(idM, { nhan: 'M xong', ketCuc: 'loi' }, 20);
-    check('M terminal bằng id của chính nó', tienTrinhNen(L('minimax'))?.pha === 'xong');
+    check('M terminal bằng id của chính nó', tienTrinhNen(L('phude'))?.pha === 'xong');
   });
 
   await nhom('7. Cờ ẩn THEO LOẠI: panel của loại này mở không giấu loại khác', () => {
@@ -167,10 +167,10 @@ async function main(): Promise<number> {
     check('ô tải model còn nguyên', tienTrinhNen(L('model'))?.nhan === 'Tải', `thấy ${tienTrinhNen(L('model'))?.nhan ?? 'null'}`);
   });
 
-  await nhom('9. Cùng loại, KHÁC khoá (MiniMax sinh + phóng to) là hai ô', () => {
+  await nhom('9. Cùng loại, KHÁC khoá (Fast Cut sinh + phóng to) là hai ô', () => {
     _resetChoPhepThu();
-    batDau({ loai: 'minimax', khoa: 'minimax-sinh', nhan: 'Sinh', phanTram: 40 });
-    batDau({ loai: 'minimax', khoa: 'minimax-phong', nhan: 'Phóng', phanTram: 10 });
+    batDau({ loai: 'phude', khoa: 'phude-sinh', nhan: 'Sinh', phanTram: 40 });
+    batDau({ loai: 'phude', khoa: 'phude-phong', nhan: 'Phóng', phanTram: 10 });
     check('hai mục cùng hiện', danhSachNen().length === 2);
     check('thứ tự trong cùng loại = lô cũ trước', danhSachNen().map((x) => x.nhan).join() === 'Sinh,Phóng');
   });
@@ -179,7 +179,7 @@ async function main(): Promise<number> {
     _resetChoPhepThu({ nhipMs: 100 });
     let phat = 0;
     onDanhSachNen(() => { phat += 1; });
-    const id = batDau({ loai: 'minimax', nhan: 'M', phanTram: 0 });
+    const id = batDau({ loai: 'phude', nhan: 'M', phanTram: 0 });
     phat = 0;
     for (let i = 0; i < 50; i += 1) capNhat(id, { phanTram: 0.2 }); // làm tròn = 0 = không đổi
     check('50 lần ghi cùng giá trị (sau làm tròn) ⇒ 0 lần phát', phat === 0, `phát ${phat}`);
@@ -196,7 +196,7 @@ async function main(): Promise<number> {
     _resetChoPhepThu({ nhipMs: 0 });
     let phat0 = 0;
     onDanhSachNen(() => { phat0 += 1; });
-    const id0 = batDau({ loai: 'minimax', nhan: 'M', phanTram: 0 });
+    const id0 = batDau({ loai: 'phude', nhan: 'M', phanTram: 0 });
     phat0 = 0;
     for (let i = 1; i <= 60; i += 1) capNhat(id0, { phanTram: i });
     check('đối chứng dương: bỏ nhịp ⇒ 60 lần phát', phat0 === 60, `phát ${phat0}`);
@@ -224,20 +224,20 @@ async function main(): Promise<number> {
     _resetChoPhepThu();
     let phat = 0;
     onDanhSachNen(() => { phat += 1; });
-    const g = taoNguoiGhiNen('minimax', 'minimax-sinh');
-    g.chay({ nhan: 'Đang tạo video', phanTram: 5, workspace: 'minimax', anTrongWorkspace: true });
-    g.chay({ nhan: 'Đang tạo video', phanTram: 5, workspace: 'minimax', anTrongWorkspace: true });
-    g.chay({ nhan: 'Đang tạo video', phanTram: 5, workspace: 'minimax', anTrongWorkspace: true });
+    const g = taoNguoiGhiNen('phude', 'phude-sinh');
+    g.chay({ nhan: 'Đang tạo video', phanTram: 5, workspace: 'cut', anTrongWorkspace: true });
+    g.chay({ nhan: 'Đang tạo video', phanTram: 5, workspace: 'cut', anTrongWorkspace: true });
+    g.chay({ nhan: 'Đang tạo video', phanTram: 5, workspace: 'cut', anTrongWorkspace: true });
     check('ba lần chay cùng khung ⇒ một lô, một lần phát', phat === 1 && danhSachNen().length === 1, `phát ${phat}`);
     check('đang theo', g.dangTheo());
-    check('đứng ở MiniMax ⇒ lọc mất (panel đã hiện ở đó)', locTheoWorkspace(danhSachNen(), 'minimax').length === 0);
+    check('đứng ở Fast Cut ⇒ lọc mất (panel đã hiện ở đó)', locTheoWorkspace(danhSachNen(), 'cut').length === 0);
     check('đứng ở Retouch ⇒ còn', locTheoWorkspace(danhSachNen(), 'retouch').length === 1);
-    check('không lọc gì ⇒ trả lại CHÍNH mảng (giữ tham chiếu)', locTheoWorkspace(danhSachNen(), 'cut') === danhSachNen());
+    check('không lọc gì ⇒ trả lại CHÍNH mảng (giữ tham chiếu)', locTheoWorkspace(danhSachNen(), 'download') === danhSachNen());
     g.xong({ nhan: 'Video đã xong', ketCuc: 'ok' }, 30);
     check('xong ⇒ pha xong, thôi theo', danhSachNen()[0]?.pha === 'xong' && !g.dangTheo());
     g.xong({ nhan: 'lần hai', ketCuc: 'loi' });
     check('xong lần hai là no-op', danhSachNen()[0]?.nhan === 'Video đã xong');
-    g.chay({ nhan: 'Lượt mới', phanTram: 0, workspace: 'minimax' });
+    g.chay({ nhan: 'Lượt mới', phanTram: 0, workspace: 'cut' });
     check('chay sau xong ⇒ lô MỚI thay ô (hẹn ẩn cũ chết)', danhSachNen()[0]?.pha === 'chay' && danhSachNen()[0]?.nhan === 'Lượt mới');
     await cho(50);
     check('hẹn ẩn của lô trước không xoá lô mới', danhSachNen().length === 1);

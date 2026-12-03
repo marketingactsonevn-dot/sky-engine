@@ -26,8 +26,6 @@
  * Nguồn là `store.healthState` — `startHealthWatch()` giữ đúng MỘT vòng hỏi cho cả app (2s khi chưa
  * ổn, thưa khi đã ổn, ngủ khi cửa sổ bị che). Header KHÔNG có vòng hỏi riêng.
  */
-/* SỔ NEO «§»: «§N»/«§N.M» trơ trong file này trỏ vào bản mô tả màn hình cũ (không còn); sổ mục
-   dịch neo ra chủ đề ở đầu `src/App.tsx`. */
 
 import React from 'react';
 import {
@@ -43,19 +41,10 @@ import {
   SquareStop,
   Undo2,
 } from 'lucide-react';
-import { Logo } from './Logo';
-/* Logo MiniMax (vector) cho segment của bộ chuyển workspace. Đây là import DUY NHẤT từ `src/minimax`
-   vào vỏ app dùng chung, và nó chỉ là một hằng path: không kéo store, host hay service nào của
-   MiniMax vào bundle của Retouch/Cut/Download. Xem chỗ dùng phía dưới và đầu `MiniMaxMark.tsx`. */
-import { MiniMaxMark } from '../minimax/components/MiniMaxMark';
-/* `mucCachNhin` chứ không `<HeaderViewControls>`: cụm Retouch đọc thẳng ba mục cách-nhìn để bản
-   rộng và bản gom «…» dùng chung một định nghĩa. Ba workspace kia vẫn nhận `<HeaderViewControls>`
-   từ `App.tsx` qua ổ `actions`. */
-import { mucCachNhin } from './HeaderViewControls';
 /* Khuôn co ngang — một hành động phụ là MỘT dữ liệu, vẽ được thành nút tròn trên thanh hoặc
    thành một dòng trong menu «…». Xem đầu `HeaderOverflow.tsx`. */
 import { HeaderHepContext, HeaderOverflow, NutMuc, useHeaderHep, type MucHeader } from './HeaderOverflow';
-import { Button, Chip, Divider, IconButton, SegmentedControl } from './ui';
+import { Button, Chip, Divider, IconButton } from './ui';
 import { cn } from './ui/cn';
 import { ConfirmPopover, PopoverAnchor } from './ui/ConfirmPopover';
 import { HistoryPanel } from './HistoryPanel';
@@ -63,7 +52,7 @@ import { StartPopover } from './StartPopover';
 /* Dải báo «có bản mới» (SH-10 phần 3) — vẽ ở đây vì Header là thứ duy nhất CẢ BA workspace
    mount; xem ghi chú đầu `UpdateBanner.tsx`. */
 import { UpdateBanner } from './UpdateBanner';
-/* Chip «việc còn chạy nền» — ở đây vì Header là thứ duy nhất cả bốn workspace cùng mount. Xem đầu
+/* Chip «việc còn chạy nền» — ở đây vì Header là thứ duy nhất cả ba workspace cùng mount. Xem đầu
    `ChipTienTrinhNen.tsx`. */
 import { ChipTienTrinhNen, useSoViecNenHien } from './ChipTienTrinhNen';
 /* Dải báo SỰ CỐ (mục 15) — đứng cạnh dải báo bản mới vì cùng loại tin «việc của vỏ app»
@@ -92,7 +81,8 @@ import { getDialogExportSnapshot, subscribeDialogExport } from '../lib/exportRun
 import { useShortcuts } from '../hooks/useShortcuts';
 import { useStore } from '../store/useStore';
 
-export type Workspace = 'cut' | 'retouch' | 'download' | 'minimax';
+import { workspaces, type Workspace } from '../shell/workspace';
+export type { Workspace } from '../shell/workspace';
 export type HealthState = 'checking' | 'ok' | 'degraded' | 'unreachable';
 export type Theme = 'light' | 'dark';
 
@@ -131,7 +121,7 @@ export const NGUONG_HEADER_HEP = 1360;
 /**
  * «Thanh header đang hẹp» — đọc được từ BẤT KỲ node nào được vẽ TRONG header, kể cả node do
  * `App.tsx` dựng rồi cắm qua ổ `buoiSlot` (context, không xâu prop qua bốn tầng). Context + hook
- * sống ở `HeaderOverflow.tsx` (`HeaderViewControls` cũng đọc); re-export để `App.tsx`/
+ * sống ở `HeaderOverflow.tsx` (các cụm hành động cùng đọc); re-export để `App.tsx`/
  * `BuoiChupBar.tsx` giữ đường import.
  */
 export { useHeaderHep };
@@ -292,21 +282,7 @@ export interface HeaderProps {
   workspace?: Workspace;
   onWorkspaceChange?: (workspace: Workspace) => void;
 
-  /* ── BA Ổ CẮM CHO CÁC WORKSPACE KHÁC ─────────────────────────────────────────────────────────
-   * Thanh này là CỦA CHUNG: logo, bộ chuyển workspace, và ba nút cách-nhìn (Control Center · ngôn ngữ
-   * · sáng/tối, xem `HeaderViewControls`) đứng y một chỗ dù đang ở đâu. Ba thứ đổi theo workspace thì
-   * `App.tsx` — chỗ NỐI — truyền vào:
-   *
-   *   `wordmark`  chữ cạnh logo. Mặc định RETOUCH::ENGINE; mỗi workspace giữ tên riêng (bốn nhãn
-   *               workspace cố ý không dịch trong `i18n.ts`).
-   *   `status`    khối chip cạnh wordmark. Không truyền → chip sức khoẻ engine Python. Cut truyền chip
-   *               của nó (`CutBrandStatus`) — engine Python không liên quan gì đến việc cắt video.
-   *   `actions`   cụm nút bên phải. Không truyền → cụm Retouch nguyên bản dưới đây. Cut truyền
-   *               `CutHeaderActions` (Undo/Redo · ba nút cách-nhìn · thư mục xuất · xoá dự án ·
-   *               STOP · START_RENDER).
-   *
-   * Không truyền cả ba = header Retouch (Control Center · lưới mặt · VI/EN · sáng/tối qua
-   * `mucCachNhin`, lưới mặt cắm sau Control Center). */
+  /** Workspace title, status and action slots. */
   wordmark?: string;
   status?: React.ReactNode;
   actions?: React.ReactNode;
@@ -400,8 +376,6 @@ export function Header({
   onCollage,
   onOpenExportDialog,
   onOpenControlCenter,
-  theme = 'light',
-  onToggleTheme,
   faceOverlay = false,
   onToggleFaceOverlay,
   onClearAll,
@@ -409,9 +383,8 @@ export function Header({
   healthState,
   onShowHealth,
 }: HeaderProps) {
-  /* The header language switch lives in `HeaderViewControls` with the light/dark button and
-     Control Center — three view buttons shared by the workspaces. Only `t` is needed here. */
-  const { t, lang, toggle: toggleLang } = useI18n();
+
+  const { t, lang } = useI18n();
 
   /* ── KHUÔN CO NGANG ─────────────────────────────────────────────────────────────────────────
      Thanh tự đo mình; `hep` chảy xuống cả cây header qua context, kể cả tới node mà `App.tsx` cắm
@@ -448,7 +421,7 @@ export function Header({
     onOpenControlCenter,
     onClearAll: requestClearAll,
     onToggleHistory: toggleHistory,
-    /* ⌘1…⌘4 đi qua ĐÚNG cửa mà thanh chuyển đang dùng — xem docstring `onDoiWorkspace`. */
+    /* ⌘1…⌘3 đi qua ĐÚNG cửa mà thanh chuyển đang dùng — xem docstring `onDoiWorkspace`. */
     onDoiWorkspace: onWorkspaceChange,
   });
 
@@ -496,10 +469,11 @@ export function Header({
     if (!('__TAURI_INTERNALS__' in window)) return;
     let live = true;
     const unlisten: Array<() => void> = [];
+    const registered = (stop: () => void) => { if (live) unlisten.push(stop); else stop(); };
     void import('@tauri-apps/api/event').then(({ listen }) => {
       void listen<EngineFailReason>('service-failed', (e) => {
         if (live) setFailReason(e.payload ?? null);
-      }).then((u) => unlisten.push(u));
+      }).then(registered);
       void listen<number | null>('service-restarted', (e) => {
         if (!live) return;
         setFailReason(null);
@@ -510,7 +484,7 @@ export function Header({
            (`service-failed` + `engineFailCopy`) và KHÔNG phải sự cố cần báo cáo: người dùng chưa
            mất việc gì và app đã có câu + nút chỉ đúng chỗ. */
         ghiNhanSuCo('engine-chet', { maThoat: e.payload ?? '—', daTungReady: true });
-      }).then((u) => unlisten.push(u));
+      }).then(registered);
     }).catch((e) => {
       /* CHUNK HỎNG PHẢI NÓI RA (cùng lớp với `designSessionPersist` ở `useStore`): nạp hỏng ở đây là
          chip engine MẤT hai nguồn tin nhanh nhất (`service-failed`, `service-restarted`) im lặng.
@@ -606,17 +580,13 @@ export function Header({
   const exportSizeLabel = exportLongEdge !== null ? `${exportLongEdge} px` : t('Full quality');
 
   /* SỨC KHOẺ ENGINE PYTHON — LẤY TỪ ĐÂU.
-     Đường CHÍNH là prop: `<App>` truyền `health`/`healthState` xuống (Retouch), ba workspace kia
+     Đường CHÍNH là prop: `<App>` truyền `health`/`healthState` xuống (Retouch), hai workspace kia
      truyền `status`. Hai dòng dưới chỉ là LƯỚI AN TOÀN cho một chỗ dựng tương lai quên prop — ĐỌC
-     store, nguồn sự thật duy nhất, không dựng vòng hỏi thứ hai.
-
-     Selector TỰ TẮT khi prop có mặt: nó trả một hằng (`null`/`undefined`), nên zustand không đánh
-     thức header của Cut/Download/MiniMax vì tin về engine Python. Rẻ hơn một `if` quanh hook — thứ
-     React cấm. §I-9 (engine hỏng ≠ engine không gọi được) vẫn phân biệt y nguyên. */
+     store, nguồn sự thật duy nhất, không dựng vòng hỏi thứ hai. */
   const healthStore = useStore((s) =>
-    healthProp === undefined && healthState === undefined ? s.health : null,
+    status === undefined && healthProp === undefined && healthState === undefined ? s.health : null,
   );
-  const healthStateStore = useStore((s) => (healthState === undefined ? s.healthState : undefined));
+  const healthStateStore = useStore((s) => (status === undefined && healthState === undefined ? s.healthState : undefined));
   const engine = healthProp ?? healthStore;
   const state = healthState ?? healthStateStore ?? 'checking';
 
@@ -713,19 +683,7 @@ export function Header({
     </Chip>
   );
 
-  /* ── SÁU MỤC PHỤ CỦA CỤM RETOUCH, DẠNG DỮ LIỆU ─────────────────────────────────────────────
-     Một danh sách, hai hình dạng: sáu nút tròn trên thanh rộng, sáu dòng trong menu «…» khi thanh
-     hẹp. Chỉ số 0…5 dùng thẳng ở nhánh rộng để giữ thứ tự với nút «trang trắng» chen vào giữa (giữa
-     1 và 2) — danh sách KHÔNG được sắp lại; gate `check:header:hep` ghim đúng sáu khoá theo thứ tự.
-     `mucCachNhin` là nguồn chung với `<HeaderViewControls>` — ba nút cách-nhìn chỉ có MỘT định nghĩa. */
-  const [mucControlCenter, mucNgonNgu, mucChuDe] = mucCachNhin({
-    t,
-    lang,
-    toggleLang,
-    theme,
-    onToggleTheme,
-    onOpenControlCenter,
-  });
+
   const mucPhu: MucHeader[] = [
     {
       /* HAI ĐƯỜNG NẠP ẢNH, HAI NÚT CẠNH NHAU: thư mục nạp CẢ LÔ, ảnh+ chọn TỪNG FILE. Tooltip nút thư
@@ -743,7 +701,6 @@ export function Header({
       title: t('Add photos — pick individual files'),
       onClick: onAddPhotos,
     },
-    mucControlCenter,
     {
       /* LƯỚI KHUÔN MẶT. Đặt cạnh nút chủ đề vì cùng loại: cả hai đổi CÁCH NHÌN chứ không đổi
          ảnh. Trạng thái bật phải thấy được từ xa — người dùng bật nó lên để kiểm tra rồi quên
@@ -756,8 +713,6 @@ export function Header({
       onClick: onToggleFaceOverlay,
       active: faceOverlay,
     },
-    mucNgonNgu,
-    mucChuDe,
   ];
 
   return (
@@ -773,37 +728,12 @@ export function Header({
     <header
       ref={thanhRef}
       className={cn(
-        'relative flex h-shell-header shrink-0 items-center bg-surface px-6',
+        'studio-topbar relative flex h-shell-header shrink-0 items-center bg-surface px-6',
         hep ? 'gap-2' : 'gap-4',
       )}
     >
-      {/* --- Thương hiệu: mark + wordmark + chip phiên bản, một khối, gap 8 ---------------------
-          `min-w-0` cho phép khối này nhường chỗ (và cắt bằng ellipsis) thay vì đẩy nhóm hành động
-          ra khỏi màn hình. NGƯỜI NHƯỜNG ĐẦU TIÊN của khuôn co ngang: wordmark cắt bằng ellipsis rồi
-          tắt hẳn, còn logo và chip phiên bản KHÔNG BAO GIỜ co — chúng nói «app nào, engine sống
-          không». */}
-      <div className="flex min-w-0 items-center gap-2">
-        <Logo size={28} className="shrink-0" />
-        {/* `tracking-caps` đè lên −0.005em của `text-title`: chuỗi này là CHỮ HOA và không phải
-            của ta để viết lại, nên luật caps thắng tracking của token.
-
-            `min-w-0` bên cạnh `truncate` KHÔNG thừa: `truncate` cho phép item flex này co xuống
-            0, nhưng chỉ khi bản thân nó cũng được phép — thiếu `min-w-0` thì trong một số nhánh
-            bố cục nó giữ nguyên bề ngang tự nhiên và đẩy cả cụm hành động ra ngoài. Đây đúng là
-            con đường đã sinh ra bug B-4. */}
-        <h1
-          className={cn(
-            'min-w-0 truncate text-title tracking-caps text-ink',
-            /* Ca chật nhất là cửa sổ 1024 px đúng lúc engine mất kết nối: ngoài logo + phiên
-               bản còn cần nút kiểm lại. Tên workspace đã hiện ở bộ chuyển ngay giữa header,
-               nên chỉ trong đúng ca này wordmark nhường hẳn; giữ `sr-only` để trình đọc màn
-               hình vẫn gọi đúng tên app. */
-            hep && state === 'unreachable' && 'sr-only',
-          )}
-        >
-          {wordmark}
-        </h1>
-
+      <div className="workbench-heading">
+        <h1 title={wordmark}>{workspaces.find((w) => w.id === workspace)?.label}</h1>
         {/* Việc nền (lô xoá watermark…) — sống lâu hơn panel và workspace sinh ra nó, nên đứng
             ở khối thương hiệu chung, TRƯỚC chip trạng thái engine của từng workspace. Rỗng thì
             không chiếm một pixel. */}
@@ -906,68 +836,8 @@ export function Header({
         )}
       </div>
 
-      {/* Dải «buổi chụp» (mục 7) — chỉ Retouch truyền; hai workspace kia không đổi một pixel. */}
-      {/* Không để flex ép cụm Buổi chụp + Album nhỏ hơn hai nút thật của nó (ép xuống thì vùng bấm
-          Album chồng lên segment Fast Cut). Trạng thái engine hẹp đã có nhánh icon ở trên để nhường
-          chỗ; cụm điều hướng sản phẩm phải giữ hộp bấm thật, không chỉ giữ hình vẽ. */}
       {buoiSlot ? <div className="shrink-0">{buoiSlot}</div> : null}
-
-      {/* ═══ BỘ CHUYỂN WORKSPACE — GHIM CỨNG GIỮA THANH ═══════════════════════════════════════
-          RA KHỎI DÒNG CHẢY: `absolute left-1/2 -translate-x-1/2` trên `<header relative>`, neo vào tâm
-          của chính thanh — hai `flex-1` chỉ chia đều phần DƯ, nên bộ chuyển sẽ nhảy chỗ mỗi khi cụm
-          trái/phải của từng workspace rộng khác nhau. Một `flex-1` ở lại để cụm phải vẫn sát mép phải.
-
-          KHÔNG CHỒNG LÊN HAI BÊN: dưới 1360 px header tự gom cụm phụ vào «…» (`NGUONG_HEADER_HEP`),
-          và ở 1024 px (cửa sổ nhỏ nhất) cụm trái ~300 + bộ chuyển ~300 + cụm phải ~260 = 860 px, còn
-          dư. `pointer-events-none` trên lớp bọc để khoảng trống hai bên không nuốt cú bấm nào. */}
       <div className="flex-1" />
-
-      <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
-      <div className="pointer-events-auto">
-      <SegmentedControl
-        aria-label={t('Workspace')}
-        value={workspace}
-        onChange={onWorkspaceChange}
-        /* Ở khung hẹp, dùng đúng biến thể 28 px sẵn có của design system. Bốn nhãn vẫn nguyên
-           tên nhưng bớt 4 px đệm mỗi segment; phần chỗ trả lại đủ để thương hiệu, trạng thái
-           engine và cụm Buổi chụp/Album không chồng vùng bấm lên nhau ở 1024 px. */
-        size={hep ? 'sm' : 'md'}
-        /* KHÔNG hứa ⌘W nữa. Trình duyệt (và webview Tauri) giữ ⌘W để ĐÓNG CỬA SỔ và không nhả
-           cho `preventDefault()`, nên phím tắt này không bao giờ gắn được — mà tooltip thì vẫn
-           in ra nó. Một tooltip hứa một phím không tồn tại dạy người dùng thôi tin mọi tooltip
-           còn lại, và bảy tooltip khác ở thanh này vừa được nối thật (xem `useShortcuts`). */
-        options={[
-          /* Bốn nhãn CỐ Ý không dịch — tên riêng của bốn workspace, theo lệ trong `i18n.ts`. Thứ tự:
-             Fast Cut · Retouch · Download · MiniMax. */
-          { value: 'cut', label: 'Fast Cut', title: t('FastCut::Engine') },
-          { value: 'retouch', label: 'Retouch', title: t('Retouch::Engine') },
-          { value: 'download', label: 'Download', title: t('Download::Engine') },
-          {
-            value: 'minimax',
-            /* ── CHỈ MiniMax mang icon ────────────────────────────────────────────────────────────
-             * Ba workspace kia là chữ trần; icon ở đây nhỏ tới mức đọc như dấu nhấn của chữ:
-             * `size-3.5` = 14px (ô icon của control 28px `h-control-sm` — chiều cao một segment),
-             * `gap-1.5` = 6px.
-             *
-             * CHIỀU CAO THANH KHÔNG NHÚC NHÍCH — số học: `<header>` cao cứng `h-shell-header` (64),
-             * track `h-control-md` (32), segment `h-control-sm` (28). Gate `check:minimax:ui-shell` đo
-             * lại đúng ba class ấy trước/sau khi đổi workspace.
-             *
-             * `label` là ReactNode nên `textContent` của segment VẪN đúng chuỗi «MiniMax» (svg không góp
-             * chữ). Icon `aria-hidden`: tên khả truy cập nằm ở chữ bên cạnh. `MiniMaxMark` dùng
-             * `viewBox="0 0 24 24"` như mọi icon lucide (cách dựng ở đầu file đó). */
-            label: (
-              <span className="inline-flex items-center gap-1.5">
-                <MiniMaxMark className="size-3.5 shrink-0" aria-hidden />
-                MiniMax
-              </span>
-            ),
-            title: t('MiniMax::Engine'),
-          },
-        ]}
-      />
-      </div>
-      </div>
 
       {/* ── CHIP TIẾN ĐỘ + CHIP LỖI CỦA LÔ XUẤT — VÙNG CHUNG MỌI WORKSPACE ───────────────────────
           Ngay sau bộ chuyển workspace — chỗ DUY NHẤT mọi workspace đều vẽ (cụm actions mặc định bị
@@ -989,12 +859,7 @@ export function Header({
         </Chip>
       ) : null}
 
-      {/* NÚT DỪNG CỦA LÔ ⌘E — cạnh chip %, cùng vùng chung mọi workspace.
-          Khuôn của nút Dừng MiniMax (`CreateAction.tsx`): `ghost` + `SquareStop` + mờ khi đang dừng.
-          Icon-only (nút chữ duy nhất của thanh là EXPORT; bề ngang header khan hiếm — §B4 của
-          `LUAT-GIAO-DIEN.md`); `title`/`aria-label` gánh phần chữ. `sm` (28px): nó là em của chip %.
-          Ăn 32px (28 + 4) CHỈ trong lúc có lô chạy; sàn đo được của thanh 786px so với `minWidth:
-          1024` của cửa sổ Tauri — ai hạ `minWidth` thì phải đo lại cả thanh. */}
+
       {jobLive ? (
         <IconButton
           size="sm"
@@ -1081,13 +946,7 @@ export function Header({
           ) : null}
         </div>
 
-        {/* ── SÁU NÚT PHỤ — TRÊN THANH KHI RỘNG, TRONG «…» KHI HẸP ────────────────────────────
-            Cụm DUY NHẤT chịu gom, vì sáu nút này đều là một `onClick` trần — không nút nào mở popover
-            riêng. Undo/Redo, bảng lịch sử, «trang trắng» và xoá-hết đều mang popover (gom popover vào
-            popover là chỗ hỏng), nên ở lại thanh. Cụm 3 (lưu thiết lập + XUẤT) không bao giờ được gom.
-            THỨ TỰ ở cả hai hình dạng: thư mục · ảnh+ · [trang trắng] · Control Center · lưới mặt ·
-            VI/EN · sáng/tối. Retouch gọi thẳng `mucCachNhin()` để bản rộng và bản gom đọc CÙNG MỘT
-            định nghĩa; Cut/Download/MiniMax dùng `<HeaderViewControls>`. */}
+
         {hep ? (
           <>
             {onStartBlank ? (
@@ -1108,9 +967,6 @@ export function Header({
             ) : null}
 
             <NutMuc muc={mucPhu[2]} />
-            <NutMuc muc={mucPhu[3]} />
-            <NutMuc muc={mucPhu[4]} />
-            <NutMuc muc={mucPhu[5]} />
           </>
         )}
 

@@ -196,7 +196,7 @@ export interface TextAddIn extends AddInWindow, CoThuTuChong {
 
 /** A still image composited over the picture. `path` must be readable by FFmpeg. */
 export interface ImageAddIn extends AddInWindow, CoThuTuChong, CoHoaTron {
-  matNa?: import('../core/matNa').MatNa;
+  matNa?: MatNaAddIn;
   path: string;
   /** Centre of the image, 0–100 percent of the frame. Same convention as `TextAddIn`. */
   positionX: number;
@@ -245,7 +245,7 @@ export interface ImageAddIn extends AddInWindow, CoThuTuChong, CoHoaTron {
  * nhạc, và người dựng muốn tiếng của B-roll thì đã có `MusicAddIn` — cùng file, đường riêng.
  */
 export interface VideoAddIn extends AddInWindow, CoThuTuChong, CoHoaTron {
-  matNa?: import('../core/matNa').MatNa;
+  matNa?: MatNaAddIn;
   path: string;
   /**
    * ĐỌC TỪ GIÂY NÀO trong file B-roll. Vắng = 0 (đọc từ đầu), và khi vắng thì `trim` vẫn được
@@ -761,7 +761,7 @@ export interface ChuyenCanh {
  * trên hoặc audio».
  */
 export interface DieuChinhAddIn extends AddInWindow {
-  matNa?: import('../core/matNa').MatNa;
+  matNa?: MatNaAddIn;
   /**
    * Ba núm DA của lớp (13/09) — cùng hình với `ClipAddIns.minDa`, kể cả `cubePath` của núm trắng mà
    * `stagePlanTrangDa` điền. Vắng = lớp không đụng da, và chuỗi lọc của lớp y từng byte như trước.

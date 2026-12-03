@@ -650,6 +650,30 @@ export async function main(): Promise<void> {
     await act(async () => { nutChup?.click(); });
     check('E3 nút «Lưu phương án» chụp thêm một phương án', (DS().phuongAn[C]?.length ?? 0) === pa0 + 1);
     check('E3 phương án hiện thành nút «Phương án n»', [...host.querySelectorAll('button')].some((b) => /^Phương án \d+$/.test(b.textContent ?? '')));
+
+    // E4 · Lưu bền vững phương án (snapshot) qua đóng/mở phiên (`designSession.ts` + `restoreDocs`)
+    const { buildDesignSessionDoc, parseDesignSessionDoc, rehydrateDoc } = await import('../../src/lib/designSession');
+    const savedDoc = buildDesignSessionDoc({
+      ...S(),
+      docs: DS().docs,
+      phuongAn: DS().phuongAn,
+    });
+    const parsedDoc = parseDesignSessionDoc(JSON.stringify(savedDoc));
+    check(
+      'E4a `buildDesignSessionDoc` + `parseDesignSessionDoc` giữ nguyên phương án (snapshot) đã lưu',
+      (parsedDoc.phuongAn?.[C]?.length ?? 0) === (DS().phuongAn[C]?.length ?? 0) &&
+        parsedDoc.phuongAn?.[C]?.[0]?.so === DS().phuongAn[C]?.[0]?.so,
+      `parsed=${parsedDoc.phuongAn?.[C]?.length}`,
+    );
+    const rehydratedPa: Record<string, typeof DS extends () => { phuongAn: Record<string, infer V> } ? V : never> = {};
+    for (const [pid, ds] of Object.entries(parsedDoc.phuongAn ?? {})) {
+      rehydratedPa[pid] = ds.map((pa) => ({ ...pa, doc: rehydrateDoc(pa.doc, (p) => `asset://localhost/${encodeURIComponent(p)}`) }));
+    }
+    const oldPaCount = DS().phuongAn[C]?.length ?? 0;
+    DS().clearAll();
+    check('E4b clearAll dọn sạch phương án trong RAM', (DS().phuongAn[C]?.length ?? 0) === 0);
+    DS().restoreDocs(parsedDoc.docs, rehydratedPa);
+    check('E4c restoreDocs khôi phục trọn phương án + nội dung lớp sau khi mở lại', (DS().phuongAn[C]?.length ?? 0) === oldPaCount && (DS().phuongAn[C]?.[0]?.doc.layers.length ?? 0) > 0);
     await act(async () => { root.unmount(); });
     host.remove();
     setLang('en');

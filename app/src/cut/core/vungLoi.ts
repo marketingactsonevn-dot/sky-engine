@@ -20,7 +20,7 @@
  * MỘT chỗ đọc dòng `vad_segment_info` của whisper.cpp: `docKhucVad` — `docBangVad` (mốc từng từ, HM-FC-18)
  * và `docVungLoi` (lọc, HM-AI-03) cùng đọc qua nó.
  */
-import type { CuePhuDe } from '../services/phuDeService';
+import type { CuePhuDe } from './srt';
 
 /** Một khúc tiếng Silero tìm thấy, centi-giây (đúng `vad_segment_info` của whisper.cpp v1.9.3). */
 export interface KhucVad {

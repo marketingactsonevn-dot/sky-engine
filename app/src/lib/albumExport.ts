@@ -187,14 +187,7 @@ export async function xuatAlbumJpg(
 
   const photos: JobPhoto[] = muc.map((m) => ({ ...m.payload, outName: m.ten }) as unknown as JobPhoto);
 
-  /* ── CỬA BIA MỘ SỐ 1: CHƯA GỬI GÌ CẢ (mũi QUÉT-HUỶ, 30/08) ────────────────────────────────
-     §N6 — cùng hình dạng đã lộ ở MiniMax, lô ⌘E, quét mặt album, hộp thoại Xuất và gallery.
-     Ở đây nhẹ hơn năm chỗ kia vì cửa số 2 đã có sẵn (vòng `theoJob` đọc `huy` NGAY ở nhịp đầu
-     và gửi `DELETE`), nhưng khoảnh này vẫn có thật: `AlbumExportDialog` bật nút Huỷ từ
-     `setChay(true)`, rồi hàm này đi hỏi `/health` (`engineFeatures`) và dựng payload cho tới 30
-     trang trước khi `createJob`. Không có dòng dưới đây thì một cú Huỷ trong khoảnh ấy vẫn GỬI
-     job đi rồi mới huỷ — engine kịp nghiến xong một trang 19,5 MP (worker chỉ kiểm cờ GIỮA hai
-     mục). Chưa gửi gì thì đừng gửi. Cùng câu lỗi với vòng `theoJob` — một kết cục, một lời. */
+
   if (huy?.huy) throw new Error(translate(getLang(), 'Export cancelled.'));
 
   const job = await createJob(photos, {
@@ -210,6 +203,8 @@ export async function xuatAlbumJpg(
        cấp lô chen vào là in ra sai kích thước. `_render_collage_file` cố ý không chạy `_fit_export`
        nên trường này vốn cũng không tới được — không gửi để không ai đọc nhầm ý định. */
     suffix: '_album',
+    // HM-KT-05: ghi sổ lô bền để lô trang album bị ngắt giữa chừng có thể chạy tiếp khi mở lại app.
+    ...(co.includes('loXuatBen') ? { soLo: true } : {}),
   });
 
   const duongDan = await theoJob(job, muc.length, onTienDo, huy);

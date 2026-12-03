@@ -278,6 +278,97 @@ async function main(): Promise<void> {
     dung({ overlays: [lop('L9', 1, { contentUrl: 'blob:L9' })] });
     S().deleteOverlay('L9');
     check('B16b · [ĐỐI CHỨNG] không ai dùng chung ⇒ xoá thả blob ngay như cũ', J(thu.slice(-1)) === J(['blob:L9']));
+
+    // Chọn nhiều lớp phủ (⌘-click / Shift-click) → ⌘C → ⌘V → 1 bước undo → Xoá nhiều lớp phủ.
+    thu.length = 0;
+    dung({
+      overlays: [
+        lop('M1', 1, { contentUrl: 'blob:M1' }),
+        lop('M2', 3.5, { type: 'text', contentUrl: undefined, sourcePath: undefined, text: 'Tiêu đề' }),
+        lop('M3', 6, { contentUrl: 'blob:M3' }),
+      ],
+    });
+    S().setSelectedOverlayId('M1');
+    S().toggleOverlayInSelection('M3');
+    check(
+      'B17 · ⌘-click cộng dồn 2 lớp phủ (M1, M3): selectedOverlayIds giữ cả hai, anchor là M3',
+      J(S().selectedOverlayIds) === J(['M1', 'M3']) && S().selectedOverlayId === 'M3',
+      J({ ids: S().selectedOverlayIds, id: S().selectedOverlayId }),
+    );
+    S().selectOverlayRangeTo('M2');
+    check(
+      'B17b · Shift-click dải lớp phủ từ neo M3 về M2 ⇒ chọn [M2, M3]',
+      J(S().selectedOverlayIds) === J(['M2', 'M3']) && S().selectedOverlayId === 'M2',
+      J(S().selectedOverlayIds),
+    );
+    S().setSelectedOverlayId('M1');
+    S().selectOverlayRangeTo('M3');
+    check(
+      'B17c · Shift-click dải từ M1 tới M3 ⇒ chọn đủ 3 lớp [M1, M2, M3]',
+      J(S().selectedOverlayIds) === J(['M1', 'M2', 'M3']),
+      J(S().selectedOverlayIds),
+    );
+    loi.length = 0;
+    check(
+      'B18 · ⌘C nhiều lớp phủ ⇒ bộ chép giữ đủ 3 lớp theo đúng thứ tự chồng và báo số lượng',
+      S().chepVungChon() === true &&
+        S().boChep?.loai === 'lop' &&
+        J((S().boChep as { lop: Ov[] }).lop.map((o) => o.id)) === J(['M1', 'M2', 'M3']) &&
+        loi.some((x) => x.includes('Copied {count} overlay(s)')),
+      J({ bo: S().boChep, loi }),
+    );
+    S().setCurrentTime(10);
+    const uMulti = S().undoStack.length;
+    check('B19 · ⌘V nhiều lớp phủ tại 10 ⇒ thêm 3 lớp tại 10 · 12,5 · 15 trong MỘT bước undo, chọn đủ 3 lớp mới', (() => {
+      const ok = S().danBoChep();
+      const moi3 = S().overlays.slice(-3);
+      return (
+        ok &&
+        S().overlays.length === 6 &&
+        J(moi3.map((o) => o.startTime)) === J([10, 12.5, 15]) &&
+        J(moi3.map((o) => o.text)) === J(['M1.png', 'Tiêu đề', 'M3.png']) &&
+        J(S().selectedOverlayIds) === J(moi3.map((o) => o.id)) &&
+        S().selectedOverlayId === moi3[2].id &&
+        S().undoStack.length === uMulti + 1
+      );
+    })(), J(S().overlays.map((o) => [o.id, o.startTime])));
+    S().undo();
+    check('B19b · undo 1 lần thu hồi đủ 3 lớp vừa dán', S().overlays.length === 3);
+    S().redo();
+    check('B19c · redo 1 lần đưa cả 3 lớp dán trở lại', S().overlays.length === 6);
+
+    // Xoá đồng loạt 3 lớp vừa dán trong 1 bước undo (chặn hàng khoá + giữ blob dùng chung).
+    const idMoi3 = S().overlays.slice(-3).map((o) => o.id);
+    S().setSelectedOverlayId(idMoi3[0]);
+    S().toggleOverlayInSelection(idMoi3[1]);
+    S().toggleOverlayInSelection(idMoi3[2]);
+    const uXoa = S().undoStack.length;
+    thu.length = 0;
+    check('B20 · xoaVungChon xoá cả 3 lớp phủ trong MỘT bước undo «Delete overlays», KHÔNG thả blob đang dùng ở M1/M3',
+      S().xoaVungChon() === true &&
+        S().overlays.length === 3 &&
+        S().selectedOverlayId === null &&
+        S().selectedOverlayIds.length === 0 &&
+        S().undoStack.length === uXoa + 1 &&
+        S().historyLabel === 'Delete overlays' &&
+        thu.length === 0,
+      J({ len: S().overlays.length, label: S().historyLabel, thu }),
+    );
+    // Hàng khoá không bị xoá dù nằm trong vùng chọn nhiều lớp phủ.
+    const tracks2 = [...tracksMacDinh(), { id: 'ov-lock', kind: 'overlay' as const, name: 'V2', locked: true }];
+    dung({
+      tracks: tracks2,
+      overlays: [lop('U1', 0, { contentUrl: 'blob:U1' }), lop('K1', 2, { trackId: 'ov-lock', contentUrl: 'blob:K1' })],
+    });
+    S().setSelectedOverlayId('U1');
+    S().toggleOverlayInSelection('K1');
+    thu.length = 0;
+    S().xoaVungChon();
+    check(
+      'B21 · xoá nhiều lớp phủ tôn trọng hàng KHOÁ: xoá U1 (thả blob:U1), giữ nguyên K1 đang khoá',
+      J(S().overlays.map((o) => o.id)) === J(['K1']) && J(thu) === J(['blob:U1']),
+      J({ ovs: S().overlays.map((o) => o.id), thu }),
+    );
   } finally {
     URL.revokeObjectURL = revokeCu;
   }

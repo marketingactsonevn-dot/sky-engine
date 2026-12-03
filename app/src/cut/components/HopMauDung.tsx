@@ -674,7 +674,7 @@ export function ManLuuMau({
                 )}
                 <button
                   type="button"
-                  className="inline-flex rounded-full"
+                  className="inline-flex rounded-control"
                   aria-pressed={laO(s.id)}
                   aria-label={t('Slot')}
                   onClick={() => setBat((cu) => ({ ...cu, [s.id]: !laO(s.id) }))}

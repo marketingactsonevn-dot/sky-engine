@@ -80,18 +80,11 @@ export const StatRow = React.forwardRef<HTMLDivElement, StatRowProps>(function S
 ) {
   /*
    * GIÁ TRỊ BỊ CẮT THÌ PHẢI CÓ TOOLTIP — không bao giờ «cắt câm» (mũi B, 29/08).
-   *
-   * Hàng này cố tình cho NHÃN `shrink-0`: nhãn là chữ app tự viết, ngắn và biết trước, còn giá
-   * trị là dữ liệu nên nó mới là bên chịu cắt. Đúng — cho tới khi một chỗ gọi đưa vào cái nhãn
-   * dài như `MiniMax H3 runtime (sky-h3-bridge)`; lúc ấy ô giá trị còn 117 px cho một câu cần
-   * 122 (đo 29/08 trên Chrome thật, Config Hub của MiniMax, cả hai cỡ cửa sổ 1512×950 và
-   * 1280×800). Năm pixel, và «chỉ có trong bản cài» đọc thành
-   * «chỉ có trong bản …» mà không có đường nào đọc nốt.
-   *
+
    * `title` trên CHÍNH ô bị cắt, không phải trên cả hàng: rê chuột vào chỗ chữ bị nuốt là chỗ
    * người ta rê thật. Chỉ khi nội dung là chuỗi — `ReactNode` ép thành chuỗi ra «[object
    * Object]», một tooltip nói dối còn tệ hơn không có tooltip.
-   */
+    */
   const valueTitle = typeof value === 'string' ? value : undefined;
   const labelTitle = typeof label === 'string' ? label : undefined;
 
@@ -103,13 +96,7 @@ export const StatRow = React.forwardRef<HTMLDivElement, StatRowProps>(function S
       // controls beside it. The old 6px was off that rhythm by two.
       className={cn('flex items-baseline justify-between gap-4 py-1', className)}
     >
-      {/* `tracking-caps` ĐI QUA `trackingChoCaps(label)`, KHÔNG GÕ CỨNG (mũi C, 29/08).
-          Trước đây hàng này dán 0.04em cho MỌI nhãn, kể cả nhãn viết thường — đo được ba chỗ
-          sống: «Engine chỉnh ảnh (Python + model)» (Hub Retouch), «yt-dlp» (Hub Download),
-          «Runtime MiniMax H3 (sky-h3-bridge)» (Hub MiniMax). Đó là chiều NGƯỢC của luật T7: gate
-          quét mã chỉ canh «modifier caps trên token đã caps-native», nó không thể biết CHUỖI
-          viết hoa hay thường vì chuỗi đến từ bản dịch. Một primitive nhận nhãn qua prop thì
-          KHÔNG ĐƯỢC gõ cứng modifier caps — đúng lý do `capsTracking.ts` ra đời cho <Button>. */}
+
       <span
         className={cn('shrink-0 text-caption text-ink-soft', trackingChoCaps(label))}
         title={labelTitle}

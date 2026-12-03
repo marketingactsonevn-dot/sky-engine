@@ -10,7 +10,7 @@
  * động”.»*
  *
  * MỐI LIÊN HỆ ẤY CÓ THẬT, và nó nằm ở đúng MỘT biểu thức viết hai nơi — `skipCropNow()` bên
- * `hooks/usePreviewScheduler.ts` và bản sao `uncroppedFrame` của nó bên `App.tsx`. Cả hai hỏi
+ * `retouch/preview/usePreviewScheduler.ts` và bản sao `uncroppedFrame` của nó bên `RetouchWorkspace.tsx`. Cả hai hỏi
  * «lượt `/preview` này có cần khung CHƯA CẮT không», và cả hai đều trả lời CÓ khi bất kỳ cọ nào
  * đang cầm — **không hỏi cọ ấy thuộc tab nào**. Nên:
  *

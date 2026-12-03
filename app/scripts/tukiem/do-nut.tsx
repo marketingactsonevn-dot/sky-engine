@@ -696,11 +696,7 @@ async function chay(): Promise<void> {
     await ngu(1500);
   }
 
-  /* ── ĐO D · CÙNG CÚ KÉO, LANE AUDIO CÓ KHỐI ────────────────────────────────────────────────
-     Hai lượt, và thứ tự này có lý do: D1 (có sóng) chạy TRƯỚC D2 (không sóng). Máy nhanh dần
-     trong một phiên (bảng đo MiniMax 30/08 đo được 297 → 225 s trên CÙNG một khối việc), nên
-     lượt chạy sau được lợi. Đặt lượt «không sóng» ở sau tức là cho ĐỐI CHỨNG cái lợi ấy — hiệu
-     D1 − D2 vì thế là ước lượng THẤP của giá dải sóng, không phải ước lượng cao. */
+
   const tongGiay = ds.length * 20;
   let keoBed: KetKeo | null = null;
   let keoBedTro: KetKeo | null = null;

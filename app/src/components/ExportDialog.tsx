@@ -31,8 +31,6 @@
  * Đường lui khi stream đứt: `GET /jobs/{id}` mỗi giây (`job.public()` đủ dựng lại thanh tiến độ),
  * và chip `POLLING` hiện lên — đã tụt xuống đường dự phòng thì phải nói ra.
  */
-/* SỔ NEO «§»: «§N»/«§N.M» trơ trong file này trỏ vào bản mô tả màn hình cũ (không còn); sổ mục
-   dịch neo ra chủ đề ở đầu `src/App.tsx`. */
 
 import React from 'react';
 import { useNhipKhiHien } from '../hooks/useNhipKhiHien';
@@ -454,14 +452,14 @@ function ProgressBar({ value, className }: { value: number; className?: string }
   const pct = Math.max(0, Math.min(100, value));
   return (
     <div
-      className={cn('h-1.5 w-full overflow-hidden rounded-full bg-sunken', className)}
+      className={cn('h-1.5 w-full overflow-hidden rounded-control bg-sunken', className)}
       role="progressbar"
       aria-valuenow={Math.round(pct)}
       aria-valuemin={0}
       aria-valuemax={100}
     >
       <div
-        className="h-full rounded-full bg-brand transition-[width] duration-300"
+        className="h-full rounded-control bg-brand transition-[width] duration-300"
         style={{ width: `${pct}%` }}
       />
     </div>
@@ -1393,6 +1391,12 @@ export function ExportDialog({
       setStarting(true);
       setStopping(false);
       stopPolling();
+      // Đóng băng bản chụp params + design docs ngay lúc bấm Xuất (trước mọi `await`) để sửa sau đó
+      // không làm lệch lô đang gửi.
+      const frozenParams = new Map<string, Record<string, unknown>>(
+        batch.map((p) => [p.id, structuredClone((p.params ?? {}) as Record<string, unknown>)]),
+      );
+      const frozenDocs = structuredClone(docs);
       try {
         /* ── PHA 0: COLLAGE + CANVAS TRONG LÔ ───────────────────────────────────────────────────
            Mỗi collage / canvas thành MỘT mục job `{collage:{…}}` / `{canvas:{…}}` không path. Hai cửa
@@ -1476,13 +1480,13 @@ export function ExportDialog({
               : null;
           return {
             id: p.id, path: p.path, name: p.name, mp: p.mp ?? null,
-            params: (p.params ?? {}) as Record<string, unknown>,
+            params: frozenParams.get(p.id) ?? ((p.params ?? {}) as Record<string, unknown>),
             ...(size ? { size } : {}),
           };
         };
 
         const needDesign = withDesign && kenhNow.length === 0
-          ? sendBatch.filter((p) => hasVisibleDesign(docs[p.id]))
+          ? sendBatch.filter((p) => hasVisibleDesign(frozenDocs[p.id]))
           : [];
 
         /* ── PHASE 1-bis: PER-CHANNEL WATERMARK (P2-A) ────────────────────────────────────
@@ -1493,7 +1497,7 @@ export function ExportDialog({
         if (kenhNow.length > 0) {
           const coWatermark = kenhNow.some((k) => hasVisibleDesign(k.watermark));
           const anhCoDesign = withDesign
-            ? sendBatch.filter((p) => hasVisibleDesign(docs[p.id]))
+            ? sendBatch.filter((p) => hasVisibleDesign(frozenDocs[p.id]))
             : [];
           const canDung = coWatermark ? sendBatch : anhCoDesign;
           if (canDung.length > 0) {
@@ -1510,7 +1514,7 @@ export function ExportDialog({
             const reqs: KenhLayerRequest[] = [];
             const thieuKhung: string[] = [];
             for (const ph of canDung) {
-              const docAnh = withDesign && hasVisibleDesign(docs[ph.id]) ? docs[ph.id]! : null;
+              const docAnh = withDesign && hasVisibleDesign(frozenDocs[ph.id]) ? frozenDocs[ph.id]! : null;
               const kh = khung.get(ph.id);
               for (const k of kenhNow) {
                 const gop = gopWatermark(docAnh, k.watermark);
@@ -1572,11 +1576,11 @@ export function ExportDialog({
                   : null;
               return {
                 id: p.id, path: p.path, name: p.name, mp: p.mp ?? null,
-                params: (p.params ?? {}) as Record<string, unknown>,
+                params: frozenParams.get(p.id) ?? ((p.params ?? {}) as Record<string, unknown>),
                 ...(size ? { size } : {}),
               };
             }),
-            docs,
+            frozenDocs,
             longEdge,
             (done, total) => {
               if (liveRef.current) setLayerStep({ done, total });
@@ -1651,7 +1655,7 @@ export function ExportDialog({
             const theoKenh = kenhRefs.get(photo.id);
             return {
               path: photo.path,
-              params: (photo.params ?? {}) as Record<string, unknown>,
+              params: frozenParams.get(photo.id) ?? ((photo.params ?? {}) as Record<string, unknown>),
               ...(theoKenh ? { designTheoKenh: theoKenh } : {}),
               /* TÊN FILE MONG MUỐN, gửi kèm TỪNG ẢNH (H4). `render_file` ĐÃ đọc
                  `photo["outName"]` (pipeline.py, vùng «H4: TÊN FILE THEO KHUÔN TỪNG ẢNH») và
@@ -2088,18 +2092,13 @@ export function ExportDialog({
   /* HM-RT-03 — bao nhiêu kênh của khuôn này làm nét đầu ra (cùng lối nói với `soKenhSach`). */
   const soKenhNet = dungKhuon ? kenhList.filter((k) => (k.lamNetXuat ?? 'tat') !== 'tat').length : 0;
   const soFileMoiAnh = dungKhuon ? Math.max(1, kenhList.length) : 1;
-  const tongFile = count * soFileMoiAnh;
-  const tongByte = kenhSo.reduce((sum, x) => sum + (x.bytes ?? 0), 0) * count;
-  /* «ADDING A PRINT CHANNEL MAKES THE WHOLE SET MORE EXPENSIVE», as a number rather than a
-     warning in words: running ONCE means running at the set's largest long edge, and cost follows
-     AREA. 2560 is the reference of the «Fast» measurement table, so the factor is relative to it. */
-  const heSoKho = dungKhuon && canhChay !== null ? Math.max(1, (canhChay / 2560) ** 2) : 1;
 
-  /* ── KHỔ THẬT CỦA TẤM GHÉP ─────────────────────────────────────────────────────────────────
-     Dòng số trên kia theo luật ẢNH THƯỜNG (`longEdge`/`outputMp`). Collage KHÔNG chịu luật đó:
-     `_render_collage_file` không chạy `_fit_export`, khổ file là khổ canvas (× hệ số ở «Chất
-     lượng gốc»). Gọi thẳng hàm dựng mục job (thuần, vài ô) — CHÍNH con số sẽ được gửi đi, nên hai
-     chỗ không lệch được. Không `useMemo`: khối này nằm sau `if (!open) return null`. */
+  /* ── KHỔ THẬT & ƯỚC LƯỢNG DUNG LƯỢNG CỦA TẤM GHÉP / CANVAS THIẾT KẾ ───────────────────────
+     Dòng số trên kia theo luật ẢNH THƯỜNG (`longEdge`/`outputMp`). Collage & canvas KHÔNG chịu
+     luật đó: `_render_collage_file` / nhánh canvas không chạy `_fit_export` hay phóng to AI, khổ
+     file là đúng w×h đã dựng. Tính riêng kích thước nén ước lượng cho từng tấm bằng `estimateBytes`
+     để cả dòng chi tiết lẫn dòng tổng ở chân hộp (kể cả lô thuần canvas hay lô trộn) đều có số
+     dung lượng chính xác. Không `useMemo`: khối này nằm sau `if (!open) return null`. */
   const collageOuts = photos
     .map((photo) => photo.collage?.(sizeId === 'full' ? 'full' : 'canvas') ?? null)
     .filter((item): item is CollageJobItem => item !== null);
@@ -2107,18 +2106,36 @@ export function ExportDialog({
     (best, item) => (best === null || item.w * item.h > best.w * best.h ? item : best),
     null,
   );
+  const collageTotalBytes = collageOuts.reduce<number>(
+    (sum, item) => sum + (estimateBytes((item.w * item.h) / 1e6, active.format, active.quality) ?? 0),
+    0,
+  );
+  const collageBiggestBytes =
+    collageBiggest !== null
+      ? estimateBytes((collageBiggest.w * collageBiggest.h) / 1e6, active.format, active.quality)
+      : null;
   const collageLine =
     collageBiggest === null
       ? null
       : collageOuts.length === 1
-        ? t('Collage: {w}×{h} px', { w: collageBiggest.w, h: collageBiggest.h })
-        : t('{n} collages · largest {w}×{h} px', {
-            n: collageOuts.length,
-            w: collageBiggest.w,
-            h: collageBiggest.h,
-          });
-  /* Khổ THẬT của canvas — cùng lẽ với `collageLine` ngay trên: canvas xuất ở ĐÚNG spec w×h,
-     không chịu luật `maxLongEdge`, nên nó phải tự nói khổ file của mình dưới ô «Khổ ảnh». */
+        ? [
+            t('Collage: {w}×{h} px', { w: collageBiggest.w, h: collageBiggest.h }),
+            collageBiggestBytes !== null ? `≈${formatBytes(collageBiggestBytes)}` : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        : [
+            t('{n} collages · largest {w}×{h} px', {
+              n: collageOuts.length,
+              w: collageBiggest.w,
+              h: collageBiggest.h,
+            }),
+            collageTotalBytes > 0 ? `≈${formatBytes(collageTotalBytes)}` : null,
+          ]
+            .filter(Boolean)
+            .join(' · ');
+  /* Khổ THẬT + ước lượng dung lượng của canvas — cùng lẽ với `collageLine` ngay trên: canvas xuất
+     ở ĐÚNG spec w×h, không chịu luật `maxLongEdge`, nên nó tự nói khổ file và cỡ nén của mình. */
   const canvasOuts = photos
     .map((photo) => (typeof photo.collage !== 'function' ? (photo.canvas ?? null) : null))
     .filter((item): item is CanvasJobPayload => item !== null);
@@ -2127,21 +2144,63 @@ export function ExportDialog({
       best === null || item.canvas.w * item.canvas.h > best.canvas.w * best.canvas.h ? item : best,
     null,
   );
+  const canvasTotalBytes = canvasOuts.reduce<number>(
+    (sum, item) =>
+      sum + (estimateBytes((item.canvas.w * item.canvas.h) / 1e6, active.format, active.quality) ?? 0),
+    0,
+  );
+  const canvasBiggestBytes =
+    canvasBiggest !== null
+      ? estimateBytes(
+          (canvasBiggest.canvas.w * canvasBiggest.canvas.h) / 1e6,
+          active.format,
+          active.quality,
+        )
+      : null;
   const canvasLine =
     canvasBiggest === null
       ? null
       : canvasOuts.length === 1
-        ? t('Canvas: {w}×{h} px', { w: canvasBiggest.canvas.w, h: canvasBiggest.canvas.h })
-        : t('{n} canvases · largest {w}×{h} px', {
-            n: canvasOuts.length,
-            w: canvasBiggest.canvas.w,
-            h: canvasBiggest.canvas.h,
-          });
+        ? [
+            t('Canvas: {w}×{h} px', { w: canvasBiggest.canvas.w, h: canvasBiggest.canvas.h }),
+            canvasBiggestBytes !== null ? `≈${formatBytes(canvasBiggestBytes)}` : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        : [
+            t('{n} canvases · largest {w}×{h} px', {
+              n: canvasOuts.length,
+              w: canvasBiggest.canvas.w,
+              h: canvasBiggest.canvas.h,
+            }),
+            canvasTotalBytes > 0 ? `≈${formatBytes(canvasTotalBytes)}` : null,
+          ]
+            .filter(Boolean)
+            .join(' · ');
   // Lô TOÀN collage/canvas thì dòng của ảnh thường không nói về file nào cả — bỏ hẳn, đừng
   // đứng cạnh một con số đúng để làm nó khó tin.
-  const hasPlainPhoto = photos.some(
+  const plainPhotoCount = photos.filter(
     (photo) => typeof photo.collage !== 'function' && photo.canvas === undefined,
-  );
+  ).length;
+  const hasPlainPhoto = plainPhotoCount > 0;
+  /* Tổng file & tổng byte: khi dùng khuôn, tấm ghép và canvas bỏ qua khuôn (chỉ ghi 1 file mỗi
+     tấm); khi đơn kênh, cộng đúng từng loại để lô thuần canvas có ước lượng và lô trộn không nhân
+     nhầm khổ ảnh thường cho canvas/collage. */
+  const tongFile = dungKhuon
+    ? plainPhotoCount * soFileMoiAnh + collageOuts.length + canvasOuts.length
+    : count;
+  const tongByte =
+    kenhSo.reduce((sum, x) => sum + (x.bytes ?? 0), 0) * plainPhotoCount +
+    collageTotalBytes +
+    canvasTotalBytes;
+  const tongByteDon =
+    count > 0 && (plainPhotoCount === 0 || perFileBytes !== null)
+      ? (perFileBytes ?? 0) * plainPhotoCount + collageTotalBytes + canvasTotalBytes
+      : null;
+  /* «ADDING A PRINT CHANNEL MAKES THE WHOLE SET MORE EXPENSIVE», as a number rather than a
+     warning in words: running ONCE means running at the set's largest long edge, and cost follows
+     AREA. 2560 is the reference of the «Fast» measurement table, so the factor is relative to it. */
+  const heSoKho = dungKhuon && canhChay !== null ? Math.max(1, (canhChay / 2560) ** 2) : 1;
   const sizeLine = [
     ...(hasPlainPhoto
       ? [
@@ -2277,7 +2336,7 @@ export function ExportDialog({
           hasPlainPhoto ? (longEdge !== null ? `${longEdge} px` : t('original resolution')) : null,
           /* SỨC NẶNG CỦA LÔ — BYTE lên dòng chính (thứ người ta cân trước khi ghi vào thẻ nhớ),
              megapixel ở lại chấm «?». Đường khuôn đã có `≈ tongByte` ở nhánh trên. */
-          perFileBytes !== null && count > 0 ? `≈ ${formatBytes(perFileBytes * count)}` : null,
+          tongByteDon !== null && tongByteDon > 0 ? `≈ ${formatBytes(tongByteDon)}` : null,
         ]
           .filter(Boolean)
           .join(' · '),
@@ -2677,7 +2736,7 @@ export function ExportDialog({
                         type="button"
                         onClick={() => applyTemplate(template + token)}
                         title={t('Insert {token}', { token })}
-                        className="inline-flex h-control-chip shrink-0 items-center rounded-full bg-sunken px-2 text-label-lc text-ink-soft transition-colors hover:bg-brand-tint hover:text-ink"
+                        className="inline-flex h-control-chip shrink-0 items-center rounded-control bg-sunken px-2 text-label-lc text-ink-soft transition-colors hover:bg-brand-tint hover:text-ink"
                       >
                         {t(NHAN_TOKEN[token])}
                       </button>

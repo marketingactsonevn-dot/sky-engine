@@ -43,32 +43,13 @@ import { cn } from './ui/cn';
 /** Lối tô sáng của một nút đang BẬT — một chuỗi, dùng chung cả hai hình dạng. */
 const LOP_BAT = 'border-brand-line bg-brand-tint text-brand';
 
-/* ══ CỜ «THANH HEADER ĐANG HẸP» SỐNG Ở ĐÂY, KHÔNG Ở `Header.tsx` (04/09, mũi RESPONSIVE) ═══
-   Trước 04/09 context này khai trong `Header.tsx`. Nhưng `HeaderViewControls` (ba nút cách-nhìn
-   của Cut/Download/MiniMax) nay cũng phải đọc nó để tự gom vào «…», mà `Header.tsx` đã import
-   `mucCachNhin` TỪ file ấy — đọc ngược lại là một vòng import giá trị. File này không import
-   Header lẫn HeaderViewControls, và cả hai đều import nó, nên cờ đặt ở đây là hết vòng.
-   `Header.tsx` vẫn RE-EXPORT `useHeaderHep` — `App.tsx`/`BuoiChupBar.tsx` không đổi dòng nào. */
+
 export const HeaderHepContext = React.createContext(false);
 
 /** «Thanh header đang hẹp» — đọc được từ BẤT KỲ node nào vẽ trong header. */
 export function useHeaderHep(): boolean {
   return React.useContext(HeaderHepContext);
 }
-
-/**
- * MỤC MÀ CỤM ACTIONS CỦA WORKSPACE MUỐN GOM CHUNG VÀO «…» CÙNG BA NÚT CÁCH-NHÌN.
- *
- * Cut cắm mở/lưu dự án (`truoc`) và thư-mục-ra (`sau`) — đúng vị trí chúng đứng quanh ba nút
- * cách-nhìn trên thanh rộng, để menu «…» bày cùng thứ tự với thanh. `<HeaderViewControls>` đọc
- * context này khi hẹp và vẽ ĐÚNG MỘT nút «…» cho cả cụm; `App.tsx` (nơi tạo element view
- * controls) không phải biết gì — context đi theo VỊ TRÍ trong cây, không theo nơi tạo element.
- */
-export interface MucGom {
-  truoc: MucHeader[];
-  sau: MucHeader[];
-}
-export const MucGomContext = React.createContext<MucGom | null>(null);
 
 export interface MucHeader {
   /** Khoá React, và cũng là tên mà gate gọi mục này. Không hiện ra cho người dùng. */
@@ -118,9 +99,7 @@ export interface HeaderOverflowProps {
   muc: MucHeader[];
   /** Tên khả truy cập + tooltip của chính nút «…». Người gọi dịch, file này không giữ chữ. */
   nhan: string;
-  /* Bốn tuỳ chọn cho chỗ gọi THỨ HAI (26/09): khay hành động của thẻ Thư viện MiniMax — nút `sm`
-     lối `ghost` như bốn nút cạnh nó, tooltip/màu đỏ khi lượt «Tiếp cảnh» gần nhất hỏng. Vắng mặt
-     = đúng DOM của header như trước (gate `check:header:hep` không đổi một ký tự). */
+
   size?: IconButtonSize;
   variant?: IconButtonVariant;
   title?: string;

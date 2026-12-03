@@ -27,7 +27,7 @@ import { Camera, ChevronDown, ChevronRight, ImageIcon, Layers, SlidersHorizontal
 import { Button, Chip, IconButton } from '../ui';
 import { cn } from '../ui/cn';
 import { stepLabel } from '../HistoryPanel';
-import { nhanBuoc } from '../../lib/designLichSu';
+import { designBang, nhanBuoc } from '../../lib/designLichSu';
 import { useT } from '../../lib/i18n';
 import { datNhanKeTiep } from '../../store/designGhiLichSu';
 import { PHUONG_AN_TOI_DA, useDesignStore, type PhuongAn } from '../../store/useDesignStore';
@@ -92,7 +92,7 @@ export function DesignLichSu({ photoId }: { photoId: string }): React.ReactEleme
   };
 
   const quayVe = (pa: PhuongAn): void => {
-    if (pa.doc === doc) return;
+    if (designBang(pa.doc, doc)) return;
     datNhanKeTiep(nhanBuoc('phuongan', pa.so, ''));
     restoreDoc(photoId, pa.doc);
   };
@@ -122,7 +122,7 @@ export function DesignLichSu({ photoId }: { photoId: string }): React.ReactEleme
           {/* ── PHƯƠNG ÁN ─────────────────────────────────────────────────────────────────── */}
           <div className="flex items-center gap-2">
             <span className="min-w-0 flex-1 text-caption text-ink-soft">
-              {t('Versions keep a layout for this session — trying another never loses them.')}
+              {t('Versions keep a layout across sessions — trying another never loses them.')}
             </span>
             <Button
               size="sm"
@@ -139,7 +139,7 @@ export function DesignLichSu({ photoId }: { photoId: string }): React.ReactEleme
           {phuongAn.length ? (
             <div className="flex flex-wrap gap-1" role="list" aria-label={t('Versions')}>
               {phuongAn.map((pa) => {
-                const dangLa = pa.doc === doc;
+                const dangLa = designBang(pa.doc, doc);
                 return (
                   <div
                     key={pa.id}

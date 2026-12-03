@@ -416,7 +416,7 @@ done
 # cache cho inode ấy không còn khớp nội dung mới ⇒ lần exec sau kernel GIẾT:
 # thoát 137, «Killed: 9», KHÔNG một dòng lỗi. Triệu chứng ở tầng app là mọi lượt
 # render chết tức thì mà log sạch bong. Chữa: xoá hẳn file cũ, chép mới, rồi ký
-# ad-hoc lại — đúng công thức dong-goi-h3.sh đã dùng cho sky-h3-bridge.
+# ad-hoc lại.
 for n in ffmpeg ffprobe; do rm -f "$BIN/$n-$TARGET"; done
 cp "$FF" "$BIN/ffmpeg-$TARGET"
 cp "$FP" "$BIN/ffprobe-$TARGET"

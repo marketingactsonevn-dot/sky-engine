@@ -7,7 +7,7 @@ Tauri bundles these programs through `bundle.externalBin` and copies them next t
 only. Windows plan: `docs/BO-CAI-WINDOWS.md` §3.2. Release commands: `docs/PHAT-HANH.md`.
 
 **In Git:** lock files (`*.lock.json`, the pin and sha256 of each binary), build scripts, `llama-server.patch`,
-`LICENSES/`. **Not in Git** (`app/.gitignore`): the binaries themselves, except `sky-h3-bridge`. Keep the
+`LICENSES/`. **Not in Git** (`app/.gitignore`): the binaries themselves. Keep the
 `!src-tauri/binaries/*.lock.json` line in `app/.gitignore`: the `ffmpeg-*` pattern once swallowed the ffmpeg lock
 files, which are the GPL compliance record.
 
@@ -29,7 +29,6 @@ files, which are the GPL compliance record.
 | `whisper-cli` | whisper.cpp v1.9.3, `whisper.lock.json` | `bash app/dong-goi-whisper.sh` (§5) | MIT |
 | `sd-cli` | `app/vendor/sdcpp/PINNED_COMMIT.txt` | `bash app/dong-goi-sdcpp.sh` | MIT |
 | `llama-server` | llama.cpp tag b11191 + `llama-server.patch`, `llama-server.lock.json` | `bash app/dong-goi-llama.sh` | MIT |
-| `sky-h3-bridge` | h3 pin in `app/native/h3-bridge/README.md` | `bash app/dong-goi-h3.sh` | MIT (h3) |
 
 ## 1 · ffmpeg and ffprobe — full GPL v3 build
 
@@ -174,7 +173,7 @@ Recipe `build-whisper-macos.sh`, pins and flags `whisper.lock.json`, staging `ap
   contains `kernel void kernel_add` once, with OFF zero times, while `metal_stdlib` appears in both. The option
   already defaults to ON in `ggml/CMakeLists.txt`; the check stays to catch a change of that default.
 
-## 6 · sd-cli, llama-server, sky-h3-bridge
+## 6 · sd-cli, llama-server
 
 - **sd-cli** (stable-diffusion.cpp, Metal): `app/dong-goi-sdcpp.sh` builds the pinned commit; `check:sdcpp:bundle`
   guards it. Weights are not in the installer. MIT notice: `resources/sdcpp/`.
@@ -183,5 +182,3 @@ Recipe `build-whisper-macos.sh`, pins and flags `whisper.lock.json`, staging `ap
   follows only the app's arguments), builds, and writes sha256, size and the patch hash to
   `llama-server.lock.json`. `check:bundle` compares the binary with the lock and checks the packed copy (system
   libraries only, minimum macOS version, no «using config file»). MIT notices: `resources/llama/`.
-- **sky-h3-bridge** (MiniMax engine, Metal only): see `app/native/h3-bridge/README.md`. `app/dong-goi-h3.sh` builds
-  it and stages `resources/h3/` (`h3_shaders.metal` + LICENSE).

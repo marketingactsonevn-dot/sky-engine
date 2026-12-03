@@ -1,15 +1,3 @@
-/**
- * VÙNG 2 — HÀNG ĐỢI. Một `<Card>` duy nhất, cuộn TRONG chính nó — chỗ cuộn duy nhất của cột trái.
- *
- * Công thức thẻ-tự-cuộn lấy nguyên từ LUAT-GIAO-DIEN (docs/) («A card that must fill its column and
- * scroll inside itself takes `flex flex-col` and puts `min-h-0 flex-1 overflow-y-auto` on the
- * scrolling child») — cùng công thức thẻ Active Segments của Cut đang dùng.
- *
- * «DỌN DANH SÁCH» nằm ở ổ `actions` của thẻ này chứ không ở dải tổng dưới cùng, vì một lý do
- * hình học: nó phá huỷ nên phải đi qua `<ConfirmPopover>` (không dựng dialog mới),
- * mà ConfirmPopover LUÔN MỞ XUỐNG (`absolute top-full` — xem đầu file ConfirmPopover.tsx); đặt nó
- * ở dải sát đáy cửa sổ là cái hộp xác nhận rơi ra ngoài màn hình.
- */
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import {
@@ -25,21 +13,24 @@ import { QueueItemRow } from './QueueItemRow';
 import { ClipboardSuggestion } from './ClipboardSuggestion';
 import { EmptyQueueNotice } from './EmptyQueueNotice';
 
-export function QueueCard() {
+import { queueGroup, type QueueFilter } from '../core/queueFilter';
+
+export function QueueCard({filter, setFilter}: {filter: QueueFilter; setFilter: (value: QueueFilter) => void}) {
   const t = useT();
   const items = useStore((s) => s.items);
   const clearDone = useStore((s) => s.clearDone);
   const [clearAsk, setClearAsk] = useState(false);
 
-  const doneCount = items.filter((i) => i.state === 'done').length;
+  const visible = filter === 'all' ? items : items.filter(i => queueGroup(i.state) === filter);
+  const counts = { all: items.length, active: 0, pending: 0, done: 0, issues: 0 };
+  for (const item of items) counts[queueGroup(item.state)]++;
+  const doneCount = counts.done;
 
   return (
     <Card
-      title={t('Download queue')}
+      title={t('Transfers')}
       actions={
         <Toolbar className="shrink-0">
-          {/* 10/09 (gói B): chip «done / total» đã bỏ — dải tóm tắt (`DaiTomTat`) trên đầu vùng giữa
-              nói bốn con số ấy, và brief §4.2 cấm số «0 / 0» ở màn rỗng. Ô `actions` chỉ còn nút dọn. */}
           <PopoverAnchor
             onDismiss={() => setClearAsk(false)}
             popover={
@@ -78,14 +69,19 @@ export function QueueCard() {
       className="flex min-h-0 min-w-0 flex-1 flex-col"
     >
       {/* `pr-1` chừa 4px cho thanh cuộn tự vẽ — cùng con số với danh sách KEEP của Cut. */}
-      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
-        {/* Gợi ý clipboard nằm TRONG vùng cuộn, ngay chỗ item sẽ mọc ra — nó không xê dịch khung
-            (§I-10), và tự trả lời câu «nếu bấm Thêm thì nó vào đâu». */}
+      {items.length > 0 && <div className="queue-filters" aria-label={t('Filter transfers')}>
+        {([{id:'all', name:t('All')}, {id:'pending', name:t('Waiting')}, {id:'active', name:t('Running')},
+           {id:'done', name:t('Finished')}, {id:'issues', name:t('Needs attention')}] as const).map(({id,name}) =>
+          <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>
+            {name}<code>{counts[id]}</code>
+          </button>)}
+      </div>}
+      <div className="transfer-rows min-h-0 flex-1 overflow-y-auto">
         <ClipboardSuggestion />
         {items.length === 0 ? (
           <EmptyQueueNotice />
         ) : (
-          items.map((item) => <QueueItemRow key={item.id} item={item} />)
+          visible.length === 0 ? <p className="transfer-no-match">{t('No transfers in this view')}</p> : visible.map((item) => <QueueItemRow key={item.id} item={item} />)
         )}
       </div>
     </Card>

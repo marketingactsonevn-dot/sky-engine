@@ -179,15 +179,16 @@ async function vongDoi() {
 const apiTs = doc('src/lib/api.ts');
 const service = readFileSync(join(APP, '..', 'engine', 'server', 'service.py'), 'utf8');
 const panel = doc('src/components/panels/AiPanel.tsx');
-const appTsx = doc('src/App.tsx');
-const luat: Array<[string, (s: { api: string; sv: string; panel: string; app: string }) => boolean]> = [
+const editor = doc('src/retouch/RetouchWorkspace.tsx');
+const port = doc('src/retouch/aiErasePort.ts');
+const luat: Array<[string, (s: { api: string; sv: string; panel: string; app: string; editor: string }) => boolean]> = [
   ['route /ai/hop hai đầu', (s) => /request\('\/ai\/hop'/.test(s.api) && /path == "\/ai\/hop":\s*\n\s*return self\._ai_hop\(\)/.test(s.sv)],
   ['route /ai/ghep hai đầu', (s) => /json<[^>]*>\('\/ai\/ghep'/.test(s.api) && /path == "\/ai\/ghep":\s*\n\s*return self\._ai_ghep\(\)/.test(s.sv)],
   ['panel chỉ gửi khoGoc khi masked + goc', (s) => /khoGoc: mode === 'masked' && ketQua === 'goc' \? port\.captureKhoGoc\?\.\(\) : undefined/.test(s.panel)],
   ['mặc định là khổ làm việc', (s) => /useState<'lam-viec' \| 'goc'>\('lam-viec'\)/.test(s.panel)],
-  ['App bơm captureKhoGoc qua paramsKhungDay', (s) => /captureKhoGoc: \(\) => \{[\s\S]{0,300}?paramsKhungDay\(photo\.params\)[\s\S]{0,200}?apiAiHopVung[\s\S]{0,100}?apiAiGhepVung/.test(s.app)],
+  ['Retouch nối ảnh hiện tại với đường ghép khổ gốc', (s) => s.editor.includes('aiErase={createAiErasePort(photo,') && /captureKhoGoc: \(\) => \{[\s\S]{0,300}?paramsKhungDay\(photo\.params\)[\s\S]{0,200}?aiHopVung[\s\S]{0,100}?aiGhepVung/.test(s.app)],
 ];
-const that = { api: apiTs, sv: service, panel, app: appTsx };
+const that = { api: apiTs, sv: service, panel, app: port, editor };
 const pha: Array<[number, typeof that]> = [
   [0, { ...that, sv: that.sv.replace('return self._ai_hop()', 'return self._tile()') }],
   [1, { ...that, api: that.api.replace("('/ai/ghep'", "('/ai/ghep2'") }],

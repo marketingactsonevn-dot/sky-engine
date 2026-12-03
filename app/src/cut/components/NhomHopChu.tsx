@@ -56,7 +56,7 @@ export const NhomHopChu: React.FC<{
       aria-pressed={hop !== null}
       aria-label={t('Wrap in a box')}
       data-hopchu-bat
-      className="inline-flex rounded-full"
+      className="inline-flex rounded-control"
     >
       <Switch name="" on={hop !== null} />
     </button>

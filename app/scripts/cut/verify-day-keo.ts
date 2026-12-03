@@ -432,6 +432,34 @@ async function main() {
     `chỉ ${tongCoSoB} thẻ — kịch bản không chạm tới công thức, mọi số ở trên vô nghĩa`,
   );
 
+  // Ca magnet TẮT: track có khe trống sẵn — kéo-thả đơn clip lẫn nhiều clip KHÔNG được dồn khít,
+  // khớp 100% với lời hứa `gapShiftSec === 0` khi magnet tắt.
+  {
+    const trackCoKhe: Seg[] = [
+      { id: 'g-0', tag: 'C0', startTime: 0, endTime: 4, timelineStart: 0, isRetained: true, color: '#4f46e5', overlayIds: [], musicIds: [] },
+      { id: 'g-1', tag: 'C1', startTime: 0, endTime: 4, timelineStart: 10, isRetained: true, color: '#4f46e5', overlayIds: [], musicIds: [] },
+      { id: 'g-2', tag: 'C2', startTime: 0, endTime: 4, timelineStart: 20, isRetained: true, color: '#4f46e5', overlayIds: [], musicIds: [] },
+    ];
+    for (const [nhan, memberIds, targetIdx] of [
+      ['magnet TẮT (1 clip)', ['g-0'], 2],
+      ['magnet TẮT (nhiều clip)', ['g-0', 'g-1'], 1],
+    ] as const) {
+      useStore.getState().clearAll();
+      useStore.setState({
+        segments: trackCoKhe.map((s) => ({ ...s })) as never,
+        mainTrackMagnet: false,
+        undoStack: [],
+        redoStack: [],
+      });
+      useStore.getState().beginSegmentDrag(memberIds[0], [...memberIds]);
+      useStore.getState().updateSegmentDrag(120, targetIdx);
+      useStore.getState().endSegmentDrag(true);
+      const byId = new Map(useStore.getState().segments.map((s) => [s.id, s.timelineStart]));
+      const giuKhe = byId.get('g-0') === 0 && byId.get('g-1') === 10 && byId.get('g-2') === 20;
+      check(`${nhan}: thả KHÔNG dồn khít, khớp gapShiftSec = 0`, giuKhe, JSON.stringify(Object.fromEntries(byId)));
+    }
+  }
+
   // ══ C · ĐỘ PHỨC TẠP: một cú kéo 60 nhịp không được quét lại cả mảng cho từng thẻ ══════════
   console.log('\n─── C. đếm việc: 60 nhịp updateSegmentDrag trên timeline THẬT, N thẻ mounted');
 

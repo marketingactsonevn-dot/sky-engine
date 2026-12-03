@@ -1,18 +1,13 @@
-/**
+/*
  * THE APP-WIDE MODEL DOWNLOAD LEDGER (Config Hub).
- *
+
  * VÌ SAO LÀ MỘT STORE CHỨ KHÔNG PHẢI `useState` TRONG THẺ: `FoldCard` đóng thì thân KHÔNG MOUNT,
  * và Trung tâm cấu hình đóng là cả cây ModelCard biến mất. Một lượt tải 574 MB (whisper) hay
  * 7 GB (sd.cpp) giữ tiến độ trong component là rời tab một cái là mất số — promise vẫn chạy
  * nhưng không ai còn nghe. Nên tiến độ sống ở đây; ModelCard chỉ ĐỌC.
- *
- * MỘT VIỆC MỘT LÚC CHO CẢ APP: `ho !== null` nghĩa là đang bận — mọi nút Xoá/Đổi/Dời của cả ba
- * họ khoá theo cờ này (Rust cũng có `DANG_BAN` riêng của từng module; đây là tầng UI để không
- * bắt người dùng bấm rồi nhận câu lỗi). MiniMax có bộ tải riêng trong store của nó (`dlPackage`)
- * — chỗ gọi hỏi cả hai khi cần biết «có gì đang tải không».
- *
+
  * Trường PHẲNG, mỗi selector trả một nguyên thuỷ — luật `check:selectors`.
- */
+  */
 import { create } from 'zustand';
 
 /**
@@ -28,7 +23,7 @@ import { create } from 'zustand';
  * `src-tauri/src/yolox.rs`). Sổ này chỉ trả lời «app đang bận tải cái gì», và câu ấy phải là MỘT
  * cho cả app — nếu không thì hai thẻ cùng cho bấm Tải và hai `curl` cùng ghi vào một ổ.
  */
-export type HoModel = 'whisper' | 'sdcpp' | 'minimax' | 'esrgan' | 'yolox' | 'depth'
+export type HoModel = 'whisper' | 'sdcpp' | 'esrgan' | 'yolox' | 'depth'
   | 'facerestore' | 'sam' | 'gdino';
 export type ViecModel = 'tai' | 'doi-kho';
 export type TrangThaiViec = 'downloading' | 'paused' | 'verifying' | 'moving' | 'failed';
@@ -72,8 +67,7 @@ const RONG = {
   ketCuoi: null,
 } as const;
 
-/* Tốc độ = đạo hàm hai nhịp, làm mượt EMA 0.3 — cùng công thức modelService của MiniMax. Giữ
-   ngoài store để mỗi nhịp tiến độ không ghi thêm hai trường chỉ để tính. */
+
 let mauTruoc: { atMs: number; bytes: number } | null = null;
 let ema: number | null = null;
 function tocDo(bytes: number, nowMs: number): number | null {

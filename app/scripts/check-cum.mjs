@@ -1,31 +1,22 @@
 #!/usr/bin/env node
-/**
+/*
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * CỤM GỘP KHÔNG ĐƯỢC BỎ SÓT GATE NÀO — gate `check:cum` (12/09)
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * VÌ SAO CÓ FILE NÀY.
- *
- * `check:tatca` TỰ NHẶT mọi khoá `check:*` lá từ `package.json`, nên một gate mới không bao giờ
- * rơi khỏi cổng cha. Nhưng các CỤM GỘP — `check:cut`, `check:download`, `check:minimax` — thì
- * chép tay: một chuỗi `npm run … && npm run …` dài hàng chục mắt xích. Không ai canh chúng.
- *
- * Đo 12/09: `check:cut` có 60 mắt xích cho 74 gate lá. Trừ 13 khoá miễn trừ (chỉ có nghĩa sau
- * `tauri build`, hoặc cần dev server sống), **vẫn còn năm gate lá không nằm trong chuỗi**:
- *   check:cut:presetmau · check:cut:songfade · check:cut:thuoc · check:cut:theclip · check:cut:keotieng
- * `check:download` sót 1 (trừ miễn trừ), `check:minimax` sót 2.
- *
+
  * HẬU QUẢ không phải là gate mất — cổng cha vẫn chạy chúng. Hậu quả là **NIỀM TIN SAI**: người
  * đang sửa Fast Cut chạy `npm run check:cut`, thấy xanh, và tin rằng mình đã hỏi hết mọi câu về
  * Fast Cut. Năm gate kia im lặng. Đó đúng là cái mà đầu `check-tatca.mjs` gọi là gate mồ côi,
  * chỉ khác tầng: mồ côi khỏi CỤM chứ không mồ côi khỏi cổng cha.
- *
+
  * VÌ SAO KHÔNG TỰ SINH CHUỖI THAY VÌ CANH NÓ. Vì thứ tự trong cụm là thông tin: `typecheck` phải
  * đứng đầu (nó đỏ thì mọi gate sau vô nghĩa), gate rẻ đứng trước gate đắt. Một chuỗi tự sinh mất
  * thứ tự ấy. Nên: người viết vẫn xếp tay, máy chỉ hỏi «còn sót ai không».
- *
+
  * ĐỐI CHỨNG ĐỎ — `node scripts/check-cum.mjs --phachoi`: gỡ một mắt xích khỏi bản sao TRONG BỘ
  * NHỚ của `package.json` và đòi gate phải đỏ đúng khoá ấy.
- */
+  */
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

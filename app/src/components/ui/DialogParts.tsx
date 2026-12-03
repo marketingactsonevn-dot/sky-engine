@@ -103,7 +103,7 @@ export const DialogHeading = React.forwardRef<HTMLDivElement, DialogHeadingProps
         {step !== undefined ? (
           <span
             aria-hidden="true"
-            className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-tint text-label-xs tabular-nums text-brand"
+            className="inline-flex size-5 shrink-0 items-center justify-center rounded-control bg-brand-tint text-label-xs tabular-nums text-brand"
           >
             {step}
           </span>

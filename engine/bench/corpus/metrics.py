@@ -32,7 +32,7 @@ BẢY PHÉP ĐO, VÀ MỖI PHÉP TRẢ LỜI CÂU HỎI GÌ
    (khoá `.resid`): đỉnh trường THÔ — lưới MLS × fade, TRƯỚC keep/occ — chia hệ số bù tư thế
    `anatomy.pose_gain` của từng bên. Vì trường SAU bảo vệ đo hình học vật che của tấm ảnh chứ
    không đo solver: mask cắt đúng bên có tóc/đạo cụ đẩy 12.6% thành 38% trên studio trong khi
-   dư lượng solver thật chỉ 0.65% (DIEU-TRA-JAW-VSHAPE.md §4). `.max_px` sau bảo vệ vẫn ĐO và
+   dư lượng solver thật chỉ 0.65%. `.max_px` sau bảo vệ vẫn ĐO và
    LƯU làm chẩn đoán per-image, kèm `att` = đỉnh-sau-mask ÷ đỉnh-thô từng bên để đọc được mask
    cắt bên nào bao nhiêu.
    TỪ 02/08 (đợt 6) chia THÊM `anatomy.lever_arm`: bốn slider `mode="rotate"` khai biên độ bằng
@@ -234,7 +234,7 @@ GATES = {
     #   toàn mẫu: trung vị 7.6 · p90 20.9 · max 28.0
     #
     # 30.0 = đỉnh đo được (28.0) cộng biên mỏng. KHÔNG chọn rộng hơn: một hồi quy kéo-lây-cả-
-    # mảng-tóc thật đo được 56–87% ở bản trước khi có `owned_hair` (DIEU-TRA-HAIR-LEAK.md), nên
+    # mảng-tóc thật đo được 56–87% ở bản trước khi có `owned_hair`, nên
     # 30.0 vẫn bắt được đúng loại hỏng mà cổng này sinh ra để bắt.
     #
     # KHÔNG MẤT THÔNG TIN: phần tóc NẰM TRONG vùng ảnh hưởng của slider vẫn được đo riêng ra
@@ -253,7 +253,7 @@ GATES = {
     "skin_edge_err_p95":   4.0,   # % bề rộng mặt; 4% ≈ 6 px trên mặt rộng 150 px
     "symmetry_resid_pct":  5.0,   # DƯ LƯỢNG SOLVER: lệch L/R của đỉnh trường THÔ (lưới MLS ×
                                   # fade, TRƯỚC keep/occ) sau khi chia `pose_gain` từng bên.
-                                  # CĂN CỨ (DIEU-TRA-JAW-VSHAPE.md §4, đo 02/08): trung vị jaw
+                                  # CĂN CỨ: trung vị jaw
                                   # 0.65 / v_shape 2.39 trên n=11 studio chính diện; 0.47 / 1.93
                                   # trên n=6 FFHQ đối chứng — hai quần thể TRÙNG NHAU trên thước
                                   # này, nên MỘT ngưỡng chung, không cần phủ theo nguồn. 5.0 ≈ 2×
@@ -289,7 +289,7 @@ GATES = {
 #: LỊCH SỬ (02/08 sáng, thước cũ): từng có {"studio": {"symmetry_diff_pct": 25.0}} vì 11 ảnh
 #: studio chính diện đo lệch L/R 12–20% trên trường SAU bảo vệ (temple 19.96 · cheekbone 19.95 ·
 #: brow_tilt 15.98…), và 25.0 cố ý không đủ cao cho jaw 38.01 / v_shape 36.30 để giữ chuông
-#: báo cháy. Điều tra cùng ngày (DIEU-TRA-JAW-VSHAPE.md) chứng minh chuông reo vì khói bếp của
+#: báo cháy. Khảo sát thực nghiệm chứng minh chuông reo vì khói bếp của
 #: chính hệ bảo vệ: toàn bộ bậc chênh nằm ở mask cắt lệch bên do tóc/đạo cụ che (r = 0.98 với
 #: chênh hệ số cắt att L/R), còn dư lượng solver thật chỉ med 0.65/2.39% — VÀ hai quần thể
 #: studio/FFHQ trùng nhau trên thước đó. Cổng 02/08 đợt 4 chấm thẳng dư lượng solver
@@ -649,8 +649,8 @@ def measure_slider(ctx: ImageCtx, slider: str, value: float = SLIDER_MAX,
         # cùng định nghĩa rò thật mà audit engine (`protect`) đã chốt. Tóc phủ TRÊN chính vùng
         # giải phẫu (lọn che thái dương, rèm tóc dọc má) đi theo mặt là HÀNH VI THIẾT KẾ — ghim tóc
         # mà kéo da thì hở khe ngay chân tóc. Đếm hành vi đó vào "rò" đã sinh 5 vi phạm giả: ffhq
-        # temple_l med 19.57 trong khi tóc-xa thật chỉ med 0.018% / max 0.124% trên đủ 44 ảnh
-        # (DIEU-TRA-HAIR-LEAK.md §1.2). CHỌN mở rộng cơ chế `owned_hair` sẵn có thay vì viết một phép đếm
+        # temple_l med 19.57 trong khi tóc-xa thật chỉ med 0.018% / max 0.124% trên đủ 44 ảnh.
+        # CHỌN mở rộng cơ chế `owned_hair` sẵn có thay vì viết một phép đếm
         # far-hair thứ hai: cùng một đường mã cho MỌI slider thì hai nhóm không thể trôi
         # khỏi nhau, phần trong-envelope vẫn LƯU ra `owned_hair_motion_pct` (không mất thông
         # tin), và ngưỡng env ≥ 0.05 giữ nguyên của metrics — audit protect dùng 0.5, nhưng
@@ -703,7 +703,7 @@ def measure_slider(ctx: ImageCtx, slider: str, value: float = SLIDER_MAX,
     #
     # Trường SAU bảo vệ đo hình học vật che của TẤM ẢNH: `keep`×`occ` có nhiệm vụ cắt đúng bên
     # có tóc xoã/đạo cụ/tay, nên lệch L/R của `.max_px` không nói gì về solver (phần lệch thêm
-    # sau mask tương quan r = 0.98 với chênh hệ số cắt att L/R — DIEU-TRA-JAW-VSHAPE.md §4).
+    # sau mask tương quan r = 0.98 với chênh hệ số cắt att L/R).
     # Thứ solver PHẢI chịu trách nhiệm là trường THÔ chia hệ số bù tư thế đã khai báo từng bên
     # (`pose_gain`) — phần dư sau phép chia đó mới là thứ một patch MLS có thể làm hỏng, và nền
     # hiện tại của nó là 0.47–2.39% nên hồi quy 5% sẽ nổi ngay.
@@ -1119,8 +1119,8 @@ def verdict(agg: dict, gates: dict | None = None) -> list[dict]:
         # từ 02/08 đợt 6 có thêm mẫu số cánh tay đòn, xem `measure_slider`). `.max_px` sau
         # bảo vệ và `.sum_px` vẫn nằm trong bảng làm chẩn đoán nhưng KHÔNG làm gate: chúng đo
         # hình học vật che của từng tấm ảnh — mask bảo vệ CÓ NHIỆM VỤ cắt lệch bên khi tóc/đạo
-        # cụ chỉ che một bên, và sum còn cõng thêm chiều dài cung vốn bất đối xứng tự nhiên
-        # (DIEU-TRA-JAW-VSHAPE.md §6). File kết quả đo TRƯỚC 02/08 đợt 4 không có khoá `.resid`
+        # cụ chỉ che một bên, và sum còn cõng thêm chiều dài cung vốn bất đối xứng tự nhiên.
+        # File kết quả đo cũ không có khoá `.resid`
         # → không có dòng đối xứng nào: đó là "chưa đo bằng thước mới", không phải "đạt".
         if k.endswith(".resid"):
             # CỠ MẪU TRƯỚC, NGƯỠNG SAU — xem `SYM_MIN_N`. `n` được `aggregate` ghi từ 02/08 đợt

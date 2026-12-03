@@ -5,7 +5,7 @@
  *
  * Người lái: `scripts/tukiem/chay-do-nghiemthu.mjs`. MỘT trang, bốn nhánh (fixture `nhanh`) — mỗi nhánh là một ca
  * còn thiếu của sáu lô nghiệm thu mà không bàn đo sẵn có nào trả lời trên bản cài:
- *   · `vochung`  (lô vi)  chip phiên bản + dấu build ở cả bốn workspace (D1 0.2) · Config Hub ở 1 024×700 · «Gom log»
+ *   · `vochung`  (lô vi)  chip phiên bản + dấu build ở cả ba workspace (D1 0.2) · Config Hub ở 1 024×700 · «Gom log»
  *                         ra .zip thật (D1 0.3 — người lái mở gói, tìm engine.log).
  *   · `album`    (lô iii) K10 mục lục ghi hỏng (người lái biến `index.json` thành THƯ MỤC trong hồ sơ tự kiểm) · K11
  *                         sửa A rồi sang B ngay / xoá quyển đang chờ lưu · T9 PDF có hồ sơ in (người lái đọc byte PDF).
@@ -29,7 +29,7 @@ import { useStore } from '../store/useStore';
 import { useAlbumStore } from '../store/useAlbumStore';
 import { useStore as useDownloadStore } from '../download/store/useStore';
 import { chayKhopTong, useKhopTong } from '../store/khopTong';
-import { laKhungTam } from '../hooks/usePreviewScheduler';
+import { laKhungTam } from '../retouch/preview/usePreviewScheduler';
 import { loadSessionFile, parseRetouchSessionDoc, RETOUCH_SESSION_FILE } from '../lib/sessionPersist';
 import { dungAlbum, KHO_DUNG_SAN, type AlbumDoc } from '../lib/album';
 import { xuatAlbum } from '../lib/albumExport';
@@ -37,7 +37,7 @@ import { toPlainParams } from '../lib/types';
 
 type Hang = { phep: string; loi?: string; khongDo?: string } & Record<string, unknown>;
 interface Fx {
-  nhanh: 'vochung' | 'album' | 'dlhuy' | 'retouch' | 'mocoi';
+  nhanh: 'workspaces' | 'vochung' | 'album' | 'dlhuy' | 'retouch' | 'mocoi';
   engineUrl?: string;
   nhipTim?: string;
   /** Cửa việc của người lái (`/lam?viec=…`): việc phải làm TỪ NGOÀI webview (đổi file trong hồ sơ). */
@@ -92,7 +92,7 @@ const nutCo = (chu: string, goc: ParentNode = document): HTMLButtonElement | nul
   [...goc.querySelectorAll<HTMLButtonElement>('button')].find((b) => (b.textContent ?? '').includes(chu)) ?? null;
 const nutNhan = (nhan: string, goc: ParentNode = document): HTMLButtonElement | null =>
   [...goc.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.getAttribute('aria-label') === nhan && b.getClientRects().length > 0) ?? null;
-const hopHub = (): HTMLElement | null => document.querySelector<HTMLElement>('[role="dialog"][aria-label="Control Center"]');
+const hopHub = (): HTMLElement | null => document.querySelector<HTMLElement>('[role="dialog"][data-hub-ws]');
 
 /* ── CHỮ KÝ ẢNH: 16×16 độ sáng (0..255) — đủ phân biệt «đen», «ảnh khác», «cùng khung»; không đủ để chấm chất lượng ── */
 async function chuKyAnh(src: string | HTMLImageElement): Promise<number[] | null> {
@@ -144,14 +144,29 @@ function kiemHop(hop: HTMLElement | null, tieuDeChu: string): Record<string, unk
 }
 
 /* ═════════════════════════════════════════════ NHÁNH vochung ═════════════════════════════════════════════ */
+async function checkWorkspaceNavigation(bang: Hang[]): Promise<void> {
+  const choices = [['cut', 'Fast Cut'], ['download', 'Download'], ['retouch', 'Retouch']] as const;
+  const buttons = () => Array.from(document.querySelectorAll<HTMLButtonElement>('.dock-workspaces button'));
+  const labels = buttons().map((b) => b.textContent?.trim()).join(', ');
+  if (labels !== 'Fast Cut, Retouch, Download') throw new Error('Unexpected workspace selector: ' + labels);
+  for (const [id, label] of choices) {
+    buttons().find((button) => button.textContent?.trim() === label)?.click();
+    const selected = await cho(() => useStore.getState().workspace === id
+      && buttons().find((b) => b.getAttribute('aria-pressed') === 'true')?.textContent?.trim() === label, 5_000);
+    if (!selected) throw new Error('Could not switch to ' + label);
+    bang.push({ phep: 'Open workspace through dock', workspace: label });
+  }
+}
+
 async function nhanhVoChung(bang: Hang[]): Promise<void> {
+  await checkWorkspaceNavigation(bang);
   const core = await tauriCore();
   const info = await core.invoke<{ version: string; build: string }>('app_build_info');
   const vNgan = `V${info.version.split('.').slice(0, 2).join('.')}`;
   bang.push({ phep: 'app_build_info (Rust) — nguồn so', ...info });
   /* Engine lên trước khi đọc chip: chip Retouch hiện số ENGINE, chưa nối thì chip đỏ và tooltip là câu lỗi. */
   const engineOk = await cho(() => useStore.getState().health !== null, 60_000, 200);
-  for (const ws of ['retouch', 'cut', 'download', 'minimax'] as const) {
+  for (const ws of ['retouch', 'cut', 'download'] as const) {
     useStore.getState().setWorkspace(ws);
     await cho(() => useStore.getState().workspace === ws, 5_000);
     await ngu(1_500);
@@ -159,9 +174,9 @@ async function nhanhVoChung(bang: Hang[]): Promise<void> {
       .find((el) => /^V\d+\.\d+$/.test((el.textContent ?? '').trim()) && el.children.length <= 1 && el.getClientRects().length > 0);
     const chipChu = (chip?.textContent ?? '').trim();
     const chipTitle = chip?.closest('[title]')?.getAttribute('title') ?? '';
-    const nut = nutNhan('Open Control Center');
+    const nut = document.querySelector<HTMLButtonElement>('.dock-utilities > button');
     nut?.click();
-    if (!nut) useStore.getState().setControlCenterOpen(true);
+
     const moHub = await cho(() => hopHub() !== null, 5_000);
     await ngu(400);
     const hub = hopHub();
@@ -169,7 +184,7 @@ async function nhanhVoChung(bang: Hang[]): Promise<void> {
     const build = (dongBuild?.textContent ?? '').trim();
     const loi: string[] = [];
     if (!moHub) loi.push('Config Hub không mở');
-    if (chipChu !== vNgan) loi.push(`chip «${chipChu}» ≠ ${vNgan}`);
+    if (ws !== 'download' && chipChu !== vNgan) loi.push(`chip «${chipChu}» ≠ ${vNgan}`);
     if (build !== `build ${info.build}`) loi.push(`dòng build «${build}» ≠ «build ${info.build}»`);
     if (ws === 'retouch' && engineOk && !chipTitle.includes(`build ${info.build}`)) loi.push(`tooltip chip thiếu dấu build: «${chipTitle}»`);
     bang.push({ phep: `About ở ${ws}: chip ${vNgan} + dấu build = app_build_info`, chip: chipChu, build, hubWs: hub?.dataset.hubWs, quaNut: !!nut, chipTitle: chipTitle.slice(0, 120), ...(loi.length ? { loi: loi.join(' · ') } : {}) });
@@ -704,7 +719,12 @@ export async function chayDoNghiemThu(): Promise<void> {
       await core.invoke('tu_kiem_dat_co_cua_so', { rong: 1440, cao: 900 }).catch(() => {});
       await ngu(800);
       nhip('mount xong');
-      if (fx.nhanh === 'vochung') await nhanhVoChung(bang);
+      if (fx.nhanh === 'workspaces') {
+        await checkWorkspaceNavigation(bang);
+        if (fx.engineUrl && !await cho(() => useStore.getState().health !== null, 20_000, 100)) {
+          throw new Error('Retouch did not connect to the supplied engine');
+        }
+      } else if (fx.nhanh === 'vochung') await nhanhVoChung(bang);
       else if (fx.nhanh === 'album') await nhanhAlbum(fx, bang);
       else if (fx.nhanh === 'dlhuy') await nhanhDlHuy(fx, bang);
       else if (fx.nhanh === 'retouch') await nhanhRetouch(fx, bang, moc);

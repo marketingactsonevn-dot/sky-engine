@@ -1,40 +1,15 @@
 # Release Recovery and One-Time Setup (macOS)
 
-> **Last updated:** 2026-10-06.
->
-> **Scope:** what the default release path does not need: first-time setup of a build machine, rebuilding sidecars,
-> build-yard and worktree problems, DMG layout work, changing the update host, and a table of known failures with fixes.
-> **Read when:** a step of `PHAT-HANH.md` fails, a pin changes, a check flags a sidecar, or on a new build machine.
-> **Not here:** the default procedure and its checks → `PHAT-HANH.md` · Boss-only actions → `USER-CAN-KIEM-TRA-BANG-TAY.md`
-> · pitfalls and their rules → `BAY-VA-BAT-BIEN.md` · dev-tree environment → `README.md` "Development environment".
-
-<!-- muc-luc: generated from the ## / ### headings — rebuild with `node app/scripts/check-so.mjs --mucluc`, do not edit by hand -->
-**Contents** — read the section you need, not the whole file. Line numbers: `grep -n '^## \|^### ' docs/PHAT-HANH-SU-CO.md`
-
-- A · One-time setup of a build machine
-- B · Rebuilding sidecars
-- C · Build-yard and worktree problems
-- D · DMG layout and art
-- 6.4 · Update-feed host: the configured constant and its test
-- 6.5 · Test the update check locally
-- 8 · Common failures
-<!-- /muc-luc -->
-
-Commands assume the paths and toolchain block of `PHAT-HANH.md` §0 (`$REPO`, `$SAN`, `$GIT`).
-
----
-
 ## A · One-time setup of a build machine
 
 | Need | Command or action | Proof |
 |---|---|---|
 | Xcode licence accepted | Boss runs `sudo xcodebuild -license` | `xcodebuild -license check` exits 0 |
 | Rust toolchain | `$HOME/.cargo/bin` on `PATH` (toolchain block) | `cargo --version` |
-| `app/node_modules`, `engine/.venv`, yt-dlp + deno sidecars (not in Git; network needed) | `README.md` "Setup after a fresh checkout" | each command there exits 0 |
+| `app/node_modules`, `engine/.venv`, yt-dlp + deno sidecars (not in Git; network needed) | [Development setup](../README.md#fix-and-verify) | each command there exits 0 |
 | Python 3.12 for the payload smoke test | python.org 3.12 framework, or `brew install python@3.12` | `dong-goi-engine.sh` passes its smoke import |
 | Python installer for the DMG | `bash app/dong-goi-python.sh` | prints `✓ … sẵn sàng` (size, sha256 and PSF signature pinned) |
 | Every sidecar in `app/src-tauri/binaries/` (not in Git) | §B | `cargo test` finds every `externalBin` |
-| MiniMax build prerequisites | `npm run check:minimax:h3-preflight` | exit 0 |
 | Finder Automation for `make-dmg.sh` | first terminal run → Boss allows Finder (System Settings → Privacy & Security → Automation) | fresh layout, no `-1743` |
 | `icons/*.png` (Git-ignored) | copy from the main checkout | `tauri build` finds `icon.png` |
 
@@ -43,8 +18,6 @@ Commands assume the paths and toolchain block of `PHAT-HANH.md` §0 (`$REPO`, `$
   target …»).
 - The Finder permission is per machine and can vanish after a restart; without it `make-dmg.sh` copies the approved
   layout `app/src-tauri/dmg-layout/DS_Store` (not an error).
-
----
 
 ## B · Rebuilding sidecars
 
@@ -56,7 +29,6 @@ matching script from the repo, then rebuild the `.app` (`PHAT-HANH.md` §3) — 
 |---|---|---|
 | `ffmpeg` / `ffprobe` missing or changed | `bash app/src-tauri/binaries/build-ffmpeg-day-du-macos.sh --cai` | `check:bundle` (libmp3lame) |
 | yt-dlp or deno missing or version changed | `bash app/dong-goi-ytdlp.sh` | `npm run check:download:live`, then `check:bundle` |
-| MiniMax bridge or h3-metal pin | `bash app/dong-goi-h3.sh` | `npm run check:minimax`, then `check:minimax:bundle` |
 | `sd-cli` pin | `bash app/dong-goi-sdcpp.sh` | `npm run check:sdcpp:bundle` |
 | `whisper-cli` missing | `bash app/dong-goi-whisper.sh` | `npm run check:whisper:bundle` |
 | `llama-server` missing, pin changed, or flagged by `check:bundle` | `bash app/dong-goi-llama.sh` | `check:bundle` |
@@ -65,18 +37,13 @@ matching script from the repo, then rebuild the `.app` (`PHAT-HANH.md` §3) — 
   a missing binary from an older, weaker build — never use it to rebuild.
 - **yt-dlp:** versions and sha256 come from `binaries/ytdlp.lock.json`. `npm run sync:plugins` matters only for dev
   builds; the installer takes the plugins from `bundle.macOS.files`.
-- **h3:** builds `antirez/h3.c` at `app/vendor/h3-metal/PINNED_COMMIT.txt`, smoke-tests ready/shutdown, stages
-  `binaries/sky-h3-bridge-*` and `resources/h3/`; `check:minimax` includes `check:minimax:engine-pin`.
 - **sd-cli:** pinned by `app/vendor/sdcpp/PINNED_COMMIT.txt`; the upstream Mac release has no Metal, never drop it in.
 - **`dong-goi-llama.sh`** builds official llama.cpp at the tag + commit in `binaries/llama-server.lock.json` (else
   `FAIL LLAMA_PIN`), applies the pinned `llama-server.patch` (no reading of `/etc/llama.cpp/config.ini` or user
   config), copies the MIT licences to `src-tauri/resources/llama/`, and records sha256, size and patch sha256 in the
   lock. Build flags and their reasons: the script header. Never ship LM Studio's binary; never download a model there.
-- **Pins are Boss decisions.** Moving `h3-metal` or `sd-cli` means editing `PINNED_COMMIT.txt` on purpose and rerunning
+- **Pins are Boss decisions.** Moving `sd-cli` means editing `PINNED_COMMIT.txt` on purpose and rerunning
   the script and its check. Packing scripts never download model weights.
-- **Exec bit:** Git stores `sky-h3-bridge-aarch64-apple-darwin` as 755; a lost bit gives `EACCES` — `chmod +x` it.
-
----
 
 ## C · Build-yard and worktree problems
 
@@ -94,8 +61,6 @@ matching script from the repo, then rebuild the `.app` (`PHAT-HANH.md` §3) — 
   `check:bundle` after. An rsync `--delete` from a worktree also removes `app/src-tauri/engine-payload/` and
   `app/src-tauri/binaries/` from the yard: rsync those two from the main checkout afterwards.
 
----
-
 ## D · DMG layout and art
 
 - `CHI_THU_LAYOUT=1 bash app/scripts/make-dmg.sh` stops with the read-write volume mounted, for layout work; detach it
@@ -104,8 +69,6 @@ matching script from the repo, then rebuild the `.app` (`PHAT-HANH.md` §3) — 
   run, printing the version from `tauri.conf.json`. Icon positions live in `make-dmg.sh` and in the approved `DS_Store`
   (refreshed by every run that has Finder permission) — change the script and `ve-nen-dmg.py` together and check a real
   Finder window.
-
----
 
 ## 6.4 · Update-feed host: the configured constant and its test
 
@@ -127,8 +90,6 @@ point `UPDATE_MANIFEST_URL` at a file with a higher `version` and run `npm run d
 `localStorage.removeItem('retouch.update.skipped')` and the interval with
 `localStorage.removeItem('retouch.update.lastCheck')`. Restore the constant before any commit.
 
----
-
 ## 8 · Common failures
 
 | Symptom | Cause | Fix |
@@ -147,8 +108,6 @@ point `UPDATE_MANIFEST_URL` at a file with a higher `version` and run `npm run d
 | `check:bundle`: a sidecar «KHÔNG CHẠY ĐƯỢC» with Team ID / code signature | hardened runtime re-signed it | keep `bundle.macOS.hardenedRuntime: false` |
 | `check:bundle`: «engine TRONG .app LỆCH» | `.app` built from an older payload | rebuild the `.app`; repacking alone is not enough |
 | `check:bundle`: `binaries/llama-server` «LỆCH sổ ghim» or reads `config.ini` | binary not built by the pinned script | `bash app/dong-goi-llama.sh`, rebuild |
-| `check:minimax:bundle`: «bridge không chạy» | `tauri build` re-signed `sky-h3-bridge` | keep `hardenedRuntime: false`; else `bash app/dong-goi-h3.sh`, rebuild |
-| MiniMax gate `EACCES` spawning the bridge | lost exec bit | `chmod +x app/src-tauri/binaries/sky-h3-bridge-aarch64-apple-darwin` |
 | `:app` gate prints `⊘ BỎ QUA —` or `het-gio` | locked screen, or the test page died | `PHAT-HANH.md` §4.2; read the step the watchdog names |
 | `:app` gate prints `⊘ KHÔNG PHẢI BẢN CÀI —`, exit 4 | dev-server gate run with `SKY_APP_PATH` set | `PHAT-HANH.md` §4.1: unset it, run `npm run desktop` |
 | First `:app` run of a fresh build red, second green | signature scan, cold caches | rerun once; red twice is real (`BAY-NATIVE.md` §C-50) |
@@ -163,4 +122,3 @@ point `UPDATE_MANIFEST_URL` at a file with a higher `version` and run `npm run d
 | Client: «Apple could not verify…» | ad-hoc signature | Privacy & Security → **Open Anyway** (right-click → Open stopped working in macOS 15); taught in `releases/README.md` and HUONG DAN |
 | Update banner never appears | empty URL · skipped version · 20 h interval · undated `build` · not published | «Kiểm tra bản mới» in Control Center says why |
 | Banner: server unreachable | the URL returns HTML or 404 | §6.4; `curl -fsSL <url>` |
-| Client MiniMax asks to re-download 144 GB | model store not where the app looks | Control Center → MiniMax → change the model folder; the app looks in `KHO_CHUNG`, then `~/Library/Application Support/SKY Engine/Models` |

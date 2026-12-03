@@ -62,7 +62,6 @@ use doiso::BoMa;
 use dovung::{Vung, VungCoLyLich};
 use thamso::{PhuongPhapXoa, ThamSoDo, ThamSoXoa};
 
-/// Kênh sự kiện của mũi này. Cùng lệ đặt tên với `minimax://upscale`, `minimax://generate`.
 pub const KENH: &str = "watermark://queue";
 
 /// Bản đồ engine cho Config Hub. Đây là trạng thái đọc từ máy ở thời điểm mở Hub,
@@ -102,10 +101,6 @@ pub struct AnhChup {
 
 /// Đọc ảnh chụp từ JSON của ffprobe.
 ///
-/// BỎ QUA ảnh bìa (`disposition.attached_pic`): một mp4 có bìa 300×300 đứng TRƯỚC luồng hình
-/// thật, và lấy nhầm nó là dựng mặt nạ 300×300 cho một video 1080p — `removelogo` từ chối vì
-/// mặt nạ sai khổ, và câu lỗi sẽ nói về mặt nạ chứ không nói về cái bìa. (Cùng bẫy đã bắt được
-/// ở `minimax::phongto::doc_anh_chup`.)
 pub fn doc_anh_chup(json: &str) -> Result<AnhChup, String> {
     let v: serde_json::Value =
         serde_json::from_str(json).map_err(|e| format!("ffprobe returned unreadable JSON: {e}"))?;
@@ -538,7 +533,6 @@ pub struct YeuCauMuc {
     pub staging: bool,
 }
 
-/// Trả về NGAY khi hàng đã nhận — tiến độ về qua event, cùng hợp đồng với `minimax_generate`.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NhanHangCho {
@@ -850,12 +844,6 @@ fn chot_muc(clip_id: &str, tt: TrangThai, loi: Option<String>, bytes: u64) -> bo
 
 /// Vòng thợ, tách khỏi `AppHandle`: nó chỉ cần một chỗ để ĐỔ SỰ KIỆN.
 ///
-/// Vì sao tách. `AppHandle` chỉ dựng được bên trong một app Tauri thật, và crate này KHÔNG bật
-/// feature `tauri/test` (đổi `Cargo.toml` nằm ngoài phần mũi này được phép đụng). Nếu vòng thợ
-/// và lượt xoá bám vào `AppHandle` thì phần chạy thật — spawn ffmpeg, sổ mộ, huỷ giữa lô, dọn
-/// file cụt — sẽ KHÔNG có một dòng cargo test nào chạm tới, và cái duy nhất được test là mấy
-/// hàm dựng chuỗi. Đúng thứ mà `phongto.rs` gọi là «gate nói dối». Với một `&mut dyn FnMut`,
-/// bản production đổ sự kiện ra `app.emit`, còn test đổ vào một `Vec` rồi soi.
 fn vong_tho_voi(bao: &mut dyn FnMut(SuKien)) {
     loop {
         // Còn Pending nhưng `boc_muc` trả None (mục vừa bị huỷ) thì phải quay lại xét tiếp,

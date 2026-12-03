@@ -63,10 +63,9 @@
  * TỪNG đoạn và có nhánh riêng cho mảng (`Array.isArray` → `slice()`), thêm từ vụ
  * `background.image_offset.0`.
  *
- * CÒN NỢ (2): bấm THẲNG vào mặt trên ảnh. Hộp bao từng mặt đã có sẵn trong payload `/landmarks`
- * (`LandmarkFace.bbox`, toạ độ 0..1 của ảnh ĐÃ render) — đúng thứ dãy ảnh nhỏ đang dùng — nhưng
- * lớp bắt chuột nằm ở `components/Viewer.tsx` / `FaceOverlay.tsx`, hai file đang do luồng khác
- * giữ. Việc chọn người thì KHÔNG bị chặn bởi món nợ này: dãy chip làm trọn.
+ * MÓN NỢ (2) ĐÃ TRẢ: bấm THẲNG vào mặt trên ảnh. `makeupFaceIndex` sống ở `useToolStore` để
+ * dãy chip ở đây và lớp hộp mặt trong `components/Viewer.tsx` đồng bộ hai chiều (bấm vào một
+ * mặt trên ảnh là chọn riêng người ấy, bấm lại là quay về bộ chung).
  *
  * ==========================================================================================
  * MÀU: HAI BẢNG, MỘT TRƯỜNG — VÀ TỪ ĐỢT 2 LÀ MỘT KHỐI DÙNG LẠI CHO MỌI NHÓM
@@ -154,6 +153,7 @@ import type { MakeupFaceParams, MakeupGroupSet, ParamPath } from '../../lib/type
    (`faceGeom`) và ảnh xem trước để cắt ô mặt. Cùng đường mà `PortraitPanel` đã đi cho cụm công
    cụ vá — panel tự lấy phần của mình, vỏ app không phải mọc thêm một sợi dây cho mỗi panel. */
 import { useStore } from '../../store/useStore';
+import { useToolStore } from '../../store/useToolStore';
 import { Button, Chip, Divider, IconButton, SectionLabel, Switch } from '../ui';
 import { cn } from '../ui/cn';
 import { nhanTheoChu } from '../ui/capsTracking';
@@ -1857,6 +1857,13 @@ function FaceStrip({
   const sets = readFaceSets(ctx.get);
   const own = faceIndex !== null && sets.some((f) => Number(f?.index) === faceIndex);
 
+  /* Đổi sang ảnh ít người hơn chỉ số đang giữ → đưa về bộ chung thay vì chỉ vào mặt không tồn tại. */
+  React.useEffect(() => {
+    if (faceIndex !== null && faces.length > 0 && faceIndex >= faces.length) {
+      onSelect(null);
+    }
+  }, [faceIndex, faces.length, onSelect]);
+
   if (faces.length < 2) return null;
 
   const chip = (selected: boolean) =>
@@ -1975,11 +1982,11 @@ export function MakeupPanel({ className, ...ctx }: PanelProps) {
   /**
    * Người đang được trang điểm. `null` = bộ CHUNG, áp cho mọi mặt (mặc định §D.24).
    *
-   * Là state của MÀN HÌNH, không của ảnh — xem khối G2 ở trên. Không reset khi đổi ảnh và
-   * không cần: `FaceStrip` tự ẩn khi ảnh mới có dưới hai mặt, và `useFaceScopedCtx` đọc bộ
-   * chung khi không tìm thấy entry nào cho `index` này.
+   * Sống ở `useToolStore` (state phiên, không vào undo/preset) để dãy chip ở đây và cú bấm
+   * trực tiếp lên khuôn mặt trong `Viewer.tsx` luôn đồng bộ hai chiều.
    */
-  const [faceIndex, setFaceIndex] = React.useState<number | null>(null);
+  const faceIndex = useToolStore((s) => s.makeupFaceIndex);
+  const setFaceIndex = useToolStore((s) => s.setMakeupFaceIndex);
 
   /* MỌI THỨ DƯỚI DẢI CHIP dùng ctx ĐÃ ĐỔI ĐÍCH. Công tắc "Makeup" ở khối sticky thì KHÔNG:
      nó là công tắc CẢ STAGE (§D.23) — tắt nó là so "có/không trang điểm" trên toàn ảnh, và

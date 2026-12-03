@@ -1,48 +1,5 @@
 # WS-FAST-CUT-XUAT — Fast Cut render, ffmpeg filter chain, colour, subtitles
 
-> **Last updated:** 2026-09-27.
-> The "write the file" part of Fast Cut. Paths are relative to `app/src/cut/` (`engine/…` is not the Python engine). Entry
-> point, edit rules, clip fingerprint: `WS-FAST-CUT.md` §3, §4 · timeline and overlays: `WS-FAST-CUT-TIMELINE.md` · audio:
-> `WS-FAST-CUT-TIENG.md` · open debt: `TRANG-THAI.md` §4.1 · native acceptance (NOT run): `TRANG-THAI.md` §4.11. Numbers carry
-> their conditions; re-measure after changing the sidecar or the chain.
-
-<!-- muc-luc: generated from the ## / ### headings — rebuild with `node app/scripts/check-so.mjs --mucluc`, do not edit by hand -->
-**Contents** — read the section you need, not the whole file. Line numbers: `grep -n '^## \|^### ' docs/WS-FAST-CUT-XUAT.md`
-
-- 1 · FFMPEG FILTER CHAIN — ORDER IS INVARIANT
-- 2 · RENDER
-  - 2.1 · Modes, quality, frame size
-  - 2.2 · Merge groups and argv rules
-  - 2.3 · Cancel kills the process group
-  - 2.4 · Export dialog
-  - 2.5 · What interpolates over t
-- 3 · PROFESSIONAL EXPORT
-  - 3.1 · Four output-file rules
-  - 3.2 · Channel layouts and limits
-  - 3.3 · Contact sheet and cover
-  - 3.4 · 9:16 vertical
-- 4 · COLOUR, SKIN, LUT, EFFECTS, PREVIEW ≡ OUTPUT
-  - 4.1 · Source colour, HDR, 10-bit
-  - 4.2 · Colour and skin knobs
-  - 4.3 · LUTs and wedding looks
-  - 4.4 · Video effects
-  - 4.5 · WebGL2 preview ≡ output
-  - 4.6 · Scopes
-- 5 · SUBTITLES
-  - 5.1 · Pipeline and listening model
-  - 5.2 · .srt → .ass contract
-  - 5.3 · Preview differences
-  - 5.4 · Import and paste lyrics
-  - 5.5 · Word-by-word subtitles
-  - 5.6 · Subtitle lane limits
-- 6 · WATERMARK REMOVAL
-  - 6.1 · Flow and knobs
-  - 6.2 · Queue and LaMa worker
-- 7 · BASELINE NUMBERS AND WINDOWS
-  - 7.1 · Baseline measurements
-  - 7.2 · Windows
-<!-- /muc-luc -->
-
 ## 1 · FFMPEG FILTER CHAIN — ORDER IS INVARIANT
 
 **Video branch** (`planAddIns`, `engine/ffmpegArgs.ts`):
@@ -104,45 +61,13 @@ skin.
   is `offset` (`measured_offset` ⇒ exit 8; a missing `offset` fails silently). Not measured ⇒ not inserted. `.sh`/`.bat` exports
   do not normalise and say so.
 
-## 2 · RENDER
+## 2 · Render và huỷ
 
-### 2.1 · Modes, quality, frame size
+`engine/ffmpegArgs.ts` tạo argv cho cả native và script. `engine/nhomGop.ts` chuẩn hoá các mảnh trước khi concat và chỉ trộn nhạc nền một lần. Dùng cùng codec cho mọi mảnh cần mã hoá trong một nhóm. File ghi tạm dùng `-y`. Giữ `+faststart` ở file bàn giao.
 
-- **copy** (default; the in point snaps back to a keyframe; per clip DEFAULT/COPY/EXACT) · **precise** (re-encode).
-- Quality: «Giao khách» CRF 18 / `-q:v 75` · «Cân bằng» (default) CRF 20 / `-q:v 72` · «Nhẹ cho web» CRF 26 / `-q:v 64`
-  (`h264_videotoolbox`). 20 is `DEFAULT_RENDER_SETTINGS.quality`; changing it would mislabel installs. ProRes ignores quality and
-  bitrate, so both are locked (cell 14, `WS-FAST-CUT.md` §4.5).
-- Size by SHORT edge, never upscaled, via ONE chain `chuoiKhoHinhRa` that asks ffmpeg for the real size (`probe` reports the coded
-  size of rotated sources); `scale` is last; no `setsar=1`.
-- Bitrate and quality are mutually exclusive. Forcing size/fps/bitrate re-encodes the batch via ONE function, `epNenLai`
-  (cell 14). Gate `check:cut:khohinh`.
+Tại bước Render, kích thước, fps và dung lượng ước tính lấy từ nguồn của từng dòng. Chỉ nút xác nhận mới ghi file. Khi huỷ, `cut::giet` dừng cả nhóm tiến trình FFmpeg. Chỉ báo hoàn tất sau khi file đích đã ghi thành công.
 
-### 2.2 · Merge groups and argv rules
-
-- `engine/nhomGop.ts`: cut pieces → concat `-c copy` → mix the bed ONCE onto the joined file. Any precise piece, add-in or second
-  source ⇒ every piece precise with the same `encodeArgs` (mixed codecs break joins with exit 0). Audio format: §3.1 ②.
-- Merge groups neither burn subtitles nor stabilise, and the group row says so.
-- `engine/native.ts` and `engine/script.ts` read the SAME argv. Overlays and music burn into every clip they intersect.
-- `+faststart` stays despite its 42.9 % cost (`BAY-FAST-CUT.md` §I-bis item 13). Overwrite is ON (`-n` exits 0 without
-  writing); staging always uses `-y` (`check:cut:ghide`).
-
-### 2.3 · Cancel kills the process group
-
-HM-KT-01 · HM-AI-11 · HM-KT-25. Every spawn in `cut.rs` · `phude.rs` · `waveform.rs` goes through `lenh_nhom`; ONE stop door,
-`cut::giet`, serves `cancel_cut`, tombstones and `kill_all`. SIGKILL the group, never TERM: TERM lets ffmpeg write `moov`, leaving
-a truncated clip that PLAYS. Orphans are found at start and the user is ASKED before any kill (`BAY-NATIVE.md` §N-sexies-6;
-`check:rust:khuon`).
-
-### 2.4 · Export dialog
-
-«Xuất video»: columns 360/572/284, two columns below 1100 px, no horizontal scroll; size, fps and «≈» size come from each row's
-own probe. Rules `LUAT-GIAO-DIEN.md` §Q12; gate `check:cut:hoprender`.
-
-### 2.5 · What interpolates over `t`
-
-Position, rotation, size (`eval=frame`) and volume accept `t`. **Opacity does not**: `colorchannelmixer=aa` turns an expression
-into 0 silently ⇒ split `enable=` windows or use `fade=alpha=1`. Per-frame `geq` costs ~17× a looped frame. Still images need
-`loop` + `trim` (`WS-FAST-CUT-TIMELINE.md` §7).
+Vị trí, góc, kích thước và âm lượng có thể nội suy theo thời gian. `colorchannelmixer=aa` chỉ nhận hằng số. Dùng cửa sổ `enable` hoặc `fade=alpha=1` cho độ mờ thay đổi theo thời gian.
 
 ## 3 · PROFESSIONAL EXPORT
 
@@ -152,7 +77,7 @@ Four output-file rules, each proven by writing a real file and reading it back, 
 ### 3.1 · Four output-file rules
 
 **① HEVC in mp4-family containers carries `-tag:v hvc1`.** AVFoundation (Finder, Quick Look, the app preview) cannot open the
-default `hev1`, while `ffprobe` reads it silently. One owner, `hevcTagArgs`; Rust twin `bo_ma_hinh` (`minimax/phongto.rs`).
+default `hev1`, while `ffprobe` reads it silently. One owner, `hevcTagArgs`.
 
 **② Every merge-group piece has the same audio sample format.** Concat copy of mixed formats exits 0 but drifts (44.1 kHz: 0.466 s
 over 6 s); `ConcatNormalisation.chiTieng` fixes the audio only.
@@ -243,6 +168,8 @@ renderer); 0 captures while playing or dragging. Gate `check:cut:scope`.
 
 ## 5 · SUBTITLES
 
+`cut/core/srt.ts` owns SRT parsing, writing and cue duration. Whisper arguments, ASS generation and render identity live in `cut/services/phuDeService.ts`.
+
 ### 5.1 · Pipeline and listening model
 
 Extract `.wav` → `whisper-cli` → `.srt` → edit → `.ass` → `ass=` (§1 rule 4); `.ass` is written atomically.
@@ -312,27 +239,6 @@ NEVER overwrite. `engine/tools/wm_lama.py --server` is spawned ONCE (`watermark/
 decides sequentially ⇒ PIXEL-identical output. The model is released after `NHA_MODEL_SAU = 90 s` idle. Gates:
 `check:cut:watermark` · `check:cut:watermark:ui` · `check:wm:pool` · `check:shell:tientrinh` · `check:cut:wmnen:app`.
 
-## 7 · BASELINE NUMBERS AND WINDOWS
+## 7.1 · Đo âm lượng
 
-### 7.1 · Baseline measurements
-
-Copy a number only with its conditions.
-
-| Number | Conditions — what depends on it |
-|---|---|
-| copy **113×** realtime | 21 clips, 6.53 GB (`WS-FAST-CUT.md` §7) |
-| mean keyframe offset **0.43 s** | studio footage — why per-clip EXACT exists |
-| `h264_videotoolbox` **3.8×** libx264 | precise mode |
-| denoise **≤ 5.6 LU** (medium) | pink noise, `ebur128` — why no 6 LU gate |
-| `loudnorm` measure **50.7×** realtime, CPU 104 % | 1080p30, 120 s; mapping video costs CPU 288 % ⇒ audio only; 40-minute reel NOT measured |
-| stabilisation **≈ 4.6×** slower, `.trf` **≈ 99 KB/s** | 720×1280 ⇒ a 40-minute clip ≈ 238 MB of staging |
-| `deshake` **rejected** | handheld RMS 9.29 → 11.21 px (worse) |
-| LUT tile **46 ms** | budget 300 ms |
-| beat detection **448 ms** (512/128) | 240 s track; phase error ≤ 18 ms (cap 50 ms) |
-| `decodeAudioData` cap **1 GiB** | below the largest case run |
-
-### 7.2 · Windows
-
-The Windows port is PARKED (`BO-CAI-WINDOWS.md` §3.2; debt via `check:windows`). Fast Cut specifics: LUTs need the `.cube` store
-bundled under `resources\luts` and Rust path APIs, never `format!("{}/{}")`; ffmpeg must be built separately. GPL follows
-DISTRIBUTION: delivering to anyone other than Boss ⇒ drop x264/x265/vid.stab (losing stabilisation and CRF).
+`loudnorm` chỉ đo audio; không ngoại suy tốc độ đo âm lượng sang tốc độ mã hoá video.

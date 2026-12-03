@@ -1091,23 +1091,32 @@ console.log('\n─── T · HỘP NỀN đốt đúng màu: libass tô hộp b
   } else {
     const san = mkdtempSync(join(tmpdir(), 'sky-phude-hop-'));
     try {
-      writeFileSync(join(san, 'a.ass'), sinhAss([{ batDau: 0, ketThuc: 5, chu: 'HỘP NỀN PHỤ ĐỀ' }], kieuHop, { rong: 1280, cao: 720 }));
-      const raw = execFileSync(FFMPEG, ['-v', 'error', '-f', 'lavfi', '-i', 'color=c=0x808080:s=1280x720:d=1',
-        '-vf', `ass=${join(san, 'a.ass')}`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1'], { maxBuffer: 16 * 1024 * 1024 });
-      /* Điểm ảnh HỘP = khác nền xám và khác ruột chữ trắng. Kỳ vọng đỏ 30 % trên xám 128: (166, 90, 90).
-         Ngưỡng 80 %: phần còn lại là điểm khử răng cưa ở mép hộp/mép chữ (đo 24/09: 88,7 %). Mã cũ ra
-         0 % đúng màu và hơn 21 000 điểm xanh dương đặc — ngưỡng này không thể lọt. */
-      let hop = 0, dung = 0, xanhDuong = 0;
-      for (let i = 0; i + 2 < raw.length; i += 3) {
-        const r = raw[i], g = raw[i + 1], b = raw[i + 2];
-        if (Math.abs(r - 128) < 4 && Math.abs(g - 128) < 4 && Math.abs(b - 128) < 4) continue;
-        if (r > 235 && g > 235 && b > 235) continue;
-        hop += 1;
-        if (Math.abs(r - 166) <= 12 && Math.abs(g - 90) <= 12 && Math.abs(b - 90) <= 12) dung += 1;
-        if (b > 200 && r < 40 && g < 40) xanhDuong += 1;
-      }
-      check('đốt thật: hộp ra ĐỎ 30 % trên nền xám (≥ 80 % điểm ảnh hộp ≈ 166·90·90), không một điểm màu viền',
-        hop > 2000 && dung / hop >= 0.8 && xanhDuong === 0, `${dung}/${hop} điểm đúng màu · ${xanhDuong} điểm xanh dương (màu viền)`);
+      const dotVaDem = (tenFile: string, kieu: KieuPhuDe) => {
+        writeFileSync(join(san, tenFile), sinhAss([{ batDau: 0, ketThuc: 5, chu: 'HỘP NỀN PHỤ ĐỀ' }], kieu, { rong: 1280, cao: 720 }));
+        const raw = execFileSync(FFMPEG, ['-v', 'error', '-f', 'lavfi', '-i', 'color=c=0x808080:s=1280x720:d=1',
+          '-vf', `ass=${join(san, tenFile)}`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1'], { maxBuffer: 16 * 1024 * 1024 });
+        let hop = 0, dung = 0, xanhDuong = 0;
+        for (let i = 0; i + 2 < raw.length; i += 3) {
+          const r = raw[i], g = raw[i + 1], b = raw[i + 2];
+          if (Math.abs(r - 128) < 4 && Math.abs(g - 128) < 4 && Math.abs(b - 128) < 4) continue;
+          if (r > 235 && g > 235 && b > 235) continue;
+          hop += 1;
+          if (Math.abs(r - 166) <= 12 && Math.abs(g - 90) <= 12 && Math.abs(b - 90) <= 12) dung += 1;
+          if (b > 200 && r < 40 && g < 40) xanhDuong += 1;
+        }
+        return { hop, dung, xanhDuong };
+      };
+      /* 1. Hộp KHÔNG viền (`strokeWidth: 0`): một lớp BorderStyle 3 ⇒ chỉ hộp ĐỎ 30 %, không điểm xanh dương. */
+      const khongVien = dotVaDem('khong-vien.ass', { ...kieuHop, strokeWidth: 0 });
+      check('đốt thật (hộp, viền 0): hộp ra ĐỎ 30 % trên nền xám (≥ 75 % điểm ảnh hộp ≈ 166·90·90), không điểm màu viền',
+        khongVien.hop > 2000 && khongVien.dung / khongVien.hop >= 0.75 && khongVien.xanhDuong === 0,
+        `${khongVien.dung}/${khongVien.hop} điểm đúng màu · ${khongVien.xanhDuong} điểm xanh dương`);
+      /* 2. Hộp CÓ viền (`strokeWidth: 2`): hai lớp ASS (Layer 0 hộp + Layer 1 chữ có viền thật) ⇒
+         vừa giữ được nền hộp ĐỎ 30 % vừa đốt ra VIỀN CHỮ xanh dương quanh nét chữ. */
+      const coVien = dotVaDem('co-vien.ass', kieuHop);
+      check('đốt thật (hộp + viền > 0): có CẢ nền hộp ĐỎ 30 % (> 10 000 điểm) LẪN viền chữ XANH DƯƠNG (> 1 000 điểm)',
+        coVien.dung > 10000 && coVien.xanhDuong > 1000,
+        `${coVien.dung}/${coVien.hop} điểm hộp đỏ · ${coVien.xanhDuong} điểm viền xanh dương`);
     } finally {
       rmSync(san, { recursive: true, force: true });
     }

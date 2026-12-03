@@ -153,7 +153,7 @@ export function initCutSessionAutosave(): void {
 }
 
 /**
- * KHÔI PHỤC phiên đã lưu — gọi khi workspace Cut hiện ra lần đầu (App.tsx), KHÔNG phải lúc app
+ * KHÔI PHỤC phiên đã lưu — gọi khi workspace Cut hiện ra lần đầu (cut/workspace.ts), KHÔNG phải lúc app
  * khởi động: `applyProjectDocument` chạy ffprobe qua `restoreSource`, và người chỉ dùng Retouch
  * không phải trả giá ấy lúc mở app. Guard module-level: toggle workspace qua lại / StrictMode
  * chạy effect đôi đều chỉ khôi phục MỘT lần mỗi đời app.

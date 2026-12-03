@@ -34,7 +34,6 @@ import React from 'react';
 import { VI_MANH_CUT } from './i18n.cut';
 import { VI_MANH_DOWNLOAD } from './i18n.download';
 import { VI_MANH_HUB } from './i18n.hub';
-import { VI_MANH_MINIMAX } from './i18n.minimax';
 import { VI_MANH_RETOUCH } from './i18n.retouch';
 import { VI_MANH_SHELL } from './i18n.shell';
 
@@ -262,28 +261,6 @@ const VI: Record<string, string> = {
   'Save .srt': 'Lưu .srt',
   'The app does not know where that file is on disk.':
     'App không biết file đó nằm ở đâu trên đĩa.',
-  /* ── KIỂU CHỮ PHỤ ĐỀ (mũi F12, 31/08) ── «Sans»/«Serif»/«Script», «Text color»,
-     «Outline width», «Outline color», «Drop shadow», «Align left/center/right» và «Font size
-     (px on a 720-line frame)» DÙNG LẠI đúng khoá của panel caption overlay — cùng chữ trên màn
-     hình cho cùng một việc, và một chỗ sửa cho cả hai panel. «Font» và «Alignment» cũng đã có
-     sẵn trong từ điển (panel Design), nên mũi này chỉ thêm ĐÚNG MỘT chuỗi.
-     08/09: chuỗi ấy nay sống ở mảnh `i18n.cut.ts` («Fonts checked for Vietnamese accents on this
-     Mac…») — panel đã đổi lời, bản 31/08 nằm lại đây thành mồ côi và bị `check:i18n:mocoi` gỡ.
-     Nó còn kéo theo một cái xác thứ hai: `verify-phude-nung` soi ĐÚNG câu cũ ấy nên vẫn xanh sau
-     khi màn hình đổi chữ; phép thử nay lấy câu THẲNG từ panel rồi mới tra từ điển. */
-  /* ── MŨI TEXT (29/08) · VẤN ĐỀ 10 — DỌN CHỮ GIẢI THÍCH THƯỜNG TRỰC ────────────────────────
-     ĐOẠN RIÊNG CỦA MŨI TEXT. Không sửa dòng nào ngoài khối này.
-
-     Gần như toàn bộ việc của mũi này KHÔNG sinh chuỗi mới: câu giải thích được DỜI nguyên văn
-     từ một `<p>` thường trực vào chấm «?» (`components/ui/InfoDot.tsx`), nên khoá cũ và bản dịch
-     cũ đi theo, không phải khai lại gì.
-
-     Chỉ MỘT chỗ phải cắt đôi một câu, và đây là hai nửa đầu của nó: dải «H3 MEMORY» trước đây
-     nhồi cả TRẠNG THÁI lẫn BÀI GIẢNG vào một dòng `truncate` — tức là nửa sau bị cắt cụt trên
-     màn hình, không ai đọc được, mà vẫn chiếm chỗ. Nay trạng thái là hai chữ đọc lướt được, còn
-     bài giảng (khoá cũ, đã có bản dịch) vào chấm «?» cạnh nó. */
-  'Warm in RAM': 'Đang giữ trong RAM',
-  'Not loaded': 'Chưa nạp',
 
   /* Bảng màu brand khi còn rỗng. LỜI CHỈ ĐƯỜNG CỦA MÀN RỖNG PHẢI Ở LẠI — nó nằm trong danh sách
      CẤM của mũi này — nên câu ngắn dưới đây thay chỗ đoạn 211 ký tự cũ, còn phần giảng («màu lưu
@@ -356,7 +333,6 @@ const VI: Record<string, string> = {
   'Could not read the shoot list: {error}': 'Không đọc được sổ buổi chụp: {error}',
 
   /* ── Công tắc ngôn ngữ ─────────────────────────────────────────────────────────────── */
-  'Switch to Vietnamese': 'Chuyển sang tiếng Việt',
   'Switch to English': 'Switch to English',
 
   /* ── Rail · tên section (cũng là tiêu đề panel bên phải) ───────────────────────────── */
@@ -419,18 +395,11 @@ const VI: Record<string, string> = {
     'Xuất tấm đang mở ngay ({key}) — {size} → {dest}',
   /* Badge %  cạnh nút EXPORT — tiến độ thật của lô ⌘E (khung SSE `tick`). */
   'Exporting…': 'Đang xuất…',
-  /* Nút Dừng ngay cạnh badge % (30/08). `Stop` và `Stopping…` đã có sẵn (nút Dừng của MiniMax),
-     nên ở đây chỉ thêm câu tooltip nói rõ DỪNG CÁI GÌ — trên một thanh có nhiều thứ đang chạy
-     thì «Dừng» trần là một câu hỏi chứ không phải một lời chỉ dẫn. */
+
   'Stop the export': 'Dừng lô xuất',
-  'Open Control Center': 'Mở Control Center',
-  'Control Center ({key})': 'Control Center ({key})',
   'Hide the face mesh': 'Ẩn lưới khuôn mặt',
   'Show the face mesh': 'Hiện lưới khuôn mặt',
   'Show the face mesh the AI is picking up': 'Hiện khung mặt AI đang bắt được',
-  'Switch to the light theme': 'Chuyển sang nền sáng',
-  'Switch to the dark theme': 'Chuyển sang nền tối',
-  'Toggle light / dark': 'Đổi sáng / tối',
   'Clear all edits': 'Xoá mọi chỉnh sửa',
   'Clear all edits ({key})': 'Xoá mọi chỉnh sửa ({key})',
   /* ── Bảng lịch sử (I6) + phím tắt (I7) ─────────────────────────────────────────────── */
@@ -1107,6 +1076,9 @@ const VI: Record<string, string> = {
   'Drop this person’s own set and put them back on the shared makeup':
     'Bỏ bộ riêng của người này, cho họ về lại bộ chung',
   'Back to shared': 'Về bộ chung',
+  'Click face to select person {n}': 'Bấm để trang điểm riêng người {n}',
+  'Editing person {n} — click to return to all faces':
+    'Đang chỉnh người {n} — bấm lại để về bộ chung',
 
   /* ── Reshape ───────────────────────────────────────────────────────────────────────── */
   'Head Pose': 'Tư thế đầu',
@@ -2004,8 +1976,8 @@ const VI: Record<string, string> = {
   /* Cảnh báo đổi bố cục ít ô hơn số ảnh đã rót (`tilesDropped`) — nằm trong title của nút. */
   '{n} photos will fall out': '{n} ảnh sẽ rơi ra',
   'Auto-centre faces in cells': 'Tự canh mặt vào giữa ô',
-  'Saved into the document now — the centring itself arrives in a later pass':
-    'Ghi vào tài liệu ngay — phần tự canh sẽ tới ở đợt sau',
+  'Automatically frame detected faces inside each filled cell':
+    'Tự canh khuôn mặt vào khung của từng ô ảnh',
   /* Chip cover/contain trên ô đang chọn — nhãn là ĐÍCH ĐẾN của cú bấm, không phải trạng thái. */
   'Whole photo': 'Thấy trọn ảnh',
   'Remove the photo from this cell': 'Bỏ ảnh khỏi ô này',
@@ -2671,7 +2643,6 @@ const VI: Record<string, string> = {
   '{name} is on the timeline as one bar. It is untouched — nothing is ever written back to it.': '{name} nằm trên timeline dưới dạng một thanh. Video gốc không bị đụng tới — không bao giờ có gì được ghi ngược lại vào nó.',
   LOAD_VIDEO: 'MỞ VIDEO',
   LOG: 'NHẬT KÝ',
-  Skipped: 'Đã bỏ qua',
   'the log': 'nhật ký quay',
   'Open the video first': 'Mở video trước',
   'You skipped the log and cut {count} clip(s) by hand. You can still import one, but it replaces your clips with the log\'s — UNDO brings yours back. Nothing has been written to disk either way.': 'Bạn đã bỏ qua nhật ký quay và cắt {count} clip bằng tay. Vẫn có thể nhập nhật ký, nhưng nó sẽ thay toàn bộ clip của bạn bằng clip trong nhật ký — HOÀN TÁC sẽ lấy lại clip của bạn. Dù thế nào cũng chưa có gì được ghi ra đĩa.',
@@ -2680,7 +2651,6 @@ const VI: Record<string, string> = {
   'Open the video first — the log is a list of timecodes and there is nothing to measure them against yet.': 'Mở video trước — nhật ký quay là danh sách timecode và hiện chưa có gì để đối chiếu.',
   'Two ways to get clips, and you only need one. With a shooting log, import it here and the whole video splits into clips in one go — the fast route. Without one, skip this step and cut by hand in CUSTOM. Neither writes a file.': 'Có hai cách để có clip, và bạn chỉ cần một. Nếu có nhật ký quay, nhập tại đây và cả video sẽ tách thành clip trong một lần — đường nhanh. Nếu không có, bỏ qua bước này và cắt bằng tay ở TUỲ CHỈNH. Cả hai đều không ghi file.',
   CUSTOM: 'TUỲ CHỈNH',
-  Optional: 'Tuỳ chọn',
   '{overlays} overlay(s), {tracks} music track(s) attached': 'Đã gắn {overlays} lớp phủ, {tracks} nhạc nền',
   'No log needed. Park the playhead where a clip should end and press SPLIT on the timeline; drag a clip edge to move where it starts or ends; rename each piece with the pencil beside its name — once it is split it is a clip, not the master. Nothing is written to disk.': 'Không cần nhật ký. Đặt đầu phát tại chỗ clip nên kết thúc rồi bấm CHIA ĐÔI trên timeline; kéo mép clip để dời điểm bắt đầu hoặc kết thúc; đổi tên từng đoạn bằng cây bút cạnh tên — đã tách xong thì nó là clip, không còn là video gốc. Chưa có gì được ghi ra đĩa.',
   'Open the video first — there is nothing to cut up yet.': 'Mở video trước — chưa có gì để cắt.',
@@ -2959,7 +2929,7 @@ const VI: Record<string, string> = {
   'Reset {action}': 'Đặt lại {action}',
   '{key} is used by {action}.': '{key} đang được dùng cho {action}.',
   'No shortcuts found.': 'Không tìm thấy phím tắt.',
-  /* ── Bảng phím tắt DÙNG CHUNG bốn workspace (07/09) ────────────────────────────────────────
+  /* ── Bảng phím tắt DÙNG CHUNG mọi workspace (07/09) ────────────────────────────────────────
      Tên NHÓM dịch theo việc nhóm ấy làm, không theo từ điển: «Culling» là bước lọc-bỏ ảnh nên
      ra «Lọc ảnh», không phải «Loại bỏ»; «Queue» của Download là HÀNG ĐỢI tải. */
   'All shortcuts': 'Tất cả phím tắt',
@@ -2982,7 +2952,6 @@ const VI: Record<string, string> = {
   'Go to Fast Cut': 'Sang Fast Cut',
   'Go to Retouch': 'Sang Retouch',
   'Go to Download': 'Sang Download',
-  'Go to MiniMax': 'Sang MiniMax',
   'Escape is the cancel key of every listener in the app, so it is never rebound.': 'Escape là phím huỷ của mọi chỗ nghe phím trong app, nên không bao giờ gán lại.',
   /* Dòng phím — Retouch */
   'Previous photo': 'Ảnh trước',
@@ -3008,12 +2977,6 @@ const VI: Record<string, string> = {
     'macOS giữ tổ hợp này cho riêng nó — app không bao giờ nhận được.',
   'That key already has a fixed job in this workspace.':
     'Phím này đã có một việc cố định trong workspace này.',
-  /* Dòng phím — MiniMax */
-  'Jump to the prompt box': 'Nhảy tới ô mô tả',
-  'Cancel the run': 'Huỷ lượt chạy',
-  'Open the finished video': 'Mở video đã xong',
-  'Release memory': 'Nhả bộ nhớ',
-  'Open the library drawer': 'Mở ngăn thư viện',
   'No source loaded': 'Chưa nạp video gốc',
 
   /* ── Cut · Sân khấu video ─── */
@@ -3287,9 +3250,6 @@ const VI: Record<string, string> = {
   'Fast Cut staging folders': 'Thư mục tạm Fast Cut',
   'Only folders older than 24 hours — a render running right now is left alone.': 'Chỉ thư mục cũ hơn 24 giờ — lượt render đang chạy được để yên.',
   'Download temp folder': 'Thư mục tạm Download',
-  'MiniMax temporary previews': 'Preview tạm MiniMax',
-  'Orphaned preview frames older than 24 hours. Model packs and finished videos are never touched.':
-    'Khung preview mồ côi quá 24 giờ. Gói model và video hoàn thành không bao giờ bị đụng tới.',
   'The hidden .retouch-download-tmp folder left in your download folder.': 'Thư mục ẩn .retouch-download-tmp nằm lại trong thư mục tải về.',
   'Imported photos': 'Ảnh đã nhập',
   'These are original photos your presets point at. Open the folder and choose yourself.': 'Đây là ảnh GỐC mà preset đang trỏ tới. Muốn dọn thì mở thư mục và tự chọn.',
@@ -4126,10 +4086,7 @@ const VI: Record<string, string> = {
   Back: 'Quay lại',
   'Trim and safe-margin guides': 'Đường thành phẩm và lề an toàn',
   'Fit faces': 'Canh mặt',
-  /* Nút Dừng cạnh thanh tiến độ quét mặt (30/08). `Stop` và `Stopping…` đã có sẵn (nút Dừng của
-     MiniMax / của lô xuất ⌘E) — cố ý KHÔNG khai lại, một khoá hai lần là TS1117. Ở đây chỉ thêm
-     câu tooltip nói rõ DỪNG CÁI GÌ: màn album có thể có lô xuất đang chạy trên header cùng lúc,
-     nên «Dừng» trần là một câu hỏi chứ không phải một lời chỉ dẫn. */
+
   'Stop fitting faces': 'Dừng canh mặt',
   'Export album': 'Xuất album',
   'Add page': 'Thêm trang',
@@ -4461,394 +4418,43 @@ const VI: Record<string, string> = {
   // i18n-retouch-gallery.json — gom bổ sung bởi mũi soát cuối (mũi i18n kết thúc trước khi file này xuất hiện)
   'Nothing was exported. The name template «{template}» needs the engine to name each photo (it has {seq}, or does not start with {name}) — the running engine is an older build that can only add a suffix after the original name. Edit it in the “Filename template” box, or restart the engine on the new build.':
     'Không xuất ảnh nào. Khuôn tên file «{template}» cần engine đặt tên theo từng ảnh (có {seq}, hoặc không mở đầu bằng {name}) — engine đang chạy là bản cũ chỉ thêm được hậu tố sau tên gốc. Sửa khuôn ở ô «Khuôn tên file», hoặc khởi động lại engine bản mới.',
-
-  /* ══ WORKSPACE MINIMAX — MINIMAX cột trái (ModeTabs · PromptPanel · FrameInputs ·
-     ReferenceTray · GenerateControls). Mũi cột phải + khung thêm khoá của họ ở ĐOẠN RIÊNG
-     bên dưới — hai mũi không giẫm dòng nhau.
-     Khoá ĐÃ CÓ sẵn và cố ý KHÔNG khai lại: 'Choose…' · 'Change…' · QUALITY · 'ASPECT RATIO' ·
-     'Move up' · 'Move down' · Image · Video · Audio · Custom · Remove. ═══════════════════════ */
-  'Generation mode': 'Chế độ tạo video',
-  'T2V': 'T2V',
-  'Text to video — prompt only': 'Chữ thành video — chỉ cần prompt',
-  'Start Frame': 'Frame đầu',
-  'Start + End': 'Đầu + Cuối',
-  Reference: 'Tham chiếu',
-  'The video follows ordered reference media': 'Video bám theo danh sách tham chiếu có thứ tự',
-  PROMPT: 'CÂU LỆNH',
-  'Describe the video — subject, motion, camera, lighting…':
-    'Tả video bạn muốn — chủ thể, chuyển động, góc máy, ánh sáng…',
-  'No image chosen': 'Chưa chọn ảnh',
-  'Remove the start frame': 'Bỏ ảnh frame đầu',
-  'Remove the end frame': 'Bỏ ảnh frame cuối',
-  REFERENCES: 'THAM CHIẾU',
-  'Video + Audio': 'Video + tiếng',
-  /* Bốn nhãn LOẠI trên thẻ tham chiếu — caps vì là huy hiệu, không phải câu. */
-  IMAGE: 'ẢNH',
   VIDEO: 'VIDEO',
-  AUDIO: 'ÂM THANH',
-  'VIDEO+AUDIO': 'VIDEO+TIẾNG',
-  /* «Picture {n}» GIỮ TIẾNG ANH ở cả hai ngôn ngữ: nó là TOKEN thứ tự của engine h3 — prompt
-     gọi đích danh «Picture 1» — dịch nó là cắt đứt sợi dây giữa thẻ và chữ trong prompt. */
-  'Picture {n}': 'Picture {n}',
-  'No references yet. Order matters — the prompt can call out Picture 1, Picture 2…':
-    'Chưa có tham chiếu nào. Thứ tự có nghĩa — prompt gọi được đích danh Picture 1, Picture 2…',
-  'Remove {name}': 'Bỏ {name}',
-  'Only the desktop app can pick this file type': 'Loại file này chỉ chọn được ở bản desktop',
-  'Native output: {w} × {h} px': 'Kích thước ra thật: {w} × {h} px',
-  DURATION: 'ĐỘ DÀI',
-  '{frames} frames · {sec} at {fps} fps': '{frames} frame · {sec} ở {fps} fps',
-  'Seconds, 1–15': 'Số giây, 1–15',
-  'Duration must be between 1 and 15 seconds.': 'Độ dài phải trong khoảng 1–15 giây.',
-  Draft: 'Nháp',
-  Balanced: 'Cân bằng',
-  High: 'Cao',
-  'A quick pass to test the prompt.': 'Một lượt nhanh để thử prompt.',
-  'The validated default — speed and fidelity in balance.':
-    'Mặc định đã kiểm chứng — cân giữa tốc độ và độ nét.',
-  'Slowest, highest fidelity.': 'Chậm nhất, nét nhất.',
-  // ── MiniMax · mũi SETUP 30/08: cảnh báo đoạn dài + bốn câu khung vẽ trong + trần tham chiếu.
-  // Câu cảnh báo CỐ Ý không mang con số phút: chưa ai đo đường cong ấy trên máy này (xem
-  // `minimax/core/presets.ts` mục LONG_CLIP_WARN_FRAMES). Nó nói xu hướng + lối đi vòng có sẵn.
-  'Long clips get expensive fast. For anything longer, render several {n}-frame scenes and join them in Fast Cut.':
-    'Đoạn càng dài càng đắt lên rất nhanh. Dài hơn nữa thì nên dựng vài cảnh {n} khung rồi nối lại bằng Fast Cut.',
-  // Một TỪ, không một câu: nó nối vào sau hint đếm khung, và mặc định app là 10 giây nên gần
-  // như ai cũng thấy nó — chỗ này là chỗ đắt nhất màn hình về ký tự (xem `check:chu`).
-  'gets costly fast': 'đắt lên nhanh',
-  'The engine takes at most {max} references — remove some.':
-    'Engine chỉ nhận tối đa {max} tham chiếu — bớt bớt đi.',
-  'Set both internal render sides, or neither.':
-    'Đặt cả hai cạnh của khung vẽ trong, hoặc không đặt cạnh nào.',
-  'Each internal render side must be a multiple of 32 pixels, at least 32.':
-    'Mỗi cạnh của khung vẽ trong phải là bội của 32 pixel và không nhỏ hơn 32.',
-  'The internal render canvas cannot be larger than the output size.':
-    'Khung vẽ trong không được lớn hơn khung ra.',
-  'The internal render canvas must match the output aspect ratio exactly.':
-    'Khung vẽ trong phải đúng CHẰN CHẶN tỉ lệ của khung ra.',
-  MEMORY: 'BỘ NHỚ',
-  Fast: 'Nhanh',
-  'Low Memory': 'Ít RAM',
-  /* The two RAM-mode descriptions — settled UI copy; the translation keeps each clause's meaning. */
-  'Keeps the model in RAM so the next generate starts faster. Recommended for 96 GB+ machines.':
-    'Giữ model trong RAM để lượt tạo sau khởi động nhanh hơn. Khuyên dùng cho máy từ 96 GB.',
-  'Uses less RAM, renders slower. For machines running other AI apps or with less RAM.':
-    'Dùng ít RAM hơn, đổi lại render chậm hơn. Dành cho máy đang chạy nhiều app AI hoặc ít RAM.',
-  SEED: 'SEED',
-  Random: 'Ngẫu nhiên',
-  'Same seed, same settings — same video. Leave empty for random.':
-    'Cùng seed, cùng thiết lập — ra lại đúng video đó. Để trống là ngẫu nhiên.',
-  'Seed must be digits only, up to 19.': 'Seed chỉ nhận chữ số, tối đa 19 ký tự.',
-  'Write a prompt first.': 'Viết câu lệnh trước đã.', // cùng từ với nhãn ô «Câu lệnh» (05/09, R-13)
-  'Choose a start frame.': 'Chọn ảnh frame đầu.',
-  'There is an end frame but no start frame.': 'Có frame cuối mà chưa có frame đầu.',
-  'Add at least one reference.': 'Thêm ít nhất một tham chiếu.',
-  'Start/end frames and references cannot mix in one request.':
-    'Frame đầu/cuối và tham chiếu không đi chung trong một lượt.',
-  'The output size is outside the engine limits.': 'Kích thước ra nằm ngoài giới hạn của engine.',
-  'Core Video Pack (FL2VA)': 'Gói video lõi (FL2VA)',
-  'Reference Pack (Ref2VA)': 'Gói tham chiếu (Ref2VA)',
-  /* Chỉ đường ĐỔI 28/08 (điểm 1): tab «Models» giữa thân đã về Control Center — «Settings» ở
-     đây là nút bánh răng trên header, cùng chữ mà ba workspace kia đang dùng. */
-  /* 11/09: câu này gọi ĐÚNG TÊN cái nút ngay bên cạnh nó. Từ 10/09 callout có một nút thật ghi
-     «Mở Trung tâm cấu hình», mà câu bên dưới vẫn nói «mở Thiết lập» — hai cái tên cho một nơi,
-     trong một khối ba dòng, bắt người dùng tự đoán chúng có phải một không. */
-  'This mode needs the {pack}.':
-    'Chế độ này cần {pack}.',
-  'Generate the video': 'Tạo video',
-  'GENERATE': 'TẠO VIDEO',
-  /* ══ HẾT ĐOẠN MINIMAX cột trái ═══════════════════════════════════════════════════════════ */
-
-  /* ══ WORKSPACE MINIMAX — MINIMAX cột phải + khung (MiniMaxWorkspace · PreviewPanel ·
-     ModelPanel · HistoryPanel · LibraryPanel · MemoryStatus · SettingsPanel · toggle workspace
-     trong Header). Khoá ĐÃ CÓ sẵn hoặc do đoạn cột trái khai, cố ý KHÔNG khai
-     lại: Cancel · 'Try again' · Retry · 'Working…' · Open · 'Open folder' · 'Change…' · History ·
-     QUALITY · LENGTH · STATUS · PROMPT · SEED · Draft · Balanced · High · Reference ·
-     'Start Frame' · Create · Cancelled · 'Checking…' · 'Download progress' · 'OUTPUT FOLDER'.
-     ══════════════════════════════════════════════════════════════════════════════════════ */
-  /* Tooltip segment thứ tư của toggle — tên riêng, giữ nguyên ở cả hai ngôn ngữ như ba cái cũ. */
-  'MiniMax::Engine': 'MiniMax::Engine',
-  /* — Khung workspace: cột trái + (trước 28/08) bốn tab phụ cột phải —
-       BA KHOÁ CỦA THANH TAB PHỤ GIỮ LẠI DÙ THÂN KHÔNG CÒN THANH ẤY (điểm 1 + điểm 9 đã dọn nó):
-       `verify-ui-shell` canh việc thanh KHÔNG mọc lại bằng chính `aria-label` của nó, nên khoá
-       phải còn để phép ấy tra được. Xoá khoá là làm câm cái gate đang giữ cửa. */
-  'Secondary panels': 'Các panel phụ',
-  Models: 'Model',
-  'Every finished run and its settings': 'Mọi lượt đã xong cùng đầy đủ thiết lập',
-  'Finished videos': 'Video đã xuất',
-  Settings: 'Thiết lập',
   /* — PreviewPanel: sáu trạng thái sân khấu — */
   Preview: 'Xem trước',
-  'No video yet': 'Chưa có video nào',
-  /* Câu chỉ đường CŨ (cột Create còn ở bên trái) — bản thay thế «on the right» nằm ở ĐOẠN
-     MŨI LAYOUT cuối file, khai cùng chỗ với các khoá khác của điểm 6/8/9. Giữ dòng này để
-     không giẫm lên vùng của mũi khác; nó không còn call site nào. */
-  'Preview frame of the video being generated': 'Khung hình xem trước của video đang tạo',
-  'Generation progress': 'Tiến độ tạo video',
-  'CANCELLING…': 'ĐANG HUỶ…',
-  'Waiting for the engine to stop — the half-made output will be removed.':
-    'Đang chờ engine dừng — phần video làm dở sẽ bị dọn.',
-  'Stop this run — the half-made output is deleted, nothing is kept':
-    'Dừng lượt này — phần làm dở bị xoá, không giữ lại gì',
-  'Video ready': 'Video đã xong',
-  'Open file': 'Mở file',
-  'Clear the stage and set up the next video': 'Dọn sân khấu, chuẩn bị video tiếp theo',
-  'New video': 'Video mới',
-  /* Four human-readable error sentences — the raw code lives only in the tooltip. */
-  'The engine could not finish this video. Nothing was saved.':
-    'Engine không hoàn thành được video này. Chưa có gì được lưu.',
-  /* Cùng cớ đổi chỉ đường như câu «This mode needs the {pack}…» ở đoạn cột trái (điểm 1). */
-  'The model for this mode is not installed yet. Open Config Hub to download it.':
-    'Model cho chế độ này chưa cài. Mở Trung tâm cấu hình để tải.',
-  'The video rendered but could not be written to disk — check the output folder.':
-    'Video đã render nhưng không ghi được xuống đĩa — kiểm tra thư mục xuất.',
-  'Something went wrong — the video was not created.':
-    'Có lỗi xảy ra — video chưa được tạo.',
-  /* ── MŨI BUG-A 28/08 — bốn câu lỗi MỚI, mỗi câu cho một VIỆC PHẢI LÀM khác nhau ────────────
-     Trước đợt săn bug này cả bốn ca đều rơi xuống câu chung «Có lỗi xảy ra», và bốn ca ấy đòi
-     bốn hành động không liên quan gì nhau: cài lại app · chạy lại lượt · tải lại gói model ·
-     đổi tham số. Xem bảng mã trong `PreviewPanel.tsx` — mã thô vẫn ở tooltip. */
-  'The model files are incomplete or damaged — re-download the pack in Settings.':
-    'File model thiếu hoặc hỏng — tải lại gói trong Thiết lập.',
-  'The MiniMax engine is not installed in this build — reinstall the app.':
-    'Bản cài này chưa có engine MiniMax — cài lại app.',
-  'The engine stopped unexpectedly. Nothing was saved — try the run again.':
-    'Engine dừng đột ngột. Chưa có gì được lưu — chạy lại lượt này.',
-  'The engine refused these settings — change the mode or the size and try again.':
-    'Engine từ chối bộ tham số này — đổi chế độ hoặc kích thước rồi thử lại.',
-  'This run was stopped and its half-made output removed. Nothing was saved.':
-    'Lượt này đã dừng và phần làm dở đã bị dọn. Chưa có gì được lưu.',
-  'Start over': 'Làm lại từ đầu',
-  /* — ModelPanel: hai thẻ gói, bảy trạng thái — */
-  'Core Video Pack': 'Gói video lõi',
-  'Reference Pack': 'Gói tham chiếu',
-  'Text to Video · Start Frame · Start + End': 'Chữ thành video · Frame đầu · Đầu + Cuối',
-  'Image · Video · Audio references': 'Tham chiếu ảnh · video · âm thanh',
-  'Not installed': 'Chưa cài',
   Downloading: 'Đang tải',
   Paused: 'Tạm dừng',
   'Verifying…': 'Đang xác minh…',
   Installed: 'Đã cài',
   Error: 'Lỗi',
   'Verifying the downloaded files': 'Đang xác minh các file đã tải',
-  DOWNLOAD: 'TẢI VỀ',
   Pause: 'Tạm dừng',
   'Stops the download and removes the partial files': 'Dừng tải và dọn các file dang dở',
   /* — ModelPanel: real measurements, human-readable errors, disk warning, licence gate — */
   'about {eta} left': 'còn khoảng {eta}',
   'file {done}/{total}': 'file {done}/{total}',
-  'Could not read the model store — restart the app or pick the model folder again in Settings.':
-    'Không đọc được kho model — mở lại app hoặc chọn lại thư mục model trong Thiết lập.',
-  'The downloaded files failed verification — press Retry to re-check and repair this pack.':
-    'File đã tải không qua được bước xác minh — bấm Thử lại để kiểm và vá gói này.',
   'The download stopped before finishing — press Retry to continue from where it left off.':
     'Lượt tải dừng giữa chừng — bấm Thử lại để tiếp tục từ chỗ đang dở.',
-  'The disk is full — free up space, then press Retry to continue.':
-    'Đĩa đã đầy — dọn bớt chỗ rồi bấm Thử lại để tiếp tục.',
-  'Low disk space: after this pack the drive would drop below the 400 GB safety margin. You can still continue.':
-    'Đĩa sắp chật: tải xong gói này, đĩa sẽ tụt dưới mốc an toàn 400 GB. Bạn vẫn có thể tải tiếp.',
   'Not now': 'Để sau',
-  /* — HistoryPanel: bảng lượt đã xong — */
-  'Text to Video': 'Chữ thành video',
-  random: 'ngẫu nhiên',
-  Completed: 'Hoàn thành',
-  'Use again': 'Dùng lại',
-  'No videos generated yet — every finished run lands here with its full settings.':
-    'Chưa tạo video nào — mỗi lượt xong sẽ nằm ở đây cùng đầy đủ thiết lập.',
-  MODE: 'CHẾ ĐỘ',
-  SIZE: 'KÍCH THƯỚC',
   /* — LibraryPanel: thẻ video — */
   Folder: 'Thư mục',
-  'The library is empty — every finished video is kept here for replay and reuse.':
-    'Thư viện đang trống — mỗi video hoàn thành sẽ nằm ở đây để xem lại và dùng lại.',
-  /* — MemoryStatus: RAM strip + Release Memory (final wording) — */
-  /* «0 GB» ĐÃ RỜI KHỎI CÂU (mũi H3 28/08): con số RAM nay là số ĐO THẬT, hiện trong ngoặc ở
-     nhánh «đã nạp». Giữ một hằng «0 GB» trong câu là giữ lại đúng lời nói dối Đại ca đã bắt. */
-  'Weights not loaded — nothing in RAM. The model loads on the first Generate and stays for faster follow-ups.':
-    'Chưa nạp weights — không có gì trong RAM. Model nạp ở lượt TẠO VIDEO đầu và ở lại cho các lượt sau nhanh hơn.',
-  'A video is being generated — stop it first, then release the memory.':
-    'Đang tạo video — dừng lượt đó trước, rồi hãy giải phóng RAM.',
-  'Nothing is loaded, so there is nothing to release. After a real run this frees the model RAM without restarting the app.':
-    'Chưa nạp gì nên chưa có gì để giải phóng. Sau một lượt chạy thật, nút này trả lại RAM của model mà không phải mở lại app.',
-  'Release Memory': 'Giải phóng RAM',
-  /* — MemoryStatus + PreviewPanel: wired to the real runtime — */
-  'The model is warm in RAM — the next generate starts faster. Release it to get the RAM back.':
-    'Model đang ấm trong RAM — lượt tạo sau khởi động nhanh hơn. Giải phóng để lấy lại RAM.',
-  'Frees the model RAM without restarting the app — the next generate reloads it.':
-    'Trả lại RAM của model mà không phải mở lại app — lượt tạo sau sẽ nạp lại.',
-  'Reveals the finished video in Finder.': 'Hiện video vừa xong trong Finder.',
-  'Opens the MiniMax output folder in Finder.': 'Mở thư mục xuất MiniMax trong Finder.',
-  /* — SettingsPanel: hai đường dẫn placeholder — */
-  'MODEL LOCATION': 'CHỖ ĐỂ MODEL',
-  'Model packs live outside the app, so an app update never re-downloads 144 GB.':
-    'Gói model nằm ngoài app, nên cập nhật app không bao giờ phải tải lại 144 GB.',
-  'Finished videos are written here and listed in the Library.':
-    'Video hoàn thành được ghi vào đây và liệt kê trong Thư viện.',
   /* — SettingsPanel: the live model-location row — */
   'Available in the desktop app.': 'Chỉ dùng được trong bản desktop.',
-  /* ĐỔI CÂU 28/08 (mũi SĂN BUG): «tạm dừng hoặc huỷ» nay SAI — Tạm dừng không còn là lối ra,
-     vì gói đang tạm dừng vẫn giữ `.part` trong kho cũ (`docs/BAY-NATIVE.md` §N2). */
-  'A model pack is still unfinished — finish it or press Cancel before moving the model folder.':
-    'Còn một gói model tải dở — tải xong hoặc bấm Huỷ trước khi dời thư mục model.',
   'That folder cannot be used — pick one on a writable drive.':
     'Không dùng được thư mục đó — chọn một thư mục trên ổ ghi được.',
-  /* — SdcppKhoBlock: kho trọng số của đường «Sinh ảnh» trong tab AI (31/08). Câu chữ đi theo
-       đúng khuôn cụm model-root của MiniMax ngay trên, để hai cụm đọc như một. — */
-  'Change': 'Đổi',
   'Missing in this folder:': 'Thiếu trong thư mục này:',
   'This build has no image engine (sd-cli).': 'Bản dựng này chưa có engine sinh ảnh (sd-cli).',
-  'AI IMAGE ENGINE': 'ENGINE SINH ẢNH AI',
-  bundled: 'đóng kèm app',
   'Generation defaults': 'Mặc định sinh ảnh',
   Steps: 'Số bước',
   steps: 'bước',
   'Prompt adherence': 'Độ bám câu lệnh',
   'Seed (-1 = random)': 'Seed (−1 = ngẫu nhiên)',
-  /* — Persistent History/Library + output folder + confirmed delete — */
-  'Copy this run’s prompt, mode, quality, size, length, memory mode and seed back into the controls':
-    'Chép prompt, chế độ, chất lượng, kích thước, độ dài, chế độ RAM và seed của lượt này về lại cụm điều khiển',
-  'File missing': 'Mất file',
-  'This file is no longer on disk.': 'File này không còn trên đĩa.',
-  'Remove this entry from history — the file is already gone.':
-    'Gỡ dòng này khỏi lịch sử — file vốn đã không còn.',
-  // `Remove` đã có ở khối Retouch (dòng ~1565, 'Xoá') — dùng chung, không khai lần hai.
-  Reuse: 'Dùng lại',
-  'Delete this video from disk?': 'Xoá video này khỏi đĩa?',
-  'Only this generated video is deleted. Source files and models are never touched.':
-    'Chỉ video đã tạo này bị xoá. File nguồn và model không bao giờ bị đụng tới.',
-  'Delete video': 'Xoá video',
-  'Deletes this video file — asks first, names the file.':
-    'Xoá file video này — hỏi trước, nêu rõ tên file.',
-  'This video is still being rendered — cancel the run instead.':
-    'Video này đang được render — hãy bấm Huỷ lượt chạy thay vì xoá.',
-  'Could not delete the file — check Finder permissions.':
-    'Không xoá được file — kiểm tra quyền trong Finder.',
-  'Pick a different folder for finished videos — the app remembers it across restarts.':
-    'Chọn thư mục khác cho video hoàn thành — app nhớ lựa chọn này qua các lần mở.',
-  /* ══ HẾT ĐOẠN MINIMAX cột phải + khung ═══════════════════════════════════════════════════ */
-
-  /* ══ WORKSPACE MINIMAX — MŨI LAYOUT (điểm 6 · 8 · 9 trong 12 điểm sửa của Đại ca, 28/08):
-     khung xem giữ tỉ lệ · cột Create sang phải · History+Library xuống dải đáy.
-     Vùng: PreviewPanel · MiniMaxFooter · MiniMaxWorkspace.
-     Khoá ĐÃ CÓ nên cố ý KHÔNG khai lại: Library · History · Close · Completed · 'Finished
-     videos' · 'Every finished run and its settings' · 'File missing' · 'Available in the
-     desktop app.' · 'This file is no longer on disk.' · 'Reveals the finished video in
-     Finder.' · 'Copy this video’s prompt back into the prompt box' · 'Text to Video' ·
-     'Start Frame' · Reference · 'The library is empty…' · 'No videos generated yet…'.
-     ══════════════════════════════════════════════════════════════════════════════════════ */
-  /* — PreviewPanel: khung giữ tỉ lệ (điểm 6) + câu chỉ đường theo bố cục mới (điểm 8) — */
-  'Pick a mode on the right, describe the video, then press Generate — the result plays here.':
-    'Chọn chế độ ở cột phải, tả video bạn muốn, rồi bấm TẠO VIDEO — kết quả phát ở đây.',
-  'The real pixel size this aspect produces': 'Kích thước pixel THẬT mà tỉ lệ này cho ra',
-  'The stage keeps the aspect you picked — nothing here moves when a run starts.':
-    'Khung xem giữ đúng tỉ lệ bạn chọn — bắt đầu tạo video thì không có gì ở đây xê dịch.',
-  /* — MiniMaxFooter: dải đáy + ngăn mở rộng (điểm 9) — */
-  'Finished work': 'Việc đã xong',
-  'Open the full Library': 'Mở trọn Thư viện',
-  'Open the full History': 'Mở trọn Lịch sử',
-  'Close — Esc also works': 'Đóng — bấm Esc cũng được',
   /* ══ HẾT ĐOẠN MŨI LAYOUT ═════════════════════════════════════════════════════════════════ */
 
-  /* ══ WORKSPACE MINIMAX — MŨI HEADER (điểm 4 «Export tách khỏi Generate» + điểm 10 «icon
-     MiniMax trong switcher» trong 12 điểm sửa của Đại ca, 28/08).
-     Vùng: minimax/components/ExportBar.tsx · Header.tsx (segment thứ tư).
-     Khoá ĐÃ CÓ nên cố ý KHÔNG khai lại: EXPORT (dòng ~2117, «XUẤT») · 'OUTPUT FOLDER' ·
-     'Change…' · 'Open folder' · 'Available in the desktop app.' · 'Opens the MiniMax output
-     folder in Finder.' · 'Pick a different folder for finished videos — the app remembers it
-     across restarts.' · 'MiniMax::Engine'.
-     KHÔNG dùng lại khoá 'Export settings' của Retouch: bản VI của nó là «Thiết lập xuất ẢNH»,
-     mà workspace này xuất VIDEO — dùng chung là câu dịch nói sai loại tệp.
-     ══════════════════════════════════════════════════════════════════════════════════════ */
+
   'Video export settings': 'Thiết lập xuất video',
-  'Video export settings — where finished videos are written, and what Export hands out':
-    'Thiết lập xuất video — video hoàn thành ghi vào đâu, và nút XUẤT trao ra cái gì',
-  'Nothing to export yet — generate a video first; Export then hands the finished file to Finder.':
-    'Chưa có gì để xuất — hãy tạo một video trước; XUẤT sẽ trao file hoàn thành cho Finder.',
-  'Every finished video was moved or deleted outside SKY — there is nothing left to hand out.':
-    'Mọi video đã tạo đều bị dời hoặc xoá ngoài SKY — không còn gì để trao ra.',
-  'Show {file} in Finder — the newest finished video, ready to drag into another app.':
-    'Hiện {file} trong Finder — video mới nhất đã xong, kéo thẳng sang app khác được.',
-  'Export shows the newest finished video ({file}) in Finder. The file itself stays in this folder.':
-    'XUẤT hiện video mới nhất ({file}) trong Finder. Bản thân file vẫn nằm nguyên trong thư mục này.',
-  'Finished videos are written here. Export then shows the newest one in Finder.':
-    'Video hoàn thành được ghi vào đây. Nút XUẤT hiện cái mới nhất trong Finder.',
-  /* ══ HẾT ĐOẠN MŨI HEADER ═════════════════════════════════════════════════════════════════ */
-
-  /* ══ MŨI CC · CONTROL CENTER THEO WORKSPACE (28/08, điểm 1 của 12 điểm sửa) ═══════════════
-     Chỉ mũi CC thêm khoá dưới dòng này — mỗi mũi một đoạn riêng, không giẫm dòng nhau. */
-  /* ══ HẾT ĐOẠN MŨI CC ═════════════════════════════════════════════════════════════════════ */
-
-  /* ══ WORKSPACE MINIMAX — MŨI RÁP (28/08): khoá VI của bốn mũi sửa UI mà không mũi nào kịp
-     khai trước lúc dừng. Vùng: ModeTabs (điểm 3+5) · FrameInputs (điểm 3) · UpscalePanel
-     (điểm 5) · GenerateControls (điểm 5 + điểm 7) · MediaThumb (điểm 2).
-     Khoá ĐÃ CÓ nên cố ý KHÔNG khai lại: T2V · Reference · 'START FRAME' · 'END FRAME' ·
-     'No image chosen' · 'Choose…' · 'Change…' · DURATION.
-     ══════════════════════════════════════════════════════════════════════════════════════ */
-  /* — ModeTabs: hai tab mới. «F2V» GIỮ NGUYÊN ở cả hai ngôn ngữ, cùng lẽ với «T2V» đã có: nó
-       là TÊN chế độ của model, không phải câu tiếng người. — */
-  'F2V': 'F2V',
-  'Frame to video — starts from one image, with an optional end frame':
-    'Frame thành video — mở đầu từ một ảnh, thêm ảnh kết thúc nếu muốn',
-  /* «Upscale» thì DỊCH: khác «T2V/F2V», đây là một việc chứ không phải tên chế độ model. */
-  Upscale: 'Phóng to',
-  /* — FrameInputs: công tắc khung cuối (thay cho tab «Start + End» cũ) — */
-  'Add an end frame': 'Thêm ảnh frame cuối',
-  'The video will land on this second image instead of ending wherever the model takes it':
-    'Video sẽ kết thúc đúng ở tấm ảnh thứ hai này, thay vì dừng ở chỗ model tự đi tới',
-  /* — UpscalePanel: hai ô nhập. HAI KHOÁ ĐÃ CHẾT vì mode này nay chạy thật (mũi UPSCALE
-       28/08) — 'Upscale is not connected…' và 'Each side gets {n} times longer.' đã bị GỠ
-       HẲN chứ không để lại: một câu «chưa nối engine» nằm trong từ điển là một câu chờ ngày
-       ai đó dán lại vào UI. Câu mới nằm ở đoạn MŨI UPSCALE cuối file. — */
-  'No video chosen': 'Chưa chọn video',
-  'Remove the source video': 'Bỏ video nguồn',
-  SCALE: 'MỨC PHÓNG',
-  /* — GenerateControls: ô nhập độ dài tuỳ ý (điểm 7) — */
-  seconds: 'giây',
-  '{frames} frames': '{frames} frame',
-  'Between {min} and {max} seconds.': 'Từ {min} đến {max} giây.',
-  /* — MediaThumb: alt của ô xem trước (điểm 2). Chỉ máy đọc màn hình nghe thấy. — */
-  'Chosen file': 'File đã chọn',
-  /* ══ HẾT ĐOẠN MŨI RÁP ════════════════════════════════════════════════════════════════════ */
-
-  /* ══ WORKSPACE MINIMAX — MŨI FOOTER (28/08, việc mới của Đại ca: «footer Thư viện/Lịch sử
-     cần design rõ đẹp như của bên retouch»).
-     Vùng: MiniMaxFooter.tsx · LibraryPanel.tsx · HistoryPanel.tsx.
-     Khoá ĐÃ CÓ nên cố ý KHÔNG khai lại: Library · History · Close · 'Finished work' ·
-     'Finished videos' · 'Every finished run and its settings' · 'File missing' · 'File not
-     found — it was moved or deleted outside SKY.' · Open · Folder · Reuse · Delete · Remove ·
-     'Use again' · 'Delete this video from disk?' · 'Delete video' · Cancel · 'Only this
-     generated video is deleted…' · 'Deletes this video file — asks first, names the file.' ·
-     'Remove this entry from history — the file is already gone.' · 'Copy this run’s prompt,
-     mode, quality, size, length, memory mode and seed back into the controls' · 'Reveals the
-     finished video in Finder.' · 'Opens the MiniMax output folder in Finder.' · 'Available in
-     the desktop app.' · 'This file is no longer on disk.' · 'This video is still being
-     rendered — cancel the run instead.' · 'Could not delete the file — check Finder
-     permissions.' · 'Open the full Library' · 'Open the full History' · 'Close — Esc also
-     works' · 'The library is empty…' · 'No videos generated yet…'.
-     ══════════════════════════════════════════════════════════════════════════════════════ */
-  /* — Hàng đầu của dải: câu nói NẤC ĐANG CHỌN là gì (số đếm đã có chip riêng) — */
-  'Finished videos, newest first.': 'Video đã xong, mới nhất trước.',
-  'Every finished run and its settings, newest first.':
-    'Mọi lượt chạy đã xong cùng thiết lập của nó, mới nhất trước.',
-  /* — Thẻ ma: trạng thái rỗng có LỜI CHỈ ĐƯỜNG, không phải một lời than — */
-  'No finished videos yet': 'Chưa có video nào xong',
-  'No runs yet': 'Chưa có lượt chạy nào',
-  /* — Lý do nút «dùng lại tham số» mờ: bản ghi lượt chạy không tra được (file sửa tay, hoặc
-       history đã bị dọn mà video vẫn còn) — nói thẳng thay vì để một nút chết không lý do — */
-  'This video has no saved run to restore.': 'Video này không còn bản ghi lượt chạy để khôi phục.',
   /* ══ HẾT ĐOẠN MŨI FOOTER ═════════════════════════════════════════════════════════════════ */
 
-  /* ══ MŨI UPDATE (28/08) — KHỐI «ENGINE» TRONG CONFIG HUB CỦA CẢ BỐN WORKSPACE ═════════════
-     Lệnh Đại ca: «đều cần có nút update engine như của bên download… app có thể check xem
-     engine có version mới chưa… nếu update xong thì cũng cần có báo cáo là đã download… nếu
-     update làm cần restart app thì cũng cần hiện yêu cầu restart».
-     Vùng: components/EngineBlock.tsx · components/MiniMaxEngineBlock.tsx · lib/useKiemBanApp.ts
-     · ControlCenter.tsx (thẻ RETOUCH::ENGINE) · cut/CutSettingsSection · download/DownloadSettingsSection.
-     Khoá ĐÃ CÓ nên cố ý KHÔNG khai lại: ENGINE · STATUS · FOUND · READY · 'Checking…' ·
-     'not found' · unknown · 'Updating…' · 'Update progress' · 'Updating — no percentage
-     available' · 'Update yt-dlp' · 'RELEASED:' · '{days} day(s) ago' · 'Restart engine' ·
-     'Restarting…' · 'You are on the latest build.' · 'Could not reach the server — {e}' ·
-     'Version {version} is out, but it needs macOS {minMacos} or newer.' · 'No update location
-     is configured — …'.
-     ══════════════════════════════════════════════════════════════════════════════════════ */
+
   /* — Khối dùng chung — */
   'checking…': 'đang hỏi…',
   'This engine ships inside the app — it updates with the app installer, not over the network.':
@@ -4877,7 +4483,6 @@ const VI: Record<string, string> = {
   /* — Ba engine đi theo bản cài — */
   'SKY Engine {version} is out — install the new build to update this engine.':
     'Đã có SKY Engine {version} — cài bản mới để cập nhật engine này.',
-  'MiniMax H3 runtime (sky-h3-bridge)': 'Runtime MiniMax H3 (sky-h3-bridge)',
   'ENGINE:': 'ENGINE:',
   'Retouch engine (Python + models)': 'Engine chỉnh ảnh (Python + model)',
   'API:': 'API:',
@@ -4885,80 +4490,12 @@ const VI: Record<string, string> = {
     'Sau khi cài bản mới, hãy khởi động lại engine để nó thôi chạy đoạn mã còn nằm trong bộ nhớ.',
   /* ══ HẾT ĐOẠN MŨI UPDATE ═════════════════════════════════════════════════════════════════ */
 
-  /* ══ MŨI DỌN (28/08) — SỰ THẬT VỀ RUNTIME H3 TRONG CONFIG HUB ═════════════════════════════
-     Đại ca báo «Runtime H3: không tìm thấy» ở bản dev. Truy ra: chữ ấy chỉ mọc khi UI KHÔNG HỎI
-     ĐƯỢC vỏ native (bản web `npm run dev`) — không phải engine thiếu. Ba khoá dưới đây là hai
-     câu nói đúng sự thật ấy + nhãn thay cho «not found». Vùng: components/MiniMaxEngineBlock.tsx.
-     Chỉ mũi DỌN thêm khoá dưới dòng này. ══════════════════════════════════════════════════ */
-  /* «chỉ có ở bản cài», KHÔNG phải «chỉ có trong bản cài» (mũi B, 29/08). Câu cũ cần 122 px
-     trong một ô 117 px của `StatRow` (nhãn `MiniMax H3 runtime (sky-h3-bridge)` là `shrink-0`
-     nên nó ăn hết hàng) — đo trên Chrome thật ở Config Hub MiniMax, cả 1512×950 lẫn 1280×800.
-     Bốn chữ cái rút đi trả lại 20 px; nghĩa không đổi. `StatRow` nay cũng gắn `title` nên kể
-     cả khi một bản dịch tương lai lại dài ra thì chữ vẫn đọc lại được. */
+
   'installed app only': 'chỉ có ở bản cài',
-  'The app could not read the runtime status. The message below is what the native side said.':
-    'App không đọc được trạng thái runtime. Câu bên dưới là nguyên văn lời phía native trả về.',
-  /* ══ HẾT ĐOẠN MŨI DỌN ════════════════════════════════════════════════════════════════════ */
-
-  /* ══ MŨI UPSCALE (28/08) — mode «Phóng to» nối đường THẬT bằng ffmpeg đóng kèm.
-     Vùng: UpscalePanel.tsx · UpscaleStage.tsx · GenerateControls.tsx (nhánh upscale) ·
-     LibraryPanel.tsx · ModeTabs.tsx.
-     Khoá ĐÃ CÓ nên cố ý KHÔNG khai lại: 'SOURCE VIDEO' · 'No video chosen' · 'Remove the
-     source video' · SCALE · 'Choose…' · 'Change…' · Cancel · 'CANCELLING…' · 'Open file' ·
-     'Open folder' · 'Try again' · 'Start over' · 'Video ready' · Cancelled · 'Available in
-     the desktop app.' · 'Reveals the finished video in Finder.' · 'Opens the MiniMax output
-     folder in Finder.' · 'This run was stopped and its half-made output removed. Nothing was
-     saved.' · 'Waiting for the engine to stop — the half-made output will be removed.' ·
-     'Stop this run — the half-made output is deleted, nothing is kept'.
-
-     LƯU Ý DỊCH: KHÔNG dịch «Upscale/Enlarge» thành «Nâng cấp AI» hay bất cứ chữ nào gợi ý có
-     mô hình dựng thêm chi tiết. Đây là nội suy ảnh; cả mũi này viết ra để câu đó đúng.
-     ══════════════════════════════════════════════════════════════════════════════════════ */
-  'Enlarge a finished video — image scaling, not AI':
-    'Phóng to một video đã xong — nội suy ảnh, không phải AI',
-  'This enlarges the picture with an image algorithm (Lanczos + light sharpening). It is not AI — no new detail is invented.':
-    'Việc này phóng to hình bằng thuật toán ảnh (Lanczos + làm nét nhẹ). KHÔNG phải AI — không có chi tiết mới nào được dựng thêm.',
-  'Reading the video…': 'Đang đọc video…',
-  'Could not read this video — pick another file.': 'Không đọc được video này — chọn file khác.',
-  'Pick a video to see the size it will come out at.': 'Chọn một video để biết nó sẽ ra khổ bao nhiêu.',
-  '{sw} × {sh} px → {dw} × {dh} px': '{sw} × {sh} px → {dw} × {dh} px',
-  '{f}× would exceed {max} px on one side — pick a smaller step.':
-    '{f}× sẽ vượt {max} px ở một cạnh — chọn mức nhỏ hơn.',
-  'Pick from the library': 'Lấy từ Thư viện',
-  /* — Nút hành động của tab Phóng to — */
-  'Enlarge the video': 'Phóng to video',
-  'Choose a video to enlarge.': 'Chọn một video để phóng to.',
-  'A video is being generated right now — wait for it to finish.':
-    'Đang có một video được tạo — đợi nó xong đã.',
-  'A video is being enlarged right now — wait for it to finish.':
-    'Đang có một video được phóng to — đợi nó xong đã.',
   /* «Stop» đã có ở đoạn Fast Cut — cố ý KHÔNG khai lại (một khoá hai lần là TS1117). */
   'Stopping…': 'Đang dừng…',
   /* — Sân khấu của tab Phóng to — */
   Enlarge: 'Phóng to',
-  'Enlarging…': 'Đang phóng to…',
-  'Not AI': 'Không phải AI',
-  'Nothing enlarged yet': 'Chưa phóng to gì',
-  'Pick a video on the right, choose 2× or 4×, then press Enlarge — the result plays here.':
-    'Chọn một video ở cột phải, chọn 2× hay 4×, rồi bấm PHÓNG TO — kết quả phát ngay ở đây.',
-  'Enlarging keeps the length and the sound; only the picture gets bigger.':
-    'Phóng to giữ nguyên thời lượng và tiếng; chỉ phần hình to lên.',
-  'Working — length of the source is unknown': 'Đang chạy — chưa đọc được thời lượng của bản gốc',
-  'Enlarging progress': 'Tiến độ phóng to',
-  'The real pixel size this run produces': 'Khổ pixel thật mà lượt này sẽ ra',
-  'Enlarge another': 'Phóng to cái khác',
-  'Clear the stage and set up the next one': 'Dọn sân khấu và chuẩn bị lượt tiếp theo',
-  /* — Câu lỗi của nhánh phóng to (mã thô nằm ở tooltip) — */
-  'Something else is already running — wait for it to finish.':
-    'Đang có việc khác chạy — đợi nó xong đã.',
-  'The source video is no longer on disk.': 'Video nguồn không còn trên đĩa.',
-  'This scale is too large for the source video.': 'Mức phóng này quá lớn so với video nguồn.',
-  'The output folder could not be written to — check it in Settings.':
-    'Không ghi được vào thư mục xuất — kiểm tra lại trong Thiết lập.',
-  'The video could not be enlarged. Nothing was saved.':
-    'Không phóng to được video này. Không có gì được lưu.',
-  /* — Thẻ Thư viện: phân biệt bản phóng to với video H3 sinh ra — */
-  'Enlarged with an image algorithm — not AI.': 'Phóng to bằng thuật toán ảnh — không phải AI.',
   /* ══ HẾT ĐOẠN MŨI UPSCALE ════════════════════════════════════════════════════════════════ */
 
   /* ══ MŨI WM-UI (28/08) — XOÁ WATERMARK TRONG FAST CUT: hộp thoại + khối tham số nâng cao
@@ -5102,40 +4639,6 @@ const VI: Record<string, string> = {
      `MucHeader`: một nhãn khả truy cập gánh cả hai hình dạng, nên menu không đẻ thêm bộ chữ thứ
      hai để dịch lệch. ═══════════════════════════════════════════════════════════════════════ */
   'More actions': 'Thêm hành động',
-  /* ══ HẾT ĐOẠN MŨI B4 ═════════════════════════════════════════════════════════════════════ */
-
-  /* ══ MŨI MM-UI (28/08) — VẤN ĐỀ 7 + 8 CỦA ĐẠI CA TRÊN BẢN CÀI THẬT ════════════════════════
-     (7) «giữa preview đang hiện chữ nội bộ của engine» — sáu câu đầu là DANH SÁCH TRẮNG mã
-         phase → câu người của `PreviewPanel.BANG_PHA`, cộng ba mẩu của dòng nhỏ dưới thanh
-         tiến trình. Chúng cố ý tả VIỆC ĐANG XẢY RA VỚI VIDEO, không tả kiến trúc model: đó là
-         cả điểm của đợt sửa. Ba khoá cũ `Denoising…` · `Decoding frames…` · `Preparing the
-         model…` GIỮ NGUYÊN ở đoạn MiniMax phía trên — chúng không còn call site nhưng
-         `Decoding frames…` là bằng chứng của một nhánh chết (mã `decode` không tồn tại trong
-         engine thật), và xoá khoá là xoá luôn dấu vết bài học §N5.
-     (8) «thẻ video trong Thư viện/Lịch sử quá to» — không sinh khoá mới nào cho lưới
-         thumbnail: bốn hành động, câu rỗng, câu «File missing» và mọi tooltip đều DÙNG LẠI
-         nguyên khoá cũ của bảng/thẻ đã thay. Thêm chữ mới cho một thứ chỉ đổi hình dạng là hai
-         bộ chữ cho một nghĩa. Ba khoá `SEED` · `random` · `Completed` nay còn được ghép vào câu
-         `chiTiet` của thẻ Lịch sử — cùng khoá, chỗ mới. ═══════════════════════════════════ */
-  /* SÁU CÂU NGƯỜI phủ ĐỦ 14 mã pha của engine (sửa 29/08 — bản đầu chỉ phủ 8, để `denoise
-     enqueue` 73,0% và `video VAE decode` 23,4% rơi về câu chung, tức 96,4% lượt chạy chỉ hiện
-     «Đang tạo video…»). `Making your video…` nay CHỈ còn là lưới an toàn cho mã lạ. */
-  'Making your video…': 'Đang tạo video…',
-  'Getting things ready…': 'Đang chuẩn bị…',
-  'Reading your description…': 'Đang đọc mô tả của bạn…',
-  'Drawing the picture…': 'Đang dựng hình…',
-  'Adding the sound…': 'Đang thêm tiếng…',
-  /* Pha dài THỨ HAI (23,4%). Phải khác câu của denoise — gộp hai pha dài nhất vào một câu là để
-     màn hình đứng yên một chữ suốt gần trọn lượt chạy, vẫn đúng cái Đại ca phàn nàn. */
-  'Turning it into real frames…': 'Đang dựng thành khung hình thật…',
-  'Saving the video file…': 'Đang lưu file video…',
-  /* Dòng nhỏ dưới thanh tiến trình. «cho bước này» ĐÃ BỎ (29/08): mũi H3 đổi `genPercent` sang
-     phần trăm CẢ LƯỢT, nên bốn chữ ấy từ đúng thành sai — xem khối đồng hồ trong PreviewPanel. */
-  '{t} elapsed': 'đã chạy {t}',
-  'about {t} left': 'còn ~{t}',
-  /* Tooltip mang MÃ THÔ của engine — chỗ «chuyển tới» của thứ vừa dọn khỏi giữa khung. */
-  'Engine step: {ma}': 'Bước engine: {ma}',
-  /* ══ HẾT ĐOẠN MŨI MM-UI ══════════════════════════════════════════════════════════════════ */
 
   /* ══ MŨI FC-STATE (28/08) — bốn vấn đề trạng thái của Fast Cut trên bản cài 3.3 ═══════════
      Đúng MỘT khoá mới cho cả mũi. Ba hộp bật ra của thẻ clip chỉ ĐỔI CHỖ ĐẶT (portal + lật khi
@@ -5149,7 +4652,7 @@ const VI: Record<string, string> = {
      Đợt 1 dời chữ vào chấm «?»; đợt này RÚT các dòng thường trực còn lại về TRẠNG THÁI NGẮN.
      Khoá cũ dài hơn của cùng một chỗ (ví dụ «Have a shooting log? This is the fast route»,
      «{name} added as source #{n}…», «Estimated output duration ({seconds}s)») hết call site
-     nhưng GIỮ NGUYÊN trong từ điển theo lệ đã có ở mũi MM-UI — xoá khoá là xoá dấu vết. */
+     cho các nơi còn sử dụng. */
   /* — PipelineBar: dòng dưới tên bước = trạng thái ngắn; câu đầy đủ ở tooltip + chấm «?» — */
   '{n} sources open': 'Đang mở {n} nguồn',
   '{count} clip(s) cut by hand': '{count} clip cắt tay',
@@ -5163,20 +4666,14 @@ const VI: Record<string, string> = {
   /* — Hai dòng «tự lưu» + dòng thời lượng: giữ ranh giới mất-dữ-liệu, bỏ phần giảng — */
   'Defaults save themselves. The cut list does not - press ⌘S to save it as a project.':
     'Mặc định tự lưu. Danh sách cắt thì không — bấm ⌘S để lưu thành dự án.',
-  /* — Dải rỗng MiniMaxFooter: lời mời «tả video…» đã đứng giữa khung xem cùng màn — */
-  'Every finished file lands here.': 'File làm xong sẽ về đây.',
-  'Every finished run is logged here, ready to reuse.':
-    'Lượt chạy xong được ghi ở đây, sẵn sàng dùng lại.',
   /* — Hint «Độ lan viền» của son: phần phân biệt ở lại, phần giảng landmark lên tooltip — */
   'The lipstick edge bleeds softly past the lip instead of stopping dead on the landmark line. Feathering is measured in IPD so it holds its proportion at any image size.':
     'Mép son nhoè nhẹ ra ngoài môi thay vì cắt đúng đường landmark. Feather đo theo IPD nên giữ nguyên tỉ lệ trên mọi cỡ ảnh.',
   'Bleeds OUTSIDE the lip — 0 a knife edge, 100 the widest.':
     'Nhoè ra NGOÀI môi — 0 là mép dao, 100 lan rộng nhất.',
-  /* — Màn rỗng preset + ghi chú bản xem thử H3: giữ ý, bớt lời — */
+  /* — Màn rỗng preset: giữ ý, bớt lời — */
   'No presets yet — set the sliders, then press Save at the top.':
     'Chưa có preset — chỉnh thanh trượt rồi bấm Lưu ở đầu tab.',
-  'This browser preview cannot see the H3 runtime — only the installed SKY Engine app can. Nothing is missing on disk.':
-    'Bản xem thử trình duyệt không thấy được runtime H3 — chỉ bản SKY Engine đã cài thấy. Trên đĩa không thiếu gì.',
   /* ══ HẾT ĐOẠN MŨI TEXT2 ══════════════════════════════════════════════════════════════════ */
 
   /* ══ MŨI FC-LUỒNG (29/08) — LUỒNG XOÁ WATERMARK MỚI: XEM TRONG APP TRƯỚC, RENDER SAU ═══════
@@ -5474,7 +4971,6 @@ const VI: Record<string, string> = {
   ...VI_MANH_CUT,
   ...VI_MANH_DOWNLOAD,
   ...VI_MANH_HUB,
-  ...VI_MANH_MINIMAX,
   ...VI_MANH_RETOUCH,
   ...VI_MANH_SHELL,
 };

@@ -1,19 +1,7 @@
-/**
+/*
  * KHUNG ĐỊNH DẠNG LƯU DÙNG CHUNG — thang nâng từng bước + giữ trường lạ (HM-KT-04 · HM-FC-38,
  * cụm C18).
- *
- * ══════════════════════════════════════════════════════════════════════════════════════════════
- * VÌ SAO CÓ FILE NÀY
- * ══════════════════════════════════════════════════════════════════════════════════════════════
- * Mỗi file JSON SKY ghi ra đĩa (`.fastcut.json`, phiên Retouch, thiết kế, album, gallery, buổi
- * chụp, lịch sử MiniMax…) tự kiểm `version !== N` theo cách riêng. Hệ quả đọc được ngay trong mã:
- *   · nâng số version một lần là vứt mọi phiên dở của Boss — nên các định dạng chọn cách KHÔNG
- *     BAO GIỜ nâng (`sessionPersist.ts`: «VERSION VẪN LÀ 1, cố ý»), tức mọi trường mới phải là
- *     tuỳ chọn, và ngày nào cần đổi nghĩa một trường là ngày ấy không có đường nào an toàn;
- *   · bộ đọc là WHITELIST: bản cài cũ mở file của bản mới rồi lưu lại là rơi mọi trường nó không
- *     biết — không lỗi, không toast (đã xảy ra với 1.4 ↔ 2.x, xem `FASTCUT_SESSION_FILE`).
- * File này là MỘT cách làm cho cả hai chuyện, định dạng nào cũng dùng được:
- *
+
  *   1. THANG NÂNG — mỗi bước `v → v+1` là một hàm THUẦN trên object thô, có fixture riêng
  *      (`app/scripts/dinhdang/fixtures/<format>/v<N>.json`). Bảng bước là nguồn sự thật DUY
  *      NHẤT của «bản nào đọc được»: không còn mảng `PHIEN_BAN_CU_DOC_DUOC` đứng cạnh để lệch.
@@ -23,20 +11,20 @@
  *      theo `id` với phần tử mảng. «Biết» là một danh sách khoá mà TSC ép phải đủ (`khoaBiet`):
  *      thêm một trường vào kiểu mà quên danh sách là đỏ ngay lúc biên dịch — vì một khoá biết
  *      mà bị coi là lạ sẽ HỒI SINH giá trị người dùng đã xoá (xoá LUT, lưu, mở lại: LUT về).
- *
+
  * LUẬT CHỈ-CỘNG (học ý từ ghi chú AGENTS trong thư mục migrations của OpenCut bản cũ, tag `pre-rewrite`, MIT): một bước nâng không xoá,
  * không đổi tên dữ liệu cũ trừ đúng cái nó chuyển chỗ; bước không đổi hình dạng vẫn là một hàm
  * (đồng nhất) có tên và có fixture — «bản 3 đọc được» phải là một dòng trong bảng, không là một
  * suy luận. Và: KHÔNG nâng version định dạng nào trước khi thang của nó có mặt ở đây.
- *
+
  * Tham khảo ý: từ chối bản mới — Concat `concat-project/src/doc.rs:138-143` (AGPL, chỉ học ý) và
  * Compositor `IO/ProjectStore.swift:142` (MIT); giữ trường lạ ở mọi struct — Concat `model.rs:158-160`
  * (AGPL, chỉ học ý). Không dòng mã nào chép từ các repo ấy.
- *
+
  * File THUẦN: không React, không DOM, không store, không i18n — gate node (`check:dinhdang`) và
  * `projectSchema.ts` (vốn bị luật import của nó trói) đều nhập được. Câu cho người đọc thuộc về
  * người gọi: ở đây chỉ có MÃ lỗi.
- */
+  */
 
 /* ================================================================================================
  * LỖI — mã, không phải câu

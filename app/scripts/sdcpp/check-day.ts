@@ -42,7 +42,7 @@ for (const cmd of ['sdcpp_tai_trong_so', 'sdcpp_luu_anh']) {
 check('bộ tải CHUNG có resume .dangtai + --continue-at',
   khoModel.includes('.dangtai') && khoModel.includes('--continue-at'));
 check('bộ tải CHUNG kiểm SHA-256 trước khi đổi tên',
-  khoModel.includes('/usr/bin/shasum') && khoModel.includes('sai-bam')
+  read('src-tauri/src/model_files.rs').includes('/usr/bin/shasum') && khoModel.includes('crate::model_files::sha256_file as bam_sha256') && khoModel.includes('sai-bam')
   && khoModel.indexOf('bam_sha256(&part)') < khoModel.indexOf('std::fs::rename(&part, &dich)'));
 check('sdcpp UỶ QUYỀN cho máy tải chung, không giữ bản sao thứ hai',
   rust.includes('kho_model::tai(') && !rust.includes('--continue-at'));

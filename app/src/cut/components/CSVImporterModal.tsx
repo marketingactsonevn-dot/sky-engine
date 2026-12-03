@@ -51,7 +51,7 @@ import type { CSVParseReport } from '../services/csvService';
 import { decodeCsvBytes } from '../services/csvDecode';
 import { docXlsx, isTauri } from '../engine/native';
 import { buildExportPlan, isBatchRunning } from '../services/mediaExportService';
-import { useDialogKeys } from '../hooks/useDialogKeys';
+import { useDialogKeys } from '../../hooks/useDialogKeys';
 import { ROLE_LABEL } from '../core/csv';
 import {
   DEFAULT_LOG_SCHEMA,

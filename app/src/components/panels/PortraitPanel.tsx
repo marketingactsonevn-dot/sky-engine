@@ -456,8 +456,8 @@ const NHOM_ANH_SANG: GroupDef = {
   ],
 };
 
-/** Nhóm THAY THẾ khi chưa có trọng số: một dòng, chỉ đường, không một thanh trượt câm nào. */
-function nhomThieuModel(t: (s: string) => string): GroupDef {
+/** Nhóm THAY THẾ khi chưa có trọng số: một dòng, chỉ đường, kèm nút mở Trung tâm cấu hình. */
+function nhomThieuModel(t: (s: string) => string, onOpenControlCenter?: () => void): GroupDef {
   return {
     id: 'light',
     title: '3D Lighting',
@@ -467,7 +467,17 @@ function nhomThieuModel(t: (s: string) => string): GroupDef {
         kind: 'custom',
         id: 'thieu-model',
         render: () => (
-          <Callout tone="neutral">
+          <Callout
+            tone="neutral"
+            size="sm"
+            actions={
+              onOpenControlCenter ? (
+                <Button size="sm" variant="secondary" onClick={onOpenControlCenter}>
+                  {t('Open Config Hub')}
+                </Button>
+              ) : undefined
+            }
+          >
             {/* Câu NGẮN trên mặt, cái giá (99 MB) trong `title` — luật chữ gọn của Đại ca: một
                 dòng chỉ đường không được ăn bằng ba dòng giảng. */}
             <span title={t('3D lighting needs a 99 MB depth model — download it in Config Hub › Retouch.')}>
@@ -557,8 +567,8 @@ const NHOM_PHUC_HOI: GroupDef = {
   ],
 };
 
-/** Nhóm THAY THẾ khi chưa có trọng số: một dòng, chỉ đường, không một thanh trượt câm nào. */
-function nhomThieuModelPhucHoi(t: (s: string) => string): GroupDef {
+/** Nhóm THAY THẾ khi chưa có trọng số: một dòng, chỉ đường, kèm nút mở Trung tâm cấu hình. */
+function nhomThieuModelPhucHoi(t: (s: string) => string, onOpenControlCenter?: () => void): GroupDef {
   return {
     id: 'restore',
     title: 'Detail Restoration',
@@ -568,7 +578,17 @@ function nhomThieuModelPhucHoi(t: (s: string) => string): GroupDef {
         kind: 'custom',
         id: 'thieu-model-phuc-hoi',
         render: () => (
-          <Callout tone="neutral">
+          <Callout
+            tone="neutral"
+            size="sm"
+            actions={
+              onOpenControlCenter ? (
+                <Button size="sm" variant="secondary" onClick={onOpenControlCenter}>
+                  {t('Open Config Hub')}
+                </Button>
+              ) : undefined
+            }
+          >
             <span title={t('Detail restoration needs a 292 MB model — download it in Config Hub › Retouch.')}>
               {t('Needs the restore model — get it in Config Hub.')}
             </span>
@@ -1354,9 +1374,17 @@ export interface PortraitPanelProps extends PanelProps {
    * LẠI trước khi gọi `onSubjectChange`. Vỏ app tính bằng `hasSubjectGroupEdits(params)`.
    */
   subjectEditsPending?: boolean;
+  /** Mở Trung tâm cấu hình — gắn vào nút tải model cho nhóm Phục hồi chi tiết & Ánh sáng 3D. */
+  onOpenControlCenter?: () => void;
 }
 
-export function PortraitPanel({ onSubjectChange, subjectEditsPending = false, className, ...ctx }: PortraitPanelProps) {
+export function PortraitPanel({
+  onSubjectChange,
+  subjectEditsPending = false,
+  onOpenControlCenter,
+  className,
+  ...ctx
+}: PortraitPanelProps) {
   const t = useT();
   const subject = typeof ctx.get('subject') === 'string' ? (ctx.get('subject') as string) : 'female';
   /* Chip đang CHỜ XÁC NHẬN (UX-02): bấm chip khi các nhóm chân dung có chỉnh tay thì chưa ghi,
@@ -1392,11 +1420,11 @@ export function PortraitPanel({ onSubjectChange, subjectEditsPending = false, cl
   const daTang = ctx.get('skin.smooth_method') === 'cbdl';
   const nhomHien = React.useMemo(
     () => [
-      coModelPhucHoi === true ? NHOM_PHUC_HOI : nhomThieuModelPhucHoi(t),
+      coModelPhucHoi === true ? NHOM_PHUC_HOI : nhomThieuModelPhucHoi(t, onOpenControlCenter),
       ...(coCbdl ? nhomMinDaDaTang(GROUPS, daTang) : GROUPS),
-      coModelChieuSau === true ? NHOM_ANH_SANG : nhomThieuModel(t),
+      coModelChieuSau === true ? NHOM_ANH_SANG : nhomThieuModel(t, onOpenControlCenter),
     ],
-    [coModelChieuSau, coModelPhucHoi, coCbdl, daTang, t],
+    [coModelChieuSau, coModelPhucHoi, coCbdl, daTang, t, onOpenControlCenter],
   );
 
   /* CẦM CỌ SỬA MASK TÓC CON ⇒ BẬT LỚP MASK «stray» (HAIR-01, 18/09).
@@ -1420,7 +1448,7 @@ export function PortraitPanel({ onSubjectChange, subjectEditsPending = false, cl
       {/* DÍNH ĐẦU PANEL — chép NGUYÊN khối sticky của `ReshapePanel` (cùng `top-0 z-10 -mx-5 mb-4
           bg-surface px-5 pb-3`), không phải vì lười mà vì người dùng nhảy qua lại giữa hai
           section này liên tục: lệch một mức padding là dải chip nhảy chỗ mỗi lần đổi section.
-          `-mx-5 px-5` kéo nền ra sát mép panel — vùng cuộn của `App.tsx` có `px-5`, thiếu hai
+          `-mx-5 px-5` kéo nền ra sát mép panel — vùng cuộn của `RetouchWorkspace.tsx` có `px-5`, thiếu hai
           class này thì thanh trượt cuộn qua sẽ lú ra hai bên dải chip.
 
           40 slider của section này dài hơn 3 màn hình. Chủ thể là thứ quyết định MỌI giá trị bên

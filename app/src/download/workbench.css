@@ -1,0 +1,203 @@
+/* Download terminal workbench: view switcher · pinned top URL prompt · queue/history/network + collapsible options. */
+.studio-input-prompt {
+  font: 700 13px/1 var(--studio-font-mono);
+  color: var(--color-brand-ink);
+  flex-shrink: 0;
+}
+
+.transfer-desk {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--color-canvas);
+}
+
+.transfer-nav {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  height: 40px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--color-rule-strong);
+  background: var(--color-surface);
+  padding-inline: 8px;
+}
+.transfer-nav nav {
+  display: flex;
+  min-width: 0;
+  gap: 2px;
+}
+.transfer-nav nav button,
+.transfer-options-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  height: 100%;
+  border-radius: 0;
+  cursor: pointer;
+  font: 500 12px/1 var(--studio-font-mono);
+  color: var(--color-ink-soft);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.transfer-nav nav button svg,
+.transfer-options-trigger svg { width: 14px; height: 14px; flex-shrink: 0; }
+.transfer-nav nav button[aria-pressed='true'] {
+  background: var(--color-brand-tint);
+  color: var(--color-brand-ink);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--color-brand);
+}
+.transfer-nav nav button:not([aria-pressed='true']):hover,
+.transfer-options-trigger:hover {
+  background: var(--color-sunken);
+  color: var(--color-ink);
+}
+.transfer-nav nav button:focus-visible,
+.transfer-options-trigger:focus-visible,
+.queue-filters button:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: -2px;
+}
+.transfer-options-trigger[aria-expanded='true'] {
+  color: var(--color-brand-ink);
+  box-shadow: inset 0 -2px 0 var(--color-brand);
+}
+
+.transfer-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.transfer-log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--color-surface);
+}
+.transfer-log > .rounded-card,
+.transfer-defaults {
+  box-shadow: none;
+  border-radius: 0;
+}
+.transfer-log > .rounded-card:has(.transfer-rows) {
+  padding: 16px 20px 0;
+  background: var(--color-surface);
+}
+
+/* Top pinned URL prompt bar */
+.transfer-prompt {
+  border-bottom: 1px solid var(--color-rule-strong);
+  background: var(--color-sunken);
+  padding: 10px 20px;
+}
+.transfer-prompt input {
+  font-family: var(--studio-font-mono);
+  font-size: 12px;
+}
+
+/* Right options sidebar */
+#transfer-options {
+  width: clamp(288px, 26vw, 360px);
+  border-left: 1px solid var(--color-rule-strong);
+  min-height: 0;
+  flex-shrink: 0;
+  background: var(--color-sunken);
+}
+
+.queue-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-block: 8px;
+  align-items: center;
+}
+.queue-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--studio-radius);
+  color: var(--color-ink-soft);
+  font: 500 11px/1 var(--studio-font-mono);
+  cursor: pointer;
+}
+.queue-filters code { font: 500 10px/1 var(--studio-font-mono); opacity: 0.8; }
+.queue-filters button[aria-pressed='true'] {
+  background: var(--color-brand-tint);
+  color: var(--color-brand-ink);
+  box-shadow: inset 0 -2px 0 var(--color-brand);
+}
+.queue-filters button:not([aria-pressed='true']):hover {
+  background: var(--color-sunken);
+  color: var(--color-ink);
+}
+
+.transfer-rows > [role],
+.transfer-rows > div {
+  border-bottom: 1px solid var(--color-hairline);
+}
+.transfer-no-match {
+  padding: 20px 4px;
+  color: var(--color-ink-mute);
+  font-size: 13px;
+}
+
+.transfer-history,
+.transfer-network {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 24px 20px;
+}
+.transfer-stage-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.transfer-history .transfer-stage-inner > div:first-child {
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface);
+}
+.transfer-network [data-download-tomtat] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Grounded terminal empty state for Download Queue */
+.transfer-desk .studio-drop {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 10px;
+  margin: 24px auto;
+  max-width: 520px;
+  padding: 24px;
+  border: 1px solid var(--color-rule-strong);
+  border-top: 2px solid var(--color-brand);
+  border-radius: var(--studio-radius);
+  background: var(--color-sunken);
+}
+.transfer-desk .studio-drop h3 {
+  color: var(--color-ink);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  font-size: 20px;
+}
+.transfer-desk .studio-drop p {
+  max-width: 52ch;
+  color: var(--color-ink-soft);
+}
+
+@media (max-width: 960px) {
+  .transfer-nav nav button,
+  .transfer-options-trigger { font-size: 11px; padding-inline: 8px; }
+  #transfer-options { width: 320px; }
+}

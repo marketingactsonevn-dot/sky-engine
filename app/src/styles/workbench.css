@@ -1,0 +1,298 @@
+/* Application frame: 44px global STUDIO.DS terminal bar · full-width active editor · 28px status rail. */
+.workbench-dock {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 16px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-bottom: 1px solid var(--color-hairline);
+  font: 500 12px/1 var(--studio-font-mono);
+  min-width: 0;
+}
+
+.dock-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding-right: 12px;
+  border-right: 1px solid var(--color-hairline);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+.dock-brand svg { flex-shrink: 0; }
+
+.dock-workspaces.studio-tabs {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+}
+.dock-workspaces.studio-tabs button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 12px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-ink-soft);
+  font: 600 12px/1 var(--studio-font-mono);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.dock-workspaces svg { width: 14px; height: 14px; flex-shrink: 0; opacity: 0.78; }
+.dock-workspaces.studio-tabs button[aria-pressed='true'] {
+  background: var(--color-brand-tint);
+  color: var(--color-brand-ink);
+  box-shadow: inset 0 -2px 0 var(--color-brand);
+}
+.dock-workspaces.studio-tabs button[aria-pressed='true'] svg { opacity: 1; }
+.dock-workspaces.studio-tabs button:not([aria-pressed='true']):hover {
+  background: var(--color-sunken);
+  color: var(--color-ink);
+}
+
+/* Inline terminal command trigger inside the top bar (STUDIO.DS style) */
+.dock-cmd-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  min-width: 0;
+  max-width: 260px;
+  width: 220px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--studio-radius);
+  background: var(--color-sunken);
+  color: var(--color-ink-soft);
+  font: 400 11px/1 var(--studio-font-mono);
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+.dock-cmd-trigger:hover {
+  border-color: var(--color-ink-soft);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+.dock-cmd-trigger .dock-cmd-prompt {
+  color: var(--color-brand-ink);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.dock-cmd-trigger .dock-cmd-hint {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+.dock-cmd-trigger kbd {
+  flex-shrink: 0;
+  padding: 2px 5px;
+  border: 1px solid var(--color-hairline);
+  border-radius: 2px;
+  background: var(--color-surface);
+  color: var(--color-ink-soft);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.dock-utilities {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--color-hairline);
+}
+.dock-utilities button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--studio-radius);
+  background: var(--color-surface);
+  color: var(--color-ink-soft);
+  font: 600 11px/1 var(--studio-font-mono);
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.dock-utilities button:hover {
+  background: var(--color-sunken);
+  border-color: var(--color-rule-strong);
+  color: var(--color-ink);
+}
+.dock-utilities svg { width: 14px; height: 14px; flex-shrink: 0; }
+.dock-display { display: inline-flex; align-items: center; gap: 4px; }
+
+.workbench-dock :focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: -2px;
+}
+
+.studio-editor { grid-area: 2 / 1; }
+.studio-window > .studio-status { grid-area: 3 / 1; }
+
+.studio-topbar { padding-inline: 16px; }
+.workbench-heading { display: flex; min-width: 0; align-items: center; gap: 8px; }
+.workbench-heading h1 {
+  font: 600 13px/1 var(--studio-font-mono);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--color-ink);
+}
+
+/* Shared 36px pane caption bar — guarantees flush horizontal hairline alignment across split panes */
+.bench-caption {
+  display: flex;
+  flex: 0 0 36px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  background: var(--color-sunken);
+  border-bottom: 1px solid var(--color-hairline);
+  color: var(--color-ink-soft);
+  font: 500 11px/1 var(--studio-font-mono);
+}
+.bench-caption strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.bench-caption > svg, .pane-trigger > svg { width: 14px; height: 14px; flex: none; }
+.bench-caption code {
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--color-ink-mute);
+  font-size: 11px;
+}
+
+.pane-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  gap: 6px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 6px;
+  border-radius: var(--studio-radius);
+  color: var(--color-ink-soft);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.pane-trigger:hover { background: var(--color-pressed); color: var(--color-ink); }
+.pane-trigger:focus-visible { outline: 2px solid var(--color-brand); outline-offset: -2px; }
+.pane-trigger[aria-expanded='true'] { color: var(--color-ink); }
+.pane-end { margin-left: auto; }
+
+/* Preferences (Config Hub): full-bleed terminal drawer with pinned left directory */
+[role='dialog'][data-hub-ws] {
+  width: min(820px, 94vw);
+  max-width: none;
+  border-left: 1px solid var(--color-rule-strong);
+  border-radius: 0;
+  padding: 0;
+  gap: 0;
+  background: var(--color-canvas);
+}
+.hub-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border-top: 2px solid var(--color-brand);
+  border-bottom: 1px solid var(--color-rule-strong);
+  background: var(--color-surface);
+}
+.hub-workbench {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+.hub-directory {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 8px;
+  gap: 2px;
+  background: var(--color-sunken);
+  border-right: 1px solid var(--color-rule-strong);
+  overflow: auto;
+}
+.hub-directory button {
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: var(--studio-radius);
+  font: 500 12px/1.35 var(--studio-font-mono);
+  cursor: pointer;
+  color: var(--color-ink-soft);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.hub-directory button:hover { background: var(--color-pressed); color: var(--color-ink); }
+.hub-directory button:focus-visible { outline: 2px solid var(--color-brand); outline-offset: -2px; }
+.hub-directory button[aria-pressed='true'] {
+  background: var(--color-brand-tint);
+  color: var(--color-brand-ink);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--color-brand);
+}
+.hub-document {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  padding: 16px 20px;
+  gap: 12px;
+  background: var(--color-canvas);
+}
+.hub-notices {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--color-hairline);
+  background: var(--color-surface);
+}
+.hub-status-strip {
+  padding: 8px 20px;
+  border-top: 1px solid var(--color-hairline);
+  background: var(--color-sunken);
+}
+.hub-footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--color-hairline);
+  background: var(--color-surface);
+}
+
+@media (max-width: 1120px) {
+  .dock-cmd-trigger { width: 168px; }
+  .dock-utilities .dock-settings-label { display: none; }
+}
+@media (max-width: 960px) {
+  .dock-brand span { display: none; }
+  .dock-cmd-trigger { width: auto; }
+  .dock-cmd-trigger .dock-cmd-hint { display: none; }
+}

@@ -1340,7 +1340,7 @@ def _bang_byte(a: np.ndarray | None, b: np.ndarray | None) -> bool:
 def _lop_tan_so(bgr: np.ndarray, face: Face, t: EngineTuning, mc, active: tuple,
                 box: tuple[int, int, int, int], wsub: np.ndarray,
                 hair: np.ndarray | None = None, lama: bool = True,
-                defer_lama: bool = False) -> tuple | None:
+                defer_lama: bool = False, kiem_huy=None) -> tuple | None:
     """
     Cụm không-đọc-amount của `reduce`, NGUYÊN VĂN từng phép từ thân cũ (điều kiện trùng bit
     của memo — sửa một phép ở đây là phải đo lại từ đầu). Chỉ ĐỌC `bgr`, không ghi.
@@ -1380,7 +1380,7 @@ def _lop_tan_so(bgr: np.ndarray, face: Face, t: EngineTuning, mc, active: tuple,
     # min qua 3 lần, cache ridge lạnh: mặt 74% khung 31.1s → 18.2s (1.71×), mặt 27% khung
     # 3.35s → 2.22s (1.51×). Phần còn lại là hai dải Gaussian σ_lo/2σ_lo trên chính vùng cần —
     # G(2σ_lo) một mình ~15s ở 45 MP: OpenCV đã tự song song 10 nhân (đo: 1 nhân 28s), FFT thì
-    # đổi bit, chia dải thì trả thêm lề chồng nhau — muốn nhanh hơn nữa là việc của GPU-PLAN,
+    # đổi bit, chia dải thì trả thêm lề chồng nhau — muốn nhanh hơn nữa phải đi GPU,
     # không phải của một đường 0-px nào còn sót ở đây.
     #
     # `wregion` (không nhân amount) quyết định bbox nên bbox BẤT BIẾN theo GIÁ TRỊ slider —
@@ -1601,7 +1601,7 @@ def _lop_tan_so(bgr: np.ndarray, face: Face, t: EngineTuning, mc, active: tuple,
             return (ny0, ny1, nx0, nx1, soft0, mid0, lift0, None, None, None), job
         lama_patch, lama_w, lama_wl = _lama_lop(sub, face, t, mc, active, y0, x0,
                                                 ny0, ny1, nx0, nx1, soft0, depth,
-                                                sigma_hi, mid0, lift0)
+                                                sigma_hi, mid0, lift0, kiem_huy=kiem_huy)
     else:
         lama_patch, lama_w, lama_wl = None, None, None
 
@@ -1612,7 +1612,7 @@ def _lop_tan_so(bgr: np.ndarray, face: Face, t: EngineTuning, mc, active: tuple,
 def _lama_lop(sub: np.ndarray, face: Face, t: EngineTuning, mc, active: tuple,
               y0: int, x0: int, ny0: int, ny1: int, nx0: int, nx1: int,
               soft0: np.ndarray, depth: np.ndarray, sigma_hi: float,
-              mid0: np.ndarray, lift0: np.ndarray,
+              mid0: np.ndarray, lift0: np.ndarray, kiem_huy=None,
               ) -> tuple[np.ndarray, np.ndarray, np.ndarray] | tuple[None, None, None]:
     """
     Dựng các Ô LaMa cho RÃNH SÂU trong hộp cần-tính. Trả (patch, w, wl) cùng khổ hộp
@@ -1638,7 +1638,7 @@ def _lama_lop(sub: np.ndarray, face: Face, t: EngineTuning, mc, active: tuple,
                      soft0, depth, sigma_hi, mid0, lift0)
     if job is None:
         return None, None, None
-    return _lama_chay(job)
+    return _lama_chay(job, kiem_huy=kiem_huy)
 
 
 def _lama_mask(sub: np.ndarray, face: Face, t: EngineTuning, mc, active: tuple,
@@ -2032,7 +2032,7 @@ def _va_dai(job: dict, hard: np.ndarray) -> tuple[np.ndarray, np.ndarray] | None
     return patch, w
 
 
-def _lama_chay(job: dict, chi_memo: bool = False,
+def _lama_chay(job: dict, chi_memo: bool = False, kiem_huy=None,
                ) -> tuple[np.ndarray, np.ndarray, np.ndarray] | tuple[None, None, None] | None:
     """
     NỬA ĐẮT của đường LaMa: vòng vá ô + nghiệm thu Frangi + giữ-dải-cao + trọng số mềm —
@@ -2081,6 +2081,8 @@ def _lama_chay(job: dict, chi_memo: bool = False,
         for _sc, ci in comps:
             if runs >= _LAMA_MAX_CELLS:
                 break
+            if not chi_memo and kiem_huy is not None:
+                kiem_huy()
             cell = (lbl == ci).astype(np.float32)
             bw, bh = int(stats[ci, 2]), int(stats[ci, 3])
             if max(bw, bh) > cell_max:
@@ -2217,7 +2219,9 @@ def _lama_chay(job: dict, chi_memo: bool = False,
             w = np.clip(tong, 0.0, 1.0)
         # `wl_floor` = np.maximum(wl, 0.2) tính sẵn ở nửa rẻ — cùng phép, cùng bit.
         return patch, w, job["wl_floor"]
-    except Exception:
+    except Exception as exc:
+        if exc.__class__.__name__ == "Cancelled":
+            raise
         # Hợp đồng «suy giảm, không sập»: mọi bất thường (mask rỗng, lỗi ORT…) đều trả
         # None — reduce đi đường tần-số y như máy không có model. Riêng THĂM-DÒ thì lỗi
         # nghĩa là «chưa kết luận được» chứ không phải «chung cuộc không có LaMa» — trả
@@ -2231,7 +2235,7 @@ def _lop_qua_memo(bgr: np.ndarray, face: Face, t: EngineTuning, mc,
                   box: tuple[int, int, int, int], wsub: np.ndarray,
                   lama: bool = True, lama_nen: bool = False,
                   memo: "_LopMemo | None" = None,
-                  tier: tuple | None = None) -> tuple[tuple | None, bool]:
+                  tier: tuple | None = None, kiem_huy=None) -> tuple[tuple | None, bool]:
     """
     Cụm Q đi qua memo. Mảng trả ra CHỈ-ĐỌC khi đến từ memo — đuôi không ghi vào chúng.
     TRẢ `(lop, pending)` từ 09/08/2026 — `pending=True` nghĩa là `lop` là bản TẦN-SỐ và
@@ -2255,7 +2259,7 @@ def _lop_qua_memo(bgr: np.ndarray, face: Face, t: EngineTuning, mc,
         # Ngoài trần memo thì cũng ngoài đường treo: không có memo để lượt-sau nhận bản
         # đầy, treo ở đây là LaMa không bao giờ tới nơi. Khổ này chỉ có export/tile đi —
         # hai đường vốn phải đồng bộ.
-        return _lop_tan_so(bgr, face, t, mc, active, box, wsub, hair, lama), False
+        return _lop_tan_so(bgr, face, t, mc, active, box, wsub, hair, lama, kiem_huy=kiem_huy), False
 
     key = _lop_key(face, t, active, lama) + (tier,)
     m = memo if memo is not None else _LOP_MEMO
@@ -2307,7 +2311,7 @@ def _lop_qua_memo(bgr: np.ndarray, face: Face, t: EngineTuning, mc,
             # ghép (None,None,None): ĐÚNG hành vi đường đồng bộ khi model hỏng.
             # `muc[4]` = `job` — suất hàng đợi nay là (ô, src_snap, key, lop, job), ô nằm
             # ở đầu vì worker cần nó để biết ghi kết quả về ĐÂU (PHA 3).
-            parts = _lama_chay(muc[4], chi_memo=False)
+            parts = _lama_chay(muc[4], chi_memo=False, kiem_huy=kiem_huy)
             with m.lock:
                 if m.src is src_hit and m.key == key:
                     if not m.pending:
@@ -2326,7 +2330,7 @@ def _lop_qua_memo(bgr: np.ndarray, face: Face, t: EngineTuning, mc,
             # Memo bị lượt render khác chiếm giữa chừng — rơi xuống tính đồng bộ trọn.
         # Job đã bị worker cầm đi / bị đuổi khỏi hàng: tính đồng bộ TRỌN từ đầu, không
         # đụng memo (memo sẽ tự lắng theo luồng nền) — đắt hơn nhưng đúng, và hiếm.
-        lop = _lop_tan_so(bgr, face, t, mc, active, box, wsub, hair, lama)
+        lop = _lop_tan_so(bgr, face, t, mc, active, box, wsub, hair, lama, kiem_huy=kiem_huy)
         if lop is not None:
             for a in lop:
                 if isinstance(a, np.ndarray):
@@ -2379,7 +2383,7 @@ def _lop_qua_memo(bgr: np.ndarray, face: Face, t: EngineTuning, mc,
             # này chỉ mở khi phiên bị nhả ô ĐÚNG trong lúc đang render trên nó.
         return lop, pending
 
-    lop = _lop_tan_so(bgr, face, t, mc, active, box, wsub, hair, lama)
+    lop = _lop_tan_so(bgr, face, t, mc, active, box, wsub, hair, lama, kiem_huy=kiem_huy)
     if lop is not None:
         for a in lop:
             if isinstance(a, np.ndarray):
@@ -2414,7 +2418,7 @@ def _lam_lama(p, mc, editable: np.ndarray | None, w: np.ndarray, t: EngineTuning
 def va_nep_truoc_mau(bgr: np.ndarray, face: Face, p, t: EngineTuning, mc,
                      editable: np.ndarray | None = None, hair: np.ndarray | None = None,
                      lama_nen: bool = False, memo: "_LopMemo | None" = None,
-                     tier: tuple | None = None) -> "np.ndarray | None":
+                     tier: tuple | None = None, kiem_huy=None) -> "np.ndarray | None":
     """
     TRẠM VÁ NẾP SÂU TRƯỚC MÀU — bản 4 (B2, 19/09 tối). Dựng lớp LaMa của giảm nếp (ô cụm Q + ô LaMa, `_lop_qua_memo`)
     trên mảnh cắt TRƯỚC màu `bgr` rồi trộn nó vào CHÍNH mảnh ấy bằng đúng trọng số của đuôi `reduce` (`_lam_lama`).
@@ -2442,7 +2446,7 @@ def va_nep_truoc_mau(bgr: np.ndarray, face: Face, p, t: EngineTuning, mc,
     src = bgr if (bgr.dtype == np.float32 and bgr.flags.c_contiguous) else np.ascontiguousarray(bgr, np.float32)
     active = tuple(sorted(fld for fld in SLIDER_REGIONS if float(getattr(p, fld, 0.0)) > 0.0))
     lop, treo = _lop_qua_memo(src, face, t, mc, editable, hair, active, (y0, y1, x0, x1),
-                              wsub, True, lama_nen, memo, tier)
+                              wsub, True, lama_nen, memo, tier, kiem_huy=kiem_huy)
     if treo:
         _TLS.lama_pending = True
     if lop is None:
@@ -2461,7 +2465,8 @@ def reduce(bgr: np.ndarray, face: Face, p, t: EngineTuning, mc,
            editable: np.ndarray | None = None,
            hair: np.ndarray | None = None, lama: bool = True,
            lama_nen: bool = False, memo: "_LopMemo | None" = None,
-           tier: tuple | None = None, lama_dung_cho: bool = False) -> np.ndarray:
+           tier: tuple | None = None, lama_dung_cho: bool = False,
+           kiem_huy=None) -> np.ndarray:
     """
     Giảm nếp nhăn theo vùng. Trả về MẢNG MỚI float32 BGR 0..1.
 
@@ -2530,7 +2535,7 @@ def reduce(bgr: np.ndarray, face: Face, p, t: EngineTuning, mc,
     # `k0`/`res0`/clip phải chạy. Bật thêm vùng, kéo thanh đứng trước, đổi editable/tuning
     # hay đổi ảnh là trượt và dựng lại ĐỦ — không nội suy qua điểm 0 (đo: 4,49/255).
     lop, treo = _lop_qua_memo(bgr, face, t, mc, editable, hair, active, (y0, y1, x0, x1),
-                              wsub, lama, lama_nen, memo, tier)
+                              wsub, lama, lama_nen, memo, tier, kiem_huy=kiem_huy)
     if treo:
         # CỜ CHỨ KHÔNG PHẢI GIÁ TRỊ TRẢ VỀ: chữ ký reduce trả ảnh, mà pending là chuyện của
         # NGUYÊN lượt render (nhiều mặt = nhiều lần gọi, một mặt treo là cả khung treo) —

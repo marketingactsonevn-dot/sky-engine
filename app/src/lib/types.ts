@@ -27,24 +27,7 @@
  * `PARAM_MAP` bên phía panel, dựng theo bảng §8. Ở đây chỉ có hình dạng và mặc định.
  */
 
-/* ══════════════════════════════════════════════════════════════════════════════════════════
-   «§» ANCHORS IN THIS FILE — TWO SPECS, BOTH DELETED, NO COPY LEFT TO READ
-   ══════════════════════════════════════════════════════════════════════════════════════════
-   This file mirrors `engine/retouch/params.py` 1:1, so it cites both original specs. Both are
-   deleted and not in Git history. The anchors stay as topic labels:
-
-     · LETTER anchors — «§A.4», «§B.7», «§B.8», «§C-3», «§D.16», «§D.19», «§D.23», «§D.24»,
-       «§E.25», «§E.26» → the original Makeup-tab spec
-       (§A scope · §B LIPS · §C the other groups · §D UI & behaviour 13–24 · §E engineering &
-        acceptance 25–27 · §F LUT session · §G rollout order)
-
-     · NUMBER anchors — «§1.2», «§3.2», «§3.3», «§3.4», «§4», «§5.4», «§7.1», «§8», «§8.1»
-       → the original screen spec (index at the top of `src/App.tsx`); §8 is the **UI ↔
-       `params.py` mapping table** — the very table this file mirrors
-
-   ⚠ Never attach a live doc name to them: an anchor that names a rule file (`docs/BAY-*.md`) is graded
-   by `check:anchor` against that file's real headings, and these old numbers would fail it.
-   ══════════════════════════════════════════════════════════════════════════════════════════ */
+/* Historical section numbers in this file refer to the original parameter specifications. */
 
 import type { Analysis, JobOutput, JobState } from './api';
 /* CHỈ kiểu — `lib/collage.ts` không import ngược lại file này, nên không có vòng nào; và
@@ -836,6 +819,10 @@ export interface NoiseParams {
   grain_amount: number;
   grain_size: number;
   grain_roughness: number;
+  /** HM-RT-23 — khử viền màu tím/lục quang sai sắc quanh mép tương phản cao (bảo vệ da & môi). 0 = tắt. */
+  defringe: number;
+  /** HM-RT-23 — bề rộng dải viền (0.5..5.0 px ở khung 1600 px, tự tỉ lệ theo cạnh dài). */
+  defringe_radius: number;
 }
 
 /** Hai cách khử nhiễu màu — bản sao của `noise.CHROMA_METHODS` (engine). */
@@ -843,6 +830,9 @@ export type NoiseChromaMethod = 'guided' | 'wavelet';
 
 /** Cờ `/health.features` của engine biết `noise.chroma_method` + `noise.impulse` (HM-RT-22). */
 export const NR_WAVELET_FEATURE = 'nrWavelet';
+
+/** Cờ `/health.features` của engine biết `noise.defringe` + `noise.defringe_radius` (HM-RT-23). */
+export const DEFRINGE_FEATURE = 'defringe';
 
 export interface VignetteParams {
   /** bipolar — âm làm tối góc, dương làm sáng. Chiều dương YẾU hơn hẳn: vượt 1.0 là cháy trắng. */
@@ -1058,6 +1048,11 @@ export interface LocalAdjLayer {
   temperature: number;
   tint: number;
   saturation: number;
+  /** Mặt nạ dải sáng (0..100): chỉ áp lớp lên pixel có độ sáng nằm trong [luma_min, luma_max] (0..100 = tắt). */
+  luma_min: number;
+  luma_max: number;
+  /** Độ mềm hai biên dải sáng (0..50). */
+  luma_smooth: number;
 }
 
 export interface LocalMaskParams {
@@ -1536,6 +1531,7 @@ const TEMPLATE: RetouchParams = {
   noise: {
     luminance: 0, luminance_detail: 50, color: 0, color_detail: 50, chroma_method: 'guided', impulse: 0,
     grain_kind: 'film', grain_amount: 0, grain_size: 25, grain_roughness: 50,
+    defringe: 0, defringe_radius: 1.5,
   },
   hsl: {
     red: { hue: 0, saturation: 0, luminance: 0 }, orange: { hue: 0, saturation: 0, luminance: 0 }, yellow: { hue: 0, saturation: 0, luminance: 0 }, green: { hue: 0, saturation: 0, luminance: 0 },
@@ -2869,6 +2865,25 @@ function splitLegacyValues(values: Record<string, unknown>): Record<string, unkn
  * ĐÈ MỘT PHẦN thì phải viết hàm khác, đừng nới hàm này ra — cái làm nó đáng tin là tính "áp
  * preset X luôn cho ra đúng X".
  */
+function laPlainObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+/**
+ * Ghép sâu giá trị preset với mặc định của `TEMPLATE`: một preset cũ thiếu khoá con bên trong
+ * nhánh lồng (`makeup.lips`, `color.levels`, `color.grading`, `color.selective`…) sẽ nhận mặc
+ * định từ `TEMPLATE` cho khoá con thiếu thay vì bị gán đè thành `undefined`.
+ */
+function mergeWithTemplate(tpl: unknown, val: unknown): unknown {
+  if (!laPlainObject(tpl) || !laPlainObject(val)) return structuredClone(val);
+  const out = structuredClone(tpl);
+  for (const [k, v] of Object.entries(val)) {
+    if (v === undefined) continue;
+    out[k] = k in tpl ? mergeWithTemplate(tpl[k], v) : structuredClone(v);
+  }
+  return out;
+}
+
 export function applySectionValues(
   params: RetouchParams,
   section: SectionId,
@@ -2881,11 +2896,11 @@ export function applySectionValues(
   const given = splitLegacyValues(values);
   for (const path of sectionFieldPaths(section)) {
     const [g, f] = path.split('.') as [ParamGroupId, string];
-    /* `TEMPLATE` là hằng dùng chung cả app: `structuredClone` ở đây không phải cẩn thận thừa —
-       lá mảng (`heal.strokes`, `crop.rect`, `background.spots`) mà chép tham chiếu thì ảnh và
-       TEMPLATE dùng chung một mảng, vẽ một nét cọ là mặc định gốc của app đổi theo. */
-    const source = (path in given ? given[path] : (TEMPLATE[g] as unknown as Record<string, unknown>)[f]);
-    (next[g] as unknown as Record<string, unknown>)[f] = structuredClone(source);
+    const tpl = (TEMPLATE[g] as unknown as Record<string, unknown>)[f];
+    /* `TEMPLATE` là hằng dùng chung cả app: `structuredClone` / `mergeWithTemplate` đảm bảo
+       không bao giờ chia sẻ tham chiếu với TEMPLATE và không để thiếu khoá con trên nhánh lồng. */
+    (next[g] as unknown as Record<string, unknown>)[f] =
+      path in given ? mergeWithTemplate(tpl, given[path]) : structuredClone(tpl);
   }
   return next;
 }
@@ -2952,10 +2967,8 @@ export const STRIP_FILTERS: readonly StripFilter[] = [
  * chọn nó với chiều xuôi thì dải phim y hệt trước khi tính năng này tồn tại.
  */
 export type StripSort = 'added' | 'name' | 'rating';
-/* Nới cho workspace thứ ba (16/08) — đây là THAY ĐỔI DUY NHẤT của store host cho Download; state
-   của Download nằm trọn trong `src/download/store/useStore.ts`. Nới tiếp cho workspace
-   thứ tư (28/08): MiniMax — state của nó cũng nằm trọn trong `src/minimax/store/useStore.ts`. */
-export type Workspace = 'cut' | 'retouch' | 'download' | 'minimax';
+
+export type { Workspace } from '../shell/workspace';
 export type ThemePref = 'light' | 'dark' | 'system';
 export type HealthState = 'checking' | 'ok' | 'degraded' | 'unreachable';
 

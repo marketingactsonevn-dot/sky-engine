@@ -781,16 +781,38 @@ export async function giuAnhSinh(blob: Blob, loai: string, aspect = 1): Promise<
 
 /**
  * Doc SẮP mở (PSD, `.retouchdesign`): mọi lớp ảnh/logo `blob:` chưa có đường dẫn đi qua `/import` — GIỮ
- * nguyên `src`, chỉ ghi sổ tra. Gọi TRƯỚC `openProject`; ném ⇒ không mở gì (không có tài liệu nửa sống).
+ * nguyên `src`, chỉ ghi sổ tra. Gọi TRƯỚC `openProject`; ném ⇒ không mở gì (không có tài liệu nửa sống)
+ * đồng thời hoàn tác mọi mục vừa ghi vào `originOf`/`sessionSrc` và thu hồi toàn bộ `blob:` tạm của doc
+ * để không rò bộ nhớ khi nhập lỗi giữa chừng.
  */
 export async function giuAnhCuaDoc(doc: DesignDoc, loai: string): Promise<void> {
-  const daGiu = new Set<string>();
+  const canNhap = new Set<string>();
   for (const l of doc.layers) {
     if (l.kind !== 'image' && l.kind !== 'logo') continue;
-    if (!l.src.startsWith('blob:') || daGiu.has(l.src) || originFor(l.src)?.path) continue;
-    const { path, ten } = await ghiQuaImport(await (await fetch(l.src)).blob(), loai);
-    noteOrigin({ path, file: null, src: l.src, aspect: 1, name: ten });
-    daGiu.add(l.src);
+    if (!l.src.startsWith('blob:') || originFor(l.src)?.path) continue;
+    canNhap.add(l.src);
+  }
+  const daThem: Array<{ src: string; path: string; prevSession: string | undefined }> = [];
+  try {
+    for (const src of canNhap) {
+      const { path, ten } = await ghiQuaImport(await (await fetch(src)).blob(), loai);
+      const prevSession = sessionSrc.get(path);
+      noteOrigin({ path, file: null, src, aspect: 1, name: ten });
+      daThem.push({ src, path, prevSession });
+    }
+  } catch (err) {
+    for (let i = daThem.length - 1; i >= 0; i -= 1) {
+      const item = daThem[i]!;
+      originOf.delete(item.src);
+      if (sessionSrc.get(item.path) === item.src) {
+        if (item.prevSession !== undefined) sessionSrc.set(item.path, item.prevSession);
+        else sessionSrc.delete(item.path);
+      }
+    }
+    if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+      for (const src of canNhap) URL.revokeObjectURL(src);
+    }
+    throw err;
   }
 }
 

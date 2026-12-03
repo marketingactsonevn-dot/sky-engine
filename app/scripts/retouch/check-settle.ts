@@ -250,7 +250,7 @@ bao(`${SO_VET} vệt: 0 vi phạm I1 (không đanh giữa kéo) · I2 (dừng l�
 /* ── D · MÔ HÌNH KHỚP APP: mấy dòng keo trong `usePreviewScheduler.ts` ────────────────────── */
 console.log('\n─── D · keo của bộ điều phối thật khớp mô hình của gate');
 {
-  const tho = readFileSync(resolve(APP, 'src/hooks/usePreviewScheduler.ts'), 'utf8');
+  const tho = readFileSync(resolve(APP, 'src/retouch/preview/usePreviewScheduler.ts'), 'utf8');
   const ma = tho.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
   bao('kéo cần-đanh-lại ⇒ `gate.drag(performance.now())` rồi clear timer cũ rồi hẹn timer SETTLE_MS',
     /gate\.drag\(performance\.now\(\)\);\s*clearSettle\(\);\s*settleTimer = setTimeout\(\(\) => \{[\s\S]{0,200}?\}, SETTLE_MS\);/.test(ma));

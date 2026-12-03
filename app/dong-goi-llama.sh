@@ -98,7 +98,7 @@ cmake --build "$CACHE_SRC/build" --config Release --target llama-server -j "$(sy
 BUILT="$CACHE_SRC/build/bin/llama-server"
 [ -x "$BUILT" ] || { echo "✗ FAIL LLAMA_BUILD — không thấy $BUILT" >&2; exit 1; }
 
-# ── 7. rm TRƯỚC cp (inode giữ chữ ký cũ ⇒ «Killed: 9», bẫy H3 28/08), ký ad-hoc ─
+# ── 7. rm TRƯỚC cp (inode giữ chữ ký cũ ⇒ «Killed: 9»), ký ad-hoc ─
 rm -f "$OUT"
 cp "$BUILT" "$OUT"
 codesign -f -s - "$OUT"

@@ -41,6 +41,9 @@ export const LOP_MAC_DINH: Omit<LocalAdjLayer, 'id' | 'kind'> = {
   temperature: 0,
   tint: 0,
   saturation: 0,
+  luma_min: 0,
+  luma_max: 100,
+  luma_smooth: 15,
 };
 
 let dem = 0;

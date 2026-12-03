@@ -86,9 +86,9 @@ export function ProgressAsymptote({
         <span className="text-body-md text-brand-ink">{label}</span>
         <span className="text-mono-sm text-brand-ink tabular-nums">{elapsed.toFixed(1)}s</span>
       </div>
-      <div className="mt-2 h-1 overflow-hidden rounded-full bg-hairline">
+      <div className="mt-2 h-1 overflow-hidden rounded-control bg-hairline">
         <div
-          className="h-full rounded-full bg-brand transition-[width] duration-100 ease-linear"
+          className="h-full rounded-control bg-brand transition-[width] duration-100 ease-linear"
           style={{ width: `${pct}%` }}
         />
       </div>

@@ -168,7 +168,7 @@
     st().setControlCenterOpen(false);
     await doi(200);
 
-    for (const ws of ['cut', 'download', 'minimax']) {
+    for (const ws of ['cut', 'download']) {
       st().setWorkspace(ws);
       await doi(450);
       ghi(ws, quet());

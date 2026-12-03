@@ -88,11 +88,7 @@ for (const ten of tenTuDien) {
    (gốc trước, rồi năm mảnh; vật SAU thắng vật trước). */
 const NHA = SAU_VAT;
 
-/* ── 2b. HAI BÀN ĐO PHẢI ĐẾM CÙNG MỘT BỘ FILE (HM-AI-01) ─────────────────────────────
-   Bàn tĩnh tự DUYỆT `src/lib/i18n*.ts`; bàn lúc chạy là danh sách DỰNG TAY ở `tudien-luc-chay.ts`.
-   Đo 24/09 khi thêm mảnh `i18n.minimax.ts`: có file trên đĩa + import/spread trong `i18n.ts` mà
-   QUÊN danh sách dựng tay ⇒ gate vẫn XANH («6 file từ điển») — mảnh thứ bảy bị bỏ ngoài phép dò
-   va chạm, lọt êm. Nay lệch một file ở bất kỳ chiều nào là ĐỎ. */
+
 {
   const tenLucChay = new Set(NHA.map(([ten]) => ten));
   const thieuLucChay = tenTuDien.filter((ten) => !tenLucChay.has(ten));

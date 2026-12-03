@@ -1,0 +1,192 @@
+/* Fast Cut NLE workbench: top 3-pane desk (Project Bin | Monitor | Inspector) + full-width Timeline. */
+.studio-video-empty .text-label { font: 600 13px/1.4 var(--studio-font-mono); }
+
+.cut-editing {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-canvas);
+}
+
+.cut-desk {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+/* Left Project Bin: lives cleanly in the upper desk so the Timeline gets 100% window width. */
+.project-files {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: clamp(204px, 15vw, 232px);
+  flex: none;
+  border-right: 1px solid var(--color-rule-strong);
+  background: var(--color-surface);
+}
+.project-files[hidden] { display: none; }
+.cut-desk[data-compact='true'] .project-files {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: min(264px, 72%);
+  z-index: 32;
+  box-shadow: var(--studio-pop-shadow);
+}
+.project-scroll { overflow-y: auto; min-height: 0; flex: 1; }
+
+/* Flush VideoPlayer inside the center monitor pane — eliminates card-inside-card borders. */
+.cut-stage-shell > div > .rounded-card {
+  border-radius: 0;
+  box-shadow: none;
+  padding: 6px 12px 8px;
+}
+
+/* Right Contextual Inspector: flush docked terminal pane. */
+.cut-inspector-pane {
+  border-left: 1px solid var(--color-rule-strong);
+  background: var(--color-surface);
+}
+.cut-inspector-pane [data-cut-inspector-content] > .rounded-card {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Architectural hairline splitters (replace raw dot-grid cracks between docked panes). */
+.cut-splitter-v {
+  width: 8px;
+  background: var(--color-sunken);
+  border-left: 1px solid var(--color-hairline);
+}
+.cut-splitter-v.cut-splitter-collapsed {
+  width: 6px;
+  border-left: 1px solid var(--color-hairline);
+}
+.cut-splitter-h {
+  height: 8px;
+  background: var(--color-sunken);
+  border-top: 1px solid var(--color-rule-strong);
+  border-bottom: 1px solid var(--color-hairline);
+}
+.cut-timeline-pane {
+  background: var(--color-surface);
+}
+.cut-timeline-pane > .rounded-card,
+.cut-timeline-pane > div > .rounded-card {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Workflow pipeline steps inside the Project Bin */
+.workflow-commands.studio-pipeline {
+  display: grid;
+  margin: 0;
+  padding: 6px;
+  gap: 2px;
+  border: 0;
+  background: var(--color-surface);
+}
+.workflow-commands button {
+  display: flex;
+  padding: 6px 8px;
+  gap: 8px;
+  width: 100%;
+  align-items: center;
+  text-align: left;
+  border-radius: var(--studio-radius);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.workflow-commands button > svg { width: 14px; height: 14px; flex: none; color: var(--color-ink-soft); }
+.workflow-commands button > svg:last-child:not(:first-child) { margin-left: auto; width: 12px; opacity: 0.72; }
+.workflow-commands button > span { display: grid; min-width: 0; gap: 2px; }
+.workflow-commands strong { font: 600 12px/1.3 var(--studio-font-mono); color: var(--color-ink); }
+.workflow-commands small { color: var(--color-ink-soft); font: 11px/1.35 var(--studio-font-body); }
+.workflow-commands button:disabled { opacity: 0.56; cursor: default; }
+.workflow-commands button:hover:enabled { background: var(--color-sunken); }
+.workflow-commands button:focus-visible { outline: 2px solid var(--color-brand); outline-offset: -2px; }
+.workflow-commands button[aria-current='step'] {
+  box-shadow: inset 2px 0 0 var(--color-brand);
+  background: var(--color-brand-tint);
+}
+.workflow-commands button[aria-current='step'] > svg:first-child,
+.workflow-commands button[aria-current='step'] strong {
+  color: var(--color-brand-ink);
+}
+
+.project-section {
+  padding: 12px;
+  border-top: 1px solid var(--color-hairline);
+}
+.project-section h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font: 600 11px/1.3 var(--studio-font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+.project-section h3 code,
+.project-section p,
+.source-index,
+.clip-index code {
+  color: var(--color-ink-mute);
+  font-size: 11px;
+}
+.source-index li,
+.clip-index button,
+.index-search {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 5px 4px;
+}
+.source-index svg,
+.index-search svg { width: 13px; height: 13px; flex-shrink: 0; }
+.source-index span,
+.clip-index button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.index-search {
+  background: var(--color-sunken);
+  padding-inline: 8px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--studio-radius);
+  margin-bottom: 6px;
+}
+.index-search:focus-within {
+  border-color: var(--color-brand);
+  box-shadow: inset 0 0 0 1px var(--color-brand);
+}
+.index-search input { min-width: 0; width: 100%; font-size: 12px; background: transparent; outline: none; }
+.clip-index button {
+  width: 100%;
+  text-align: left;
+  font-size: 12px;
+  border-radius: var(--studio-radius);
+  cursor: pointer;
+}
+.clip-index button:focus-visible { outline: 2px solid var(--color-brand); outline-offset: -2px; }
+.clip-index button[aria-pressed='true'],
+.clip-index button:hover {
+  background: var(--color-brand-tint);
+  color: var(--color-brand-ink);
+}
+.clip-index code { flex: none; font-variant-numeric: tabular-nums; }
+
+/* Keep the reserved frame geometry for overlay measurements, even on an empty monitor. */
+[data-stage-area][data-has-source='false'] [data-overlay-stage] { visibility: hidden; }
+[data-stage-area][data-has-source='false'] .studio-video-empty {
+  border: 0;
+  background: transparent;
+  color: var(--studio-status-fg);
+  box-shadow: none;
+}
+[data-stage-area][data-has-source='false'] .studio-video-empty p { color: var(--studio-status-fg); }
+[data-stage-area][data-has-source='false'] .studio-video-empty p + p { color: var(--studio-status-muted); }

@@ -166,31 +166,6 @@ fn stale_cut_dirs() -> Vec<PathBuf> {
     out
 }
 
-/// MiniMax preview areas OLD ENOUGH to clean: `temp_dir()/sky-h3-preview/<requestId>/`.
-///
-/// Mỗi lượt generate có MỘT sân BMP preview riêng do minimax.rs tạo và tự dọn lúc job chốt —
-/// sân còn nằm đây là xác của một lần app bị kill giữa render. Cùng luật «đủ già mới đụng»
-/// (một lượt render H3 dài nhất cũng không sống nổi 24 giờ) + cùng lá chắn symlink. Vỏ
-/// `sky-h3-preview/` được GIỮ. TUYỆT ĐỐI không đụng: kho model (FL2VA/Ref2VA/`.downloads` —
-/// `.part` resume được là TIẾN ĐỘ THẬT của một gói 144 GB, xoá nó «hộ» là phá của), video
-/// output, media tham chiếu — cargo test `khoa_duoc_don_khong_bao_gio_tro_vao_vung_cam` canh.
-fn stale_minimax_dirs() -> Vec<PathBuf> {
-    let mut out = Vec::new();
-    let Ok(entries) = fs::read_dir(std::env::temp_dir().join("sky-h3-preview")) else { return out };
-    let now = SystemTime::now();
-    for entry in entries.flatten() {
-        let path = entry.path();
-        if !entry.file_type().is_ok_and(|t| t.is_dir()) {
-            continue;
-        }
-        let Ok(meta) = fs::metadata(&path) else { continue };
-        if meta.modified().is_ok_and(|m| du_gia_de_don(m, now)) {
-            out.push(path);
-        }
-    }
-    out
-}
-
 /// Các sân con ĐỦ GIÀ trong `.retouch-download-tmp` của thư mục tải về (24/08).
 ///
 /// Lọc tuổi ở đây KHÔNG phải cẩn thận thừa, y hệt lời cảnh báo của `stale_cut_dirs`: thư mục này
@@ -266,24 +241,6 @@ fn storage_report_blocking(
     out.push(StorageEntry {
         key: "cutStaging".into(),
         path: std::env::temp_dir().to_string_lossy().into_owned(),
-        bytes,
-        files,
-        removable: true,
-    });
-
-    // Sân preview MiniMax mồ côi — chỉ ĐO đúng tập mà nút Free sẽ xoá (bất
-    // biến «đo một nơi dọn một nẻo là nói dối»): sân TƯƠI của lượt render đang chạy không vào
-    // số, hàng hiện 0 và nút tự mờ. Số này KHÔNG BAO GIỜ là byte của kho model.
-    let mut bytes = 0u64;
-    let mut files = 0u64;
-    for d in stale_minimax_dirs() {
-        let (b, f) = measure(&d);
-        bytes += b;
-        files += f;
-    }
-    out.push(StorageEntry {
-        key: "minimaxTemp".into(),
-        path: std::env::temp_dir().join("sky-h3-preview").to_string_lossy().into_owned(),
         bytes,
         files,
         removable: true,
@@ -376,10 +333,6 @@ fn resolve_purge_target(
             .map(PurgeTarget::EmptyDir)
             .ok_or_else(|| "không tìm được thư mục cache của webview".to_string()),
         "cutStaging" => Ok(PurgeTarget::RemoveDirs(stale_cut_dirs())),
-        // MiniMax: CHỈ sân preview mồ côi trong temp_dir hệ thống. Kho model/`.downloads` (tiến
-        // độ resume 144 GB) và video output KHÔNG có đường nào giải ra từ khoá này — xem doc
-        // `stale_minimax_dirs` + test vùng cấm.
-        "minimaxTemp" => Ok(PurgeTarget::RemoveDirs(stale_minimax_dirs())),
         "downloadTemp" => {
             let base = download_base.ok_or("không biết thư mục tải về")?;
             // Chỉ các sân CON ĐỦ GIÀ của một tên cố định — `base` tự nó không bao giờ bị xoá,
@@ -460,7 +413,7 @@ mod tests {
         let base = PathBuf::from("/tmp/dondep-test-downloads");
         const CAM: [&str; 4] = ["presets", "imported", "library", "models"];
 
-        for key in ["engineDesign", "webviewCache", "cutStaging", "downloadTemp", "minimaxTemp"] {
+        for key in ["engineDesign", "webviewCache", "cutStaging", "downloadTemp"] {
             let target = resolve_purge_target(
                 key,
                 Some(engine.clone()),
@@ -482,45 +435,6 @@ mod tests {
                 }
             }
         }
-    }
-
-    /// PHÉP ÂM: khoá minimaxTemp không bao giờ giải ra kho model MiniMax —
-    /// dựng một kho GIẢ đầy «file final» + `.downloads/*.part` ngay trên đĩa, rồi chứng minh mọi
-    /// ứng viên xoá đều nằm TRONG temp_dir()/sky-h3-preview và KHÔNG ứng viên nào chạm kho.
-    #[test]
-    fn minimax_temp_khong_cham_kho_model() {
-        let kho = std::env::temp_dir().join(format!("dondep-minimax-kho-{}", std::process::id()));
-        fs::create_dir_all(kho.join("FL2VA/vae")).unwrap();
-        fs::write(kho.join("FL2VA/vae/final.safetensors"), b"weights").unwrap();
-        fs::create_dir_all(kho.join(".downloads/Ref2VA")).unwrap();
-        fs::write(kho.join(".downloads/Ref2VA/shard.part"), b"resume-duoc").unwrap();
-
-        let target = resolve_purge_target("minimaxTemp", None, None, None).unwrap();
-        let san = std::env::temp_dir().join("sky-h3-preview");
-        match target {
-            PurgeTarget::RemoveDirs(ds) => {
-                for d in &ds {
-                    assert!(d.starts_with(&san), "ứng viên xoá lạc ra ngoài sân preview: {d:?}");
-                    assert!(!d.starts_with(&kho), "ứng viên xoá chạm kho model: {d:?}");
-                }
-            }
-            PurgeTarget::EmptyDir(_) => panic!("minimaxTemp phải là RemoveDirs các sân đủ già"),
-        }
-        // Kho giả còn nguyên từng file — không một nhánh đo/giải nào đụng vào nó.
-        assert!(kho.join("FL2VA/vae/final.safetensors").is_file());
-        assert!(kho.join(".downloads/Ref2VA/shard.part").is_file());
-        let _ = fs::remove_dir_all(&kho);
-    }
-
-    /// Sân preview TƯƠI (job có thể đang chạy) phải được ĐỂ YÊN; sân đủ già mới vào danh sách.
-    #[test]
-    fn minimax_temp_chi_don_san_du_gia() {
-        let san = std::env::temp_dir().join("sky-h3-preview");
-        let tuoi = san.join(format!("test-tuoi-{}", std::process::id()));
-        fs::create_dir_all(&tuoi).unwrap();
-        let ds = stale_minimax_dirs();
-        assert!(!ds.contains(&tuoi), "sân preview vừa tạo (job có thể đang sống) không được vào danh sách xoá");
-        let _ = fs::remove_dir_all(&tuoi);
     }
 
     /// Khoá lạ VÀ các khoá chỉ-đo đều phải bật Err — qua chính `resolve_purge_target`, không

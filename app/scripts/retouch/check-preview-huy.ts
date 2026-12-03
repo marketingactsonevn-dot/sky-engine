@@ -62,7 +62,7 @@ kiem('H2 · lượt hỏi LaMa xếp sau ⇒ không cắt', cachHuyKhiXepHang(ke
 const service = readFileSync(join(KHO, 'engine', 'server', 'service.py'), 'utf8');
 kiem(`H3 · /health.features khai "${PREVIEW_HUY_FEATURE}"`, service.includes(`"${PREVIEW_HUY_FEATURE}"`));
 kiem('H3 · route POST /preview-huy có trong bảng route engine', service.includes('path == "/preview-huy"'));
-const sched = readFileSync(join(KHO, 'app', 'src', 'hooks', 'usePreviewScheduler.ts'), 'utf8');
+const sched = readFileSync(join(KHO, 'app', 'src', 'retouch', 'preview', 'usePreviewScheduler.ts'), 'utf8');
 kiem('H3 · bộ điều phối đọc luật từ MỘT nguồn (không chép tay điều kiện cắt việc nền)',
   sched.includes('cachHuyKhiXepHang(') && !sched.includes("if (inflightNen && !job.background && !job.lamaPoll)"));
 

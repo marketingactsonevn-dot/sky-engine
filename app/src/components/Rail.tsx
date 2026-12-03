@@ -1,67 +1,10 @@
-/**
- * RAIL — cột 64px bên trái, CHỈ ICON.
- *
- * Chín mục cố định, xếp GẦN như thứ tự pipeline của engine (§1.2): màu → chân dung → bóp mặt →
- * LUT → trang điểm → nền → cắt → thiết kế → AI. Thứ tự đó chủ yếu không phải để đẹp — nó là thứ
- * tự `pipeline.apply()` chạy, nên đi từ trên xuống là đi cùng chiều với thuật toán.
- *
- * MỘT NGOẠI LỆ CÓ CHỦ Ý: `makeup` nằm dưới `lut` chứ không nằm đúng chỗ nó chạy. Đó là lệnh
- * trực tiếp của Đại ca 01/08 — xem khối giải thích ngay trên `RAIL_SECTIONS`.
- *
- * NHÃN SỐNG TRONG `aria-label` VÀ `title`, KHÔNG VẼ RA MÀN HÌNH. Đó là quyết định của prototype đã
- * duyệt: 64px không đủ cho "Portrait Retouching" ở bất kỳ cỡ chữ nào còn đọc được, và một nhãn bị
- * cắt cụt tệ hơn không có nhãn. Người dùng bàn phím và trình đọc màn hình vẫn nhận đủ tên.
- *
- * MỤC RAIL LÀ 48×48 BO GÓC CARD, KHÔNG PHẢI HÌNH TRÒN. `<IconButton>` mặc định là tròn — đúng cho
- * mọi icon-button khác trong app — nhưng ở đây năm ô vuông bo tròn xếp dọc đọc ra thành MỘT cột
- * điều hướng, còn năm hình tròn đọc ra thành năm nút rời. Ta vẫn dùng chính primitive đó và ghi đè
- * hai thứ qua `className`: kích thước và bán kính. Ghi đè thắng chắc chắn chứ không phải may rủi —
- * `cn.ts` đăng ký `rounded-card` và các bước `spacing`, nên tailwind-merge BỎ HẲN class của
- * primitive thay vì để thứ tự stylesheet phân xử.
- *
- * `aria-selected` QUYẾT ĐỊNH NỀN, và các nút nằm trong một `role="tablist"` thật. Prototype đặt
- * `aria-selected` thẳng lên `<button>` trong `<nav>`, mà `aria-selected` chỉ có nghĩa trên `tab` /
- * `option` / `row` — trình đọc màn hình sẽ bỏ qua nó. Một `<div role="tablist">` bên trong `<nav>`
- * giữ nguyên hình hài đã duyệt và làm cho trạng thái chọn thực sự được nói ra.
- */
-/* SỔ NEO «§»: «§N»/«§N.M» trơ trong file này trỏ vào bản mô tả màn hình cũ (xoá 02/08, không còn
-   bản đọc lại); sổ mục của nó — tấm bản đồ duy nhất còn lại — ở đầu `src/App.tsx`. */
-
 import React from 'react';
 import { Ban, Crop, Image, Palette, ScanFace, Shapes, Spline, SwatchBook } from 'lucide-react';
-import { IconButton } from './ui';
-import { cn } from './ui/cn';
 import { useT } from '../lib/i18n';
 import { useShellNgan } from '../hooks/useShellNgan';
 import type { SectionId } from '../lib/types';
 
-/**
- * ICON TAB AI — CON CHIP MANG CHỮ "AI", VẼ TAY THEO LUẬT LUCIDE.
- *
- * LỊCH SỬ BA LỆNH, LỆNH SAU THAY LỆNH TRƯỚC — đọc hết trước khi định "sửa lại cho đúng":
- *   · 01/08: *"có thể vẫn mang chữ AI nhưng phải thành một icon ra hồn"* → bản chữ A + I vẽ tay.
- *   · 03/08 sáng: *"cần nhìn giống AI hơn chứ ko đơn thuần là chữ AI"* → bản khung ảnh + sao.
- *   · 03/08 tối: *"AI tab dùng icon hình con chip có chữ AI"* → BẢN NÀY, và là lệnh sống.
- *     AI ĐỌC ĐẾN ĐÂY MÀ ĐỊNH KHÔI PHỤC NGÔI SAO: ĐỪNG.
- *
- * Hình là gì: thân chip vuông bo góc với ba chân mỗi cạnh, giữa lòng chip là hai chữ A và I vẽ
- * bằng nét. Con chip là ngôn ngữ "bộ xử lý / mô hình chạy trên máy" — tách bạch hẳn với
- * `Sparkles` (làm đẹp) và với `Image` (phông nền) trong cùng cột, nên người dùng nhận ra bằng
- * HÌNH chứ không phải bằng vị trí.
- *
- * Chữ vẽ bằng `<path>` chứ không phải `<text>`: `<text>` ăn theo font hệ thống nên cùng một
- * icon sẽ dày mỏng khác nhau giữa hai máy, và không co giãn theo `stroke-width` như phần còn
- * lại của bộ icon. Đây cũng chính là luật của lucide.
- *
- * Nét chữ MẢNH HƠN thân chip (1.6 so với 2): hai chữ cái nằm trong ô 8×6px, để cùng độ dày với
- * khung thì chúng dính thành một vệt đen ở cỡ 20px. Đây là ngoại lệ có chủ ý duy nhất so với
- * khế ước lucide bên dưới.
- *
- * VẼ THEO ĐÚNG LUẬT HÌNH CỦA LUCIDE:
- *   · khung 24×24, nội dung nằm gọn trong 2…22
- *   · `fill="none"` · `stroke="currentColor"` · đầu và khớp nét BO TRÒN
- *   · chỉ có `<path>`/`<rect>`, không có `<text>`
- */
+/** Glyph for the local AI tools. */
 function AiGlyph(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
@@ -266,34 +209,15 @@ export interface RailProps {
 }
 
 export function Rail({ section = 'color', onSectionChange, warnings, disabled }: RailProps) {
-  /* Tên section là chữ NGƯỜI DÙNG THẤY (tooltip + trình đọc màn hình), nên nó đi qua i18n. Bảng
-     `RAIL_SECTIONS` vẫn giữ nguyên tiếng Anh: tiếng Anh là bản gốc, `t()` chỉ đổi lúc render. */
   const t = useT();
-  /* CỬA SỔ THẤP (04/09): chín ô 48 + tám khe 4 + đệm 16 = 464 px, mà thân shell ở cửa
-     sổ 640 chỉ còn ~452. Khi vỏ «ngắn» ô về 40 (`size-10`, vẫn trên lưới 4) và khe về 2: 9·40 +
-     8·2 + 16 = 392. `overflow-y-auto` là lưới an toàn phòng hờ (zoom 130 % trên cửa sổ thấp) —
-     một ô bị cắt cụt không thanh cuộn thì tab AI biến mất không dấu vết. */
   const ngan = useShellNgan();
   return (
-    // `.ds-card` của prototype = `rounded-card bg-surface shadow-resting`, KHÔNG viền. Padding 8,
-    // gap 4 — hai bước liền nhau trên lưới 4px, đủ để năm ô đọc thành một cột liền.
-    <nav
-      aria-label={t('Sections')}
-      className={cn('h-full w-full rounded-card bg-surface p-2 shadow-resting', ngan && 'overflow-y-auto')}
-    >
-      <div
-        role="tablist"
-        aria-orientation="vertical"
-        className={cn('flex flex-col items-center', ngan ? 'gap-0.5' : 'gap-1')}
-      >
+    <nav aria-label={t('Sections')} className="studio-rail" data-short={ngan || undefined}>
+      <div className="tool-index" role="tablist" aria-orientation="vertical" aria-label={t('Sections')}>
         {RAIL_SECTIONS.map((item, index) => {
           const selected = item.id === section;
           const disabledReason = disabled?.[item.id];
-          // Disable THẮNG warning: một mục đã tắt thì chấm cảnh báo trên nó vô nghĩa (không ai
-          // bấm vào được để thấy). Chỉ hiện chấm khi mục còn sống.
           const warning = disabledReason ? undefined : warnings?.[item.id];
-          // `MOD + 1…5` nhảy thẳng tới section (§7). Số nằm trong tooltip vì rail không có chỗ
-          // cho chữ, và một phím tắt không ai biết thì không tồn tại.
           const title = t(item.title);
           const label = disabledReason
             ? `${title} — ${t(disabledReason)}`
@@ -302,61 +226,20 @@ export function Rail({ section = 'color', onSectionChange, warnings, disabled }:
               : title;
 
           return (
-            <IconButton
+            <button
               key={item.id}
+              type="button"
               role="tab"
               aria-selected={selected}
-              aria-label={label}
-              // Nút tắt hiện LÝ DO trong tooltip, không hiện phím tắt — phím tắt của một tab bấm
-              // không được là một lời hứa suông. Cùng lẽ đó, mục nào chưa có phím thì không in
-              // số (xem `SECTIONS_WITH_DIGIT_SHORTCUT`).
-              title={
-                disabledReason || index >= SECTIONS_WITH_DIGIT_SHORTCUT
-                  ? label
-                  : `${label} (${index + 1})`
-              }
-              variant={selected ? 'primary' : 'ghost'}
-              // `disabled` của IconButton tự lo `opacity-50` + `cursor-not-allowed` + chặn onClick
-              // ở tầng DOM; vẫn chặn thêm ở handler để một lần bấm-bằng-bàn-phím lọt qua cũng
-              // không đổi tab (§3.3 · C.3 (b): làm mờ, không ẩn).
               disabled={!!disabledReason}
-              onClick={() => {
-                if (disabledReason) return;
-                onSectionChange?.(item.id);
-              }}
-              // 48×48, bo góc card, icon 20. Cả ba đều ghi đè bảng kích thước của primitive, và
-              // cả ba đi cùng nhau: một trong ba đứng lẻ là một ô lệch khỏi cột. Vỏ ngắn: 40×40,
-              // icon vẫn 20 — ô nhỏ hơn chứ không phải icon nhỏ hơn.
-              className={cn(
-                'relative rounded-card [&>svg]:size-5',
-                ngan ? 'size-10' : 'size-12',
-                /* MỤC CÓ CẢNH BÁO ĐỌC RA LÀ «KHÔNG DÙNG ĐƯỢC LÚC NÀY», KHÔNG PHẢI «CÓ THÔNG BÁO»
-                   (07/09 v9, lệnh Boss). Xem khối dưới cho lý do; ở đây là nửa thứ nhất: chính
-                   cái icon mờ đi, cùng mức mờ mà `IconButton` dùng cho nút đã tắt. Mờ là thứ mắt
-                   đọc ra ngay không cần học, và nó không cạnh tranh với chấm brand của mục đang
-                   chọn. Nút VẪN BẤM ĐƯỢC — hành vi không đổi, chỉ đổi cách nó tự giới thiệu. */
-                warning && !selected && 'opacity-50',
-              )}
+              aria-label={label}
+              title={disabledReason || index >= SECTIONS_WITH_DIGIT_SHORTCUT ? label : `${label} (${index + 1})`}
+              className="tool-key"
+              onClick={() => onSectionChange?.(item.id)}
             >
               {item.icon}
-              {/* ⚠ DẤU HIỆU ĐỔI 07/09 v9. Trước hôm nay đây là một CHẤM TRÒN ĐẶC màu hổ phách 6px
-                  ở góc trên-phải. Boss đọc nó đúng như hình dạng của nó nói: *«nhìn giống là có
-                  thông báo cần bấm vô chứ ko giống là tab chức năng deactive»* — và đúng vậy, một
-                  chấm tròn đặc ở góc trên-phải là ký hiệu THÔNG BÁO của mọi hệ điều hành. Nhưng
-                  điều nó muốn nói ngược hẳn: «ảnh này không có mặt người, tab này chưa có gì để
-                  làm». Một dấu hiệu nói ngược nghĩa thì mỗi lần nó hiện là một lần người dùng bấm
-                  vào để rồi không thấy gì.
-                  Nay là một glyph GẠCH CHÉO (`Ban`) mực mờ — ký hiệu «không áp dụng được», và nó
-                  không có màu cảnh báo nên không đòi ai phải xử lý. Lý do đầy đủ vẫn ở `title`. */}
-              {warning ? (
-                <span
-                  aria-hidden="true"
-                  className="absolute -top-0.5 -right-0.5 flex size-3.5 items-center justify-center rounded-full bg-surface text-ink-mute [&>svg]:size-3"
-                >
-                  <Ban />
-                </span>
-              ) : null}
-            </IconButton>
+              {warning && <Ban className="tool-warning" aria-hidden="true" />}
+            </button>
           );
         })}
       </div>

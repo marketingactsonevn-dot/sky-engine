@@ -6,7 +6,7 @@
 # src-tauri/binaries/build-whisper-macos.sh để biết vì sao), cuối cùng bắt binary tự chứng minh nó
 # CHẠY, rồi ghi sha256 + ngày vào whisper.lock.json (file lock VÀO git, binary thì KHÔNG).
 #
-# ⚠️ MODEL KHÔNG ĐI THEO ĐƯỜNG NÀY. Nếp MiniMax: weights không bao giờ vào bản cài. Model
+# ⚠️ MODEL KHÔNG ĐI THEO ĐƯỜNG NÀY. Weights không bao giờ vào bản cài. Model
 # PhoWhisper-medium (1,5 GiB) tải về appDataDir lần dùng đầu — manifest ghim ở
 # src/cut/services/whisperModels.ts, tải bằng lệnh Rust `whisper_tai_model`.
 set -euo pipefail

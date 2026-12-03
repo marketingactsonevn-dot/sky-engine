@@ -3,7 +3,7 @@
  * (HM-AI-27). Cùng ba tầng như sổ làm sạch giọng:
  *   · `core/matNaNguoi.ts`   — hợp đồng chuỗi + phép đổi giờ. THUẦN.
  *   · `store/tachNguoi.ts`   — sổ + phép soi. THUẦN.
- *   · `host.ts`              — cửa engine (`tachNguoiQuaEngine`).
+ *   · `engine/maskTracking.ts`              — cửa engine (`tachNguoiQuaEngine`).
  *   · **file này**           — chỗ DUY NHẤT ba tầng gặp nhau; chỉ chạy trong app thật (Tauri).
  *
  * `[segments, nhip]` là phụ thuộc đúng: ý định (`matNa.hinh === 'nguoi'`) nằm trên clip, nên mọi ca sinh
@@ -13,7 +13,7 @@
 import { useEffect } from 'react';
 
 import { isTauri } from '../engine/native';
-import { tachNguoiQuaEngine } from '../host';
+import { tachNguoiQuaEngine } from '../engine/maskTracking';
 import { duongNguonCua } from '../services/kenBurns';
 import { capNhatTachNguoi, setHuyTachNguoi, useTachNguoi, type KetQuaChay } from '../store/tachNguoi';
 import { useStore } from '../store/useStore';

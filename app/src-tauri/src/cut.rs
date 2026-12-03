@@ -657,9 +657,6 @@ fn run_capture(binary: &str, args: Vec<String>) -> Result<String, String> {
     run_capture_within(binary, args, SELF_QUERY_TIMEOUT)
 }
 
-/// `pub(crate)` từ 28/08 (mũi UPSCALE): `minimax/phongto.rs` cần ĐÚNG phép khám này để đọc khổ
-/// và thời lượng video nguồn. Một `ffprobe` thứ hai với bộ cờ hơi khác là hai nguồn sự thật về
-/// cùng một file — và cái sai sẽ là cái không ai chạy thường xuyên.
 pub(crate) fn probe_source_blocking(path: String) -> Result<String, String> {
     run_capture_within("ffprobe", probe_argv(path), PROBE_TIMEOUT)
 }
@@ -1558,21 +1555,7 @@ fn ensure_output_parent(output_path: &str) {
     }
 }
 
-/**
- * Spawns FFmpeg, streams its progress, waits for it, and reports the bytes written.
- *
- * Separated from the Tauri command on purpose: everything that can actually go wrong lives here -
- * the carriage-return-delimited stats stream, the truncated-file cleanup, turning a non-zero exit
- * into FFmpeg's own last words - and none of it needs an `AppHandle`. That means it can be, and is,
- * tested against real FFmpeg rather than only compiled.
- *
- * `on_progress` receives `(out_microseconds, speed)` for every stats line. `register` hands the
- * child process to the caller so a cancel can kill it; it returns the child back when the stream
- * ends.
- *
- * `pub(crate)` từ 28/08 (mũi UPSCALE): `minimax/phongto.rs` chạy ffmpeg qua ĐÚNG hàm này. Xem
- * chú thích đầu file đó — chép lại vòng đọc stderr là chép thiếu đúng một nhánh dọn file cụt.
- */
+
 pub(crate) fn spawn_and_track(
     args: &[String],
     mut on_progress: impl FnMut(u64, Option<String>),

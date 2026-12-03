@@ -38,9 +38,9 @@ EXPECTED = {
     for name in (*anatomy.SPEC, *reshape.HEADPOSE_KEYS)
 }
 
-#: Trường CỐ Ý chưa có hàng trên panel (`ReshapePanel.tsx`, khối «EYEBALL SIZE CHƯA CÓ HÀNG»). Ghim
-#: đúng tập: thêm hàng cho chúng thì phải xoá khỏi đây, và mất hàng của thanh khác là đỏ.
-KHONG_HANG = {"eyeball_size_l", "eyeball_size_r"}
+#: Trường CỐ Ý chưa có hàng trên panel (`ReshapePanel.tsx`). Ghim đúng tập: mọi thanh trong `EXPECTED`
+#: nay đều có hàng (gồm `eyeball_size_l/r`), nên tập rỗng — mất hàng của thanh nào là đỏ.
+KHONG_HANG: set[str] = set()
 
 
 def run() -> None:

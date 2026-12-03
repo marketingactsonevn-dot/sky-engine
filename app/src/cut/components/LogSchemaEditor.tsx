@@ -299,7 +299,7 @@ export const LogSchemaEditor: React.FC<LogSchemaEditorProps> = ({ className }) =
             />
             <button
               type="button"
-              className="shrink-0 rounded-full"
+              className="shrink-0 rounded-control"
               aria-pressed={headerAuto}
               onClick={() => update({ headerRow: headerAuto ? (resolution.headerRow ?? 2) : 'auto' })}
             >
@@ -321,7 +321,7 @@ export const LogSchemaEditor: React.FC<LogSchemaEditorProps> = ({ className }) =
             />
             <button
               type="button"
-              className="shrink-0 rounded-full"
+              className="shrink-0 rounded-control"
               aria-pressed={dataAuto}
               onClick={() => update({ dataStartRow: dataAuto ? resolution.dataStartRow : 'auto' })}
             >

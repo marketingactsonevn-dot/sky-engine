@@ -13,9 +13,9 @@
  *   C. NHỊP VẼ (Profiler thật của React) — chip vẽ ≤ 1 lần mỗi nhịp mỗi ô; hook đếm của Header vẽ
  *      0 lần khi CHỈ phần trăm chạy. Đối chứng dương: bỏ nhịp thì số lượt vẽ phải tăng theo số lần
  *      ghi — không thì bộ đếm lượt vẽ là bộ đếm câm.
- *   D. BỐN GƯƠNG NGUỒN — MiniMax (sinh · phóng to · tải gói), sổ tải model, sd-cli, whisper:
- *      hàm thuần trạng-thái→câu, cộng một vòng đầu-cuối trên store THẬT (MiniMax, modelRegistry).
- *      Chip MiniMax đọc NGUYÊN `genPercent` (lệch 0 điểm với panel khi nguồn đứng yên một nhịp).
+ *   D. BỐN GƯƠNG NGUỒN — Fast Cut (sinh · phóng to · tải gói), sổ tải model, sd-cli, whisper:
+ *      hàm thuần trạng-thái→câu, cộng một vòng đầu-cuối trên store THẬT (Fast Cut, modelRegistry).
+ *      Chip Fast Cut đọc NGUYÊN `genPercent` (lệch 0 điểm với panel khi nguồn đứng yên một nhịp).
  *   E. DÂY NỐI — quét nguồn: mỗi gương thật sự được cắm ở đúng chỗ (có đối chứng âm cho máy quét).
  *
  * KHÔNG canh hình dạng (jsdom không chạy layout — §I-bis mục 16 của BAY-FAST-CUT).
@@ -81,13 +81,13 @@ async function main(): Promise<void> {
     check('có thanh tiến độ mỏng cho việc có số thật', host.querySelector('[role="progressbar"]') !== null);
 
     await trong(() => {
-      So.batDau({ loai: 'minimax', khoa: 'minimax-sinh', nhan: 'Rendering video', phanTram: 40, workspace: 'minimax', anTrongWorkspace: true });
+      So.batDau({ loai: 'phude', khoa: 'phude-sinh', nhan: 'Transcribing', phanTram: 40, workspace: 'cut', anTrongWorkspace: true });
       So.batDau({ loai: 'model', khoa: 'model-kho', nhan: 'Model download', phanTram: 5, workspace: 'retouch', moLai: () => undefined });
     });
     check('ba việc, thanh rộng ⇒ HAI chip + «+1»', chips().length === 2 && host.querySelector('[data-them-viec-nen]')?.getAttribute('data-them-viec-nen') === '1',
       `${chips().length} chip, +${host.querySelector('[data-them-viec-nen]')?.getAttribute('data-them-viec-nen')}`);
-    check('thứ tự theo loại (watermark → minimax → model), không theo tiến độ',
-      chips().map((c) => c.dataset.tienTrinhNen).join() === 'watermark,minimax');
+    check('thứ tự theo loại (watermark → phude → model), không theo tiến độ',
+      chips().map((c) => c.dataset.tienTrinhNen).join() === 'watermark,phude');
     const nutThem = host.querySelector('[data-them-viec-nen]') as HTMLElement;
     check('nút «+N» nằm NGOÀI vùng live', !vungLive()?.contains(nutThem));
     await trong(() => { bamTrai(win, nutThem); });
@@ -97,8 +97,8 @@ async function main(): Promise<void> {
     await ve(<ChipTienTrinhNen workspace="retouch" doiWorkspace={() => true} hep />);
     check('thanh hẹp ⇒ MỘT chip + «+2»', chips().length === 1 && host.querySelector('[data-them-viec-nen]')?.getAttribute('data-them-viec-nen') === '2');
 
-    await ve(<ChipTienTrinhNen workspace="minimax" doiWorkspace={() => true} />);
-    check('đứng ở MiniMax ⇒ chip «anTrongWorkspace» của MiniMax lặn', !chips().some((c) => c.dataset.khoa === 'minimax-sinh'));
+    await ve(<ChipTienTrinhNen workspace="cut" doiWorkspace={() => true} />);
+    check('đứng ở Fast Cut ⇒ chip «anTrongWorkspace» của Fast Cut lặn', !chips().some((c) => c.dataset.khoa === 'phude-sinh'));
     check('…và số «+N» đếm theo danh sách ĐÃ lọc (2 việc ⇒ 2 chip, không «+N»)', chips().length === 2 && host.querySelector('[data-them-viec-nen]') === null);
 
     /* ═══ B. BẤM CHIP ═══════════════════════════════════════════════════════════════════════ */
@@ -120,8 +120,8 @@ async function main(): Promise<void> {
     nhatKy.length = 0;
     await trong(() => { bamTrai(win, nutChip()!); });
     check('đang đứng đúng workspace ⇒ không gõ cửa, chỉ moLai', nhatKy.join() === 'moLai', nhatKy.join());
-    await trong(() => { So.xoaNgay(); So.batDau({ loai: 'minimax', khoa: 'minimax-phong', nhan: 'Upscaling video', phanTram: 10, workspace: 'minimax' }); });
-    await ve(<ChipTienTrinhNen workspace="minimax" doiWorkspace={cua} />);
+    await trong(() => { So.xoaNgay(); So.batDau({ loai: 'phude', khoa: 'phude-phong', nhan: 'Transcribing audio', phanTram: 10, workspace: 'cut' }); });
+    await ve(<ChipTienTrinhNen workspace="cut" doiWorkspace={cua} />);
     check('không đổi workspace, không moLai ⇒ chip KHÔNG phải nút', chips().length === 1 && nutChip() === null);
     await ve(<ChipTienTrinhNen workspace="retouch" />);
     check('thiếu cửa đổi workspace ⇒ chip việc ở workspace khác cũng không phải nút', nutChip() === null);
@@ -144,7 +144,7 @@ async function main(): Promise<void> {
         </>,
       );
       let id = 0;
-      await trong(() => { id = So.batDau({ loai: 'minimax', khoa: 'minimax-sinh', nhan: 'Rendering video', phanTram: 0, workspace: 'minimax' }); });
+      await trong(() => { id = So.batDau({ loai: 'phude', khoa: 'phude-sinh', nhan: 'Transcribing', phanTram: 0, workspace: 'cut' }); });
       veChip = 0; veDem = 0;
       const dau = Date.now();
       for (let i = 1; i <= soLan; i += 1) {
@@ -176,59 +176,7 @@ async function main(): Promise<void> {
 
     /* ═══ D. BỐN GƯƠNG NGUỒN ════════════════════════════════════════════════════════════════ */
     await ve(null);
-    console.log('=== D1. Gương MiniMax ===');
     const t = (k: string, v?: Record<string, string | number>) => i18n.translate('en', k, v);
-    const MM = await vite.ssrLoadModule('/src/minimax/services/chipNen.ts');
-    const coSo = {
-      genStatus: 'idle', genPercent: 0, genPhase: null, upStatus: 'idle', upPercent: null, modeTab: 't2v',
-      dlPackage: null, dlPercent: 0, fl2vaState: 'notInstalled', ref2vaState: 'notInstalled',
-    };
-    const c1 = MM.cauSinh({ ...coSo, genStatus: 'generating' }, t);
-    check('sinh: chưa có nhịp tiến độ nào ⇒ spinner (null), không «0 %»', c1.chay?.phanTram === null);
-    const c2 = MM.cauSinh({ ...coSo, genStatus: 'generating', genPhase: 'denoise', genPercent: 37 }, t);
-    check('sinh: phần trăm ĐỌC NGUYÊN genPercent (không tính lại)', c2.chay?.phanTram === 37);
-    check('sinh: lặn khi đứng ở MiniMax (sân khấu/dải đã in số ấy ở mọi tab)', c2.chay?.anTrongWorkspace === true && c2.chay?.workspace === 'minimax');
-    check('sinh: completed/error/cancelled ⇒ ok/loi/dung',
-      MM.cauSinh({ ...coSo, genStatus: 'completed' }, t).xong?.ketCuc === 'ok'
-      && MM.cauSinh({ ...coSo, genStatus: 'error' }, t).xong?.ketCuc === 'loi'
-      && MM.cauSinh({ ...coSo, genStatus: 'cancelled' }, t).xong?.ketCuc === 'dung');
-    check('phóng to: chỉ lặn khi đứng ĐÚNG tab Phóng to',
-      MM.cauPhong({ ...coSo, upStatus: 'running', upPercent: 12, modeTab: 'upscale' }, t).chay?.anTrongWorkspace === true
-      && MM.cauPhong({ ...coSo, upStatus: 'running', upPercent: 12, modeTab: 't2v' }, t).chay?.anTrongWorkspace === false);
-    check('phóng to: không đo được thời lượng nguồn ⇒ null', MM.cauPhong({ ...coSo, upStatus: 'running', upPercent: null }, t).chay?.phanTram === null);
-    check('phóng to: KHÔNG có moLai (đổi tab sẽ xoá bản nháp của tab đang soạn)', MM.cauPhong({ ...coSo, upStatus: 'running', upPercent: 3 }, t).chay?.moLai === undefined);
-    const dangTai = { ...coSo, dlPackage: 'fl2va', dlPercent: 33, fl2vaState: 'downloading' };
-    check('tải gói: đang tải ⇒ chạy, số = dlPercent', MM.cauTai(dangTai, null, t, () => undefined).chay?.phanTram === 33);
-    check('tải gói: nhịp giữa của cú huỷ (gói notInstalled, job chưa dọn) ⇒ im lặng',
-      MM.cauTai({ ...dangTai, fl2vaState: 'notInstalled' }, dangTai, t, () => undefined) === null);
-    check('tải gói: job dọn + gói notInstalled ⇒ «Download stopped»',
-      MM.cauTai({ ...coSo, dlPackage: null, fl2vaState: 'notInstalled' }, dangTai, t, () => undefined).xong?.ketCuc === 'dung');
-    check('tải gói: job dọn + gói ready ⇒ ok; error ⇒ loi',
-      MM.cauTai({ ...coSo, fl2vaState: 'ready' }, dangTai, t, () => undefined).xong?.ketCuc === 'ok'
-      && MM.cauTai({ ...coSo, fl2vaState: 'error' }, dangTai, t, () => undefined).xong?.ketCuc === 'loi');
-
-    console.log('=== D2. Gương MiniMax — đầu-cuối trên store THẬT ===');
-    So._resetChoPhepThu({ nhipMs: 40 });
-    const { useStore: useMM } = await vite.ssrLoadModule('/src/minimax/store/useStore.ts');
-    MM.initChipNenMiniMax();
-    MM.initChipNenMiniMax(); // idempotent
-    const oSinh = () => So.danhSachNen().find((x: { khoa: string }) => x.khoa === 'minimax-sinh');
-    useMM.setState({ genStatus: 'generating', genPhase: null, genPercent: 0 });
-    check('bấm Tạo ⇒ chip mọc ra ngay, spinner', oSinh()?.pha === 'chay' && oSinh()?.phanTram === null);
-    let lechMax = 0;
-    for (const p of [1, 3, 9, 17, 26, 40, 55, 73, 81, 90, 97, 99]) {
-      useMM.setState({ genPhase: 'denoise', genPercent: p });
-      await cho(50); // > một nhịp: nguồn đứng yên một nhịp thì chip phải bằng panel
-      lechMax = Math.max(lechMax, Math.abs((oSinh()?.phanTram ?? -99) - useMM.getState().genPercent));
-    }
-    check('chip lệch panel ≤ 1 điểm khi nguồn đứng yên một nhịp (đo được: lệch tối đa)', lechMax <= 1, `lệch ${lechMax}`);
-    useMM.setState({ prompt: 'gõ prompt không đánh thức gương' });
-    useMM.setState({ genStatus: 'completed', genPercent: 100 });
-    check('done ⇒ chip xong/ok', oSinh()?.pha === 'xong' && oSinh()?.ketCuc === 'ok');
-    useMM.setState({ genStatus: 'idle' });
-    check('về idle không xoá chip kết quả (nó tự ẩn sau 5 s)', oSinh()?.pha === 'xong');
-    console.log(`     (số đo: lệch tối đa ${lechMax} điểm trên 12 mốc)`);
-
     console.log('=== D3. Gương sổ tải model ===');
     So._resetChoPhepThu({ nhipMs: 0 }); // đọc ảnh chụp danh sách ngay sau mỗi lần ghi — nhịp đã canh ở C
     const Mo = await vite.ssrLoadModule('/src/lib/chipNenModel.ts');
@@ -300,7 +248,6 @@ async function main(): Promise<void> {
     const day: [string, string, RegExp][] = [
       ['Header dùng CÙNG hook đếm với chip', 'src/components/Header.tsx', /useSoViecNenHien\(workspace\)/],
       ['Header truyền cửa đổi workspace có canh', 'src/components/Header.tsx', /doiWorkspace=\{\(w\) =>/],
-      ['MiniMaxWorkspace cắm gương MiniMax', 'src/minimax/MiniMaxWorkspace.tsx', /initChipNenMiniMax\(\)/],
       ['main.tsx cắm gương sổ tải model', 'src/main.tsx', /initChipNenModel\(\)/],
       ['cửa sd-cli đi qua chip', 'src/lib/sdcpp/cuaSinhAnh.ts', /batChipSinhAnh\(id[,)]/],
       ['cửa sd-cli báo lỗi cho chip trước khi ném lại', 'src/lib/sdcpp/cuaSinhAnh.ts', /chip\.hong\(maLoi\(e\)\)/],

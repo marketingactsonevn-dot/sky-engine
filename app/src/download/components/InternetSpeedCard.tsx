@@ -365,10 +365,10 @@ export function InternetSpeedCard() {
               aria-valuemax={100}
               aria-valuenow={phanTram}
               data-download-speed-tiendo={phanTram}
-              className="h-1.5 w-full overflow-hidden rounded-full bg-sunken"
+              className="h-1.5 w-full overflow-hidden rounded-control bg-sunken"
             >
               <div
-                className={cn('h-full rounded-full motion-safe:transition-[width] motion-safe:duration-300', phase === 'error' ? 'bg-ink-mute' : 'bg-brand')}
+                className={cn('h-full rounded-control motion-safe:transition-[width] motion-safe:duration-300', phase === 'error' ? 'bg-ink-mute' : 'bg-brand')}
                 style={{ width: `${phanTram}%` }}
               />
             </div>

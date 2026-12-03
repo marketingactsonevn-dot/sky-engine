@@ -3335,7 +3335,7 @@ class EngineTuning:
              "một buổi dùng LaMa + BiRefNet engine giữ ~11,7 GB, nhả xong còn ~0,2 GB. Cái giá: "
              "lượt đầu sau khi nhả chậm hơn — LaMa ~2,3 → ~4,0 s, BiRefNet ~4,4 → ~5,7 s. Model "
              "đang chạy không bao giờ bị nhả; tab Phông nền đang mở thì BiRefNet được giữ. Máy "
-             "nhiều RAM để 0 (tắt, như trước); máy 16 GB hoặc khi MiniMax cần RAM thì đặt 5–15.",
+             "nhiều RAM để 0 (tắt, như trước); máy 16 GB hoặc khi cần thêm RAM thì đặt 5–15.",
         label_en="Release idle AI models after (minutes, 0 = off)",
         help_en="Any AI model unused for this many minutes is dropped from RAM; the next run "
                 "reloads it and produces a BIT-IDENTICAL image. Measured 24/09 (M5 Max, 800×600 "
@@ -3343,7 +3343,7 @@ class EngineTuning:
                 "once released. The price: the first run after a release is slower — LaMa ~2.3 → "
                 "~4.0 s, BiRefNet ~4.4 → ~5.7 s. A model that is running is never released; while "
                 "the Background tab is open BiRefNet is kept. Plenty of RAM: leave 0 (off, as "
-                "before); a 16 GB machine, or when MiniMax needs the RAM: 5–15."))
+                "before); a 16 GB machine, or when other tasks need RAM: 5–15."))
 
     # ------------------------------------------------------------------ Control Center
 

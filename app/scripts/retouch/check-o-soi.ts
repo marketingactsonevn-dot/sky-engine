@@ -135,7 +135,7 @@ export async function main(): Promise<void> {
   const React = await import('react');
   const { createRoot } = await import('react-dom/client');
   const { act } = await import('react');
-  const { useTile } = await import('../../src/hooks/useTile');
+  const { useTile } = await import('../../src/retouch/preview/useTile');
   const { setBaseUrl } = await import('../../src/lib/api');
   setBaseUrl('http://127.0.0.1:9');
 

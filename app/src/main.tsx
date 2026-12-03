@@ -5,8 +5,9 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { TienTrinhMoCoiDialog } from './components/TienTrinhMoCoiDialog';
 import { initUiScale } from './lib/uiScale';
 import { apMau } from './lib/mauThuongHieu';
+import { ghiDinhDanhBoDo } from './cut/store/dinhDanhBamMat';
 import { initCutSettings } from './cut/host';
-import { initDownloadSettings } from './download/host';
+import { initDownloadSettings } from './download/services/settingsAutosave';
 import { initDropRouter } from './lib/dropRouter';
 import { initFlushOnClose } from './lib/flushOnClose';
 import { initSuCo } from './lib/telemetryKhoiDong';
@@ -27,6 +28,11 @@ apMau();
 // Thiết lập của workspace Cut (thư mục xuất, chế độ cắt…) cũng phục hồi TRƯỚC lượt vẽ đầu, cùng
 // lẽ; và từ đây tự lưu mỗi khi đổi. Xem `src/cut/host.ts`.
 initCutSettings();
+// Fast Cut tracks the detector identity used for face-following renders across engine restarts.
+ghiDinhDanhBoDo(useStore.getState().health?.matQuyDaoDinhDanh);
+useStore.subscribe((state, previous) => {
+  if (state.health !== previous.health) ghiDinhDanhBoDo(state.health?.matQuyDaoDinhDanh);
+});
 // Và của workspace Download (mức chất lượng, thư mục lưu, công tắc clipboard) — cùng lẽ, cùng
 // khuôn. Chỉ localStorage, không đụng native. Xem `src/download/host.ts`.
 initDownloadSettings();
@@ -131,12 +137,6 @@ if (kichBan === 'bed') {
 } else if (kichBan === 'speedtest') {
   // Đo tốc độ Internet thật qua CSP bản cài; Stop/rời workspace phải gỡ iframe.
   void import('./tukiem/doSpeedtest').then((m) => m.chayDoSpeedtest());
-} else if (kichBan === 'mmbocuc') {
-  // Bố cục MiniMax + phóng to: toạ độ thật, draft qua tab, ffmpeg sidecar (KHÔNG sinh video).
-  void import('./tukiem/doMmBoCuc').then((m) => m.chayDoMmBoCuc());
-} else if (kichBan === 'mmgia') {
-  // MiniMax không sinh: bridge GIẢ — nháp, cô lập đầu vào, hàng chờ khi bridge chết.
-  void import('./tukiem/doMmGia').then((m) => m.chayDoMmGia());
 } else if (kichBan === 'nguon') {
   // Trần số nguồn: RSS WebContent, số `<video>` WebKit giữ sống, nhịp vẽ ở 6–48 nguồn.
   void import('./cut/tukiem/doNguon').then((m) => m.chayDoNguon());

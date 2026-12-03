@@ -1,5 +1,5 @@
 /**
- * «THƯ MỤC & CHI TIẾT KỸ THUẬT» — MỘT khối gập ở chân mỗi hàng model, cho CẢ BỐN workspace
+ * «THƯ MỤC & CHI TIẾT KỸ THUẬT» — MỘT khối gập ở chân mỗi hàng model, cho mọi workspace
  * (05/09 vòng 4, CH-01 + CH-02).
  *
  * =================================================================================================

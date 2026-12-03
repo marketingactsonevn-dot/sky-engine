@@ -1,44 +1,4 @@
-/**
- * ══════════════════════════════════════════════════════════════════════════════════════════════
- * THE APP'S BRAND COLOUR — ANY COLOUR, AND THE INK ON IT FOLLOWS
- * ══════════════════════════════════════════════════════════════════════════════════════════════
- * The user may pick any colour, not one of a fixed set. So:
- *   1. the choice is stored as a hex colour, not as the id of a swatch — every colour is valid;
- *   2. `--color-on-brand` is derived: the ink for text and icons placed ON a brand fill;
- *   3. the picker is a row of unlabelled round swatches plus one «custom» swatch that opens the
- *      system colour panel, the shape of the macOS «Accent colour» setting.
- *
- * ══════════════════════════════════════════════════════════════════════════════════════════════
- * WHY `--color-on-brand` EXISTS, AND WHY IT IS COMPUTED
- * ══════════════════════════════════════════════════════════════════════════════════════════════
- * `bg-brand text-white` is only true while the brand is a dark blue. With a yellow or mint brand the
- * primary button becomes a bright block with no readable label — including the button that opens
- * Config Hub, so the user cannot fix it from inside the app.
- *
- * Ink on brand (`mucTrenNen`) stays WHITE while white has a WCAG contrast of at least 4.0:1 on that
- * fill. Below that it takes whichever of white and `#101828` has the higher contrast. It never simply
- * maximises contrast: that flips mid-tones such as green `#12a150` to dark ink while white still
- * reads well there and is what every operating system uses.
- *
- * ══════════════════════════════════════════════════════════════════════════════════════════════
- * THE OTHER FIVE TOKENS ARE DERIVED, NOT CHOSEN
- * ══════════════════════════════════════════════════════════════════════════════════════════════
- * A brand colour is five values with different roles (see `index.css`): `brand` solid fill ·
- * `brand-hover` that fill on hover · `brand-tint` a very light fill · `brand-line` the tint's border ·
- * `brand-ink` ink on the tint. The user picks ONE colour; the five come from formulas fitted to the
- * default blue tokens in `index.css` (`sauToken`):
- *
- *   light   hover = hsl(h, s, 46%)   ·  ink = hsl(h, max(s, 40%), 46%)
- *           tint  = hsl(h, 100%, 97%) ·  line = hsl(h, 100%, 85%)
- *   dark    hover = hsl(h, s, 56%)   ·  ink = hsl(h, max(s, 40%), 76%)
- *           tint  = hsl(h, s, 51%) at 18%  ·  line = hsl(h, 100%, 85%) at 30%
- *
- * ONE EXCEPTION: `brand-ink` is ink on the tint, so it must stay readable. A near-grey brand has `s`
- * near 0, so the ink's saturation is floored at 40%. The default blue is well above the floor, so it
- * keeps its values.
- */
-
-/** Sáu biến CSS mà mọi tiện ích brand của app đọc, cộng mực trên nền brand. */
+/** Derive contrast-safe console colours for the operator's saved accent. */
 const BIEN = [
   '--color-brand',
   '--color-brand-hover',
@@ -51,8 +11,8 @@ const BIEN = [
 /** Khoá nhớ lựa chọn. `v2` vì v1 lưu ID của một ô cố định — một khuôn đã bị lệnh Boss thay. */
 const KHOA = 'sky.mauThuongHieu.v2';
 
-/** Màu mặc định của app — cũng là màu mà công thức phải trả về đúng bộ token cũ. */
-export const MAU_MAC_DINH = '#1570ef';
+/** Màu của SKY. Bảng mặc định cho hai nền nằm trong styles/studio.css. */
+export const MAU_MAC_DINH = '#135d83';
 
 /**
  * TÁM Ô GỢI Ý, KHÔNG PHẢI MỘT DANH SÁCH ĐÓNG.
@@ -106,54 +66,38 @@ function doSang(hex: string): number {
 /** Tỉ lệ tương phản WCAG giữa hai độ sáng. */
 const tiLe = (a: number, b: number): number => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
-/**
- * MỰC ĐẶT TRÊN MỘT NỀN ĐẶC — GIỮ TRẮNG CHỪNG NÀO TRẮNG CÒN ĐỌC ĐƯỢC, rồi mới đổi sang mực đậm.
- *
- * ⚠ BẢN ĐẦU LÀ «CỰC ĐẠI TƯƠNG PHẢN» VÀ NÓ SAI Ở VÙNG GIỮA (sửa ngay trong lượt đo 07/09 v10).
- * Cực đại tương phản lật sang mực đậm sớm hơn nhiều so với mắt người mong: xanh lá `#12a150` cho
- * trắng 3,40 và mực đậm 5,01 ⇒ nó chọn mực đậm, trong khi chữ trắng trên nền xanh lá ấy vẫn đọc
- * tốt và là thứ mọi hệ điều hành đang dùng. Đo được ở bản dev: nền vừa đổi sang xanh lá là chữ
- * nút chính thành đen — đúng luật, sai cảm giác.
- *
- * Luật nay có hai nấc, và nấc đầu là một NGƯỠNG THẬT chứ không phải một cuộc so trần:
- *   · trắng đạt ≥ 4,0 (mức WCAG cho chữ vừa và lớn trên nền màu) ⇒ GIỮ TRẮNG;
- *   · không đạt ⇒ mới so trắng với mực đậm, lấy bên cao hơn.
- * Xanh dương mặc định `#1570ef` cho trắng 4,57 ⇒ trắng, đúng như app vẫn luôn vẽ. Vàng
- * `#eab308` cho trắng 1,7 ⇒ rơi xuống nấc hai và ra mực đậm, đúng ca Boss nêu.
- *
- * `#101828` là `--color-ink` của app, không phải đen tuyền: đen tuyền trên một nền màu đọc ra
- * cứng hơn, và app không dùng đen tuyền ở đâu cả.
- */
+/** Prefer studio ink where it clears 4.5:1, with black as the mid-luminance fallback. */
 export function mucTrenNen(hex: string): string {
   const L = doSang(hex);
-  const trang = tiLe(L, 1);
-  if (trang >= 4) return '#ffffff';
-  return trang >= tiLe(L, doSang('#101828')) ? '#ffffff' : '#101828';
+  if (tiLe(L, 1) >= 4.5) return '#ffffff';
+  if (tiLe(L, doSang('#191614')) >= 4.5) return '#191614';
+  return '#000000';
 }
 
 const hsl = (h: number, s: number, l: number): string => `hsl(${h.toFixed(1)} ${s.toFixed(1)}% ${l.toFixed(1)}%)`;
 const hslA = (h: number, s: number, l: number, a: number): string => `hsl(${h.toFixed(1)} ${s.toFixed(1)}% ${l.toFixed(1)}% / ${a})`;
 
-/** Sáu giá trị cho một nền. Công thức, nguồn của nó và cái kẹp đều ở đầu file. */
+/** Sinh bảng màu cho lựa chọn riêng của người dùng. */
 export function sauToken(goc: string, nen: 'light' | 'dark'): Record<(typeof BIEN)[number], string> {
-  const { h, s } = sangHsl(goc);
+  const { h, s, l } = sangHsl(goc);
   const onBrand = mucTrenNen(goc);
+  const hover = hsl(h, s, onBrand === '#ffffff' ? l * .84 : l + (100 - l) * .16);
   if (nen === 'light') {
     return {
       '--color-brand': goc,
-      '--color-brand-hover': hsl(h, s, 46),
+      '--color-brand-hover': hover,
       '--color-brand-tint': hsl(h, 100, 97),
       '--color-brand-line': hsl(h, 100, 85),
-      '--color-brand-ink': hsl(h, Math.max(s, 40), Math.min(46, 46)),
+      '--color-brand-ink': hsl(h, s, 23),
       '--color-on-brand': onBrand,
     };
   }
   return {
     '--color-brand': goc,
-    '--color-brand-hover': hsl(h, s, 56),
+    '--color-brand-hover': hover,
     '--color-brand-tint': hslA(h, s, 51, 0.18),
     '--color-brand-line': hslA(h, 100, 85, 0.3),
-    '--color-brand-ink': hsl(h, Math.max(s, 40), Math.max(62, 76)),
+    '--color-brand-ink': hsl(h, s, 82),
     '--color-on-brand': onBrand,
   };
 }

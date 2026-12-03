@@ -276,7 +276,7 @@ export function lamHongDuAn(txt: string): string {
   return JSON.stringify(j);
 }
 
-/** Mở một file dự án theo ĐÚNG trình tự cửa mở của `App.tsx`: parse → `giuAnhCuaDoc` → `openProject`. */
+/** Mở một file dự án theo ĐÚNG trình tự cửa mở của `useShootImport.ts`: parse → `giuAnhCuaDoc` → `openProject`. */
 async function moDuAn(f: File): Promise<string> {
   const { spec, doc } = await parseProjectFile(f);
   await giuAnhCuaDoc(doc, 'project');

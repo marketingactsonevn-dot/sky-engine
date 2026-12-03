@@ -33,7 +33,6 @@ export type StorageKey =
   | 'webviewCache'
   | 'cutStaging'
   | 'downloadTemp'
-  | 'minimaxTemp'
   | 'engineRam'
   | 'localSettings';
 

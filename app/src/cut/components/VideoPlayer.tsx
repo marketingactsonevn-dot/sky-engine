@@ -260,15 +260,15 @@ const FRAMING_OPTIONS: { id: PreviewFraming; label: string; Icon: LucideIcon }[]
  * only thing that makes the handle findable.
  */
 const SLIDER_CLASS =
-  'h-1.5 cursor-pointer appearance-none rounded-full ' +
-  '[&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full ' +
+  'h-1.5 cursor-pointer appearance-none rounded-control ' +
+  '[&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-control ' +
   '[&::-webkit-slider-runnable-track]:bg-transparent ' +
   '[&::-webkit-slider-thumb]:-mt-1 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 ' +
-  '[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full ' +
+  '[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-control ' +
   '[&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-hairline ' +
   '[&::-webkit-slider-thumb]:bg-surface [&::-webkit-slider-thumb]:shadow-flat ' +
-  '[&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-transparent ' +
-  '[&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:rounded-full ' +
+  '[&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-control [&::-moz-range-track]:bg-transparent ' +
+  '[&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:rounded-control ' +
   '[&::-moz-range-thumb]:border [&::-moz-range-thumb]:border-hairline [&::-moz-range-thumb]:bg-surface';
 
 /** Blue up to `percent`, sunken grey after it. Display only — it reads the value, never writes it. */
@@ -1910,7 +1910,11 @@ const AudioBed = React.memo(function AudioBed({
   );
 });
 
-export const VideoPlayer: React.FC = () => {
+export const OpenSourceContext = React.createContext<(() => void) | undefined>(undefined);
+
+export const VideoPlayer: React.FC<{ onOpenSource?: () => void }> = ({ onOpenSource }) => {
+  const ctxOpenSource = React.useContext(OpenSourceContext);
+  const openSource = onOpenSource ?? ctxOpenSource;
   const t = useT();
   /**
    * `videoRef` = element ĐANG HOẠT ĐỘNG. Có HAI `<video>` (khe 0/1, xem `videoSlots.ts`); mọi
@@ -5939,7 +5943,7 @@ export const VideoPlayer: React.FC = () => {
     ) : noiDangCho ? (
       waitingPanel
     ) : !videoUrl ? (
-      <div className="flex max-w-sm items-center gap-3 rounded-card border border-hairline/70 bg-surface/90 px-3 py-2.5 shadow-flat backdrop-blur-sm">
+      <div className="studio-video-empty flex max-w-sm items-center gap-3 rounded-card p-3 shadow-flat">
         <span
           aria-hidden="true"
           className="grid size-9 shrink-0 place-items-center rounded-control bg-brand-tint text-brand-ink [&>svg]:size-4"
@@ -5951,8 +5955,11 @@ export const VideoPlayer: React.FC = () => {
           <p className="mt-0.5 text-caption text-ink-soft">
             {segments.length > 0
               ? t('Log loaded - press LOAD_VIDEO to preview the master')
-              : t('Press LOAD_VIDEO to open the master')}
+              : t('Drop a video here to start editing.')}
           </p>
+          {openSource && containerSize.height >= 160 && (
+            <Button size="sm" className="pointer-events-auto mt-2" onClick={openSource}>{t('Open video')}</Button>
+          )}
         </div>
       </div>
     ) : null;
@@ -5979,7 +5986,7 @@ export const VideoPlayer: React.FC = () => {
        *
        * At 1280x800 the player pane is ~286 px and the card's own chrome would otherwise eat about half of
        * it. `sm` (16) and `gap-2` (8) give 20 px back to the stage. The rest of the budget is the
-       * timeline/player split in App.tsx — dragging the divider is the control that moves the most.
+       * timeline/player split in CutWorkspace.tsx — dragging the divider is the control that moves the most.
        */
       padding="sm"
       /*
@@ -6148,6 +6155,7 @@ export const VideoPlayer: React.FC = () => {
       <div
         ref={displayAreaRef}
         data-stage-area
+        data-has-source={!!videoUrl}
         className="relative flex min-h-0 min-w-0 w-full flex-1 items-center justify-center overflow-hidden rounded-card bg-stage p-1"
       >
         {/* Video Canvas Box with Exact Aspect Ratio Pixel Dimensions. */}
@@ -6694,7 +6702,7 @@ export const VideoPlayer: React.FC = () => {
                 >
                   <span
                     aria-hidden
-                    className="pointer-events-none block rounded-full bg-brand"
+                    className="pointer-events-none block rounded-control bg-brand"
                     style={{
                       width: ngang ? `${DAI_THANH_MEP}px` : `${DAY_THANH_MEP}px`,
                       height: ngang ? `${DAY_THANH_MEP}px` : `${DAI_THANH_MEP}px`,
@@ -6834,7 +6842,7 @@ export const VideoPlayer: React.FC = () => {
           <Button
             onClick={() => seekRelative(-5)}
             disabled={!videoUrl || loadState === 'error'}
-            className="w-control-md gap-0 rounded-full p-0"
+            className="w-control-md gap-0 rounded-control p-0"
             /* Nút làm 5 s, phím ← làm một khung — hai việc khác nhau không ghép chung một tooltip; phím đã có chỗ
                của nó ở bảng Phím tắt. */
             title={t('Back 5 seconds')}
@@ -6851,7 +6859,7 @@ export const VideoPlayer: React.FC = () => {
             size="lg"
             onClick={togglePlay}
             disabled={!videoUrl || loadState === 'error'}
-            className="w-control-lg gap-0 rounded-full p-0"
+            className="w-control-lg gap-0 rounded-control p-0"
             title={t('Play / pause (Space)')}
             icon={
               isPlaying ? <Pause className="fill-current" /> : <Play className="fill-current" />
@@ -6863,7 +6871,7 @@ export const VideoPlayer: React.FC = () => {
           <Button
             onClick={() => seekRelative(5)}
             disabled={!videoUrl || loadState === 'error'}
-            className="w-control-md gap-0 rounded-full p-0"
+            className="w-control-md gap-0 rounded-control p-0"
             title={t('Forward 5 seconds')}
             icon={<SkipForward />}
           >
@@ -6876,12 +6884,12 @@ export const VideoPlayer: React.FC = () => {
             scans, and told apart by ink weight rather than by size: elapsed in `text-ink`, total in
             `text-ink-soft`.
 
-            A FULL PILL, not `rounded-control`. It is a 32px box, so `rounded-full` resolves to a
+            A FULL PILL, not `rounded-control`. It is a 32px box, so `rounded-control` resolves to a
             16px end — four more than the control radius gives, and the roundest thing the scale
             allows at this height. It earns that over a button because it is a READ-OUT and not a
             target. */}
         <div className="order-1 flex min-w-0 justify-end">
-          <div className="flex h-control-md w-fit items-center gap-1 rounded-full bg-sunken px-3 text-mono">
+          <div className="flex h-control-md w-fit items-center gap-1 rounded-control bg-sunken px-3 text-mono">
             <span className="text-ink">{formatSecondsToTimecode(currentTime, true)}</span>
             {/* `ink-soft`, not `ink-mute`. #98A2B3 on the sunken box measures 2.34:1, and this slash
                 is the only thing telling the operator that 0:00:12.40 is a position inside 0:10:00

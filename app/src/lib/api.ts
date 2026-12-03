@@ -57,8 +57,6 @@
  * ============================================================================================== */
 
 /** The port `README` / the task notes tell a developer to start the engine on by hand. */
-/* SỔ NEO «§»: «§N»/«§N.M» trơ trong file này trỏ vào bản mô tả màn hình cũ (không còn); sổ mục
-   dịch neo ra chủ đề ở đầu `src/App.tsx`. */
 
 import type { HopVung, ImageInputPlan } from './sdcpp/imageInput';
 import type { LocalMaskStroke } from './types';

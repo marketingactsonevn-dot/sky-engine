@@ -93,3 +93,8 @@ def test_kho_landmarks_dung_phien_net_san():
     finally:
         pipeline._SESSIONS.clear()
         pipeline._SESSIONS.update(goc)
+
+
+if __name__ == "__main__":
+    import pytest
+    raise SystemExit(pytest.main([__file__, "-q"]))

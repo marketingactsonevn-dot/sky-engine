@@ -119,6 +119,7 @@ export interface DialogShellProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   closeDisabled?: boolean;
   /** Tên a11y của nút X. */
   closeLabel: string;
+  initialFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -277,6 +278,7 @@ export const DialogShell = React.forwardRef<HTMLDivElement, DialogShellProps>(fu
     layer = 'base',
     closeDisabled = false,
     closeLabel,
+    initialFocusRef,
     className,
     children,
     ...rest
@@ -316,7 +318,7 @@ export const DialogShell = React.forwardRef<HTMLDivElement, DialogShellProps>(fu
   /* Tiêu điểm vào tấm khi mở, trả về phần tử trước đó khi đóng. */
   React.useEffect(() => {
     const truoc = document.activeElement as HTMLElement | null;
-    tam.current?.focus({ preventScroll: true });
+    (initialFocusRef?.current ?? tam.current)?.focus({ preventScroll: true });
     return () => {
       /* TRẢ VỀ ĐÚNG CHỖ, và có đường lui: phần tử mở hộp có thể đã bị gỡ khỏi cây trong lúc hộp
          mở (bấm «Xoá quyển» trên chính hàng vừa bị xoá). `focus()` trên một node rời cây là một
@@ -324,7 +326,7 @@ export const DialogShell = React.forwardRef<HTMLDivElement, DialogShellProps>(fu
          chữa. `isConnected` là phép thử rẻ nhất cho việc đó. */
       if (truoc?.isConnected) truoc.focus?.({ preventScroll: true });
     };
-  }, []);
+  }, [initialFocusRef]);
 
   /* ══════════════════════════════════════════════════════════════════════════════════════════
      GIỮ TIÊU ĐIỂM TRONG HỘP — ASTRA-AUD-007, vá 06/09 vòng 5
@@ -404,7 +406,7 @@ export const DialogShell = React.forwardRef<HTMLDivElement, DialogShellProps>(fu
     <div
       /* Scrim tối 30%, KHÔNG blur — xem «POP-UP KHÔNG LÀM MỜ APP» đầu file. */
       className={cn(
-        'fixed inset-0 flex items-center justify-center bg-ink/30 p-4',
+        'fixed inset-0 flex items-center justify-center bg-scrim/50 p-4',
         layer === 'top' ? 'z-60' : 'z-50',
       )}
       onMouseDown={(e) => {
@@ -424,7 +426,7 @@ export const DialogShell = React.forwardRef<HTMLDivElement, DialogShellProps>(fu
           className,
         )}
       >
-        <div className="flex shrink-0 items-center gap-2 px-4 py-3">
+        <div className="studio-dialog-heading flex shrink-0 items-center gap-2 px-4 py-3">
           {lead}
           <div className="min-w-0 flex-1">
             <h2 id={tieuDeId} className={cn('truncate text-ink', TIEU_DE[width])}>
@@ -451,9 +453,9 @@ export const DialogShell = React.forwardRef<HTMLDivElement, DialogShellProps>(fu
         {/* CHÂN: `footer` tự dựng thắng; không có thì dựng chân chuẩn từ `summary` + `actions`
             (tóm tắt trái · nút phải) — một hình cho mọi hộp, xem chú thích prop. */}
         {footer !== undefined ? (
-          <div className="shrink-0 px-4 py-3">{footer}</div>
+          <div className="studio-dialog-foot shrink-0 px-4 py-3">{footer}</div>
         ) : summary !== undefined || actions !== undefined ? (
-          <div className="shrink-0 px-4 py-3">
+          <div className="studio-dialog-foot shrink-0 px-4 py-3">
             <Toolbar grow>
               <span className="flex min-w-0 flex-1 items-center gap-1.5 text-caption text-ink-soft">
                 {typeof summary === 'string' ? (

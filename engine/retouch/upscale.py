@@ -92,7 +92,7 @@ TRỌNG SỐ NẰM NGOÀI BẢN CÀI — CÙNG ĐƯỜNG VỚI FLUX, KHÔNG PH�
 =================================================================================================
 Sáu model trong `engine/models/` đi theo bản cài (636 MB, `dong-goi-engine.sh` chép nguyên). Hai
 file này thì KHÔNG: chúng nằm ở kho chung `/Users/Shared/AI_LIBRARY/SKY_Engine/ESRGAN` và được TẢI
-qua Trung tâm cấu hình, y hệt FLUX.2 và MiniMax. Ba lý do:
+qua Trung tâm cấu hình, y hệt FLUX.2. Ba lý do:
 
   · phóng to là tính năng CHỌN, không phải điều kiện để app chạy — bắt mọi người tải thêm 128 MB
     trong DMG cho một nút họ có thể không bao giờ bấm là sai phía;
@@ -417,10 +417,7 @@ def nang_anh(rgb: np.ndarray, ty_le: int,
 def nang_voi_session(s, rgb: np.ndarray, k: int,
                      moc: Callable[[int, int], None] | None = None) -> np.ndarray:
     """
-    VÒNG Ô của `nang_anh`, tách ra (24/09, HM-AI-30) để đường phóng to VIDEO của MiniMax
-    (`phong_to_video.py`, model compact `realesr-general-x4v3`) chạy ĐÚNG MỘT bản vòng ô với ảnh —
-    cửa sổ trượt vào trong, cắt lề, khổ vào cố định. Hai bản vòng ô là hai chỗ để một lượt sửa
-    đường nối quên một chỗ.
+    Process one image in overlapping tiles.
 
     `s` là session ORT bất kỳ theo hợp đồng Real-ESRGAN: NCHW, RGB float32 0..1, ra ×`k`, khổ vào
     động. KHÔNG kiểm trần RAM, KHÔNG nạp session — đó là việc của người gọi (`nang_anh` kiểm trần

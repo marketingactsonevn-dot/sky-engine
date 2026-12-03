@@ -76,7 +76,7 @@ import {
   Wand2,
 } from 'lucide-react';
 import {
-  Button, Card, Chip, Disclosure, HubMuc, IconButton, ListRow, PathField, PopoverAnchor, SegmentedControl,
+  Button, Card, Chip, Disclosure, HubMuc, IconButton, ListRow, PathField, PopoverAnchor,
   Slider,
 } from './ui';
 /* HM-KT-19: hộp «các bản đã lưu» — CÙNG component với mục Preset của Retouch. */
@@ -84,16 +84,12 @@ import { LichSuCauHinh } from './LichSuCauHinh';
 import { nhanTheoChu } from './ui/capsTracking';
 // Config Hub mở thì tiêu điểm phải vào trong nó: Escape + bẫy Tab + trả focus (không để Tab đi ra các
 // nút sau lưng scrim).
-import { useDialogKeys } from '../cut/hooks/useDialogKeys';
+import { useDialogKeys } from '../hooks/useDialogKeys';
 import { cn } from './ui/cn';
 import { StorageCard } from './StorageCard';
-/* Khối Engine dùng chung + khối Engine riêng của MiniMax. Cái sau tự đi hỏi Rust nên KHÔNG đi qua
-   slot — cùng đường với `StorageCard` ngay trên. */
+
 import { EngineBlock } from './EngineBlock';
-import { MiniMaxEngineBlock } from './MiniMaxEngineBlock';
-/* Kho trọng số của đường «Sinh ảnh» trong tab AI — cùng đường cắm thẳng với
-   `StorageCard`/`MiniMaxEngineBlock`: component tự đi hỏi Rust thì không cần vỏ app bơm slot.
-   `SdcppMacDinhBlock` là phần «mặc định sinh ảnh» tách riêng cho tab Mặc định. */
+
 import { SdcppKhoBlock, SdcppMacDinhBlock } from './SdcppKhoBlock';
 /* Tab đang mở của hub — đặt vào context để ba slot workspace tự chia phần (xem `lib/hubTab.ts`). */
 import { HubTabProvider, type HubTab } from '../lib/hubTab';
@@ -251,35 +247,7 @@ function knobHelp(knob: TuningKnob, lang: Lang): string {
 export interface ControlCenterProps {
   open: boolean;
   onClose: () => void;
-  /**
-   * WORKSPACE ĐANG ĐỨNG — mỗi workspace một Control Center riêng: bấm bánh răng ở Download không
-   * được mở ra các nhóm núm của engine ảnh.
-   *
-   * BẢNG PHÂN LOẠI — mục nào hiện ở workspace nào, tab nào (phân theo «mục này nói về việc gì»):
-   *
-   * | Mục                                          | Tab            | Retouch | Cut | Download | MiniMax |
-   * | -------------------------------------------- | -------------- | :-----: | :-: | :------: | :-----: |
-   * | Engine + kho model (slot / EngineBlock / Kho)| Engine & model |    ✓    |  ✓  |    ✓     |    ✓    |
-   * | Chức năng chưa hoàn thiện                    | Engine & model |    ✓    |  –  |    –     |    –    |
-   * | Lớp phủ khuôn mặt (+ chú giải màu)           | Mặc định       |    ✓    |  –  |    –     |    –    |
-   * | Mặc định sinh ảnh (sd.cpp)                   | Mặc định       |    ✓    |  –  |    –     |    –    |
-   * | Thư mục xuất · chế độ cắt · clipboard/cookie | Mặc định       |    –    |  ✓  |    ✓     |    ✓    |
-   * | Bảng núm engine ảnh (23 nhóm) + ô tìm +      | Nâng cao       |    ✓    |  –  |    –     |    –    |
-   * |   mở/đóng hết + HELP + «Khôi phục» + «Lưu»   |                |         |     |          |         |
-   * | Cột nhật ký · xoá watermark · dựng highlight | Nâng cao       |    –    |  ✓  |    –     |    –    |
-   * | Bảo trì & nhật ký · Giải phóng dung lượng    | Hệ thống       |    ✓    |  ✓  |    ✓     |    ✓    |
-   * | Header: ngôn ngữ · đóng · Chân: trạng thái   | (mọi tab)      |    ✓    |  ✓  |    ✓     |    ✓    |
-   *
-   * «HỆ THỐNG» Ở CẢ BỐN: đĩa là đĩa của cả app (StorageCard đo cả `library/`, `imported/`, thư mục
-   * tải của Download), engine Python là engine chung, log/bản mới/ngôn ngữ là chuyện của app.
-   *
-   * Bảng ĐỐI XỨNG: bốn hàng workspace mỗi hàng đúng một ✓, và phải khớp từng ô với `check:cchub` —
-   * gate ấy bơm CẢ BỐN slot vào mọi workspace rồi đọc đúng những tiêu đề hiện ra. Không còn thẻ
-   * «dịch vụ AI ngoài» (mọi thứ chạy tại máy — xem đầu `components/panels/AiPanel.tsx`).
-   *
-   * Vắng mặt = `'retouch'`: người gọi cũ (gate `check:shell` dựng thẳng component này) giữ
-   * nguyên trải nghiệm đầy đủ.
-   */
+  /** The active workspace supplies its settings. Standalone callers default to Retouch. */
   workspace?: Workspace;
   /**
    * IPD của ảnh đang mở, tính bằng PIXEL CỦA ẢNH GỐC (`analysis.ipd`).
@@ -316,13 +284,6 @@ export interface ControlCenterProps {
    * yt-dlp. Vỏ app bơm `<DownloadSettingsSection/>` vào, màn hình này không biết store Download.
    */
   downloadSlot?: React.ReactNode;
-  /**
-   * MỤC «WORKSPACE MINIMAX» — ENGINE_CONFIG_HUB riêng của MiniMax (Models + Settings), bơm vào bằng
-   * `<MiniMaxSettingsSection/>`. Chúng là THIẾT LẬP (gói model ở đâu, video ghi ra đâu) chứ không
-   * phải việc-đang-làm, nên sống ở đây; cột phải của MiniMax còn đúng preview + lịch sử.
-   * Màn hình này không biết store MiniMax tồn tại.
-   */
-  minimaxSlot?: React.ReactNode;
   /**
    * NÚT «KHỞI ĐỘNG LẠI ENGINE» — cho ca «đã cập nhật app nhưng engine còn chạy mã cũ» (engine không
    * hot-reload, luật §C-1; chip đỏ ngoài Header chỉ hiện khi engine CHẾT hẳn). Gọi SAU khi engine dậy
@@ -534,20 +495,7 @@ const AI_KEM_ID = MO_AI_KEM;
 /** «Cấu hình ở nơi khác» — bảng dẫn đường cho nhóm không có núm. Đóng sẵn. */
 const DAN_DUONG_ID = '@dan-duong';
 
-/* ══════════════════════════════════════════════════════════════════════════════════════════
-   BỐN TAB — MỘT KIẾN TRÚC THÔNG TIN CHO CẢ BỐN HUB
-   ══════════════════════════════════════════════════════════════════════════════════════════
-   Cùng một thứ (engine, model, thư mục, bảo trì) phải nằm ở CÙNG một chỗ ở mọi workspace.
-   Bốn tab, cùng thứ tự ở mọi workspace; workspace không có phần nào thì bỏ tab:
-     · Engine & model — trạng thái engine · thẻ model (tải/xoá/dời) · thư mục model · chức năng
-       chưa xong · chi tiết kỹ thuật. Trả lời «máy này chạy bằng gì, thiếu gì».
-     · Mặc định       — thiết lập hành vi khi làm việc: thư mục xuất, chế độ cắt, clipboard/cookie,
-       lớp phủ khuôn mặt, mặc định sinh ảnh. Trả lời «app cư xử thế nào».
-     · Nâng cao       — thứ ít chạm và nhiều ô: Retouch = bảng núm engine (23 nhóm + ô tìm);
-       Fast Cut = cột nhật ký · xoá watermark · dựng highlight. Download/MiniMax không có ⇒ bỏ tab.
-     · Hệ thống       — cấp APP, có mặt ở cả bốn: bảo trì & nhật ký · giải phóng dung lượng.
-   Trong tab chỉ hai cấp: mục → hàng. Không hộp lồng hộp lồng hộp. Tab đứng TRÊN chứ không cột
-   bên trái vì drawer hẹp (xem chỗ vẽ thanh). */
+
 const NHAN_TAB: Record<HubTab, string> = {
   engine: 'Engine & model',
   macdinh: 'Defaults',
@@ -556,13 +504,13 @@ const NHAN_TAB: Record<HubTab, string> = {
 };
 /** Tên câu thường + wordmark của workspace — lên phụ đề header thay cho thẻ workspace đã bỏ. */
 const TEN_WORKSPACE: Record<Workspace, string> = {
-  retouch: 'Retouch', cut: 'Fast Cut', download: 'Download', minimax: 'MiniMax',
+  retouch: 'Retouch', cut: 'Fast Cut', download: 'Download',
 };
 const WORDMARK: Record<Workspace, string> = {
-  retouch: 'RETOUCH::ENGINE', cut: 'FASTCUT::ENGINE', download: 'DOWNLOAD::ENGINE', minimax: 'MINIMAX::ENGINE',
+  retouch: 'RETOUCH::ENGINE', cut: 'FASTCUT::ENGINE', download: 'DOWNLOAD::ENGINE',
 };
 /** Workspace nào có phần «Nâng cao» — Retouch (bảng núm) và Fast Cut (ba khối gập). */
-const CO_NANG_CAO: Record<Workspace, boolean> = { retouch: true, cut: true, download: false, minimax: false };
+const CO_NANG_CAO: Record<Workspace, boolean> = { retouch: true, cut: true, download: false };
 
 /**
  * CÁC KHO TRỌNG SỐ CỦA RETOUCH, THÀNH DỮ LIỆU — số đếm ở đầu mục đọc từ mảng này, không gõ tay.
@@ -602,7 +550,7 @@ type SaveState = 'clean' | 'dirty' | 'saving' | 'saved' | 'error';
  * ============================================================================================== */
 
 export function ControlCenter({ open, onClose, workspace = 'retouch', ipd, onSaved, overlaySlot,
-                                cutSlot, downloadSlot, minimaxSlot,
+                                cutSlot, downloadSlot,
                                 onEngineRestarted }: ControlCenterProps) {
   /* ── LỌC THEO WORKSPACE — xem BẢNG PHÂN LOẠI ở khối PROPS ───────────────────────────────────
      Bốn cờ này là TOÀN BỘ luật lọc; không có `if (workspace === ...)` nào rải trong JSX bên
@@ -622,7 +570,6 @@ export function ControlCenter({ open, onClose, workspace = 'retouch', ipd, onSav
      không ngoại lệ nào (kể cả Retouch). */
   const coCut = workspace === 'cut' && !!cutSlot;
   const coDownload = workspace === 'download' && !!downloadSlot;
-  const coMiniMax = workspace === 'minimax' && !!minimaxSlot;
   const [schema, setSchema] = React.useState<TuningKnob[] | null>(null);
   const [values, setValues] = React.useState<Record<string, number | number[]>>({});
   const [groupsMeta, setGroupsMeta] = React.useState<Record<string, TuningGroupMeta> | null>(null);
@@ -635,16 +582,14 @@ export function ControlCenter({ open, onClose, workspace = 'retouch', ipd, onSav
   const [loading, setLoading] = React.useState(false);
   /** Ô tìm kiếm — lọc cả nhóm, engine lẫn từng núm, không phân biệt ngôn ngữ đang hiện. */
   const [query, setQuery] = React.useState('');
-  /* TAB ĐANG MỞ. Mặc định «Engine & model» ở cả bốn hub (câu đầu tiên khi mở: «engine nào, bản nào,
+  /* TAB ĐANG MỞ. Mặc định «Engine & model» ở cả ba hub (câu đầu tiên khi mở: «engine nào, bản nào,
      model đủ chưa»). Component mount suốt phiên (đóng = `return null`), nên tab đứng nguyên qua các
      lượt đóng/mở drawer. Kẹp về tab đầu nếu workspace không có tab ấy (phòng thủ). */
   const [tab, setTab] = React.useState<HubTab>('engine');
   /* Màu giao diện: đọc một lần lúc mở drawer; `apMau` mới là thứ đổi màn hình. */
   const [mauUi, setMauUi] = React.useState<string>(() => docMau());
 
-  /* SỐ LIỆU CỦA MỤC «PHÍM TẮT» — đọc lại mỗi lần hub MỞ và mỗi lần một sổ phím đổi, không đọc
-     localStorage ở mỗi lượt render. `workspace` vào deps vì con số là của workspace đang đứng:
-     Fast Cut có ~34 dòng, MiniMax có 15. */
+
   const [soPhim, setSoPhim] = React.useState({ tong: 0, daDoi: 0 });
   React.useEffect(() => {
     const dem = (): void => {
@@ -682,7 +627,7 @@ export function ControlCenter({ open, onClose, workspace = 'retouch', ipd, onSav
   /* NHÃN NÚT CHUYỂN NGÔN NGỮ — cố ý KHÔNG đi từ điển: chữ phải ở NGÔN NGỮ ĐÍCH (đang vi thì mời
      bằng tiếng Anh, đang en thì mời bằng tiếng Việt), còn `translate` với lang='en' luôn trả
      nguyên khoá nên không nói nổi «Chuyển sang tiếng Việt». Một ternary là đúng bản chất nút này
-     (cùng lẽ với `HeaderViewControls.tsx`). */
+     (dùng chung hook ngôn ngữ của app). */
   const langLabel = lang === 'vi' ? 'Switch to English' : 'Chuyển sang tiếng Việt';
 
   const [saveState, setSaveState] = React.useState<SaveState>('clean');
@@ -702,11 +647,7 @@ export function ControlCenter({ open, onClose, workspace = 'retouch', ipd, onSav
   const engineHealthState = useStore((s) => s.healthState);
   /* HM-KT-21: khối «Xuất lô không mở app» chỉ vẽ khi engine có lệnh (`loKhongApp`) — luật ⑥ §Q10. */
   const coLoKhongApp = useStore((s) => (s.health?.features ?? []).includes('loKhongApp'));
-  /* Lượt «kiểm bản app mới» của khối Engine — CÙNG hook mà Cut và MiniMax dùng, tức cùng một
-     lệnh `check_update`. Khác `updateState` ở chân drawer chỗ nào: chỗ kia là nút hỗ trợ chung
-     của cả app và trả lời bằng bốn câu «tình trạng app»; chỗ này đứng trong khối Engine và trả
-     lời câu «engine này cập nhật bằng đường nào». Hai câu hỏi, một cơ chế — không có lượt hỏi
-     mạng thứ hai nào được sinh ra. */
+
   const kiemBanApp = useKiemBanApp();
   const dialogRunning = React.useSyncExternalStore(subscribeDialogExport, () => {
     const p = getDialogExportSnapshot();
@@ -1160,16 +1101,12 @@ export function ControlCenter({ open, onClose, workspace = 'retouch', ipd, onSav
         role="dialog"
         aria-modal="true"
         aria-label="Control Center"
-        /* Neo cho gate (`check:cchub`, `check:minimax:ui-shell`): hub này CỦA workspace nào, đang ở
-           tab nào — đọc thuộc tính, không đoán từ chữ (chữ «Download» còn là nhãn nút tải). */
+
         data-hub-ws={workspace}
         data-hub-tab={tabHienTai}
-        /* Dán phải, 448px, bo 20px ở HAI GÓC TRÁI, nền `canvas` — thẻ của tab đang mở là thẻ
-           trắng, và thẻ trắng cần giấy để nổi lên. Không viền trái. */
-        className="relative flex h-full w-full max-w-hub flex-col gap-4 rounded-l-card bg-canvas p-6 shadow-raised"
+        className="relative flex h-full w-full max-w-hub flex-col bg-canvas shadow-raised"
       >
-        {/* --- Header. Không kẻ hairline dưới header. --- */}
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="hub-header">
           <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-control bg-brand text-on-brand [&>svg]:size-4">
             <Sliders aria-hidden="true" />
           </span>
@@ -1209,25 +1146,14 @@ export function ControlCenter({ open, onClose, workspace = 'retouch', ipd, onSav
           </div>
         </div>
 
-        {/* ── THANH TAB ─────────────────────────────────────────────────────────────────────────
-            Bốn hub cùng MỘT bộ mục, cùng thứ tự: Engine & model · Mặc định · Nâng cao · Hệ thống.
-            Workspace không có phần «Nâng cao» (Download, MiniMax) thì thanh bỏ tab ấy — không để
-            một tab trống. TAB TRÊN chứ không thanh mục bên trái: drawer hẹp, một cột mục 120 px ép
-            nội dung dưới bề ngang mà một `ModelCard` ba nút cần.
-            `SegmentedControl` là primitive chung — đoạn đang chọn LÕM (§LOM), không tự vẽ. */}
-        <SegmentedControl
-          fullWidth
-          size="sm"
-          /* `dieuhuong`: thanh này nói «bạn đang ĐỨNG ở tab nào», không phải «giá trị nào đang
-             được đặt» — xem prop `variant`. Ở chế độ tối, đoạn lõm `bg-pressed` chỉ lệch rãnh 11
-             mức xám nên bốn ô trông gần như nhau; nền brand đặc thì không nhầm được. */
-          variant="dieuhuong"
-          className="shrink-0"
-          aria-label={tr('Config Hub sections')}
-          value={tabHienTai}
-          onChange={setTab}
-          options={dsTab.map((id) => ({ value: id, label: tr(NHAN_TAB[id]) }))}
-        />
+
+        <div className="hub-workbench">
+          <nav className="hub-directory" aria-label={tr('Config Hub sections')}>
+            {dsTab.map(id => <button type="button" key={id} aria-pressed={id === tabHienTai}
+              onClick={() => setTab(id)}>{tr(NHAN_TAB[id])}</button>)}
+          </nav>
+          <div className="hub-document">
+
 
         {/* Ô TÌM + ĐẾM — chỉ ở tab Nâng cao của Retouch, vì ô tìm chỉ lọc NHÓM NÚM (`matchesQuery`)
             và hai con số đếm đúng bảng ấy. Đặt NGOÀI vùng cuộn để không trôi mất khi đang cuộn. */}
@@ -1553,9 +1479,7 @@ export function ControlCenter({ open, onClose, workspace = 'retouch', ipd, onSav
                   (luật §4). ── */
             <div className="flex min-w-0 shrink-0 flex-col gap-6">
               <>
-                {/* ═══ ENGINE & MODEL ══════════════════════════════════════════════════════════
-                    Retouch: engine Python + bảy kho model + chức năng chưa xong. MiniMax: khối
-                    engine riêng (tự hỏi Rust) rồi tới slot. Cut/Download: trọn phần nằm trong slot. */}
+
                 {tabHienTai === 'engine' && laRetouch ? (
                   <>
                     {/* KHẢO SÁT: «engine» của Retouch là tiến trình Python + model, đóng TRONG `.app`.
@@ -1651,9 +1575,6 @@ export function ControlCenter({ open, onClose, workspace = 'retouch', ipd, onSav
                     ) : null}
                   </>
                 ) : null}
-                {/* KHỐI ENGINE của MiniMax đứng TRÊN hai thẻ gói trong slot: «engine nào, bản nào» là câu
-                    hỏi đầu tiên. Không đi qua `minimaxSlot` — xem đầu file `MiniMaxEngineBlock.tsx`. */}
-                {tabHienTai === 'engine' && coMiniMax ? <MiniMaxEngineBlock /> : null}
 
                 {/* ═══ MẶC ĐỊNH ═════════════════════════════════════════════════════════════════
                     Retouch: lớp phủ khuôn mặt (+ chú giải màu gập) và mặc định sinh ảnh. Ba
@@ -1717,14 +1638,11 @@ export function ControlCenter({ open, onClose, workspace = 'retouch', ipd, onSav
                   </>
                 ) : null}
 
-                {/* ═══ HỆ THỐNG — có mặt ở cả bốn hub ═══════════════════════════════════════════
-                    Chung vì đĩa là đĩa của cả app, engine Python là engine chung, log/bản mới là chuyện
-                    của app. Mỗi hành động bảo trì một hàng có tên + một dòng nói nó làm gì, giữ NGUYÊN
-                    `aria-label`/`title` (gate `check:shell`, `check:minimax:ui-shell` tra bằng nhãn ấy). */}
+
                 {tabHienTai === 'hethong' ? (
                   <>
                     {/* ── MÀU GIAO DIỆN ───────────────────────────────────────────────────────────────
-                        Ở tab HỆ THỐNG vì là thiết lập cấp APP, và tab này có mặt ở cả bốn hub. Người dùng
+                        Ở tab HỆ THỐNG vì là thiết lập cấp APP, và tab này có mặt ở cả ba hub. Người dùng
                         chọn MỘT màu, năm token brand suy ra bằng công thức rút ngược từ bộ xanh mặc định
                         — xem `lib/mauThuongHieu.ts`. */}
                     <HubMuc
@@ -1789,7 +1707,7 @@ export function ControlCenter({ open, onClose, workspace = 'retouch', ipd, onSav
                     </HubMuc>
 
                     {/* ── PHÍM TẮT ─────────────────────────────────────────────────────────────────────
-                        Ở tab HỆ THỐNG (có ở cả bốn hub) để không phải chép mục vào bốn slot. Mục KHÔNG bày
+                        Ở tab HỆ THỐNG (có ở cả ba hub) để không phải chép mục vào bốn slot. Mục KHÔNG bày
                         bảng phím trong hub (lưới hai cột cao 600px không vừa drawer): nó bày SỰ THẬT TÓM
                         TẮT (bao nhiêu phím, mấy phím đã đổi) rồi mở bảng thật. */}
                     <HubMuc
@@ -1930,47 +1848,47 @@ export function ControlCenter({ open, onClose, workspace = 'retouch', ipd, onSav
                   </>
                 ) : null}
 
-                {/* ═══ SLOT CỦA WORKSPACE — ĐỨNG MỘT CHỖ, TỰ CHIA PHẦN THEO TAB ═══════════════════
-                    Ba slot luôn nằm ở CUỐI thẻ, ở mọi tab, để React giữ đúng MỘT instance của mỗi
-                    section suốt các lượt đổi tab (state FFmpeg/whisper/yt-dlp không nạp lại). Section
-                    đọc tab qua `useHienOTab` và chỉ vẽ phần thuộc tab ấy; tab không có phần nào thì
-                    nó rỗng và `empty:hidden` của chính nó không để lại một khe `gap`. Lọc theo
-                    workspace vẫn là bốn cờ `coCut/coDownload/coMiniMax/coOverlay` — xem khối PROPS. */}
+
                 {coCut ? cutSlot : null}
                 {coDownload ? downloadSlot : null}
-                {coMiniMax ? minimaxSlot : null}
               </>
             </div>
           )}
           </HubTabProvider>
         </div>
+          </div>
+        </div>
 
         {/* --- Trạng thái lưu: nói ra, đừng để người dùng đoán --- */}
-        {clamped.length > 0 ? (
-          <Callout tone="warn" className="shrink-0">
-            <p>{clamped.length === 1
-              ? tr('1 value was clamped to its valid range by the engine.')
-              : tr('{n} values were clamped to their valid range by the engine.', { n: clamped.length })}</p>
-            <p className="mt-1">{clamped.map((knob) => knobLabel(knob, lang)).join(' · ')}</p>
-          </Callout>
-        ) : null}
+        {clamped.length > 0 || (saveState === 'error' && saveError !== null) || saveState === 'saved' ? (
+          <div className="hub-notices">
+            {clamped.length > 0 ? (
+              <Callout tone="warn" className="shrink-0">
+                <p>{clamped.length === 1
+                  ? tr('1 value was clamped to its valid range by the engine.')
+                  : tr('{n} values were clamped to their valid range by the engine.', { n: clamped.length })}</p>
+                <p className="mt-1">{clamped.map((knob) => knobLabel(knob, lang)).join(' · ')}</p>
+              </Callout>
+            ) : null}
 
-        {saveState === 'error' && saveError !== null ? (
-          <Callout tone="error" className="shrink-0">
-            <p>{tr('The engine did not accept these values. Nothing was written.')}</p>
-            <p className="mt-1 text-mono-sm">{saveError}</p>
-          </Callout>
-        ) : null}
+            {saveState === 'error' && saveError !== null ? (
+              <Callout tone="error" className="shrink-0">
+                <p>{tr('The engine did not accept these values. Nothing was written.')}</p>
+                <p className="mt-1 text-mono-sm">{saveError}</p>
+              </Callout>
+            ) : null}
 
-        {saveState === 'saved' ? (
-          <Callout tone="neutral" className="shrink-0">
-            {tr('Saved. The preview is being rebuilt with the new parameters.')}
-          </Callout>
+            {saveState === 'saved' ? (
+              <Callout tone="neutral" className="shrink-0">
+                {tr('Saved. The preview is being rebuilt with the new parameters.')}
+              </Callout>
+            ) : null}
+          </div>
         ) : null}
 
         {/* --- Chân drawer --- */}
         {closeGuard ? (
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="hub-footer flex shrink-0 flex-wrap items-center gap-2">
             <span className="min-w-0 flex-1 text-caption text-ink-soft">
               {tr('Unsaved changes to the engine parameters.')}
             </span>
@@ -1999,7 +1917,7 @@ export function ControlCenter({ open, onClose, workspace = 'retouch', ipd, onSav
           {/* CÂU TRẠNG THÁI ĐỨNG MỘT DÒNG RIÊNG, TRÊN HÀNG NÚT: chen giữa các nút thì nó vừa tranh chỗ
               với nút Lưu vừa tự cắt mình (câu chẩn đoán bị cắt là vô dụng). Không có gì để nói thì
               không chiếm chỗ (mọi nhánh dưới có thể là `null`). */}
-          <div className="shrink-0 empty:hidden">
+          <div className="hub-status-strip shrink-0 empty:hidden">
             {restartState === 'ok' ? (
                 <span className="min-w-0 truncate text-caption text-ink-soft">{tr('The engine is back on the installed build.')}</span>
               ) : restartState === 'fail' ? (
@@ -2042,7 +1960,7 @@ export function ControlCenter({ open, onClose, workspace = 'retouch', ipd, onSav
           {/* `empty:hidden`: ngoài Retouch hàng này KHÔNG có gì (cả «Khôi phục mặc định» lẫn
               «Lưu» đều theo bảng núm), và một div rỗng vẫn ăn một khe `gap-4` của drawer — 16 px
               trắng ở đáy ba Config Hub kia, không ai giải thích được. */}
-          <div className="flex shrink-0 flex-wrap items-center gap-2 empty:hidden">
+          <div className="hub-footer flex shrink-0 flex-wrap items-center gap-2 empty:hidden">
             {/* «Khôi phục mặc định» ghi đúng file tuning của bảng núm — không vẽ bảng núm thì nút này
                 xoá thứ người dùng chưa từng thấy. Đi cùng bảng (chỉ hiện ở tab Nâng cao), biến mất
                 cùng bảng (cặp với «Lưu»). Thay đổi chưa lưu vẫn được `closeGuard` giữ ở mọi tab. */}

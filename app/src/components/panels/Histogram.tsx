@@ -81,6 +81,7 @@ import { useT } from '../../lib/i18n';
 import { denClip, laBet, laChay, tiLeClip, type TiLeClip } from '../../lib/canhBaoClip';
 import { useCanhBaoClipStore, type BenClip } from '../../store/useCanhBaoClipStore';
 import { Focus, Radar } from 'lucide-react';
+import { CHANNEL_COLORS } from '../scope/channelColors';
 import { Scopes } from '../scope/Scopes';
 import { useScopeStore } from '../../store/useScopeStore';
 import { useVungNetStore } from '../../store/useVungNetStore';
@@ -101,7 +102,6 @@ const SMOOTH = [1, 4, 6, 4, 1];
 /** Bề rộng lấy mẫu. 320px là quá đủ cho 64 bin và đọc xong trong khoảng một mili giây. */
 const SAMPLE_WIDTH = 320;
 /** Kênh R · G · B. Xem ghi chú đầu file: đây là dữ liệu, không phải màu giao diện. */
-export const CHANNEL_COLORS = ['rgb(232,60,60)', 'rgb(60,208,110)', 'rgb(70,130,246)'];
 const CHANNEL_LABELS = ['R', 'G', 'B'];
 
 type Status = 'empty' | 'loading' | 'ready' | 'blocked';
@@ -485,7 +485,7 @@ export function Histogram({ src, analysis, className }: HistogramProps) {
 
   return (
     <div className={cn('w-full', className)}>
-      <div className="relative overflow-hidden rounded-chip bg-sunken">
+      <div className="relative overflow-hidden rounded-chip border border-hairline bg-sunken">
         <canvas ref={canvasRef} className="block h-20 w-full" aria-label={t('Tone distribution of the current image')} />
         {status === 'ready' ? null : (
           <span className="absolute inset-0 flex items-center justify-center text-caption text-ink-soft">

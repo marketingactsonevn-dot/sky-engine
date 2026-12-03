@@ -776,12 +776,9 @@ function validateOverlay(raw: unknown, index: number): OverlayItem {
   }
   if (isRecord(raw.matNa)) {
     const m = matNaCuaClip(raw.matNa as never);
-    /* HM-FC-24: hình TỰ DO chỉ có ở mặt nạ CLIP (tấm che PNG); lớp phủ/lớp hiệu chỉnh vẽ mặt nạ bằng
-       biểu thức (`core/matNaLop.ts`, shader `xemThuMau`) và bảng lớp không có ô ấy — file sửa tay ghi
-       `tuDo` lên lớp thì bỏ, không để hai đầu vẽ hai hình khác nhau. */
-    /* HM-AI-27: hình NGƯỜI cũng chỉ có ở mặt nạ CLIP (chuỗi PNG theo giờ NGUỒN của clip — lớp phủ không có
-       giờ nguồn để tra chuỗi) — cùng lẽ bỏ. */
-    if (m && m.hinh !== 'tuDo' && m.hinh !== 'nguoi' && m.hinh !== 'vat') overlay.matNa = m;
+    /* Lớp phủ & lớp điều chỉnh nay hỗ trợ đủ 4 hình học + Bezier tự do (`tuDo`) trên cả xem thử
+       và file ra; chỉ hình chuỗi theo giờ nguồn (`nguoi`, `vat`) là dành riêng cho mặt nạ clip. */
+    if (m && m.hinh !== 'nguoi' && m.hinh !== 'vat') overlay.matNa = m;
   }
   /* CHẾ ĐỘ HOÀ TRỘN (HM-FC-11) — vế ĐỌC ngay lượt đầu (bài học `name`). Chỉ ảnh/B-roll, chỉ tên
      trong bảng `core/hoaTron.ts`; `'normal'`/tên lạ/rác ⇒ vắng = Normal (argv cũ trùng từng byte). */

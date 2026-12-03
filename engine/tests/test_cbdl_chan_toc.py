@@ -148,3 +148,7 @@ def test_hanh_lang_sau_phu_dai_giu_toc_to_tran_giua_nhu_cu(canh):
     xa = ~core.dilate_ellipse(hd > 0.05, int(round((cbdl._NOI_HANH_LANG + 0.08) * ipd)))
     assert xa.sum() > 10_000 and np.array_equal(b8[xa], b7[xa])
 
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-q"]))
+

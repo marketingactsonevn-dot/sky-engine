@@ -98,6 +98,12 @@ class LocalLayer:
     temperature: float = 0.0
     tint: float = 0.0
     saturation: float = 0.0
+    # ── mặt nạ phạm vi độ sáng (pha 2) ─────────────────────────────────────────────────────────
+    #: Dải độ sáng 0..100 áp dụng lớp (mặc định 0..100 = tắt, trùng bit hoàn toàn bản pha 1).
+    luma_min: float = 0.0
+    luma_max: float = 100.0
+    #: Độ mượt hai biên dải sáng, 0..50 (theo thang 0..100 của luma).
+    luma_smooth: float = 15.0
 
 
 def _num(v, mac_dinh: float = 0.0) -> float:
@@ -257,6 +263,31 @@ def mask(shape: tuple[int, int], ly: LocalLayer) -> np.ndarray:
 # =================================================================================================
 
 
+def _luma_range_mask(a: np.ndarray, l_min: float, l_max: float, l_smooth: float) -> "np.ndarray | None":
+    """Mặt nạ phạm vi độ sáng (0..1) tính trên ảnh vào `a` (BGR float32 0..1). None khi tắt (0..100)."""
+    lo = min(max(l_min, 0.0), 100.0)
+    hi = min(max(l_max, 0.0), 100.0)
+    if lo <= 0.0 and hi >= 100.0:
+        return None
+    if lo > hi:
+        lo, hi = hi, lo
+    # Độ sáng sRGB chuẩn Rec.709 trên thang 0..100.
+    lum = (
+        np.float32(7.22) * a[..., 0]
+        + np.float32(71.52) * a[..., 1]
+        + np.float32(21.26) * a[..., 2]
+    )
+    sm = max(0.5, min(max(l_smooth, 0.0), 50.0))
+    m = np.ones(lum.shape, dtype=np.float32)
+    if lo > 0.0:
+        u = np.clip((lum - np.float32(lo - sm)) / np.float32(2.0 * sm), 0.0, 1.0)
+        m *= u * u * (np.float32(3.0) - np.float32(2.0) * u)
+    if hi < 100.0:
+        u = np.clip((np.float32(hi + sm) - lum) / np.float32(2.0 * sm), 0.0, 1.0)
+        m *= u * u * (np.float32(3.0) - np.float32(2.0) * u)
+    return m
+
+
 def _chuan_bi(ly: LocalLayer, w: int, h: int):
     from . import color
     hn = _hinh(ly, w, h)
@@ -267,7 +298,10 @@ def _chuan_bi(ly: LocalLayer, w: int, h: int):
     s = core.bipolar(_num(ly.saturation))
     if gain is None and ev == 0.0 and s == 0.0:
         return None
-    return hn, (None if gain is None else (gain - 1.0).astype(np.float32)), ev, s
+    l_min = _num(getattr(ly, "luma_min", 0.0), 0.0)
+    l_max = _num(getattr(ly, "luma_max", 100.0), 100.0)
+    l_smooth = _num(getattr(ly, "luma_smooth", 15.0), 15.0)
+    return hn, (None if gain is None else (gain - 1.0).astype(np.float32)), ev, s, l_min, l_max, l_smooth
 
 
 def apply(bgr: np.ndarray, p) -> np.ndarray:
@@ -295,7 +329,17 @@ def apply(bgr: np.ndarray, p) -> np.ndarray:
         if x1 <= x0:
             return a_day
         a = a_day[:, x0:x1]
-        ms = [(_mask_rows(hn, y0, n, w, x0, x1), g, ev, s) for hn, g, ev, s in song]
+        ms = []
+        for hn, g, ev, s, l_min, l_max, l_smooth in song:
+            m = _mask_rows(hn, y0, n, w, x0, x1)
+            if m is None:
+                continue
+            rm = _luma_range_mask(a, l_min, l_max, l_smooth)
+            if rm is not None:
+                m = m * rm
+            ms.append((m, g, ev, s))
+        if not ms:
+            return a_day
         lin = core.linear(a)
         cham = np.zeros((n, x1 - x0), np.float32)
         for m, g, ev, s in ms:

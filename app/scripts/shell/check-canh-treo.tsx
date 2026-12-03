@@ -24,8 +24,9 @@
  * KHÔNG canh hình dạng (jsdom không chạy layout — §I-bis mục 16 của BAY-FAST-CUT).
  */
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { delimiter, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type * as ReactNS from 'react';
 import { bamTrai, moMoiTruong } from '../cut/dom-that';
@@ -127,24 +128,21 @@ async function main(): Promise<void> {
       check(`${x.tep}: loại đặt qua biến ${x.loai} được giải thành loại đã biết`, giai !== null && giai !== undefined, 'thiếu mẫu giải — thêm vào giaiBien');
       for (const l of giai ?? []) loaiRust.add(l);
     }
-    check('mã Rust sản phẩm đưa ĐỦ bốn loại vào sổ canh (sdcpp · phude · model · minimax)',
-      [...loaiRust].sort().join() === 'minimax,model,phude,sdcpp', [...loaiRust].sort().join());
+    check('mã Rust sản phẩm đưa ĐỦ ba loại vào sổ canh (sdcpp · phude · model)',
+      [...loaiRust].sort().join() === 'model,phude,sdcpp', [...loaiRust].sort().join());
     for (const l of loaiRust) {
-      check(`loại «${l}» của Rust có ô chip (${Canh.khoaChoCanh(l, l === 'minimax' ? 'sinh' : 'id-thu')})`, Canh.khoaChoCanh(l, l === 'minimax' ? 'sinh' : 'id-thu') !== null);
+      check(`loại «${l}» của Rust có ô chip (${Canh.khoaChoCanh(l, 'id-thu')})`, Canh.khoaChoCanh(l, 'id-thu') !== null);
     }
     const khoaGhi: [string, string, string, RegExp][] = [
       ['sdcpp', 'id7', 'src/lib/sdcpp/chipNen.ts', /taoNguoiGhiNen\('sdcpp', `sdcpp:\$\{id\}`\)/],
       ['phude', 'task9', 'src/cut/services/chipNenPhuDe.ts', /taoNguoiGhiNen\('phude', `phude:\$\{taskId\}`\)/],
-      ['minimax', 'sinh', 'src/minimax/services/chipNen.ts', /taoNguoiGhiNen\('minimax', 'minimax-sinh'\)/],
       ['model', 'x', 'src/lib/chipNenModel.ts', /taoNguoiGhiNen\('model', 'model-kho'\)/],
     ];
     for (const [loai, viec, tep, re] of khoaGhi) {
       check(`khoá ô của «${loai}» (${Canh.khoaChoCanh(loai, viec)}) trùng khoá người ghi đặt ở ${tep}`, re.test(docTs(tep)));
     }
     check('sdcpp/phude mang mã việc vào khoá ô', Canh.khoaChoCanh('sdcpp', 'id7') === 'sdcpp:id7' && Canh.khoaChoCanh('phude', 'task9') === 'phude:task9');
-    const mm = rustSanPham(readFileSync(join(APP, 'src-tauri/src/minimax.rs'), 'utf8'));
-    check('minimax.rs canh lượt sinh dưới việc "sinh" (khoá ô minimax-sinh)', /giamsat::theo\("minimax", "sinh",/.test(mm) && Canh.khoaChoCanh('minimax', 'sinh') === 'minimax-sinh');
-    check('loại lạ / việc lạ của minimax ⇒ không ô nào', Canh.khoaChoCanh('la', 'x') === null && Canh.khoaChoCanh('minimax', 'phong') === null);
+    check('loại lạ ⇒ không ô nào', Canh.khoaChoCanh('la', 'x') === null && Canh.khoaChoCanh('unknown', 'job') === null);
     const gs = readFileSync(join(APP, 'src-tauri/src/giamsat.rs'), 'utf8');
     check('tên kênh trùng hai bên (canh-treo)', /pub const KENH: &str = "canh-treo";/.test(gs) && /listen<SuKienCanh>\('canh-treo'/.test(docTs('src/lib/canhTreo.ts')));
     check('bốn chữ mức: enum Rust Ok·Nghi·Nang·Hoan, serde lowercase',
@@ -194,12 +192,12 @@ async function main(): Promise<void> {
     So.ketThuc(idA, { nhan: 'Image ready', ketCuc: 'ok' });
     check('kết thúc ⇒ cảnh báo mất theo', So.danhSachNen()[0]?.canh === undefined && So.danhSachNen()[0]?.pha === 'xong');
     check('ô đã xong ⇒ sự kiện muộn không gắn lại', Canh.apDungCanh(ev('sdcpp', 'a', 'nang')) === false && So.danhSachNen()[0]?.canh === undefined);
-    So.batDau({ loai: 'minimax', khoa: 'minimax-sinh', nhan: 'Rendering video', phanTram: 80, workspace: 'minimax', anTrongWorkspace: true });
-    check('đứng ở MiniMax: chip sinh lặn như cũ khi KHÔNG cảnh báo', So.locTheoWorkspace(So.danhSachNen(), 'minimax').every((x: any) => x.khoa !== 'minimax-sinh'));
-    Canh.apDungCanh(ev('minimax', 'sinh', 'nghi', { pha: 'video VAE decode', imGiay: 480, nghiGiay: 480, nangGiay: 900 }));
-    check('…nhưng BỊ CẢNH BÁO thì hiện cả khi đứng ở MiniMax', So.locTheoWorkspace(So.danhSachNen(), 'minimax').some((x: any) => x.khoa === 'minimax-sinh'));
-    So.batDau({ loai: 'minimax', khoa: 'minimax-sinh', nhan: 'Rendering video', phanTram: null, workspace: 'minimax' });
-    check('lô MỚI cùng ô ⇒ không kế thừa cảnh báo của lô cũ', So.danhSachNen().find((x: any) => x.khoa === 'minimax-sinh')?.canh === undefined);
+    So.batDau({ loai: 'phude', khoa: 'phude:job', nhan: 'Rendering video', phanTram: 80, workspace: 'cut', anTrongWorkspace: true });
+    check('đứng ở Fast Cut: chip sinh lặn như cũ khi KHÔNG cảnh báo', So.locTheoWorkspace(So.danhSachNen(), 'cut').every((x: any) => x.khoa !== 'phude:job'));
+    Canh.apDungCanh(ev('phude', 'job', 'nghi', { pha: 'nghe', imGiay: 480, nghiGiay: 480, nangGiay: 900 }));
+    check('…nhưng BỊ CẢNH BÁO thì hiện cả khi đứng ở Fast Cut', So.locTheoWorkspace(So.danhSachNen(), 'cut').some((x: any) => x.khoa === 'phude:job'));
+    So.batDau({ loai: 'phude', khoa: 'phude:job', nhan: 'Rendering video', phanTram: null, workspace: 'cut' });
+    check('lô MỚI cùng ô ⇒ không kế thừa cảnh báo của lô cũ', So.danhSachNen().find((x: any) => x.khoa === 'phude:job')?.canh === undefined);
     check('loại lạ ⇒ không đụng ô nào', Canh.apDungCanh(ev('la', 'x', 'nang')) === false);
     thoi();
 
@@ -276,9 +274,16 @@ async function main(): Promise<void> {
   }
   let out = '';
   let ok = true;
+  const cargoBinDir = join(homedir(), '.cargo', 'bin');
+  const cargoPath = existsSync(join(cargoBinDir, 'cargo')) ? join(cargoBinDir, 'cargo') : 'cargo';
+  const envPath = process.env.PATH ? `${cargoBinDir}${delimiter}${process.env.PATH}` : cargoBinDir;
   try {
-    out = execFileSync('cargo', ['test', '--lib', 'giamsat::', '--', '--nocapture'], {
-      cwd: join(APP, 'src-tauri'), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 900_000,
+    out = execFileSync(cargoPath, ['test', '--lib', 'giamsat::', '--', '--nocapture'], {
+      cwd: join(APP, 'src-tauri'),
+      env: { ...process.env, PATH: envPath },
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      timeout: 900_000,
     });
   } catch (e: any) {
     ok = false;

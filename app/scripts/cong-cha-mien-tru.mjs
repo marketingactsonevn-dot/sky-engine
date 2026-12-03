@@ -1,20 +1,4 @@
-/**
- * MIỄN TRỪ VÀ TRÙNG CỦA CỔNG CHA — MỘT chủ cho ba người đọc.
- *
- * `check-tatca.mjs` dùng hai bảng này để chọn gate lá; `check-so.mjs` đếm chúng để đối chiếu với
- * sổ (SO-4, SO-7); `check-cum.mjs` loại chúng khỏi phép «cụm không sót gate». Trước đây hai bảng
- * nằm trong thân `check-tatca.mjs` — file chạy cả vòng gate lúc được nạp — nên hai người đọc kia
- * phải cắt chữ nguồn bằng regex, và một lần cắt lệch đã đếm 27 thay vì 25. Nay cả ba `import`.
- *
- * MIEN_TRU — gate lá cổng cha KHÔNG chạy, mỗi cái vì một lẽ VẬT LÝ: cần bản `.app` đã build, cần
- * mạng thật, hoặc cần weights hàng trăm GB. Mỗi dòng phải nêu được lý do ấy và (khi có) gate NHẸ
- * hỏi cùng câu mà cổng cha vẫn chạy. Cổng cha in cả bảng mỗi lượt để «được miễn» không lặng lẽ
- * thành «bị quên»; `check:so` SO-7 đòi mỗi khoá có dòng chạy tay trong `docs/PHAT-HANH.md`.
- *
- * TRUNG — gate nằm TRỌN trong một gate khác (thân lệnh của cái sau chứa nguyên thân lệnh của cái
- * trước): chạy cả hai là tốn thời gian mà không mua thêm phép nào.
- */
-
+/** Native, hardware and network checks excluded from routine aggregate runs. */
 /** @type {Record<string, string>} khoá gate → lý do vật lý (in ra cuối mỗi lượt cổng cha). */
 export const MIEN_TRU = {
   'check:cut:doinguon:app':
@@ -72,10 +56,6 @@ export const MIEN_TRU = {
   'check:download:speedtest:app':
     'chỉ có nghĩa SAU `tauri build` VÀ cần MẠNG THẬT: engine @cloudflare/speedtest chạy trong iframe ' +
     'qua CSP thật của bản cài. Hợp đồng nhẹ trong cổng cha: check:download:speedtest',
-  'check:minimax:bocuc:app':
-    'chỉ có nghĩa SAU `tauri build`: ba vùng MiniMax đo bằng TOẠ ĐỘ thật của WKWebView, PHÓNG TO qua ' +
-    'ffmpeg sidecar thật, cửa sổ 1 024×640 thật. Hợp đồng nhẹ trong cổng cha: check:minimax:layout + ' +
-    'check:minimax:create',
   'check:download:tailai:app':
     'chỉ có nghĩa SAU `tauri build`: bản .app ở chế độ SKY_SELFTEST với yt-dlp + ffmpeg sidecar THẬT ' +
     '— tải, bấm ↻, đổi định dạng, tải lại; file kiểm từ NGOÀI webview. Hợp đồng nhẹ trong cổng cha: ' +
@@ -96,18 +76,6 @@ export const MIEN_TRU = {
   'check:bundle':
     'chỉ có nghĩa SAU `tauri build`: gọi từng sidecar TRONG bản .app đã ký. `desktop:dmg` gọi nó ' +
     'ngay sau bước build',
-  'check:minimax:live':
-    'cần MẠNG THẬT + Hugging Face sống (khói metadata model MiniMax) — chạy tay trước mỗi lần đóng ' +
-    'DMG, cùng nhịp với check:download:live',
-  'check:minimax:bundle':
-    'chỉ có nghĩa SAU `tauri build`: chạy sky-h3-bridge TRONG bản .app đã ký + quét cấm weights — ' +
-    'cùng lẽ vật lý với check:bundle. `desktop:dmg` gọi nó ngay sau check:bundle',
-  'check:minimax:gen-that':
-    'cần 268 GB weights MiniMax H3 NẰM SẴN TRÊN ĐĨA (FL2VA + Ref2VA) + vài phút GPU để sinh thật — ' +
-    'chạy tay trước mỗi lần đóng DMG',
-  'check:minimax:acc27':
-    'cùng lẽ vật lý với check:minimax:gen-that: nhiều lượt generate THẬT để đo vòng đời ' +
-    '(cancel/release/chết-theo-app) — nhiều phút GPU, chạy tay',
   'check:tukiem:app':
     'chỉ có nghĩa SAU `tauri build`: chạy CHÍNH bản .app đã ký ở chế độ SKY_SELFTEST=1 rồi đọc khung ' +
     'hình trong webview của nó (§L-6). Bản tĩnh `check:tukiem` canh hợp đồng của nó và VẪN nằm ' +

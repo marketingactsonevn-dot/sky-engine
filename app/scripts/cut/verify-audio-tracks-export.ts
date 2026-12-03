@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { webcrypto } from 'node:crypto';
 import { planAudioTracks, audioTracksArgs } from '../../src/cut/services/audioTracksExport';
-import type { MusicTrack } from '../../src/cut/types';
+import type { MusicTrack, OverlayItem } from '../../src/cut/types';
 import { useAudioTracksExport } from '../../src/cut/store/audioTracksExport';
 import { mockIPC, clearMocks } from '@tauri-apps/api/mocks';
 import { emit } from '@tauri-apps/api/event';
@@ -63,7 +63,34 @@ try {
   let wrongSum = 0; for (let i = 0; i < wrongPcm.length; i += 4) wrongSum += wrongPcm.readFloatLE(i) ** 2;
   assert.ok(Math.sqrt(wrongSum / (wrongPcm.length / 4)) > flat * 1.9);
   const before = readFileSync(out); spawnSync(ffmpeg, args); assert.deepEqual(readFileSync(out), before, 'no overwrite');
-  console.log(`PASS real WAV: 7s origin/gap/EOF/fades/volume/speed/pitch; flat RMS=${flat.toFixed(5)}; negative control + overwrite`);
+
+  // B-roll overlay with `tiengBroll > 0` mixes into WAV lane export; muted B-roll (`tiengBroll: undefined`) is ignored.
+  const brollOv: OverlayItem = {
+    id: 'ov-broll', type: 'video', sourcePath: b, startTime: 1, duration: 2,
+    positionX: 50, positionY: 50, opacity: 1, tiengBroll: 0.75, sourceInSec: 0, sourceDurationSec: 3,
+  };
+  const brollSilent: OverlayItem = { ...brollOv, id: 'ov-silent', tiengBroll: undefined, startTime: 10 };
+  const brollPlan = planAudioTracks([], [brollOv, brollSilent]);
+  assert.equal(brollPlan.tracks.length, 1);
+  assert.equal(brollPlan.duration, 3);
+  assert.equal(brollPlan.brollPaths?.length, 1);
+  const brollWav = join(dir, 'broll.wav');
+  run(audioTracksArgs(brollPlan, brollWav));
+  const bPcm = run(['-v', 'error', '-i', brollWav, '-ss', '1.2', '-t', '0.5', '-ac', '1', '-f', 'f32le', '-']);
+  let bSum = 0; for (let i = 0; i < bPcm.length; i += 4) bSum += bPcm.readFloatLE(i) ** 2;
+  assert.ok(Math.sqrt(bSum / (bPcm.length / 4)) > 0.1, 'B-roll audio must be audible in exported WAV');
+
+  // Still frame export with literal `%d` in output path must write exact filename (via `-update 1`).
+  const { buildXemThuMauArgs } = await import('../../src/cut/engine/ffmpegArgs');
+  const vidSrc = join(dir, 'src.mp4');
+  run(['-y', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=c=red:s=64x64:d=0.5', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', vidSrc]);
+  const pctStill = join(dir, 'swatch_%d_frame.png');
+  const swatchArgs = buildXemThuMauArgs({ inputPath: vidSrc, atSec: 0, outputPath: pctStill, lut: null });
+  assert.ok(swatchArgs.includes('-update'), 'still export must include -update 1');
+  run(swatchArgs);
+  assert.ok(readFileSync(pctStill).length > 50, 'literal %d PNG must exist at exact path');
+
+  console.log(`PASS real WAV + B-roll + %d still: 7s origin/gap/EOF/fades/volume/speed/pitch; flat RMS=${flat.toFixed(5)}; negative control + overwrite`);
 
   // Same store used by UI; mock only desktop transport, not job state or planning.
   (globalThis as any).window = { crypto: webcrypto };

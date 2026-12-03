@@ -374,7 +374,7 @@ console.log('\n─── H · Ảo giác: băng 8 cue outro YouTube ⇒ 0; lời
 console.log('');
 if (failed > 0) {
   console.log(`✗ ĐỌC PHỤ ĐỀ THỦNG: ${failed} phép thử trượt (${passed} đạt).`);
-  console.log('  Đọc `docSrt` trong app/src/cut/services/phuDeService.ts — ba việc phải theo đúng thứ tự:\n  cắt BOM → tách khối → lọc rác. Đảo thứ tự là BOM lại nuốt cue đầu.\n  Khối H đỏ: đọc khối «CHẶN ẢO GIÁC» cùng file — ba lớp, và `locAoGiac` là lớp bắt lỗi thật.');
+  console.log('  Đọc `docSrt` trong app/src/cut/core/srt.ts — ba việc phải theo đúng thứ tự:\n  cắt BOM → tách khối → lọc rác. Đảo thứ tự là BOM lại nuốt cue đầu.\n  Khối H đỏ: đọc khối «CHẶN ẢO GIÁC» cùng file — ba lớp, và `locAoGiac` là lớp bắt lỗi thật.');
   process.exit(1);
 }
 console.log(`✓ Đọc phụ đề sạch — ${passed} phép thử: BOM · cue rỗng bị vứt · cue mốc sập được CHỮA (không mất chữ) · dấu tiếng Việt · vòng tròn đọc-ghi · «Thay tất cả» (400 cue) · ngôn ngữ nghe + KHÔNG dịch + model ghim (khối R) · ảo giác 8 cue ⇒ 0, lời thật giữ đủ (khối H).`);

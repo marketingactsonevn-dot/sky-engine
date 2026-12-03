@@ -15,7 +15,7 @@ import { Speech } from 'lucide-react';
 
 import { useT } from '../../../lib/i18n';
 import { Button, Callout, DialogShell, Field, Select, Slider, Toolbar } from '../ui';
-import { ContextMenuItem } from '../ui/ContextMenu';
+import { ContextMenuItem } from '../../../components/ui/ContextMenu';
 import { useStore } from '../../store/useStore';
 import { newId } from '../../core/id';
 import { cancelNativeTask } from '../../engine';

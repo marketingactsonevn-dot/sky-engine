@@ -23,7 +23,6 @@ const dich: Dich = (k, v) => translate(getLang(), k, v);
 /** Họ model → workspace có Config Hub mang thẻ của nó (whisper ở hub Fast Cut, bảy kho AI ở hub Retouch). */
 export function workspaceCuaHo(ho: HoModel): WorkspaceNen {
   if (ho === 'whisper') return 'cut';
-  if (ho === 'minimax') return 'minimax';
   return 'retouch';
 }
 

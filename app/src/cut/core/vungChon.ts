@@ -13,7 +13,7 @@
  * CHUYỂN NGUYÊN VĂN, chú thích đi theo mã.
  */
 
-import type { VideoSegment } from '../types';
+import type { OverlayItem, VideoSegment } from '../types';
 import { nhoTheoHaiThamChieu, nhoTheoThamChieu } from './nhoTheoThamChieu';
 
 /**
@@ -76,3 +76,14 @@ export const tapVungChon = nhoTheoThamChieu((ids: string[]): ReadonlySet<string>
  * ~5 KB rác mỗi nhịp rê. Nhớ theo tham chiếu mảng, và mảng chỉ đổi khi vùng chọn thật sự đổi.
  */
 export const khoaVungChon = nhoTheoThamChieu((ids: string[]): string => ids.join(','));
+
+/** Bao nhiêu lớp phủ thật sự còn tồn tại đang nằm trong vùng chọn nhiều lớp phủ. */
+export const demOverlayDangChon = nhoTheoHaiThamChieu((overlays: OverlayItem[], ids: string[]): number => {
+  if (ids.length === 0) return 0;
+  const muon = new Set(ids);
+  let dem = 0;
+  for (const ov of overlays) {
+    if (muon.has(ov.id)) dem += 1;
+  }
+  return dem;
+});

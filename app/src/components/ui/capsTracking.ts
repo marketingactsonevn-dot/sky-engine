@@ -1,23 +1,16 @@
-/**
+/*
  * `trackingChoCaps()` — CHỮ HOA KHÔNG BAO GIỜ ĐƯỢC ĐẶT SÁT, và primitive tự lo lấy việc đó.
  * ═══════════════════════════════════════════════════════════════════════════════════════════════
- *
+
  * LUAT-GIAO-DIEN §1.4 mở đầu bằng, và đợt tề chỉnh 29/08 xếp nó đầu danh sách «ba thứ làm bản cũ trông nghiệp dư»:
  * *«Uppercase without tracking — the single most common tell.»* Ba trong chín token chữ nằm ở
  * tracking 0 hoặc âm vì nội dung THƯỜNG của chúng là văn xuôi — `text-caption` (0), `text-body-md`
  * (0), `text-title` (−0.005em). Khi chuỗi rơi vào chúng lại là CHỮ HOA, luật bảo dán thêm
  * `tracking-caps`.
- *
- * CHO TỚI 29/08 VIỆC ẤY LÀ VIỆC CỦA NGƯỜI GỌI, và đo được là người gọi quên: máy đo khuôn chạy
- * trên cả 4 workspace tìm thấy 4 chỗ chữ hoa đặt sát — nhãn MP3/M4A/WAV của `<SegmentedControl>`
- * trong Download, và hai nút của MiniMax mà bản dịch tiếng Việt viết hoa («TẢI VỀ»). Chỗ cuối là
- * điều đáng chú ý nhất: **người viết mã KHÔNG BIẾT chuỗi sẽ là chữ hoa** — nó phụ thuộc bản dịch,
- * và sẽ đổi khi từ điển đổi. Một luật mà người gọi không có cách nào tuân đúng là một luật sai
- * chỗ; nó phải nằm trong primitive.
- *
+
  * NÊN: `<Button>` và `<SegmentedControl>` tự soi nhãn của chính mình. Không đổi API, không đổi
  * hành vi, không đổi một chuỗi UI nào — chỉ thêm 0.04em khi và chỉ khi nhãn đã là chữ hoa.
- *
+
  * BA ĐIỀU KIỆN, và mỗi điều kiện chặn một loại nhầm:
  *   · phải là CHUỖI. `children` là React node thì không soi được, và đoán bừa còn tệ hơn bỏ qua.
  *   · phải có ÍT NHẤT HAI CHỮ CÁI. «A», «9:16», «1x» không phải chữ hoa — chúng là một ký tự hay
@@ -26,12 +19,12 @@
  *     locale đổi «i» của tiếng Thổ sai — dùng `toLocaleUpperCase('vi')` cho khớp ngôn ngữ app.
  *     Phép `!== toLocaleLowerCase()` loại chuỗi KHÔNG CÓ chữ cái nào (số, ký hiệu), thứ mà phép
  *     «hoa === chính nó» một mình sẽ nhận nhầm là chữ hoa.
- *
+
  * KHÔNG dùng cho `text-label` / `text-label-xs` / `text-mono*`: bốn token ấy caps-native và tracking
  * dương của chúng là cố ý — dán `tracking-caps` lên chúng là HẠ 0.06em xuống 0.04em (index.css nói
  * thẳng điều này, và đợt 29/08 đã gỡ 60 chỗ vi phạm). Hai primitive dưới đây đều là `text-body-md`,
  * tức đúng nhóm ba token được phép nhận modifier.
- */
+  */
 
 /**
  * MỘT PHÉP THỬ, HAI NGƯỜI DÙNG (mở rộng 29/08, mũi C).

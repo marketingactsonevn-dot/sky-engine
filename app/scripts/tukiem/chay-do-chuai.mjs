@@ -1,22 +1,13 @@
 #!/usr/bin/env node
-/**
+/*
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * NÚT ✦ GỢI Ý CHỮ AI TRÊN MÁY — CHẠY TRONG BẢN `.app` ĐÃ KÝ (L1, 27/09)
  * ══════════════════════════════════════════════════════════════════════════════════════════════
- *
- * Lái `?kichban=chuai` (`src/cut/tukiem/doChuAi.tsx`): `ManLapMau` THẬT → `llm_sinh`/`llm_huy` → `llama-server` trong
- * `Contents/MacOS/` → Qwen3-4B của kho Sinh ảnh (CHỈ ĐỌC). Trang đo nút/gợi ý/huỷ; người lái đo thứ trang không thấy:
- * TIẾN TRÌNH. Nó lấy mẫu `ps` mỗi 100 ms, chỉ đếm tiến trình có file thực thi ĐÚNG `<app>/Contents/MacOS/llama-server`
- * (không bao giờ theo tên — app Boss có cùng sidecar), rồi đối chiếu với mốc `Date.now()` trang nộp:
- *   · ĐC+ của thước: phải THẤY ≥ 1 bộ chạy trong lượt A (bấm → gợi ý) — không thấy thì «0 mồ côi» là thước mù ⇒ ⊘;
- *   · khe yên giữa A và B, và 3 s sau khi huỷ xong (app còn sống): 0 bộ chạy;
- *   · sau khi app thoát: 0 bộ chạy (còn thì người lái GIẾT theo pid + đường đúng của sân và phán ✗).
- * Chữ, không video: không đường nào tới MiniMax/h3.
- *
+
  * CHẠY:  SKY_APP_PATH="…/SKY Engine.app" node scripts/tukiem/chay-do-chuai.mjs [--giu]   (màn MỞ KHOÁ)
- */
+  */
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { chanManHinhKhoa, docKetQua, kichHoatCuaSo } from './_manhinh.mjs';

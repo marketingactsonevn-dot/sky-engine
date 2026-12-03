@@ -16,7 +16,7 @@
  * MỘT MỤC, CHÍN TAB, KHÔNG PHẢI CHÍN BẢN SAO
  * ══════════════════════════════════════════════════════════════════════════════════════════
  * Component này nhận `section` và tự lọc danh sách preset chung của store. Vỏ app gắn nó MỘT
- * lần ngay dưới `<Panel>` (xem `App.tsx`), nên tab nào cũng có mục này mà không panel nào phải
+ * lần ngay dưới `<Panel>` (xem `RetouchWorkspace.tsx`), nên tab nào cũng có mục này mà không panel nào phải
  * biết preset là gì. Chín bản chép vào chín panel là chín chỗ sẽ trôi khỏi nhau.
  *
  * ══════════════════════════════════════════════════════════════════════════════════════════
@@ -36,8 +36,8 @@
  * mới là áp, như mọi lần.
  */
 import React from 'react';
-import { History, Images, Trash2 } from 'lucide-react';
-import { Callout, ConfirmPopover, Divider, IconButton, PopoverAnchor } from '../ui';
+import { History, Images, RotateCcw, Trash2, X } from 'lucide-react';
+import { Button, Callout, ConfirmPopover, Divider, IconButton, PopoverAnchor } from '../ui';
 import { SectionHeader } from './Group';
 import { useStore } from '../../store/useStore';
 import { useT } from '../../lib/i18n';
@@ -55,12 +55,15 @@ export interface PresetSectionProps {
 export function PresetSection({ section, disabled = false }: PresetSectionProps) {
   const t = useT();
   const presets = useStore((s) => s.presets);
+  const deletedPresets = useStore((s) => s.deletedPresets);
   const presetsState = useStore((s) => s.presetsState);
   const presetsError = useStore((s) => s.presetsError);
   const presetsDir = useStore((s) => s.presetsDir);
   const applyTabPreset = useStore((s) => s.applyTabPreset);
   const applyTabPresetToSelected = useStore((s) => s.applyTabPresetToSelected);
   const deleteTabPreset = useStore((s) => s.deleteTabPreset);
+  const restoreDeletedPreset = useStore((s) => s.restoreDeletedPreset);
+  const dismissDeletedPreset = useStore((s) => s.dismissDeletedPreset);
   const revertTabPreset = useStore((s) => s.revertTabPreset);
 
   /* G4 — CHỌN ≥2 ẢNH Ở DẢI PHIM THÌ MỖI PRESET MỌC THÊM MỘT NÚT «áp cho cả lô».
@@ -86,6 +89,10 @@ export function PresetSection({ section, disabled = false }: PresetSectionProps)
   const mine = React.useMemo(
     () => presets.filter((p) => p.section === section),
     [presets, section],
+  );
+  const recentlyDeleted = React.useMemo(
+    () => deletedPresets.filter((p) => p.section === section),
+    [deletedPresets, section],
   );
 
   /* Tab Design và tab AI KHÔNG có trường tham số nào (xem `SECTION_SCOPE`), nên mục này không
@@ -226,6 +233,37 @@ export function PresetSection({ section, disabled = false }: PresetSectionProps)
             ))}
           </div>
         )}
+
+        {recentlyDeleted.length > 0 ? (
+          <div className="mt-2 flex flex-col gap-1" data-deleted-presets="">
+            {recentlyDeleted.map((p) => (
+              <div
+                key={p.id}
+                className="flex items-center justify-between gap-1.5 rounded-control border border-hairline bg-sunken px-2 py-1 text-caption text-ink-soft"
+              >
+                <span className="min-w-0 flex-1 truncate">
+                  {t('Deleted «{name}»', { name: p.name })}
+                </span>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<RotateCcw />}
+                  onClick={() => void restoreDeletedPreset(p.id)}
+                >
+                  {t('Restore')}
+                </Button>
+                <IconButton
+                  size="sm"
+                  variant="ghost"
+                  aria-label={t('Dismiss')}
+                  onClick={() => dismissDeletedPreset(p.id)}
+                >
+                  <X />
+                </IconButton>
+              </div>
+            ))}
+          </div>
+        ) : null}
 
         {/* Đường dẫn thư mục hiện ra là có lý do: chủ dự án chọn phương án "một thư mục preset của
             app" chính vì CHÉP CẢ THƯ MỤC là mang preset sang máy khác được. Không in nó ra thì

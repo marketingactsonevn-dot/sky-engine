@@ -107,7 +107,7 @@ export const HubTongQuan = React.forwardRef<HTMLDivElement, HubTongQuanProps>(fu
      xuống 2 là sàn: một ô đứng một mình trong lưới thì không còn là dải số liệu nữa. */
   const soCot: 2 | 3 | 4 = o.length >= 4 && cot === 4 ? 4 : o.length >= 3 && cot >= 3 ? 3 : 2;
   return (
-    <Card ref={ref} {...rest} className={cn('flex min-w-0 flex-col gap-4', className)} padding="md">
+    <Card ref={ref} {...rest} className={cn('flex min-w-0 flex-col gap-4 border border-hairline', className)} padding="md">
       {/* Hàng tiêu đề dựng tại chỗ chứ không mượn `title` của `Card`: `Card` bọc tiêu đề trong một
           `truncate` không có chỗ cho glyph, mà glyph mới là thứ phân biệt khối này với một thẻ
           thường khi mắt quét dọc cả tab. */}

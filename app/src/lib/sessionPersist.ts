@@ -231,11 +231,7 @@ export async function docFilePhien(name: string): Promise<{ text: string | null;
   }
 }
 
-/**
- * Đọc một file phiên, CHỈ LẤY CHỮ. Vỏ mỏng quanh `docFilePhien` cho những chỗ gọi mà một lỗi đọc
- * không đổi được điều gì (lịch sử Download/MiniMax, telemetry, kịch bản tự kiểm).
- * Mạch nào có thể XOÁ hay ĐÈ bản lưu thì PHẢI gọi `docFilePhien` và đọc `loi` — xem khối trên.
- */
+
 export async function loadSessionFile(name: string): Promise<string | null> {
   return (await docFilePhien(name)).text;
 }

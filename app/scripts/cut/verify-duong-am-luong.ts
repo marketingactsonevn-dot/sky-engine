@@ -660,6 +660,42 @@ async function main(): Promise<void> {
     check(`F6 · đang phát 5 s: bảng Nhạc dải có mốc vẽ lại ${phatCoMoc} lần (≤ 10), dải tĩnh ${phatTinh} lần (= 0)`,
       phatCoMoc <= 10 && phatTinh === 0, `${phatCoMoc} · ${phatTinh}`);
     check(`F6b · [đối chứng dương] đăng ký \`currentTime\` trần ⇒ ${tran} commit (≥ 290) — bàn đếm có mắt`, tran >= 290, String(tran));
+
+    /* G · TỰ HẠ NHẠC KHI CÓ LỜI (AUDIO DUCKING) — thuần + store + undo + khoá hàng */
+    const { timKhoangLoiTrenThuoc, dungMocHaNhac } = await vite.ssrLoadModule('/src/cut/core/ducking.ts');
+    const { amLuongTai: amTaiG } = await vite.ssrLoadModule('/src/cut/core/duongAmLuong.ts');
+    const bedDuck: MusicTrack = { ...BED, id: 'bed-duck', startTime: 0, duration: 20, volume: 0.8, duongCong: undefined };
+    const clipCoLoi = {
+      id: 'seg-loi',
+      startTime: 10,
+      endTime: 30,
+      timelineStart: 0,
+      tag: 'MC',
+      isRetained: true,
+      subtitles: {
+        cues: [{ batDau: 2, ketThuc: 5, chu: 'Xin chào quý vị' }],
+        vungLoi: { tu: 10, den: 30, vung: [[12, 15], [20, 24]] as Array<[number, number]> },
+      },
+    };
+    const khoang = timKhoangLoiTrenThuoc({ segments: [clipCoLoi], musicTracks: [bedDuck], sources: [], truDaiId: 'bed-duck' });
+    check('G1 · tìm đúng 2 khoảng lời nói từ VAD giờ nguồn → giờ timeline ([2, 5] & [10, 14])',
+      khoang.length === 2 && Math.abs(khoang[0].batDau - 2) < 1e-3 && Math.abs(khoang[1].ketThuc - 14) < 1e-3,
+      JSON.stringify(khoang));
+    const kqDuck = dungMocHaNhac(bedDuck, khoang, { mucHaDb: -12 });
+    const mucGiu = kqDuck ? amTaiG({ ...bedDuck, duongCong: kqDuck.duongCong }, 0.5) : -1;
+    const mucHa = kqDuck ? amTaiG({ ...bedDuck, duongCong: kqDuck.duongCong }, 3.5) : -1;
+    const mucLen = kqDuck ? amTaiG({ ...bedDuck, duongCong: kqDuck.duongCong }, 7.5) : -1;
+    check('G2 · đường hạ nhạc giữ mức gốc trước/giữa lời (0,80) và hạ −12 dB (≈ 0,20) đúng lúc có lời',
+      kqDuck !== null && kqDuck.soKhoang === 2 && Math.abs(mucGiu - 0.8) < 0.02 && Math.abs(mucHa - 0.2) < 0.03 && Math.abs(mucLen - 0.8) < 0.02,
+      `${mucGiu} · ${mucHa} · ${mucLen}`);
+    datCanhF(bedDuck);
+    storeF.getState().datDuongAmLuong('bed-duck', kqDuck!.moc, 'Auto-duck music');
+    const sauDuck = storeF.getState().musicTracks.find((m: MusicTrack) => m.id === 'bed-duck');
+    check('G3 · datDuongAmLuong ghi trọn mốc trong 1 bước undo và hoàn tác sạch',
+      Boolean(sauDuck?.duongCong?.amLuong && sauDuck.duongCong.amLuong.length >= 6));
+    storeF.getState().datDuongAmLuong('bed-duck', null, 'Clear volume curve');
+    const sauXoa = storeF.getState().musicTracks.find((m: MusicTrack) => m.id === 'bed-duck');
+    check('G4 · datDuongAmLuong(null) gỡ sạch kênh amLuong về núm tĩnh', sauXoa?.duongCong?.amLuong === undefined);
   }
   await vite.close();
   rmSync(join(tmpdir(), 'hm-fc-28-vite'), { recursive: true, force: true });

@@ -2,7 +2,7 @@
  * ĐỌC FILE NHẠC → PCM MONO → DÒ NHỊP (mũi C, phiên 3, 23/08/2026).
  *
  * ĐÂY LÀ PHẦN BẨN. Ba việc, đúng thứ tự: tải byte của file nhạc, giải mã + trộn mono + tái lấy
- * mẫu về 22050 Hz trong webview, rồi đẩy PCM qua cầu `host.doNhipQuaEngine`. Toán học nằm ở
+ * mẫu về 22050 Hz trong webview, rồi đẩy PCM qua cầu `engine/beatAnalysis.ts`. Toán học nằm ở
  * `core/nhip.ts` (thuần, gate chạy được dưới Node); mã ở đây chạm `fetch`, `AudioContext` và
  * `window`, nên nó KHÔNG được chứa một dòng logic nào đáng kiểm.
  *
@@ -41,7 +41,7 @@ import {
 
 export { coWebAudio, giaiMaMono, SR_PHAN_TICH, taiByte, TRAN_GIAY };
 
-import { doNhipQuaEngine, type KetQuaDoNhip } from '../host';
+import { doNhipQuaEngine, type KetQuaDoNhip } from '../engine/beatAnalysis';
 
 /**
  * `thoiLuong` đi kèm CẢ KHI THẤT BẠI (khi giải mã đã xong) — và đó không phải trường thừa.

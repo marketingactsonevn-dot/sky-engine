@@ -1,19 +1,6 @@
-/**
- * CỘT «TUỲ CHỌN TẢI» — inspector bên phải, 360 px, cuộn trong chính nó.
- *
- * THỨ TỰ NHÓM (10/09, gói B — brief §4.1 «vùng phải», từ trên xuống): ① Quality · ② Save to ·
- * ③ Internet speed (DL-01, gói D — `InternetSpeedCard`) · ④ Extras · ⑤ Formats ·
- * ⑥ Recent downloads (xem nhanh ≤ 5, «Xem cả N» bung tại chỗ). Trước 10/09 Extras đứng sau
- * Save to và Recent không giới hạn.
- *
- * MẶC ĐỊNH ≠ MỤC ĐANG CHỌN (brief §4.1: «phải phân biệt setting mặc định cho item mới với format
- * của item đang chọn»): ba nhóm đầu là thiết lập CHUNG cho mục CHƯA bắt đầu — tooltip trên tiêu đề
- * nhóm nói đúng câu ấy; nhóm Formats mang TÊN mục đang chọn ở ô `meta` (hoặc «Select an item»).
- */
-
 import { useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
-import { FileVideo, Folder, Gauge, History, Sparkles } from 'lucide-react';
+import { FileVideo, Folder, Gauge, Sparkles } from 'lucide-react';
 import { Button, Card } from '../../components/ui';
 import { cn } from '../../components/ui/cn';
 import { useT } from '../../lib/i18n';
@@ -23,12 +10,7 @@ import * as native from '../engine/native';
 import { notify } from '../host';
 import { ToggleRow } from './ToggleRow';
 import { FormatList } from './FormatList';
-import { RecentDownloads } from './RecentDownloads';
 import { ChonChatLuong } from './ChonChatLuong';
-import { InternetSpeedCard } from './InternetSpeedCard';
-
-/** Bản xem nhanh của lịch sử trong cột này — brief §4.1 mục 6: «tối đa vài mục». */
-export const RECENT_XEM_NHANH = 5;
 
 /**
  * MỘT NHÓM CỦA CỘT TUỲ CHỌN — VỀ ĐÚNG KHUÔN CỦA FAST CUT (07/09 v8, lệnh Boss «panel bên phải
@@ -63,7 +45,7 @@ export function Section({
   children: ReactNode;
 } & Omit<HTMLAttributes<HTMLElement>, 'title'>) {
   return (
-    <section className={cn('flex flex-col gap-2 rounded-card bg-sunken p-3', className)} {...rest}>
+    <section className={cn('flex flex-col gap-3 rounded-card border border-hairline bg-surface p-4', className)} {...rest}>
       <div className="flex min-w-0 items-center gap-2">
         {icon ? (
           <span className="inline-flex shrink-0 items-center text-ink-soft [&>svg]:size-3.5" aria-hidden="true">
@@ -99,7 +81,6 @@ export function OptionsPanel() {
   const setSettings = useStore((s) => s.setSettings);
   const items = useStore((s) => s.items);
   const selectedId = useStore((s) => s.selectedId);
-  const historyCount = useStore((s) => s.history.length);
   const [picking, setPicking] = useState(false);
 
   const selected = items.find((item) => item.id === selectedId) ?? null;
@@ -121,11 +102,11 @@ export function OptionsPanel() {
 
   return (
     <Card
-      title={t('Download options')}
-      className="flex min-h-0 w-shell-panel-fluid shrink-0 flex-col"
+      padding="none"
+      className="transfer-defaults flex h-full min-h-0 min-w-0 flex-col bg-sunken"
     >
-      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-        <div className="flex flex-col gap-5">
+      <div className="min-h-0 flex-1 overflow-y-auto p-4">
+        <div className="flex flex-col gap-3">
           <Section title={t('Quality')} icon={<Gauge />} tooltip={macDinh}>
             <ChonChatLuong
               quality={settings.quality}
@@ -137,20 +118,20 @@ export function OptionsPanel() {
           <Section title={t('Save to')} icon={<Folder />} tooltip={macDinh}>
             <div className="flex items-center gap-2">
               <div
-                className="flex h-control-md min-w-0 flex-1 items-center gap-2 rounded-control bg-sunken px-3"
+                className="flex h-control-md min-w-0 flex-1 items-center gap-2 rounded-control border border-hairline bg-sunken px-3"
                 title={`${outputDirLabel} — ${t('The app remembers this folder. An existing file is never overwritten.')}`}
               >
                 <Folder aria-hidden className="size-4 shrink-0 text-ink-soft" />
                 <span className="min-w-0 flex-1 truncate text-mono text-ink">{outputDirLabel}</span>
               </div>
-              <Button size="sm" variant="ghost" onClick={() => void pickFolder()} disabled={picking}>
+              <Button size="md" variant="secondary" onClick={() => void pickFolder()} disabled={picking}>
                 {t('Change…')}
               </Button>
             </div>
           </Section>
 
           {/* ③ Internet speed (DL-01, gói D 10/09) — giữa Save to và Extras, đúng thứ tự §4.1. */}
-          <InternetSpeedCard />
+
 
           <Section title={t('Extras')} icon={<Sparkles />} tooltip={macDinh}>
             <div className="flex flex-col gap-1">
@@ -199,7 +180,7 @@ export function OptionsPanel() {
             </div>
           </Section>
 
-          <Section
+          {selected && <Section
             title={t('Formats')}
             icon={<FileVideo />}
             /* Nhóm này nói về MỘT MỤC — tên nó đứng ngay đây, để không ai tưởng đang chỉnh mặc định. */
@@ -213,18 +194,9 @@ export function OptionsPanel() {
             <div className="max-h-56 overflow-y-auto pr-1">
               <FormatList />
             </div>
-          </Section>
+          </Section>}
 
-          <Section
-            title={t('Recent downloads')}
-            icon={<History />}
-            meta={historyCount > 0 ? t('{count} file(s)', { count: historyCount }) : t('Empty')}
-            data-download-recent=""
-          >
-            <div className="max-h-52 overflow-y-auto pr-1">
-              <RecentDownloads gioiHan={RECENT_XEM_NHANH} />
-            </div>
-          </Section>
+
         </div>
       </div>
     </Card>

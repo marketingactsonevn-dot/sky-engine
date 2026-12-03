@@ -1,13 +1,13 @@
-/**
+/*
  * HỢP ĐỒNG IPC GIỮA WORKSPACE CUT (TS) VÀ `cut.rs` (Rust) — kiểm bằng chữ, không cần cargo.
- *
+
  * Vì sao có: frontend gọi `invoke('run_cut', …)` bằng MỘT CHUỖI, Rust đăng ký `cut::run_cut` trong
  * `generate_handler![]` — hai bên không có gì ràng buộc nhau lúc biên dịch. Khi gộp hai app (15/08),
  * `run()` của FastCut bị bỏ và 12 lệnh phải chép tay sang `lib.rs` của host; thiếu một dòng là app
  * vẫn build xanh, tsc xanh, cargo xanh, và người dùng bấm START_RENDER nhận «command not found» lúc
  * chạy. Đây là loại lỗi CHỈ bắt được bằng cách đọc cả hai file và so tên — nên script này làm đúng
  * việc đó, và chạy trong `npm run check:cut`.
- *
+
  * Ba phép thử, đủ đối chứng âm (luật lưới kiểm của kho: một phép thử không thể trượt thì tệ hơn không có):
  *   1. mọi tên `invoke('x')` trong `src/cut/**` phải có `cut::x` HOẶC `watermark::x` trong
  *      `generate_handler!` của lib.rs;
@@ -16,7 +16,7 @@
  *      phép này chỉ để thông báo sớm hơn cargo);
  *   3. mọi tên `listen('ev')` trong `src/cut/**` phải được emit trong module tương ứng.
  * Tập rỗng ở bất kỳ vế nào ⇒ ĐỎ (mẫu số 0 là dạng số 1 của luật lưới kiểm).
- *
+
  * ══════════════════════════════════════════════════════════════════════════════════════════
  * 28/08 · HAI MODULE, KHÔNG CÒN MỘT (mũi WM-UI)
  * ══════════════════════════════════════════════════════════════════════════════════════════
@@ -25,13 +25,7 @@
  * `watermark::*` được đăng ký ĐÀNG HOÀNG trong lib.rs vẫn bị báo là «lib.rs không đăng ký
  * cut::watermark_detect» — một câu SAI SỰ THẬT, đúng loại câu làm người sửa đi tìm nhầm chỗ.
  * Nay bảng `MODULE` bên dưới là chỗ duy nhất khai «module nào, file nào»; thêm module thứ ba thì
- * thêm một dòng ở đó chứ không sửa regex.
- *
- * BẪY `//` TRONG TÊN EVENT — đã sập thật ở gate MiniMax 28/08 và chép sang đây để không sập lần
- * hai: `watermark://queue` CHỨA `//`, nên bản `stripLineComments` cắt cụt nó giữa dòng. Vì thế
- * tên LỆNH đọc từ bản đã strip (lệnh không bao giờ chứa `//`), còn GIÁ TRỊ HẰNG EVENT đọc từ
- * nguồn THÔ.
- */
+ * thêm một dòng ở đó chứ không sửa regex. */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

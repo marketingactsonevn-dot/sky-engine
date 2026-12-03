@@ -82,7 +82,7 @@ export type { InfoDotProps } from './InfoDot';
 
 export { SectionLabel } from './SectionLabel';
 /* Hai primitive của Trung tâm cấu hình (06/09 vòng 7) — đầu mục và dải số liệu tổng quan. Chúng
-   nằm ở `ui/` chứ không ở `hub/` vì cả bốn workspace dùng, và ba trong bốn không import gì từ
+   nằm ở `ui/` chứ không ở `hub/` vì các workspace dùng chung mà không cần phụ thuộc vào
    `components/hub/`. */
 export { HubMuc } from './HubMuc';
 export type { HubMucProps } from './HubMuc';

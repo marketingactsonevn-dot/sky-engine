@@ -1,8 +1,8 @@
-/**
+/*
  * GATE `check:cut:phimtat` — SỔ PHÍM PHẢI LÀ BẢN SAO CỦA SỰ THẬT, KHÔNG PHẢI DANH SÁCH ƯỚC MƠ.
- *
+
  *   npx tsx scripts/cut/verify-phimtat.ts
- *
+
  * ═══════════════════════════════════════════════════════════════════════════════════════════════
  * VÌ SAO CÓ GATE NÀY (mũi CHỌN-VÀ-PHÍM, 12/09)
  * ═══════════════════════════════════════════════════════════════════════════════════════════════
@@ -11,24 +11,11 @@
  * `check:*` của `app/package.json` KHÔNG có cổng nào làm việc ấy. Tức cái luật đứng sau cả bảng
  * phím của app — «bảng này là bản sao của sự thật» — chỉ được giữ bằng TRÍ NHỚ, trong khi chú thích thì nói với người sau rằng đã có người canh. Một chú
  * thích nói dối về cổng còn nguy hơn không có chú thích.
- *
+
  * Cái hại dựng lại được: một lượt sửa gỡ handler mà bỏ sót dòng sổ ⇒ bảng phím bày ra một hàng,
  * Boss gán cho nó một tổ hợp mình thích, bấm — không gì xảy ra, không thông báo. Tệ hơn: tổ hợp
  * ấy giờ đã bị một dòng CHẾT chiếm chỗ trong băng va chạm, mang tên một việc đã chết.
- *
- * ═══════════════════════════════════════════════════════════════════════════════════════════════
- * HAI VẾ, VÌ SỔ CÓ HAI QUYỂN VÀ HAI CÁCH TRA
- * ═══════════════════════════════════════════════════════════════════════════════════════════════
- * · VẾ A — `lib/phimTat/dangKy.ts` (chung · retouch · download · minimax). Bốn hook tra id bằng
- *   `case 'literal'`, nên phép hỏi đúng là «chuỗi id này có xuất hiện ở đâu trên cây mã ngoài hai
- *   file sổ không?».
- * · VẾ B — Fast Cut. KHÔNG tra được bằng cách ấy: `cutDinhNghia()` sinh id bằng `` `cut.${d.id}` ``
- *   nên chuỗi "cut.playPause" không tồn tại ở BẤT KỲ đâu trong `src/`. Quét một vế là mù đúng
- *   phạm vi LỚN NHẤT (30 trong 78 dòng) — và đúng phạm vi đã đẻ ra tiền lệ `showShortcuts` 07/09.
- *   Vế B vì thế so thẳng id của `SHORTCUT_DEFINITIONS` với nhãn `case '…'` trong switch của
- *   `useKeyboardShortcuts.ts`, HAI CHIỀU: id thiếu `case` là dòng chết, `case` thiếu id là mã mồ
- *   côi (một handler không phím nào với tới).
- *
+
  * ═══════════════════════════════════════════════════════════════════════════════════════════════
  * BA CÁI BẪY ĐÃ SẬP THẬT LÚC DỰNG GATE NÀY, VÀ CÁCH CHẶN
  * ═══════════════════════════════════════════════════════════════════════════════════════════════
@@ -44,7 +31,7 @@
  *     chú thích; nhận nó là «có nơi đọc» thì gate xanh trên một dòng đã chết. Corpus vì thế được
  *     bóc chú thích trước khi quét — cùng phép `boChuThich` mà `verify-fc-state.ts` đã phải dựng
  *     vì đúng lý do ấy.
- *
+
  * ═══════════════════════════════════════════════════════════════════════════════════════════════
  * ĐỐI CHỨNG DƯƠNG CHẠY MỖI LƯỢT, TRONG CHÍNH SCRIPT (luật mẫu-số-0 của kho)
  * ═══════════════════════════════════════════════════════════════════════════════════════════════
@@ -55,7 +42,7 @@
  *   · một id Fast Cut bịa phải bị vế B kết là «dòng chết»;
  *   · một `case` bịa phải bị vế B kết là «mã mồ côi»;
  *   · sổ quét ra 0 dòng, hoặc switch quét ra 0 `case` ⇒ ĐỎ ngay (bàn đo hỏng, không phải mã hỏng).
- */
+  */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -132,9 +119,7 @@ async function main(): Promise<void> {
   console.log('\n─── §0 · đối chứng dương: bàn đo có thấy gì không\n');
   check('[đối chứng dương] corpus có file để quét', corpus.length > 50, `${corpus.length} file`);
 
-  /* ══════════════════════════════════════════════════════════════════════════════════════════
-     VẾ A · chung · retouch · download · minimax — mỗi id phải grep ra ≥ 1 nơi đọc
-     ══════════════════════════════════════════════════════════════════════════════════════════ */
+
   console.log('\n─── §A · sổ chung: mọi id gán được phải có handler đang sống\n');
   const dongChung = docSoChung(maSoChung);
   check('[đối chứng dương] đọc được sổ chung', dongChung.length >= 40, `${dongChung.length} dòng`);

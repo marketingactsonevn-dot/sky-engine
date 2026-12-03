@@ -113,6 +113,18 @@ export const MIEN: Record<string, { so: number; viSao: string }> = {
       'playhead). Mảng mẫu CHÍNH LÀ số đo, và tiếng vẫn phát khi cửa sổ bị che — cho chúng ngủ là bàn đo tự bịt ' +
       'mắt. Mỗi cái sống đúng một lượt phát đo rồi bị `clearInterval`; không có query thì nhánh ấy không tồn tại.',
   },
+  'cut/tukiem/doTocDoRamp.tsx': {
+    so: 2,
+    viSao:
+      'BÀN ĐO tự-kiểm `?kichban=tocdoramp`: hai bộ lấy mẫu nhịp cố định (`batNhipGiay` 1 s ghi nhịp tim + ẩn/hiện ' +
+      'và `phatVaDo` 100 ms đọc thước/nguồn/playbackRate lúc phát ramp), cùng lý do với `doTocDo.tsx`/`doHieuSuat.tsx`.',
+  },
+  'cut/tukiem/doWmNen.tsx': {
+    so: 1,
+    viSao:
+      'BÀN ĐO tự-kiểm `?kichban=wmnen`: bộ lấy mẫu `mauChip` (100 ms, dọn ngay sau 1,2 s bằng `clearInterval`) để ' +
+      'ghi rAF + trạng thái ẩn/focus quanh cú bấm chip nền; không có query thì nhánh này không tồn tại.',
+  },
 };
 
 export interface PhanQuyet { ok: boolean; lyDo: string[] }

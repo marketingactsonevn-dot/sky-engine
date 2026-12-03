@@ -238,6 +238,38 @@ export async function main(): Promise<void> {
       && !/(?<![≈~])\s\d+(?:\.\d+)?\s*MB\/(?:ảnh|photo)/.test(chuUoc),
     `${[...chuUoc.matchAll(/≈\s*[\d.]+\s*(?:B|KB|MB|GB|TB)/g)].length} con số có dấu ≈`);
 
+  /* ── E. CANVAS THIẾT KẾ CŨNG PHẢI CÓ ƯỚC LƯỢNG DUNG LƯỢNG NÉN ──────────────────────────── */
+  const canvasPhoto = {
+    id: 'canvas:1',
+    path: '',
+    name: 'poster',
+    canvas: { canvas: { w: 2000, h: 3000, background: { type: 'solid', color: '#ffffff' } } },
+  } as never;
+  const docCanvasBytes = async (format: 'jpg' | 'png'): Promise<number[]> => {
+    await act(async () => {
+      root.render(React.createElement(ExportDialog, {
+        open: true,
+        onClose: () => {},
+        photos: [canvasPhoto],
+        settings: { format, quality: 95, suffix: '_retouched', size: 'medium' },
+        onSettingsChange: () => {},
+      } as never));
+    });
+    await act(async () => { await nghi(30); });
+    const chu = goc(host).textContent ?? '';
+    return [...chu.matchAll(/≈\s*([\d.]+\s*(?:B|KB|MB|GB|TB))/g)]
+      .map((m) => docByte(m[1]!))
+      .filter((v): v is number => v !== null);
+  };
+  const canvasJpg = await docCanvasBytes('jpg');
+  const canvasPng = await docCanvasBytes('png');
+  check('UD-10a lô thuần canvas Thiết kế hiện ước lượng byte nén ở cả dòng Khổ lẫn dòng chân',
+    canvasJpg.length >= 2 && canvasJpg[0]! > 0 && canvasJpg[canvasJpg.length - 1]! === canvasJpg[0],
+    `${canvasJpg.join(' / ')}`);
+  check('UD-10b đổi canvas từ JPG sang PNG làm tăng ước lượng dung lượng tương ứng',
+    canvasPng.length >= 2 && canvasPng[0]! > canvasJpg[0]!,
+    `jpg=${canvasJpg[0]} · png=${canvasPng[0]}`);
+
   await act(async () => { root.unmount(); });
   console.log(`\n${failed === 0 ? '✅' : '❌'} ${passed} xanh · ${failed} đỏ\n`);
   if (failed > 0) process.exitCode = 1;

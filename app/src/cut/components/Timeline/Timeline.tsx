@@ -102,7 +102,8 @@ import {
   exportableSegmentAt,
   timelineEnd,
 } from '../../core/segmentQueries';
-import { demClipThatDangChon, khoaVungChon } from '../../core/vungChon';
+import { demClipThatDangChon, demOverlayDangChon, khoaVungChon } from '../../core/vungChon';
+import { IS_MAC } from '../../../lib/platform';
 import { LUAT_CO_MOI } from '../../core/coKhungHinh';
 import { giayDungHinh, quaHetFileBroll, sanTiaTraiBroll, tranTiaPhaiBroll } from '../../core/doDaiBroll';
 import { segmentsShareSource } from '../../store/sources';
@@ -127,6 +128,8 @@ import {
 } from './snapping';
 import { GIAY_CHUYEN_CANH_MAC_DINH, KIEU_CHUYEN_CANH_MAC_DINH, moiNoiCuaNhom } from './moiNoi';
 import type { MoiNoi } from './moiNoi';
+import { bangNhomGop } from '../../core/nhomGop';
+import { mocNhipTrenThuoc } from '../../core/mocNhip';
 import { BLADE_CURSOR } from './bladeCursor';
 import { MocGoiYCat } from './MocGoiYCat';
 import { NutGoiYCat } from './NutGoiYCat';
@@ -180,7 +183,7 @@ import {
   yTrenBang,
 } from '../../core/duongAmLuong';
 import { formatShortcutChord } from '../../shortcuts/shortcutBindings';
-import { ContextMenu, ContextMenuItem } from '../ui/ContextMenu';
+import { ContextMenu, ContextMenuItem } from '../../../components/ui/ContextMenu';
 import { useSongEnvelope } from '../../services/songService';
 import { lyDoKhongSong, coNativeWaveform, TRAN_GIAY, type LyDoKhongSong } from '../../services/giaiMaAmThanh';
 import { countExportUnits } from '../../services/mediaExportService';
@@ -531,7 +534,7 @@ const BongTimecode = React.memo(function BongTimecode({
       {/* `-translate-x-1/2` canh tâm bong bóng vào tâm vạch ở MỌI bề rộng chữ — con số biến thiên, nên canh
           bằng số đo chép tay không dùng được. `text-mono-sm` + `tabular-nums` của token: chữ số đổi mà bong
           bóng không co giãn. */}
-      <div className="flex h-control-micro -translate-x-1/2 items-center rounded-full bg-brand px-1.5 text-mono-sm text-on-brand shadow-flat">
+      <div className="flex h-control-micro -translate-x-1/2 items-center rounded-control bg-brand px-1.5 text-mono-sm text-on-brand shadow-flat">
         {formatSecondsToTimecode(currentTime, true)}
       </div>
     </div>
@@ -671,7 +674,7 @@ function LinkBadge({
       data-link-badge=""
       // The button is the hit target and the focus ring; the Chip inside is the paint, so the badge
       // is the same object in both states rather than two look-alikes drawn twice.
-      className={`group inline-flex shrink-0 rounded-full ${
+      className={`group inline-flex shrink-0 rounded-control ${
         attachLabel && !lyDoKhoa ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'
       }`}
       /* MOVED: export nung theo GIAO NHAU nên add-in kéo khỏi chủ cũ VẪN được nung vào những clip nó đang đè
@@ -772,6 +775,8 @@ const OverlayClip = React.memo(function OverlayClip({
     deleteOverlay,
     thaOverlayVaoHang,
     setSelectedOverlayId,
+    toggleOverlayInSelection,
+    selectOverlayRangeTo,
     requestOverlayInspect,
     setSnapGuide,
     beginTransaction,
@@ -783,6 +788,8 @@ const OverlayClip = React.memo(function OverlayClip({
       deleteOverlay: s.deleteOverlay,
       thaOverlayVaoHang: s.thaOverlayVaoHang,
       setSelectedOverlayId: s.setSelectedOverlayId,
+      toggleOverlayInSelection: s.toggleOverlayInSelection,
+      selectOverlayRangeTo: s.selectOverlayRangeTo,
       requestOverlayInspect: s.requestOverlayInspect,
       setSnapGuide: s.setSnapGuide,
       beginTransaction: s.beginHistoryTransaction,
@@ -844,7 +851,22 @@ const OverlayClip = React.memo(function OverlayClip({
     if (el) el.textContent = chuReadoutTrim(t, startSec, durationSec, initialDurationSec);
   };
 
+  const modifierPressRef = React.useRef(false);
+
   const handleMove = (e: React.PointerEvent<HTMLElement>) => {
+    const congDon = e.metaKey || (e.ctrlKey && !IS_MAC);
+    const chonDai = e.shiftKey;
+    modifierPressRef.current = congDon || chonDai;
+    if (chonDai) {
+      e.stopPropagation();
+      selectOverlayRangeTo(overlay.id);
+      return;
+    }
+    if (congDon) {
+      e.stopPropagation();
+      toggleOverlayInSelection(overlay.id);
+      return;
+    }
     setSelectedOverlayId(overlay.id);
     if (khoa) return; // chọn được (để đọc bảng Lớp phủ), không kéo ngang, không kéo dọc sang hàng khác
     // Captured once, at grab time; every move sets an ABSOLUTE position derived from it.
@@ -932,6 +954,19 @@ const OverlayClip = React.memo(function OverlayClip({
       onMouseDown={(e) => e.stopPropagation()}
       onClick={(e) => {
         e.stopPropagation();
+        if (modifierPressRef.current) {
+          modifierPressRef.current = false;
+          return;
+        }
+        const congDon = e.metaKey || (e.ctrlKey && !IS_MAC);
+        if (e.shiftKey) {
+          selectOverlayRangeTo(overlay.id);
+          return;
+        }
+        if (congDon) {
+          toggleOverlayInSelection(overlay.id);
+          return;
+        }
         setSelectedOverlayId(overlay.id);
       }}
       /* Nhấp đôi = mở thuộc tính với ô chữ sẵn sàng gõ — cùng cửa mà nhấp đôi trên stage dùng
@@ -2042,7 +2077,7 @@ const MusicClip = React.memo(function MusicClip({
       >
         <span
           aria-hidden="true"
-          className={`h-4 w-[3px] rounded-full transition-opacity ${
+          className={`h-4 w-[3px] rounded-control transition-opacity ${
             isSelected ? 'bg-brand-ink opacity-100' : 'bg-ink-mute opacity-0 group-hover:opacity-100'
           }`}
         />
@@ -2055,7 +2090,7 @@ const MusicClip = React.memo(function MusicClip({
       >
         <span
           aria-hidden="true"
-          className={`h-4 w-[3px] rounded-full transition-opacity ${
+          className={`h-4 w-[3px] rounded-control transition-opacity ${
             isSelected ? 'bg-brand-ink opacity-100' : 'bg-ink-mute opacity-0 group-hover:opacity-100'
           }`}
         />
@@ -2685,6 +2720,8 @@ export const Timeline: React.FC = () => {
     (s) => s.segments.find((seg) => seg.id === s.selectedSegmentId)?.mergeGroupId ?? null,
   );
   const selectedOverlayId = useStore((s) => s.selectedOverlayId);
+  const selectedOverlayIdsKey = useStore((s) => khoaVungChon(s.selectedOverlayIds));
+  const selectedOverlayCount = useStore((s) => demOverlayDangChon(s.overlays, s.selectedOverlayIds));
   const selectedMusicTrackId = useStore((s) => s.selectedMusicTrackId);
   const mainTrackMagnet = useStore((s) => s.mainTrackMagnet);
   const autoSnapping = useStore((s) => s.autoSnapping);
@@ -3044,17 +3081,10 @@ export const Timeline: React.FC = () => {
   );
 
   const dayGopNhom = useMemo(() => {
-    const theoNhom = new Map<string, VideoSegment[]>();
-    for (const seg of segments) {
-      if (seg.isSource || !seg.mergeGroupId) continue;
-      const bo = theoNhom.get(seg.mergeGroupId) ?? [];
-      bo.push(seg);
-      theoNhom.set(seg.mergeGroupId, bo);
-    }
+    const { nhom } = bangNhomGop(segments);
     const ra: { id: string; leftPx: number; widthPx: number; dac: boolean }[] = [];
-    for (const [groupId, bo] of theoNhom) {
-      if (bo.length < 2) continue;
-      const xep = [...bo].sort((a, b) => a.timelineStart - b.timelineStart);
+    for (const [groupId, xep] of nhom) {
+      if (xep.length < 2) continue;
       for (let i = 0; i < xep.length; i++) {
         const seg = xep[i];
         ra.push({
@@ -3092,6 +3122,11 @@ export const Timeline: React.FC = () => {
     );
   }, [segments, selectedSegmentId, selectedIdsKey, view.width, viewFromSec, viewToSec]);
 
+  const selectedOverlaySet = useMemo(
+    () => new Set(selectedOverlayIdsKey ? selectedOverlayIdsKey.split(',') : []),
+    [selectedOverlayIdsKey],
+  );
+
   const visibleOverlays = useMemo(() => {
     const trongTam =
       view.width === 0
@@ -3099,6 +3134,7 @@ export const Timeline: React.FC = () => {
         : overlays.filter(
             (o) =>
               o.id === selectedOverlayId ||
+              selectedOverlaySet.has(o.id) ||
               (o.startTime + o.duration >= viewFromSec && o.startTime <= viewToSec),
           );
     /* ═══ THỨ TỰ DOM PHẢI ĐỨNG YÊN KHI THỨ TỰ CHỒNG ĐỔI ════════════
@@ -3111,7 +3147,7 @@ export const Timeline: React.FC = () => {
        cây không quyết định thứ gì trên màn hình. Thứ tự CHỒNG vẫn hoàn toàn do mảng `overlays`
        nói, qua `overlayRows` — và qua đúng mảng ấy ở khung xem trước lẫn file ra. */
     return [...trongTam].sort((a, b) => a.id.localeCompare(b.id));
-  }, [overlays, selectedOverlayId, view.width, viewFromSec, viewToSec]);
+  }, [overlays, selectedOverlayId, selectedOverlaySet, view.width, viewFromSec, viewToSec]);
 
   /**
    * Xếp HÀNG cho lane overlay — MỘT HÀNG MỘT LỚP, hàng 0 là lớp trên cùng khung hình.
@@ -3898,7 +3934,11 @@ export const Timeline: React.FC = () => {
      cạnh «Gộp (4)» sáng; hỏi độ dài mảng thì `selectedSegmentIds = ['c-1']` không clip neo làm nút XOÁ sáng
      mà `xoaVungChon()` không xoá gì. Nút sáng đúng khi có thứ để xoá. */
   const hasAnySelection = Boolean(
-    mergeableCount > 0 || selectedSegmentId || selectedOverlayId || selectedMusicTrackId,
+    mergeableCount > 0 ||
+      selectedSegmentId ||
+      selectedOverlayId ||
+      selectedOverlayCount > 0 ||
+      selectedMusicTrackId,
   );
 
   /**
@@ -4074,7 +4114,11 @@ export const Timeline: React.FC = () => {
                   có thay vì khai một khoá `Delete ({n})` mới: bản VI ra «Xoá (5)» mà không đẻ thêm một dòng từ điển.
                   ĐẾM BẰNG `mergeableCount` (đã lọc thanh nguồn + hàng nhóm), KHÔNG bằng độ dài mảng thô:
                   `deleteSelectedSegments` lọc, nên nhãn phải lọc theo — kẻo «Xoá (4)» mà chỉ xoá 2. */}
-              {mergeableCount > 1 ? `${t('Delete')} (${mergeableCount})` : t('Delete')}
+              {mergeableCount > 1
+                ? `${t('Delete')} (${mergeableCount})`
+                : selectedOverlayCount > 1
+                  ? `${t('Delete')} (${selectedOverlayCount})`
+                  : t('Delete')}
             </Button>
           </Toolbar>
 
@@ -4204,7 +4248,7 @@ export const Timeline: React.FC = () => {
           {notice && (
             <button
               onClick={() => setNotice(null)}
-              className="inline-flex rounded-full"
+              className="inline-flex rounded-control"
               title={`${notice}\n\n${t('Click to dismiss')}`}
             >
               <Chip
@@ -4266,7 +4310,7 @@ export const Timeline: React.FC = () => {
               onClick={toggleMainTrackMagnet}
               aria-pressed={mainTrackMagnet}
               aria-label={t('Magnet')}
-              className="inline-flex rounded-full"
+              className="inline-flex rounded-control"
               title={magnetTitle}
             >
               <Switch
@@ -4285,7 +4329,7 @@ export const Timeline: React.FC = () => {
               onClick={toggleAutoSnapping}
               aria-pressed={autoSnapping}
               aria-label={t('Snap')}
-              className="inline-flex rounded-full"
+              className="inline-flex rounded-control"
               title={snapTitle}
             >
               <Switch
@@ -4308,7 +4352,7 @@ export const Timeline: React.FC = () => {
                 aria-pressed={hitNhip}
                 aria-label={t('Beat snap')}
                 data-hit-nhip
-                className={`inline-flex rounded-full ${autoSnapping ? '' : 'opacity-50'}`}
+                className={`inline-flex rounded-control ${autoSnapping ? '' : 'opacity-50'}`}
                 title={hitNhipTitle}
               >
                 <Switch
@@ -4330,7 +4374,7 @@ export const Timeline: React.FC = () => {
               onClick={toggleTrackLinkage}
               aria-pressed={trackLinkage}
               aria-label={t('Linkage')}
-              className="inline-flex rounded-full"
+              className="inline-flex rounded-control"
               title={linkageTitle}
             >
               <Switch
@@ -4368,7 +4412,7 @@ export const Timeline: React.FC = () => {
                 — built as the 2px inset around a 24px segment that the segmented control uses, so nothing in this row
                 sits a pixel proud. No hairline round it: like <SegmentedControl> it is a bare `bg-sunken` fill, and a
                 filled track that also draws a line round itself says the same thing twice. */}
-            <div className="flex h-control-sm items-center gap-1 rounded-full bg-sunken px-0.5">
+            <div className="flex h-control-sm items-center gap-1 rounded-control bg-sunken px-0.5">
               <IconButton
                 size="sm"
                 onClick={() => setTimelineZoom(timelineZoom - BUOC_ZOOM_NUT)}
@@ -4433,7 +4477,7 @@ export const Timeline: React.FC = () => {
         being a measurement mark. Every SURFACE on this pane (the toolbar, the pane's own top edge, the clips)
         carries no border.
       */}
-      <div className="grid flex-1 grid-cols-[140px_1fr] overflow-y-auto overflow-x-hidden bg-canvas sm:grid-cols-[160px_1fr]">
+      <div className="grid flex-1 grid-cols-[180px_1fr] overflow-y-auto overflow-x-hidden bg-canvas sm:grid-cols-[204px_1fr]">
         {/* Track Labels Panel (Left Sticky) */}
         <div className="flex flex-col border-r border-hairline bg-surface text-ink">
           {/* Header Spacer for Time Ruler. Its height has to equal the ruler's to the pixel or every
@@ -4795,7 +4839,7 @@ export const Timeline: React.FC = () => {
                     key={ov.id}
                     overlay={ov}
                     pixelsPerSecond={pixelsPerSecond}
-                    isSelected={selectedOverlayId === ov.id}
+                    isSelected={selectedOverlayId === ov.id || selectedOverlaySet.has(ov.id)}
                     row={overlayRows.hangCua.get(ov.id) ?? 0}
                     /* Tổng số LỚP, không phải số overlay đang thấy: `visibleOverlays` là lát cắt
                        ảo hoá theo khung nhìn ngang, mà thứ tự chồng là chuyện của cả dự án. Lấy
@@ -4917,6 +4961,37 @@ export const Timeline: React.FC = () => {
                 );
               })}
             </div>
+
+            {/* Đường gióng nhịp (beat guides) — hiện mảnh xuyên suốt các lane khi có dải nhạc đã dò nhịp
+                và nút hít nhịp bật; dùng chung phép thưa theo zoom của `mocNhipTrenThuoc`, lọc theo viewport. */}
+            {coDaiNhip && hitNhip ? (
+              (() => {
+                const tuPx = Math.max(0, songViewLeftPx - 24);
+                const denPx = songViewLeftPx + (songViewWidthPx > 0 ? songViewWidthPx : 2400) + 24;
+                const thay = new Set<number>();
+                const xs: number[] = [];
+                for (const tr of musicTracks) {
+                  if (!tr.nhip?.length) continue;
+                  for (const sec of mocNhipTrenThuoc(tr, pixelsPerSecond)) {
+                    const x = sec * pixelsPerSecond;
+                    if (x < tuPx || x > denPx) continue;
+                    const khoa = Math.round(sec * 1000);
+                    if (thay.has(khoa)) continue;
+                    thay.add(khoa);
+                    xs.push(x);
+                  }
+                }
+                return xs.map((x) => (
+                  <div
+                    key={x}
+                    aria-hidden="true"
+                    data-cut-beatguide=""
+                    style={{ transform: `translateX(${x}px)` }}
+                    className="pointer-events-none absolute left-0 top-0 bottom-0 z-[5] w-px bg-brand/20"
+                  />
+                ));
+              })()
+            ) : null}
 
             {/* Last in the lane stack: the guide sits over the cards it is lining up with. Its rank is also stated
                 as a NUMBER (z-[46]) because it must climb over the clip card's `hover:z-40` lift. */}

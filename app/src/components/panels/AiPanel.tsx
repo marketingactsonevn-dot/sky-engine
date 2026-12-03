@@ -1,6 +1,6 @@
-/**
+/*
  * TAB AI — GIAO DIỆN. **MỌI THỨ TRONG TAB NÀY CHẠY TẠI MÁY.**
- *
+
  * ============================================================================================
  * 31/08 — HAI ĐƯỜNG DỊCH VỤ NGOÀI ĐÃ BỊ GỠ. ĐỪNG DỰNG LẠI CHÚNG.
  * ============================================================================================
@@ -8,19 +8,11 @@
  * trong bốn đi ra khỏi máy («Mẫu ảnh» → dịch vụ mạng tiêu tín dụng; «Câu lệnh» → một máy chủ
  * nội bộ chưa bao giờ có địa chỉ) và cả hai nay đã ra khỏi cây. Một đường chết để lại trong giao
  * diện là một lời hứa app không giữ được. Gate `check:ai:noimay` canh phía JS để không ai nối lại.
- *
- * ============================================================================================
- * HAI ĐƯỜNG CÒN LẠI — CẢ HAI CHẠY TẠI MÁY, KHÔNG MỘT BYTE RỜI MÁY
- * (+ HM-AI-18: nhóm thứ ba «Clip động» chỉ GIAO ảnh cho MiniMax — cũng chạy tại máy.)
- * ============================================================================================
- *   · «Sinh ảnh»    — `sd-cli` (stable-diffusion.cpp, MIT) đóng kèm như một sidecar, y hệt lệ
- *                     của ffmpeg / yt-dlp / whisper-cli. Trọng số FLUX.2-klein-4B nằm trên đĩa.
- *   · «Xoá vật thể» — LaMa ONNX đóng kèm, chạy qua engine Python tại `127.0.0.1`.
- *
+
  * Đó là một ĐIỂM BÁN HÀNG, không phải một chi tiết kỹ thuật: ảnh cưới của khách không rời máy,
  * không tài khoản, không tín dụng, không mạng. Chip «Chạy tại máy» ở header nhóm đầu nói đúng câu
  * ấy — và nó chỉ được phép đứng đó chừng nào câu ấy còn đúng.
- *
+
  * ============================================================================================
  * 04/09 — DỰNG LẠI TRÊN `Group` (chuẩn hoá UX/UI §11)
  * ============================================================================================
@@ -37,15 +29,15 @@
  *     Thiếu model thì tab nói thiếu gì và có một nút mở đúng chỗ đó.
  *   · Steps / Bám câu lệnh là `SliderRow` của bảng (chấm «?» từ `info`), nên nút Đặt lại của nhóm
  *     đưa chúng về mặc định của `SDCPP_DEFAULTS` — cùng một mảng mặc định với Trung tâm cấu hình.
- *
+
  * PANEL NÀY KHÔNG BIẾT STORE cho tham số: ảnh đang mở, cái cọ, đường nạp file vào dải phim đều
  * do vỏ app bơm xuống qua props. Ngoại lệ DUY NHẤT là `setControlCenterOpen` — trạng thái PHIÊN
  * (drawer đang mở hay không), không phải một trường tham số, cùng lẽ với `BrushBar` ở Group.tsx.
- */
+  */
 import React from 'react';
 import { useNhipKhiHien } from '../../hooks/useNhipKhiHien';
 import {
-  AlertTriangle, Check, Clapperboard, Dices, Eraser, Image as ImageIcon, Loader2, Paintbrush,
+  AlertTriangle, Check, Dices, Eraser, Image as ImageIcon, Loader2, Paintbrush,
   MousePointerClick, RectangleHorizontal, RectangleVertical, Save, ScanSearch, Smartphone, Square,
   TextSearch, Trash2,
 } from 'lucide-react';
@@ -77,9 +69,6 @@ import {
   docSdcppDefaults, ghiSdcppDefaults, SDCPP_DEFAULTS, SDCPP_SETTINGS_EVENT, type SdcppDefaults,
 } from '../../lib/sdcpp/settings';
 import { HEAL_OBJECT_FEATURE } from '../../lib/healTools';
-/* CẦU SANG MINIMAX (HM-AI-18) — tầng `lib`, KHÔNG import `src/minimax/**`. */
-import { moAnhTrongMiniMax, type CuaXuatKhungDau, type MaLoiMoTrongMiniMax } from '../../lib/moTrongMiniMax';
-import { isDesktop } from '../../lib/pick';
 import {
   cancelGround, detectObjects, detectStatus, engineFeatures, groundObjects, groundStatus,
   segmentAt, segmentStatus,
@@ -122,8 +111,6 @@ export interface AiErasePort {
   captureImageInput?: (fullFrame: boolean, edge: number) => () => Promise<Blob>;
   /** HM-AI-09 · «Khổ gốc»: hai cửa engine đã chốt ảnh + params lúc bấm. Vắng ⇒ lựa chọn khoá. */
   captureKhoGoc?: () => CuaKhoGoc;
-  /** HM-AI-18 · «Clip động»: cửa xuất khung đầu F2V, đã chốt ảnh + params lúc bấm. Vắng ⇒ nút khoá. */
-  captureKhungDauF2V?: () => CuaXuatKhungDau;
   onImageFullFrame?: (on: boolean) => void;
   photoName: string | null;
   /** Khổ THẬT của file. Thiếu một trong hai thì không tính được mặt nạ ra pixel — nút khoá. */
@@ -1353,9 +1340,7 @@ export function SinhAnhGroup({ t, onRaAnh, onBoAnh, port }: {
           ) : null}
 
           <div className="flex items-center gap-2">
-            {/* Khoá `Generate Image`, KHÔNG phải `Generate`: khoá ngắn ấy MiniMax dịch «Tạo video» trong
-                mảnh shell, và mảnh shell spread SAU mảnh retouch nên nó thắng — đo được trong Chrome
-                04/09: nút sinh ẢNH của tab AI ghi «Tạo video». Một khoá riêng thì không ai đè được. */}
+
             <Button size="sm" variant="primary" className="flex-1" disabled={!chayDuoc} icon={<ImageIcon />} onClick={bam}>
               {t('Generate Image')}
             </Button>
@@ -1422,91 +1407,6 @@ export function SinhAnhGroup({ t, onRaAnh, onBoAnh, port }: {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════════════════
-   ĐƯỜNG THỨ BA · CLIP ĐỘNG (HM-AI-18) — ảnh đã chỉnh làm khung đầu F2V của MiniMax
-   ══════════════════════════════════════════════════════════════════════════════════════════
-
-   MỘT NÚT, KHÔNG SINH GÌ Ở ĐÂY: engine xuất ảnh đang mở về khổ F2V gần nhất (cắt bám mặt), MiniMax
-   nhận làm khung đầu và app chuyển sang MiniMax — Boss tự gõ prompt, tự bấm Generate ở đó. Lời hứa
-   «chạy tại máy» ở header nhóm đầu vẫn đúng: MiniMax H3 chạy bằng `h3-metal` trên máy này.
-   Nút PHỤ (secondary): mỗi mặt màn một hành động chính, và hành động chính của tab là «Sinh ảnh». */
-
-/** Mã lỗi của cầu → câu người đọc. `BUSY` là ca đã hứa trong đặc tả: đang sinh thì TỪ CHỐI. */
-function chuLoiClip(t: TFunction, code: MaLoiMoTrongMiniMax): string {
-  if (code === 'BUSY') return t('MiniMax is generating a video — wait for it to finish, then try again.');
-  if (code === 'CHUA_NOI') return t('MiniMax is not available in this build.');
-  return t('Could not export this photo as a start frame — try again.');
-}
-
-function ClipDongGroup({ t, port }: { t: TFunction; port?: AiErasePort }) {
-  const [dang, setDang] = React.useState(false);
-  const [loi, setLoi] = React.useState<{ chu: string; chiTiet?: string } | null>(null);
-  const pushToast = useStore((x) => x.pushToast);
-  const trongVo = isDesktop();
-  const coAnh = !!port?.photoPath && !!port.captureKhungDauF2V;
-  /* Ảnh đổi thì câu lỗi của ảnh trước không còn đúng. */
-  React.useEffect(() => { setLoi(null); }, [port?.photoPath]);
-  const lyDo = !trongVo
-    ? t('MiniMax runs only in the desktop app.')
-    : !coAnh ? t('Open a photo first.') : null;
-
-  const bam = async () => {
-    if (dang || lyDo !== null || !port?.captureKhungDauF2V) return;
-    let cua: CuaXuatKhungDau;
-    try {
-      cua = port.captureKhungDauF2V();
-    } catch {
-      setLoi({ chu: t('Open a photo first.') });
-      return;
-    }
-    setDang(true);
-    setLoi(null);
-    const kq = await moAnhTrongMiniMax(cua, () => useStore.getState().setWorkspace('minimax'));
-    setDang(false);
-    if (kq.ok) {
-      pushToast('ok', t('Opened in MiniMax as the F2V start frame — {aspect} · {w}×{h}. Write a prompt, then press Generate.', {
-        aspect: kq.kho.tiLe, w: kq.kho.width, h: kq.kho.height,
-      }));
-      return;
-    }
-    setLoi({ chu: chuLoiClip(t, kq.code), chiTiet: kq.chiTiet });
-  };
-
-  const rows: RowDef[] = [{
-    kind: 'custom',
-    id: 'clip',
-    render: () => (
-      <div className="flex flex-col gap-2">
-        <p className="text-caption text-ink-soft">
-          {t('Nearest MiniMax size, cropped around the faces. The video file carries an AI label in its metadata.')}
-        </p>
-        <Button
-          size="sm"
-          variant="secondary"
-          disabled={dang || lyDo !== null}
-          title={lyDo ?? undefined}
-          icon={dang ? <Loader2 className="animate-spin" /> : <Clapperboard />}
-          onClick={() => { void bam(); }}
-        >
-          {dang ? t('Exporting the start frame…') : t('Open in MiniMax')}
-        </Button>
-        {/* Nút mờ LUÔN kèm lý do nhìn thấy được (KHÔNG NÚT GIẢ) — không chỉ trong tooltip. */}
-        {lyDo !== null ? <p className="text-caption text-ink-soft">{lyDo}</p> : null}
-        {loi ? <p className="text-caption text-danger-ink" title={loi.chiTiet}>{loi.chu}</p> : null}
-      </div>
-    ),
-  }];
-
-  const def: GroupDef = {
-    id: 'ai.clip',
-    title: 'Motion Clip',
-    defaultOpen: false,
-    info: 'Runs on this Mac: turns this edited photo into the start frame of a MiniMax F2V video. F2V stretches a start frame that does not match the video size, so the engine first exports the photo at the nearest MiniMax size (16:9 · 9:16 · 1:1 · 4:3 · 3:4), cropped around the faces, without design layers. You write the prompt and press Generate in MiniMax — nothing runs on its own. Every MiniMax video carries an AI label in its file metadata.',
-    rows,
-  };
-  return <Group def={def} ctx={CTX_CAM} />;
-}
-
-/* ══════════════════════════════════════════════════════════════════════════════════════════
    PROPS
    ══════════════════════════════════════════════════════════════════════════════════════════ */
 
@@ -1540,11 +1440,6 @@ export interface AiPanelProps extends PanelProps {
 export function AiPanel({ onAiPreview, aiErase, onSinhAnh, onBoAnhSinh, className }: AiPanelProps) {
   const t = useT();
 
-  /* MỖI ĐƯỜNG MỘT NHÓM. Nhóm đầu là «Sinh ảnh» vì nó là đường DUY NHẤT không đòi phải mở sẵn một
-     tấm ảnh. Nhóm thứ ba «Clip động» (HM-AI-18) vào sau khi ĐÃ đọc lại lời hứa «chạy tại
-     máy» ở header nhóm đầu: MiniMax H3 chạy bằng `h3-metal` trên máy này, không endpoint ngoài —
-     câu hứa đổi «cả hai đường» thành «mọi đường», gate `check:ai:noimay` đếm đúng BA id `ai.*`
-     (04/09: nhóm «Thư viện» đã gỡ hẳn theo lệnh Đại ca, gate canh cả chiều nó không quay lại). */
   const eraseDef: GroupDef = {
     id: 'ai.erase',
     title: 'Erase Object',
@@ -1565,7 +1460,6 @@ export function AiPanel({ onAiPreview, aiErase, onSinhAnh, onBoAnhSinh, classNam
       <Divider />
       <Group def={eraseDef} ctx={CTX_CAM} />
       <Divider />
-      <ClipDongGroup t={t} port={aiErase} />
     </div>
   );
 }

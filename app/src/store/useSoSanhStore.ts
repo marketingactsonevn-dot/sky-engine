@@ -6,7 +6,7 @@
  * nó — theo CẤU TRÚC. Mặc định `'goc'` = hành vi cũ: bộ điều phối không xin thêm lượt `/preview` nào.
  *
  * `anh` là ảnh so sánh ĐÃ DỰNG (một objectURL RIÊNG — không bao giờ là `photo.beforeUrl`, xem `lib/snapshot.ts`
- * hợp đồng 3). Chỉ bộ điều phối (`hooks/usePreviewScheduler.ts`) ghi `anh`/`dangDung`; giao diện chỉ đổi `nguon`.
+ * hợp đồng 3). Chỉ bộ điều phối (`retouch/preview/usePreviewScheduler.ts`) ghi `anh`/`dangDung`; giao diện chỉ đổi `nguon`.
  * Một ảnh một lúc: URL cũ bị thu hồi khi có URL mới hoặc khi nguồn về `'goc'`.
  */
 import { create } from 'zustand';

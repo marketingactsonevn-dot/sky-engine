@@ -8,7 +8,7 @@
  * kỹ thuật (đường binary, «Kiểm tra bản app mới»). Thư mục tải/chất lượng vẫn ở OptionsPanel
  * (quyết định 22/08).
  *
- * Thiết lập TỰ LƯU khi đổi (`host.initDownloadSettings`) — không có nút Lưu.
+ * Thiết lập TỰ LƯU khi đổi (`initDownloadSettings`) — không có nút Lưu.
  *
  * 05/09 (Config Hub design lại, bốn tab): engine + chi tiết kỹ thuật ở tab «Engine & model», hai
  * thiết lập ở tab «Mặc định». Tab do context `hubTab` nói; không có context thì vẽ đủ như trước.
@@ -115,11 +115,7 @@ export function DownloadSettingsSection() {
           <EngineBlock
             engineName="yt-dlp"
             version={ytdlp === null ? null : ytdlp.ok ? ytdlp.version : ''}
-            /* BA Ô, CÙNG KHUÔN VỚI FAST CUT (07/09 v8, lệnh Boss «Engine Overview của Retouch,
-               Download, MiniMax đang không đẹp và không đồng nhất như Fast Cut»). Trước hôm nay
-               khối này chỉ có ĐÚNG MỘT ô (phiên bản yt-dlp) nên dải số liệu không thành dải — nó
-               là một ô lẻ nằm cạnh một khoảng trống. «Ngày phát hành» vốn là một `StatRow` dựng
-               đứng trong `detail`; nó là cùng một loại sự thật với phiên bản, nên về cùng hàng. */
+
             phienBanPhu={t('Video downloader')}
             soLieu={[
               ytdlp?.ok ? {

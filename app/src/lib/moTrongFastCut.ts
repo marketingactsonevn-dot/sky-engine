@@ -1,23 +1,9 @@
-/**
+/*
  * MỞ MỘT FILE TRÊN ĐĨA LÀM NGUỒN FAST CUT — MỘT cơ chế cho mọi workspace khác (HM-AI-01).
- *
- * TRƯỚC FILE NÀY CÓ HAI CỬA cho cùng một việc: Download chuyển sang Cut rồi THỬ LẠI mỗi 50 ms
- * tối đa 2 s (`download/host.ts`, DL-08), còn cầu của Cut xếp HÀNG CHỜ và rút đúng lúc
- * CutWorkspace đăng ký vùng thả (`cut/host.ts`). MiniMax sắp thành khách thứ ba; chép thêm một
- * cửa nữa là ba luật cho một việc. Nay cả ba đi qua đây, theo khuôn HÀNG CHỜ THEO SỰ KIỆN MOUNT
- * (mount là sự kiện có thật để bám vào — hẹn giờ thì phải đoán Cut mount mất bao lâu, và bản 2 s
- * nói «Fast Cut chưa mở kịp» cho một lần mount chậm vốn vẫn sẽ tới).
- *
- * RANH GIỚI WORKSPACE KHÔNG ĐỔI (§I-7 of `docs/BAY-CHUNG.md`): file này ở
- * `lib/` — tầng dùng chung — nên Download và MiniMax gọi được mà không import `src/cut/**`. Cut
- * đọc hàng chờ qua cầu của nó (`cut/host.ts` → `takePendingSourcePaths`), không import thẳng.
- * Gate `check:cut:handoff` đếm: ngoài `src/cut/**`, `deliverToZone('cut-source'` chỉ nằm ở file này
- * (bên trong Cut chỉ nút MỞ VIDEO đưa ảnh vào vùng của chính nó — không đổi workspace, không xếp
- * hàng), và không file nào trong `src/minimax` / `src/download` import `cut/`.
- *
+
  * Luật định tuyến nguồn (thay khi trống, NỐI THÊM khi đã có) vẫn chỉ có MỘT bản: vùng
  * `cut-source` → `loadDroppedPath` → `routeLoad` trong Cut, y như một file thả từ Finder.
- */
+  */
 import { useStore as useHostStore } from '../store/useStore';
 import { deliverToZone } from './dropRouter';
 

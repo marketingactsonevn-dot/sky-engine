@@ -1443,6 +1443,8 @@ export function taoHoLop(F: FabricMod): HoLop {
     khung: Khung = { w: 1, h: 1 };
     /** Nét ĐANG kéo — chưa vào store, vẽ đè lên bitmap đã chốt. */
     nhap: PaintStroke | null = null;
+    /** Nét MẶT NẠ đang kéo (HM-RT-29) — hệ hộp layer (= khung), chưa vào store; `datNhapMatNa` gán. */
+    nhapMatNa: PaintStroke | null = null;
     private dai: DaiBitmapVe[] = [];
     private khoaDai = '';
     private khoaDangDung = '';
@@ -1475,6 +1477,17 @@ export function taoHoLop(F: FabricMod): HoLop {
     datNhap(stroke: PaintStroke | null): void {
       this.nhap = stroke;
       this.canvas?.requestRenderAll();
+    }
+
+    private xinVeLai(): void {
+      this.dirty = true;
+      this.canvas?.requestRenderAll();
+    }
+
+    private leCache(): number {
+      const l = this.layer;
+      if (!l) return 0;
+      return Math.ceil(leBongQuang(l.fx, this.fxK) + 2);
     }
 
     private khoaCua(s: number): { khoa: string; W: number; H: number } {
@@ -1549,7 +1562,25 @@ export function taoHoLop(F: FabricMod): HoLop {
       };
       const veLoi = (c: CanvasRenderingContext2D): void => veLoiTheo(c, 1);
       const dac = fillOf(l);
-      veVoiBongQuang(ctx, l.fx, this.fxK, hop, veLoi, dac < 1 ? (c) => veLoiTheo(c, dac) : undefined);
+      const veLoiDac = dac < 1 ? (c: CanvasRenderingContext2D): void => veLoiTheo(c, dac) : undefined;
+      /* HM-RT-29: lớp vẽ đi chung bộ `boLopPro` khi bật mặt nạ lớp hoặc bốn hiệu ứng theo hình;
+         khi tắt cả hai thì `pro === null` ⇒ giữ nguyên từng lệnh vẽ cũ (identity). */
+      const pro = coLopPro(l)
+        ? boLopPro({
+            fx: l.fx,
+            k: this.fxK,
+            hop,
+            le: this.leCache(),
+            mask: l.mask,
+            hopMatNa: hop,
+            nhapMatNa: this.nhapMatNa,
+            veLai: () => this.xinVeLai(),
+            dac,
+            ve: veLoi,
+            veDac: veLoiDac,
+          })
+        : null;
+      veVoiBongQuang(ctx, l.fx, this.fxK, hop, pro ? pro.ve : veLoi, pro ? pro.veDac : veLoiDac);
     }
   }
 

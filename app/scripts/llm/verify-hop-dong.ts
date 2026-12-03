@@ -271,11 +271,11 @@ console.log('G · hàng tuần tự');
   const kq = await Promise.allSettled([hang.chay(viec(1)), hang.chay(viec(2, true)), hang.chay(viec(3))]);
   phep('G1 không chồng lượt (đỉnh 1), đúng thứ tự gửi', dinh === 1 && thuTu.join() === '1,2,3', `đỉnh ${dinh} · ${thuTu}`);
   phep('G2 một lượt hỏng không chặn lượt sau', kq[1].status === 'rejected' && kq[2].status === 'fulfilled');
-  nang = 'minimax-h3';
+  nang = 'cut-render';
   let daGoi = false;
   const bi = await hang.chay(async () => { daGoi = true; return 1; }).then(() => null, (e: unknown) => e);
   phep('G3 việc nặng khác đang chạy ⇒ từ chối bằng LoiHangLlm, KHÔNG gọi việc',
-    bi instanceof HD.LoiHangLlm && bi.viecNang === 'minimax-h3' && !daGoi);
+    bi instanceof HD.LoiHangLlm && bi.viecNang === 'cut-render' && !daGoi);
   nang = null;
   phep('G4 việc nặng xong ⇒ chạy lại được', (await hang.chay(async () => 7)) === 7);
 }
@@ -324,7 +324,7 @@ console.log('H · lát 2: lệnh sinh + huỷ');
   const mot = HD.ketCucGoiY(kq('{"goiY": ["Cưới ngày 13/10/2026", "Ngọc Lan"]}'), daDien);
   phep('H12 một gợi ý bịa số bị BỎ, phần sạch giữ lại', mot.loai === 'xong' && mot.goiY.join() === 'Ngọc Lan' && mot.boDi === 1, JSON.stringify(mot));
   phep('H13 Cancelled ⇒ huỷ (không phải lỗi)', HD.ketCucTuLoi('Cancelled').loai === 'huy');
-  const ma = ['chua-co-bo-chay', 'thieu-model', 'llm-ban:minimax', 'llm-ban:dang-chay', 'bo-chay-chet-khi-nap: x', 'het-han-nap', 'het-token', 'json:bi-cat', 'khong-con-goi-y', 'la-hoan'];
+  const ma = ['chua-co-bo-chay', 'thieu-model', 'llm-ban:dang-chay', 'bo-chay-chet-khi-nap: x', 'het-han-nap', 'het-token', 'json:bi-cat', 'khong-con-goi-y', 'la-hoan'];
   const cau = ma.map((m) => HD.cauLoiGoiY(m));
   phep('H14 mỗi mã lỗi có câu, câu nào cũng có bản VI', cau.every((c) => c !== '' && translate('vi', c) !== c), cau.filter((c) => translate('vi', c) === c).join(' | '));
   phep('H15 ô nhận gợi ý: ô RỖNG đầu tiên, hết ô rỗng thì ô đầu', HD.oNhanGoiY(['A', 'B'], { A: 'x' }) === 'B' && HD.oNhanGoiY(['A', 'B'], { A: 'x', B: 'y' }) === 'A' && HD.oNhanGoiY([], {}) === null);

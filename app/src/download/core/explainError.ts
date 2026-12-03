@@ -229,7 +229,26 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
     'The source has no file at the chosen quality — pick another level or a specific format.',
   ],
   [
-    /getaddrinfo|network is unreachable|connection refused|connection reset|timed out|temporary failure in name resolution|ssl|certificate/,
+    // Lỗi PHÍA TRANG (5xx) đứng TRƯỚC timeout/403: «HTTP Error 503» hay «504 Gateway Time-out» là
+    // máy chủ đang quá tải, thử lại sau là đúng thuốc; khuyên «cập nhật yt-dlp» cho một cú 503 là
+    // chỉ sai đường.
+    /http error 5\d\d|service unavailable|internal server error|bad gateway|gateway time.?out/,
+    'The site is having trouble right now (server error) — wait a bit and try again.',
+  ],
+  [
+    // Lỗi TLS / chứng chỉ (vd. nhà cung cấp bị chặn ở tầng TLS hoặc cấu hình sai như missav.ws):
+    // tách riêng khỏi lỗi mạng chung để người dùng không tưởng máy mất Internet, và tuyệt đối
+    // KHÔNG tự tắt kiểm tra chứng chỉ.
+    /ssl|tls|certificate|handshake|eof occurred in violation of protocol|curl:\s*\((?:35|56|60)\)/,
+    'The site failed a secure (TLS) handshake — the provider may be blocked, misconfigured, or unreachable on this network.',
+  ],
+  [
+    // Quá hạn phản hồi (cả socket timeout của yt-dlp lẫn deadline tổng của probe_url trong Rust).
+    /probe timed out|timed out|read timeout|connect timeout|curl:\s*\(28\)/,
+    'The site timed out — the server is too slow or not responding on this network; try again later.',
+  ],
+  [
+    /getaddrinfo|network is unreachable|connection refused|connection reset|temporary failure in name resolution/,
     'The connection failed — check the network and try again.',
   ],
   [
@@ -241,12 +260,6 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
     // bundle hỏng — nói ra đúng thứ cần làm là cài lại, không phải đổi thư mục hay thử lại.
     /ffmpeg not found|ffprobe and ffmpeg not found|ffmpeg is not installed/,
     'ffmpeg is missing, so the file could not be merged — reinstall the app.',
-  ],
-  [
-    // Lỗi PHÍA TRANG (5xx) đứng TRƯỚC 403: «HTTP Error 503» là họ đang quá tải, thử lại sau là
-    // đúng thuốc; khuyên «cập nhật yt-dlp» cho một cú 503 là chỉ sai đường.
-    /http error 5\d\d|service unavailable|internal server error|bad gateway|gateway time.?out/,
-    'The site is having trouble right now (server error) — wait a bit and try again.',
   ],
   [
     /http error 403|forbidden/,
@@ -280,7 +293,8 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
  * Không chữ thường hoá đầu vào (khác `explainDownloadError`): cờ `i` của regex đã lo, và giữ đúng
  * phép so cũ để hành vi không nhúc nhích một bit.
  */
-const TRANSIENT_PATTERN = /unexpected response|universal data|cannot parse data/i;
+const TRANSIENT_PATTERN =
+  /unexpected response|universal data|cannot parse data|connection reset|remote end closed|incomplete read|read timed out|eof occurred in violation of protocol|http error 50[234]/i;
 
 /** Dòng lỗi này có đáng cho yt-dlp một lượt nữa không? Hàm thuần — xem `TRANSIENT_PATTERN`. */
 export function isTransientDownloadError(errorLine: string): boolean {

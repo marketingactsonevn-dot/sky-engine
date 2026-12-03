@@ -1,13 +1,5 @@
 //! CANH VIỆC TREO IM LẶNG — THEO PHA (HM-AI-10 + HM-KT-09, cụm C5).
 //!
-//! ══════════════════════════════════════════════════════════════════════════════════════════
-//! VÌ SAO CÓ FILE NÀY
-//! ══════════════════════════════════════════════════════════════════════════════════════════
-//! Một việc dài (sd-cli sinh ảnh, whisper nghe băng lễ, h3 render video, curl tải model) có hai
-//! cách «đứng im» trông y hệt nhau trên màn: ĐANG LÀM mà không in gì (pha giải mã VAE của h3 câm
-//! 208–297,6 s — `minimax/core/phases.ts`, `docs/WS-MINIMAX.md` §8.5), và TREO THẬT (ổ mạng rớt,
-//! GPU kẹt). Trước file này app không phân biệt được hai ca: watchdog duy nhất là 90 s SAU KHI
-//! bấm Huỷ MiniMax (`minimax.rs`, `huy_qua_bridge`). Boss phải đoán.
 //!
 //! File này CHỈ CẢNH BÁO — quyết định 32(c) «việc có vẻ treo: CHỈ CẢNH BÁO». Nó không giết, không
 //! huỷ, không đổi một byte của việc đang chạy. Mức `nghi`/`nang` đi lên chip việc nền ở header
@@ -105,8 +97,7 @@ pub fn xep_muc(im: Duration, nguong: Nguong, dang_hoan: bool) -> MucIm {
 }
 
 /// THRESHOLD TABLE BY (kind, phase) — each row is one measurement. `loai` matches the chip's kind key
-/// (`LoaiViecNen` on the TS side); `pha` is the source's RAW phase code (h3 emits it verbatim; the
-/// other sources use `khoi-dong` before their first progress line).
+/// (`LoaiViecNen` on the TS side); `pha` is the source's RAW phase code (sources use `khoi-dong` before their first progress line).
 ///
 /// MEASUREMENTS (M-series dev machine under heavy load — load average 18–22 — so the numbers are
 /// provisional and lean slow; a silence is the gap between two blocks/lines that Rust CAN read):
@@ -119,13 +110,6 @@ pub fn xep_muc(im: Duration, nguong: Nguong, dang_hoan: bool) -> MucIm {
 ///     longest silence 10.17 s; between two `progress =` lines ≤ 1.72 s. A 30 s window that falls
 ///     into the re-decode loop (temperature fallback) is many times slower ⇒ listening 90 / 240 s,
 ///     start-up 120 / 300 s.
-///   · h3 (MiniMax): denoise 65–79 s PER STEP at 1344×768 (651.6 s / 10 steps; 787.5 s on a clean
-///     machine — the table in `app/src/minimax/core/phases.ts`) ⇒ 300 / 600 s. The video VAE decode
-///     is SILENT: 208.0 · 210.3 · 246.9 s (`phases.ts`) and 225.0 · 256.8 · 297.6 s
-///     (`WS-MINIMAX.md` §8.5) ⇒ 480 / 900 s (> 1.6× the slowest run). A threshold this wide is
-///     nearly useless; a better one needs a liveness signal from the bridge. Loading the transformer
-///     core / VAE from an external drive has no cold-run measurement ⇒ 600 / 1200 s. Other h3
-///     phases (≤ 8 s each) ⇒ 300 / 600 s.
 ///   · curl model download: `--progress-bar` redraws ≥ once a second while bytes arrive ⇒ 120 / 300 s.
 ///
 /// Unknown kind ⇒ 180 / 600 s (last row) — better a late warning than a false one.
@@ -135,12 +119,6 @@ pub fn nguong_cua(loai: &str, pha: &str) -> Nguong {
         ("phude", "nghe") => giay(90, 240),
         ("phude", _) => giay(120, 300),
         ("model", _) => giay(120, 300),
-        ("minimax", "video VAE decode") => giay(480, 900),
-        ("minimax", "denoise" | "denoise enqueue") => giay(300, 600),
-        ("minimax", "khoi-dong" | "load transformer core" | "video VAE load" | "preview VAE load") => {
-            giay(600, 1200)
-        }
-        ("minimax", _) => giay(300, 600),
         _ => giay(180, 600),
     }
 }
@@ -150,7 +128,7 @@ pub fn nguong_cua(loai: &str, pha: &str) -> Nguong {
 #[serde(rename_all = "camelCase")]
 pub struct SuKienCanh {
     pub loai: &'static str,
-    /// Mã việc của nguồn (id lượt sd-cli, task_id whisper, «sinh» của h3) — `lib/canhTreo.ts`
+    /// Mã việc của nguồn (id lượt sd-cli, task_id whisper) — `lib/canhTreo.ts`
     /// ghép `(loai, viec)` thành khoá ô chip.
     pub viec: String,
     pub pha: String,
@@ -444,14 +422,8 @@ mod tests {
         }
     }
 
-    /// Ngưỡng theo pha: pha VAE câm của h3 PHẢI rộng hơn lượt câm dài nhất đã đo (297,6 s), và mọi
-    /// dòng phải có nghi < nặng. Đây là chốt «đừng ai hạ ngưỡng VAE cho đẹp».
     #[test]
     fn bang_nguong_giu_so_do() {
-        let vae = nguong_cua("minimax", "video VAE decode");
-        assert!(vae.nghi > Duration::from_millis(297_600), "{vae:?}");
-        let denoise = nguong_cua("minimax", "denoise enqueue");
-        assert!(denoise.nghi >= S(3 * 79), "denoise ≥ 3× bước chậm nhất đã đo: {denoise:?}");
         assert!(nguong_cua("sdcpp", "sinh-anh").nghi >= S(12 * 10), "sd-cli ≥ 12× khoảng im lớn nhất");
         assert!(nguong_cua("phude", "nghe").nghi >= Duration::from_millis(50 * 1720), "whisper ≥ 50× khoảng im lớn nhất (1,72 s)");
         for (l, p) in [
@@ -459,10 +431,6 @@ mod tests {
             ("phude", "khoi-dong"),
             ("phude", "nghe"),
             ("model", "tai"),
-            ("minimax", "khoi-dong"),
-            ("minimax", "denoise"),
-            ("minimax", "video VAE decode"),
-            ("minimax", "prepare"),
             ("la", "la"),
         ] {
             let n = nguong_cua(l, p);
@@ -640,7 +608,7 @@ mod tests {
         let (so, _rx) = so_gio_ao();
         let _a = so.theo("sdcpp", "a", "nhanh");
         let _b = so.theo("phude", "b", "nghe");
-        let ve = so.theo("minimax", "sinh", "denoise");
+        let ve = so.theo("model", "test", "tai");
         let n = 1_000_000u32;
         let mut ns = Vec::new();
         for _ in 0..5 {

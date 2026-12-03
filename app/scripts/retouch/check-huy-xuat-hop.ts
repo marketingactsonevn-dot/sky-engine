@@ -1,18 +1,6 @@
-/**
+/*
  * GATE «CÚ HUỶ VỀ SỚM CỦA BA ĐƯỜNG XUẤT» — `npm run check:xuat:huyhop` (mũi QUÉT-HUỶ, 30/08).
- *
- * ══════════════════════════════════════════════════════════════════════════════════════════
- * ĐỊA CHỈ THỨ NĂM CỦA §N6 — ĐO TRƯỚC KHI VÁ
- * ══════════════════════════════════════════════════════════════════════════════════════════
- * Cùng một hình dạng bug đã lộ bốn lần (MiniMax · lô ⌘E · quét mặt album · hai lượt quét chồng
- * nhau). Chỗ thứ năm là `ExportDialog.start()`: suốt khúc chậm của nó — `engineFeatures()` một
- * lượt `/health`, `designLayerSupported()`, `khungXuat`, dựng-và-rasterise lớp design cho CẢ LÔ
- * — thì `starting = true` nhưng `job === null`, nên `running` false và MÀN HÌNH KHÔNG CÓ MỘT
- * ĐƯỜNG DỪNG NÀO. Nút duy nhất bấm được lúc ấy là `Cancel` ở chân màn cài đặt, và nó chỉ gọi
- * `onClose()`: hộp đóng lại, `start()` chạy tiếp ở nền, `POST /jobs` bay đi THẬT, rồi
- * `if (!liveRef.current) return;` BỎ RƠI một job engine đang nghiến máy mà không màn hình nào
- * theo dõi. Nút Dừng trên Header chỉ phục vụ lô ⌘E (`s.job`), không với tới job cục bộ này.
- *
+
  * ══════════════════════════════════════════════════════════════════════════════════════════
  * BẢY PHÉP
  * ══════════════════════════════════════════════════════════════════════════════════════════
@@ -33,7 +21,7 @@
  *         để hở đúng khoảnh đang bàn — và HX-5 là hậu quả trực tiếp của cái hở ấy.
  *   HX-7  BIA MỘ KHÔNG GIẾT LÔ SAU (bộ đếm lượt, không phải cờ boolean): huỷ một lượt rồi xuất
  *         lượt mới ⇒ lượt mới phải được gửi bình thường.
- *
+
  * ══════════════════════════════════════════════════════════════════════════════════════════
  * HAI ĐỊA CHỈ NỮA, TÌM RA BẰNG LƯỢT GREP NGƯỢC (Luật 6) — CÙNG MỘT HÌNH DẠNG
  * ══════════════════════════════════════════════════════════════════════════════════════════
@@ -48,16 +36,16 @@
  *   HA-1  ALBUM, huỷ TRƯỚC khi gửi: `lib/albumExport.ts` hỏi `/health` rồi dựng payload tới 30
  *         trang trước `createJob`. Cửa số 2 ở đây ĐÃ CÓ SẴN (vòng `theoJob` đọc `huy` ngay nhịp
  *         đầu), nên phép này chỉ canh cửa số 1: chưa gửi gì thì đừng gửi.
- *
+
  * ĐỎ ĐƯỢC — CHẠY THẬT TRƯỚC KHI VÁ (lượt 30/08): 7 phép đỏ ở HX-2/HX-3/HX-4/HX-5/HX-6/HX-7 và
  * 4 phép đỏ ở HG-1/HG-2/HA-1. Phép nghịch để chạy lại: bỏ bia mộ ở `ExportDialog.start()` (trả
  * `Cancel` về `onClose` trần) ⇒ HX-2/HX-3 đỏ; bỏ nhánh `cancelJob` sau `createJob` ⇒ HX-5 đỏ;
  * trả `setDialogExportRunning(running)` ⇒ HX-6 đỏ; bỏ `chotHuy()` trước `createJob` của
  * `galleryXuat`/`albumExport` ⇒ HG-1/HA-1 đỏ.
- *
+
  * Chạy qua run-vite (hộp thoại nhập động `designRender`, thứ kéo theo asset/CSS):
  *   node scripts/retouch/run-vite.mjs scripts/retouch/check-huy-xuat-hop.ts
- */
+  */
 import { moMoiTruong } from '../cut/dom-that';
 
 const { win } = moMoiTruong();

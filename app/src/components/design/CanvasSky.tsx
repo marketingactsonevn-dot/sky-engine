@@ -707,7 +707,15 @@ export function CanvasSky({ F, left, top, drawW, drawH, photoId, doc, editable }
     /* BIEN-DOI: nét mặt nạ vẽ trên hình ĐÃ nghiêng/phối cảnh — đổi hệ phải gỡ cả hai (`khungSangCucBo`). */
     const ng = nghiengOf(l);
     const pc = phoiCanhTacDung(l);
-    return { cx: o.left, cy: o.top, w: o.width, h: o.height, rotation: l.rotation, ...(ng.x || ng.y ? { skewX: ng.x, skewY: ng.y } : null), ...(pc ? { phoiCanh: pc } : null) };
+    return {
+      cx: o.left,
+      cy: o.top,
+      w: o.width,
+      h: o.height,
+      rotation: l.kind === 'paint' ? 0 : l.rotation,
+      ...(ng.x || ng.y ? { skewX: ng.x, skewY: ng.y } : null),
+      ...(pc ? { phoiCanh: pc } : null),
+    };
   }, []);
 
   /* «Mặt nạ từ các lớp đang chọn» dựng bằng chính các đối tượng đang vẽ ở đây (HM-RT-29). */
@@ -865,8 +873,9 @@ export function CanvasSky({ F, left, top, drawW, drawH, photoId, doc, editable }
         );
       })}
 
-      {/* MẶT VẼ — CUỐI CÂY, trên mọi chrome: đang cầm cọ thì không tay nắm nào cướp cú kéo. */}
-      {editable && brush.on
+      {/* MẶT VẼ — CUỐI CÂY, trên mọi chrome: đang cầm cọ thì không tay nắm nào cướp cú kéo.
+          Khi đang cầm cọ mặt nạ cho chính lớp vẽ này thì nhường cho mặt vẽ mặt nạ ở ngay dưới. */}
+      {editable && brush.on && !(matNaVe && matNaVe.id === selectedId)
         ? (() => {
             const sel = doc.layers.find((l) => l.id === selectedId);
             if (!sel || sel.kind !== 'paint') return null;

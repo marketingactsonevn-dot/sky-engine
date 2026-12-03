@@ -23,7 +23,7 @@ import { setBaseUrl } from '../lib/api';
 import { useStore } from '../store/useStore';
 import { parseRetouchSessionDoc } from '../lib/sessionPersist';
 import { docLutKeo, theoDoiLutKeo } from '../lib/lutKeo';
-import { docSoDoPreview, laKhungTam } from '../hooks/usePreviewScheduler';
+import { docSoDoPreview, laKhungTam } from '../retouch/preview/usePreviewScheduler';
 import { defaultParams, mergeParams, type ParamPath, type SectionId } from '../lib/types';
 import { getLang, translate } from '../lib/i18n';
 

@@ -87,6 +87,14 @@ export async function docDuongDan(path: string): Promise<Uint8Array> {
   return new Uint8Array(await r.arrayBuffer());
 }
 
+/** Đọc byte từ `File` (bản web) hoặc đường dẫn tuyệt đối (bản desktop) sang `FilePsd`. */
+export async function docFilePsd(nguon: File | string): Promise<FilePsd> {
+  if (typeof nguon === 'string') {
+    return { ten: nguon.split(/[\\/]/).pop() ?? nguon, bytes: await docDuongDan(nguon) };
+  }
+  return { ten: nguon.name, bytes: new Uint8Array(await nguon.arrayBuffer()) };
+}
+
 /* ================================================================================================
  * CHUYỂN
  * ============================================================================================== */

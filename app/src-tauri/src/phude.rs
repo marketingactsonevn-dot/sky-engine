@@ -36,7 +36,7 @@ use tauri_plugin_dialog::DialogExt;
 
 use crate::cut::{find_binary, Running};
 use crate::lenh::lenh_nhom;
-use crate::minimax::models::{doi_file, dung_luong_trong, sha256_file};
+use crate::model_files::{doi_file, dung_luong_trong, sha256_file};
 
 /* ═══════════════════════════════════════════════════════════════════════════════════════════
    CATALOG — nguồn sự thật duy nhất về «model nào, ở đâu, nặng bao nhiêu, băm ra sao»
@@ -93,8 +93,6 @@ fn muc_theo_id(id: &str) -> Result<&'static MucWhisper, String> {
    KHO — chỗ để model, và luật chọn kho mặc định (§N3)
    ═══════════════════════════════════════════════════════════════════════════════════════════ */
 
-/// Kho chung của máy (cạnh `SDCPP/`, `MiniMax-H3/`). `/Users/Shared` là quy ước macOS — bản
-/// Windows đổi cùng lượt với `minimax/paths.rs::KHO_CHUNG`.
 const KHO_CHUNG: &str = "/Users/Shared/AI_LIBRARY/SKY_Engine/Whisper";
 
 /// Máy này có cây `AI_LIBRARY/SKY_Engine` không — hỏi thư mục CHA của kho, không hỏi kho.
@@ -102,8 +100,6 @@ fn co_kho_chung() -> bool {
     Path::new(KHO_CHUNG).parent().map(Path::is_dir).unwrap_or(false)
 }
 
-/// Cài đặt máy của bộ nghe — file riêng cạnh `minimax-settings.json`/`sdcpp-settings.json`, vì
-/// ba kho là ba thứ và Đại ca có thể để chúng trên ba ổ.
 #[derive(Default, Serialize, Deserialize)]
 struct CaiDatWhisper {
     /// `None` = chưa chọn ⇒ `kho_mac_dinh_voi`.
@@ -545,7 +541,6 @@ pub fn whisper_chon_model(app: AppHandle, id: String) -> Result<TrangThaiNghe, S
 /// Hộp thoại chọn thư mục kho — trả đường, CHƯA persist (UI xác nhận rồi gọi `whisper_dat_kho`).
 #[tauri::command]
 pub async fn whisper_chon_kho(app: AppHandle) -> Result<Option<PathBuf>, String> {
-    // `blocking_pick_folder` cấm chạy trên main thread — spawn_blocking, đúng lệ MiniMax/SDCPP.
     let chon = tauri::async_runtime::spawn_blocking(move || app.dialog().file().blocking_pick_folder())
         .await
         .map_err(|e| format!("dialog: {e}"))?;

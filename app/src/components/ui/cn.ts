@@ -115,13 +115,11 @@ const twMerge = extendTailwindMerge({
         'shell-rail',
         'shell-panel',
         'shell-filmstrip',
-        'shell-strip',
         /* Bốn tên thêm 04/09 (chuẩn hoá UX/UI). Hai cái đầu là bậc `@theme`/`@utility` mới ở
            index.css; hai cái sau là hai trần chiều cao chia zoom (`max-h-dialog` có từ trước
            nhưng CHƯA từng được đăng ký — tức `max-h-dialog max-h-40` sống cùng nhau và thứ tự
            stylesheet quyết định, đúng cái bẫy đầu file). `max-h-*` đọc thang spacing, nên đặt ở
            đây một lần là đủ cho cả `max-h-popover` lẫn `w-shell-panel-fluid`. */
-        'shell-strip-ngan',
         'shell-panel-fluid',
         'dialog',
         'popover',

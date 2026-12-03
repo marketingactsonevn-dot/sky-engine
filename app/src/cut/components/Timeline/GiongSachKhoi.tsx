@@ -23,7 +23,7 @@ import { thuLaiLamSach, useLamSachGiong } from '../../store/lamSachGiong';
 import { useStore } from '../../store/useStore';
 import type { MusicTrack } from '../../types';
 import { cn } from '../ui/cn';
-import { ContextMenuItem } from '../ui/ContextMenu';
+import { ContextMenuItem } from '../../../components/ui/ContextMenu';
 import { DauNho } from './DauTrangThai';
 
 type T = ReturnType<typeof useT>;

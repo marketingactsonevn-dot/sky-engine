@@ -1,17 +1,17 @@
-/**
+/*
  * ════════════════════════════════════════════════════════════════════════════════════════════════
  * SỔ ĐIỂM DANH ĐỒNG HỒ — «app RẢNH thì còn cái gì đang chạy?» (mũi PIN, 30/08)
  * ════════════════════════════════════════════════════════════════════════════════════════════════
- *
+
  *   node scripts/retouch/run-vite.mjs scripts/retouch/do-pin.ts
- *
+
  * VÌ SAO ĐẾM CHỨ KHÔNG ĐO %CPU. Lệnh Đại ca ngày 30/08: *«gate thì ghim SỐ LƯỢNG timer/rAF đang
  * sống lúc rảnh (đếm được, tất định) chứ đừng gate theo %CPU»*. Lý do rất thực: %CPU của cùng một
  * bản mã đổi theo tải máy, theo nhiệt, theo việc Đại ca có đang mở Chrome hay không — một ngưỡng
  * cứng ở đó sẽ đỏ vì thời tiết. Còn «lúc app rảnh có bao nhiêu `setInterval` còn sống, và chúng
  * gõ bao nhiêu nhịp một giây» là một con số NGUYÊN, tất định, và nó là NGUYÊN NHÂN của %CPU chứ
  * không phải cái bóng của nó.
- *
+
  * ĐO CÁI GÌ, VÀ VÌ SAO ĐÚNG NĂM CỘT ẤY:
  *   · `interval`   — số `setInterval` còn sống. Mỗi cái là một lời hẹn VĨNH VIỄN: nó đánh thức
  *                    CPU đều đặn tới khi bị `clearInterval`, kể cả khi cửa sổ bị che.
@@ -26,26 +26,19 @@
  *   · `ghi store` / `vẽ lại App` — CÔNG mà mỗi nhịp ấy kéo theo. Một vòng hỏi im lặng và một
  *                    vòng hỏi bắt cả cây React vẽ lại là hai chuyện hoàn toàn khác nhau, và
  *                    không cột nào ở trên phân biệt được chúng.
- *
+
  * VÌ SAO jsdom ĐỦ Ở ĐÂY (dù §I-bis 15/16 cấm đo HÌNH DẠNG bằng jsdom): `setInterval`/`setTimeout`
  * /`rAF` là hợp đồng của JS chứ không phải của layout engine — cây React quyết định gọi hay không
  * gọi chúng, và cây React ấy là THẬT ở đây.
- *
- * CÁI FILE NÀY KHÔNG ĐO **animation CSS** — jsdom không chạy cascade Tailwind nên
- * `animate-spin`/`animate-pulse` vô hình ở đây, và điều đó KHÔNG đổi. Cái đã đổi là chỗ trả lời:
- * từ 08/09 câu ấy có cổng riêng, `npm run check:animation`
- * (`scripts/tukiem/doAnimation.ts` + `scripts/tukiem/chay-do-animation.mjs`), đo bằng
- * `document.getAnimations()` trong CHROME THẬT — bốn phép ANI-00…ANI-03, đo được «0 animation
- * chạy» ở cả năm chỗ rảnh (retouch · retouch§design · cut · download · minimax).
- *
+
  * Dòng cũ ở đây ghi «soát BẰNG TAY ngày 30/08 — 16 `animate-spin` + 5 `animate-pulse`». Con số
  * ấy đã hết hạn trước khi ai kịp đọc lại: đếm ngày 08/09 ra 20 và 6. Năm chỗ mới vào trong mười
  * ngày, đúng thứ dòng cũ tự cảnh báo («ai thêm một spinner thường trực sẽ không bị ai chặn») —
  * nên đừng chép một con số đếm tay vào đây nữa, hãy để `check:animation` đếm.
- *
+
  * The rule this ledger guards is `WS-RETOUCH.md` §B11: health polling sleeps while the window is hidden,
  * and an unchanged health reply writes nothing to the store.
- */
+  */
 import { realpathSync } from 'node:fs';
 import { moMoiTruong } from '../cut/dom-that';
 const { win } = moMoiTruong();

@@ -1,24 +1,19 @@
-/**
+/*
  * GATE CỬA NẠP NGUỒN TỪ NGOÀI CUT (DL-08, 22/08) — «Mở trong Fast Cut» của Download giao một
  * đường file cho Cut; Cut nhận qua ĐÚNG vùng thả `cut-source` (cùng luật với thả từ Finder).
- *
+
  * Hai đường vào, một cửa:
  *   · `deliverToZone('cut-source')` (lib/dropRouter — Download gọi, tự thử lại tới khi Cut mount);
  *   · `loadSourcePathIntoCut(path)` (cut/host.ts — cho host): giao ngay nếu vùng có, không thì
  *     vào HÀNG CHỜ, CutWorkspace rút lúc đăng ký vùng (`takePendingSourcePaths`).
- *
+
  * Phép thử mount CutWorkspace THẬT trong jsdom (store thật), với `loadDroppedPath` đi qua
  * engine web: đường dẫn không phải File nên `droppedSourceRefFromPath` phía web trả null ⇒ Cut
  * nói «That file cannot be read» — gate bắt đúng lời ấy để chứng minh đường đã tới `loadDroppedPath`
  * (trên bản cài, chính hàm ấy probe file thật — luồng đã có sẵn từ thả Finder).
- *
- * HM-AI-01 — MỘT CƠ CHẾ, BA KHÁCH. Hàng chờ theo sự kiện mount dời xuống
- * `lib/moTrongFastCut.ts`; Download (bỏ hẹn giờ 50 ms × 40) và MiniMax (nút «Mở trong Fast Cut»)
- * cùng gọi nó, guard của bên gọi truyền vào làm tham số. Phần 0 đếm tĩnh (một cửa, ranh giới
- * workspace), phần 4 chạy thật ba khách qua CutWorkspace mount lại.
- *
+
  * Chạy: npx tsx scripts/cut/verify-source-handoff.ts
- */
+  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { moMoiTruong } from './dom-that';
@@ -64,18 +59,16 @@ async function main() {
     trongCut.every((f) => f === NUT_MO) && !/setWorkspace\(|hangCho|takePendingSourcePaths/.test(thanNutMo),
     trongCut.join(', ') || 'không file nào');
   const vuotRanh = tatCa
-    .filter((f) => /^(minimax|download)\//.test(relative(SRC, f)))
+    .filter((f) => /^download\//.test(relative(SRC, f)))
     .filter((f) => /from\s+['"][^'"]*\/cut\//.test(readFileSync(f, 'utf8')))
     .map((f) => relative(SRC, f));
-  check('src/minimax + src/download import `cut/` = 0 (ranh giới workspace)', vuotRanh.length === 0, vuotRanh.join(', '));
+  check('src/download import `cut/` = 0 (ranh giới workspace)', vuotRanh.length === 0, vuotRanh.join(', '));
   const dlSrc = boChuThich(readFileSync(join(SRC, 'download', 'host.ts'), 'utf8'));
   const thanOpen = dlSrc.slice(dlSrc.indexOf('export function openInFastCut'));
   const thanOpenCat = thanOpen.slice(0, thanOpen.indexOf('\n}\n') + 2);
   check('openInFastCut của Download không còn vòng thử lại bằng hẹn giờ (cửa thứ hai đã gộp)',
     thanOpenCat.length > 40 && !/setTimeout/.test(thanOpenCat) && /moTrongFastCut\(/.test(thanOpenCat)
       && !/FASTCUT_HANDOFF_/.test(dlSrc), thanOpenCat.slice(0, 80));
-  const coCuaMiniMax = /moTrongFastCut\(/.test(boChuThich(readFileSync(join(SRC, 'minimax', 'hostShell.ts'), 'utf8')));
-  check('MiniMax đi qua CÙNG cơ chế (minimax/hostShell.ts gọi moTrongFastCut)', coCuaMiniMax);
   console.log('');
   const { win } = moMoiTruong();
   // CutWorkspace đo kích thước bằng ResizeObserver/matchMedia — jsdom không có.
@@ -172,10 +165,9 @@ async function main() {
   check('unmount ⇒ vùng gỡ, giao lại thì xếp hàng', host.loadSourcePathIntoCut('/tmp/x.mp4').delivered === false && host.takePendingSourcePaths().length === 1);
 
   // ── 4. Ba khách, một hàng chờ (HM-AI-01) ───────────────────────────────────────────────────
-  console.log('\n─── 4. Download (có guard) và MiniMax cùng một hàng chờ');
+  console.log('\n─── 4. Download cùng một hàng chờ');
   const dlHost = await vite.ssrLoadModule('/src/download/host.ts');
   const dlStore = (await vite.ssrLoadModule('/src/download/store/useStore.ts')).useStore;
-  const mmShell = await vite.ssrLoadModule('/src/minimax/hostShell.ts');
 
   // 4a. Guard của bên gọi: Download còn mục chờ ⇒ không rời, nói lý do, KHÔNG xếp hàng.
   hostStore.getState().setWorkspace('download');
@@ -189,14 +181,11 @@ async function main() {
     JSON.stringify({ ws: hostStore.getState().workspace, toasts }));
   dlStore.setState({ waitingIds: [] });
 
-  // 4b. Download rảnh + MiniMax, Cut chưa mount ⇒ cả hai vào CÙNG hàng chờ (không nhân đôi).
+  // 4b. Download rảnh, Cut chưa mount ⇒ cả hai vào CÙNG hàng chờ (không nhân đôi).
   dlHost.openInFastCut('/tmp/tai-xong.mp4');
   check('Download rảnh ⇒ sang cut', hostStore.getState().workspace === 'cut');
-  hostStore.getState().setWorkspace('minimax');
-  mmShell.moVideoTrongFastCut('/tmp/H3_canh-1.mp4');
-  mmShell.moVideoTrongFastCut('/tmp/H3_canh-1.mp4');
-  check('MiniMax ⇒ sang cut (rời MiniMax giữa lượt sinh là được phép — không guard)',
-    hostStore.getState().workspace === 'cut');
+  dlHost.openInFastCut('/tmp/downloaded-1.mp4');
+  dlHost.openInFastCut('/tmp/downloaded-1.mp4');
 
   // 4c. Mount lại ⇒ rút đúng hai file, theo thứ tự bấm, đi tới loadDroppedPath.
   toasts.length = 0;
@@ -208,14 +197,14 @@ async function main() {
     await new Promise((r) => setTimeout(r, 50));
   });
   const baoLoi2 = toasts.filter((x) => /cannot be read|không đọc được/.test(x));
-  check('mount ⇒ hàng chờ rút sạch, hai file (Download + MiniMax, không nhân đôi) tới loadDroppedPath',
+  check('mount ⇒ hàng chờ rút sạch, hai file (Download, không nhân đôi) tới loadDroppedPath',
     host.takePendingSourcePaths().length === 0 && baoLoi2.length === 2, toasts.join(' | '));
   toasts.length = 0;
-  mmShell.moVideoTrongFastCut('/tmp/H3_canh-2.mp4');
+  dlHost.openInFastCut('/tmp/downloaded-2.mp4');
   await act(async () => {
     await new Promise((r) => setTimeout(r, 30));
   });
-  check('Cut đang mở ⇒ MiniMax giao thẳng, không xếp hàng',
+  check('Cut đang mở ⇒ Download giao thẳng, không xếp hàng',
     host.takePendingSourcePaths().length === 0 && toasts.some((x) => /cannot be read|không đọc được/.test(x)),
     toasts.join(' | '));
   await act(async () => {

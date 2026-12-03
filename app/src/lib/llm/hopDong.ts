@@ -412,9 +412,6 @@ export function khoaCacheLlm(viec: string, phienBanCauLenh: number, vao: unknown
   return JSON.stringify([viec, phienBanCauLenh, MODEL_CHU.sha256.slice(0, 16), ganThuTu(vao)]);
 }
 
-/* ================================================================================================
- * HÀNG TUẦN TỰ — một lượt sinh chữ một lúc, và không chạy cùng việc nặng khác (h3 của MiniMax)
- * ============================================================================================== */
 
 export class LoiHangLlm extends Error {
   constructor(readonly viecNang: string) {
@@ -422,12 +419,7 @@ export class LoiHangLlm extends Error {
   }
 }
 
-/**
- * Mỗi lượt đợi lượt trước XONG (kể cả hỏng) rồi mới chạy. Ngay trước khi chạy, hỏi
- * `viecNangDangChay()` — trả tên việc nặng đang chiếm máy (h3 của MiniMax…) thì lượt này bị từ chối
- * bằng `LoiHangLlm`, KHÔNG đợi: RAM của 4B + của h3 cùng lúc là thứ không ai đo, và luật 32(d) xếp
- * sinh AI sau render.
- */
+
 export class HangLlm {
   private duoi: Promise<unknown> = Promise.resolve();
 
@@ -513,7 +505,6 @@ export function ketCucTuLoi(loi: unknown): KetCucGoiY {
 export function cauLoiGoiY(ma: string): string {
   if (ma === 'chua-co-bo-chay') return CAU_LY_DO_LLM['chua-co-bo-chay'];
   if (ma === 'thieu-model') return CAU_LY_DO_LLM['thieu-model'];
-  if (ma === 'llm-ban:minimax') return 'MiniMax is rendering a video — suggest text again when it finishes.';
   if (ma === 'llm-ban:dang-chay') return 'A suggestion is already being written.';
   if (ma.startsWith('bo-chay-chet-khi-nap')) return 'The local text runtime could not load the model.';
   if (ma === 'het-han-nap') return 'The local text model took too long to load.';

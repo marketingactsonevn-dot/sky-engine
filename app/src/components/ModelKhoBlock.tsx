@@ -110,27 +110,18 @@ export const MO_TA_KHO = {
     giayPhep: 'BSD-3-Clause',
     name: 'Real-ESRGAN', icon: <Maximize2 />,
     capability: (t) => t('AI upscaling'),
-    // Nhãn mặt thẻ giữ NGẮN (< 25 ký — trần `check:chu` của hub); model video hiện ở hàng số liệu.
     unlocks: (t) => t('Enlarge ×2/×4 on export'),
     soLieu: (t, kho) => [
       { nhan: t('Architecture'), gia: 'RRDBNet ONNX', mono: true },
       { nhan: t('Scales'), gia: kho && kho.tyLe.length > 0 ? kho.tyLe.map((s) => `×${s}`).join(' · ') : '—', mono: true },
-      /* HM-AI-30: model VIDEO riêng (SRVGGNet compact) cho tab Phóng to của MiniMax — cùng kho, cùng thẻ. */
-      { nhan: t('Video (MiniMax)'), gia: kho?.video ? 'SRVGGNet compact ×4' : '—', mono: true },
     ],
-    info: (t) => t('Two photo ONNX files (~64 MB each) and one video ONNX file (~5 MB) live outside the app, next to the image-generation weights, so an app update never re-downloads them.'),
+    info: (t) => t('Two photo ONNX files (~64 MB each) live outside the app, next to the image-generation weights, so an app update never re-downloads them.'),
     demThieu: false,
-    daCai: (kho) => kho.tyLe.length > 0 || kho.video,
-    /* Thiếu ĐÚNG model video mà ảnh đủ ⇒ câu riêng: «Only ×2, ×4 works» là sai (cả hai tỉ lệ ảnh đều
-       chạy), cái thiếu là lựa chọn AI của MiniMax. Thiếu file ảnh ⇒ câu cũ, chỉ kể file ảnh. */
+    daCai: (kho) => kho.tyLe.length > 0,
     canhBao: (t, kho) => {
       if (!kho || kho.thieu.length === 0) return null;
-      const thieuAnh = kho.thieu.filter((f) => f !== modelEsrgan.TEN_MODEL_VIDEO);
-      if (thieuAnh.length > 0 && kho.tyLe.length > 0) {
-        return t('Only ×{list} works — still missing: {files}', { list: kho.tyLe.join(', ×'), files: thieuAnh.join(', ') });
-      }
-      if (thieuAnh.length === 0 && !kho.video) {
-        return t('Photo ×2/×4 ready — MiniMax AI video upscaling still needs {file}', { file: modelEsrgan.TEN_MODEL_VIDEO });
+      if (kho.thieu.length > 0 && kho.tyLe.length > 0) {
+        return t('Only ×{list} works — still missing: {files}', { list: kho.tyLe.join(', ×'), files: kho.thieu.join(', ') });
       }
       return null;
     },

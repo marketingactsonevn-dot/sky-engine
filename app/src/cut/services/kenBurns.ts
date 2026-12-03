@@ -1,7 +1,7 @@
 /**
  * KEN BURNS BÁM MẶT (HM-AI-07) — phần BẨN: đọc store, hỏi engine chỗ có mặt, ghi mốc.
  *
- *   clip ──nguồn + giây giữa clip──► engine `POST /mat-khung` (qua `cut/host.ts`, cửa engine DUY NHẤT của Cut)
+ *   clip ──nguồn + giây giữa clip──► engine `POST /mat-khung` (qua `engine/imageAnalysis.ts`)
  *        ──`vungGiu` + `dungKenBurns` (thuần, `core/kenBurns.ts`)──► hai mốc cỡ/x/y
  *        ──`updateSegment` trong MỘT giao dịch lịch sử «Apply Ken Burns»──► đường cong của clip
  *
@@ -10,7 +10,7 @@
  * (`BangBienDoiClip`) và hộp «Biến ảnh thành clip» (`HopClipAnh`, áp cho clip vừa nạp). HM-AI-06 (recap)
  * dựng mốc bằng phần thuần, không cần file này.
  */
-import { doMatQuaEngine } from '../host';
+import { doMatQuaEngine } from '../engine/imageAnalysis';
 import { isDesktop } from '../engine';
 import { useStore } from '../store/useStore';
 import {

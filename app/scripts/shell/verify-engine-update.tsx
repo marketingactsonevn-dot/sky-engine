@@ -1,36 +1,21 @@
-/**
+/*
  * GATE KHỐI «ENGINE» CỦA BỐN CONFIG HUB — `npm run check:engineupdate` (mũi UPDATE, 28/08).
- *
+
  *   npx tsx scripts/shell/verify-engine-update.tsx
- *
+
  * ==========================================================================================
  * PHÉP NÀY CANH CÁI GÌ, VÀ CỐ Ý KHÔNG CANH CÁI GÌ
  * ==========================================================================================
  * CANH — bốn nhóm, tất cả đều là phép về SỰ CÓ MẶT / CHỮ / HÀNH VI:
- *
- *   1. **KHÔNG NÚT GIẢ.** `mode='withApp'` không bao giờ render một nút tải, kể cả khi chỗ gọi
- *      lỡ truyền `onUpdate`. Đây là bất biến gốc của mũi này: ba trong bốn engine KHÔNG tải nóng
- *      được, và một nút bấm vào không làm gì là thứ dạy người dùng thôi tin cả màn hình.
- *   2. **BỐN CHỖ CẮM CÒN NGUYÊN.** Bốn Config Hub đều thật sự dựng một `EngineBlock` — quét
- *      nguồn, vì một khối bị gỡ mất sẽ không làm phép nào khác đỏ.
- *   3. **HỢP ĐỒNG BÁO CÁO SAU TẢI.** `mode='hot'` có nút tải, có thanh tiến độ khi đang tải, và
- *      dòng báo cáo đứng LẠI trên màn hình (không phải toast) — đúng lệnh «cần có báo cáo là đã
- *      download». Cùng đó: dải «yêu cầu restart» chỉ mọc khi `restartNeeded`, không mọc mặc định.
- *   4. **PHIÊN BẢN KHÔNG NƯỚNG CỨNG.** Không file nào của mũi này chép một chuỗi phiên bản/
- *      revision vào mã; số phải đến từ IPC. Quét nguồn + đối chứng âm.
- *   5. **«KHÔNG TÌM THẤY» LÀ MỘT LỜI KHAI, KHÔNG PHẢI CHỖ ĐỔ MỌI CA IM LẶNG** (mũi DỌN 28/08).
- *      Khối MiniMax dựng NGOÀI vỏ Tauri — đúng cảnh bản dev web mà Đại ca nhìn thấy — phải nói
- *      «chỉ có trong bản cài» + một câu vì sao, chứ không nói «không tìm thấy» như thể engine
- *      hỏng. Chữ cũ vẫn là mặc định cho chỗ gọi không truyền `missingLabel` (đối chứng âm 3c).
- *
+
  * CỐ Ý KHÔNG CANH — **không một phép nào ở đây phát biểu về HÌNH DẠNG** (kích thước, tỉ lệ,
  * chồng lấn, tràn). jsdom KHÔNG chạy layout: `getBoundingClientRect()` trả 0 và `max-height`
  * không được giải, nên mọi phép về hình dạng chạy trên nó là phép NIỀM TIN — xem §I-bis mục 16
  * của `docs/BAY-FAST-CUT.md`, ghi lại sau khi 14/14 phép PASS mà mắt người bắt lỗi trong 30 giây.
  * Nếu ngày nào cần canh «bốn khối trông giống nhau» thì phải đo trong trình duyệt thật.
- *
+
  * MỖI MÁY QUÉT CÓ ĐỐI CHỨNG ÂM (luật lưới kiểm của kho): máy quét không sủa là gate câm, nguy hơn gate đỏ.
- */
+  */
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -146,7 +131,7 @@ async function main(): Promise<void> {
   check('version="7.1" → in ra đúng số', text().includes('7.1'));
 
   /* ── 3d · MŨI DỌN 28/08: «không có số» phải nói được VÌ SAO ─────────────────────────────
-     Đại ca đọc «Runtime H3 — không tìm thấy» ở bản dev web và tưởng engine hỏng. Sự thật: bản
+     Đại ca đọc «Engine — không tìm thấy» ở bản dev web và tưởng engine hỏng. Sự thật: bản
      web không có vỏ native để mà hỏi. Hai phép dưới đóng đinh cả hai chiều — chữ thay thế được
      dùng khi chỗ gọi truyền, và chữ cũ VẪN là mặc định khi không ai truyền (đối chứng âm ngay
      trên, phép «version="" → not found»). */
@@ -154,19 +139,6 @@ async function main(): Promise<void> {
   await render(<EngineBlock {...chungWithApp} version="" missingLabel="installed app only" />);
   check('missingLabel thay được chữ «not found»',
     text().includes('installed app only') && !text().includes('not found'), text().slice(0, 160));
-
-  /* Và chính khối MiniMax — thứ Đại ca nhìn thấy — dựng trong jsdom (KHÔNG có
-     `__TAURI_INTERNALS__`, đúng cảnh bản web): nó phải nói ra sự thật ấy chứ không nói «không
-     tìm thấy». Đây là phép duy nhất trong repo đứng đúng chỗ Đại ca đứng. */
-  {
-    const { MiniMaxEngineBlock } = await vite.ssrLoadModule('/src/components/MiniMaxEngineBlock.tsx');
-    await render(<MiniMaxEngineBlock />);
-    const chu = text();
-    check('MiniMax ngoài vỏ Tauri: KHÔNG in «not found»', !chu.includes('not found'), chu.slice(0, 220));
-    check('MiniMax ngoài vỏ Tauri: in nhãn «installed app only»', chu.includes('installed app only'), chu.slice(0, 220));
-    check('MiniMax ngoài vỏ Tauri: nói rõ vì sao (bản xem thử trong trình duyệt)',
-      chu.includes('browser preview') && chu.includes('Nothing is missing on disk'), chu.slice(0, 320));
-  }
 
   await act(async () => { root.unmount(); });
   /* ── 6 · MỘT LƯỢT KIỂM LÀ MỘT SỰ THẬT CÓ HẠN DÙNG (mũi BUG-B, 28/08) ────────────────────
@@ -246,16 +218,10 @@ async function main(): Promise<void> {
     ['Retouch', 'src/components/ControlCenter.tsx'],
     ['Fast Cut', 'src/cut/components/CutSettingsSection.tsx'],
     ['Download', 'src/download/components/DownloadSettingsSection.tsx'],
-    ['MiniMax', 'src/components/MiniMaxEngineBlock.tsx'],
   ];
   for (const [ten, duong] of CHO_CAM) {
     const src = bocChuThich(readFileSync(join(APP, duong), 'utf8'));
     check(`${ten}: ${duong} dựng <EngineBlock`, /<EngineBlock[\s/>]/.test(src));
-  }
-  /* Control Center phải CẮM khối MiniMax vào thẻ MiniMax — không thì file trên sống mồ côi. */
-  {
-    const cc = bocChuThich(readFileSync(join(APP, 'src/components/ControlCenter.tsx'), 'utf8'));
-    check('Control Center cắm <MiniMaxEngineBlock /> vào thẻ MiniMax', /<MiniMaxEngineBlock\s*\/>/.test(cc));
   }
   /* ĐỐI CHỨNG ÂM cho máy quét chỗ cắm: một file KHÔNG có EngineBlock phải làm regex im. */
   {
@@ -268,11 +234,9 @@ async function main(): Promise<void> {
   console.log('\n4 — phiên bản/revision phải đến từ IPC, không chép vào mã');
   const CAN_SACH = [
     'src/components/EngineBlock.tsx',
-    'src/components/MiniMaxEngineBlock.tsx',
     'src/lib/useKiemBanApp.ts',
   ];
-  /* Hai khuôn đủ để bắt cả hai cách nướng cứng đã từng xảy ra trong repo này: một chuỗi kiểu
-     phiên bản (`'3.1.0'`, `'2026.07.04'`) và một băm git dài (revision pin của MiniMax). */
+
   const KHUON_PHIEN_BAN = /['"`]v?\d+\.\d+\.\d+['"`]|['"`]\d{4}\.\d{2}\.\d{2}['"`]/;
   const KHUON_BAM = /['"`][0-9a-f]{20,}['"`]/;
   for (const duong of CAN_SACH) {
@@ -287,12 +251,6 @@ async function main(): Promise<void> {
   check('đối chứng âm: khuôn băm bắt được revision pin thật',
     KHUON_BAM.test(`const r = '42ed227ee7df40d41602854ae760620d6eb651fe';`));
 
-  /* Nguồn của con số MiniMax phải là Rust: `pinnedRevision` đi qua `minimax_status`. */
-  {
-    const rs = readFileSync(join(APP, 'src-tauri/src/minimax.rs'), 'utf8');
-    check('minimax.rs gửi `pinned_revision` lên UI (số đến từ Rust, không từ TS)',
-      /pinned_revision:\s*model_manifest::PINNED_REVISION/.test(rs));
-  }
   /* Và đường kiểm yt-dlp phải là một lệnh Rust thật, đã đăng ký. */
   {
     const dl = readFileSync(join(APP, 'src-tauri/src/download.rs'), 'utf8');

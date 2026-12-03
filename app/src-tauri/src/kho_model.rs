@@ -55,8 +55,6 @@
 //! năm tiền tố này để chọn câu nói cho người dùng, và `check:model:loitai` canh cả hai đầu. Đổi
 //! một chữ ở đây là đổi cả câu trên màn hình — sửa kèm bảng bên TS, đừng sửa một đầu.
 //!
-//! **KHÔNG gộp `minimax/download.rs` vào đây**: nó resume `.part` theo hợp đồng khác («thoát thì
-//! dừng tử tế») và có đường đo đĩa riêng. Hai máy khác nhau, không phải hai bản sao.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -67,6 +65,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_dialog::DialogExt;
 
+use crate::model_files::sha256_file as bam_sha256;
 use crate::lenh::{dung_nhom, lenh, lenh_nhom, ConNhom, HAN_TERM_MAC_DINH};
 
 /// Một file trọng số trong danh sách trắng.
@@ -251,10 +250,7 @@ pub async fn doi_kho_chuyen(
         let mut da: u64 = 0;
         for t in viec {
             let da_truoc = da;
-            // Dùng lại `minimax::models::doi_file` — chép theo khối 8 MB, kiểm size + sha256 ở
-            // đích RỒI mới xoá nguồn. Viết bản thứ hai của phép «dời có kiểm» là hẹn ngày một
-            // trong hai bản quên bước kiểm.
-            crate::minimax::models::doi_file(
+            crate::model_files::doi_file(
                 &cu.join(t.ten),
                 &moi.join(t.ten),
                 t.byte,
@@ -335,24 +331,6 @@ pub fn dang_ky_con(led: &Arc<Mutex<SoRust>>, id: &str, mut child: Child, loai: &
     Ok(())
 }
 
-pub fn bam_sha256(path: &Path) -> Result<String, String> {
-    // `/usr/bin/shasum` như `minimax::models` — không kéo một crate băm vào build chỉ để kiểm một
-    // file. Khi mở lại Windows: xem dòng DA_XET tương ứng ở `check-windows-nguon.mjs`.
-    let ra = lenh("/usr/bin/shasum")
-        .args(["-a", "256"])
-        .arg(path)
-        .output()
-        .map_err(|e| format!("khong-kiem-duoc-sha256: {e}"))?;
-    if !ra.status.success() {
-        return Err("khong-kiem-duoc-sha256".into());
-    }
-    Ok(String::from_utf8_lossy(&ra.stdout)
-        .split_whitespace()
-        .next()
-        .unwrap_or_default()
-        .to_ascii_lowercase())
-}
-
 /// Nhịp tải gửi cho UI. Tiến độ lấy từ ĐỘ DÀI FILE THẬT trên đĩa, không đọc chữ của curl — một bộ
 /// đọc chữ tiến độ là một hợp đồng thứ hai phải nuôi.
 #[derive(Serialize, Clone)]
@@ -430,7 +408,7 @@ pub async fn tai(app: AppHandle, so: &So, ho: &'static HoModel, id: String) -> R
         })
         .collect();
     let con_lai = con_lai_phai_tai(ho, &dich_len, &part_len);
-    let trong = crate::minimax::models::dung_luong_trong(&kho);
+    let trong = crate::model_files::dung_luong_trong(&kho);
     if trong < con_lai.saturating_add(ho.bien_an_toan) {
         return Err(format!("thieu-dung-luong:{trong}:{con_lai}"));
     }

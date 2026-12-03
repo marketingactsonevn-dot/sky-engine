@@ -240,17 +240,11 @@ console.log('\n─── 5 · Tab AI PHẢI NÓI RA rằng nó chạy tại máy
   check('có nhãn tương ứng bản EN (chip ở header nhóm đầu)', /t\('Runs on this Mac'\)/.test(panel));
   check('nói rõ ảnh KHÔNG rời máy (VI, trong mảnh retouch)', /không tài khoản, không khoá API/.test(manh));
   check('nói rõ ảnh KHÔNG rời máy (EN)', /photos never leave this machine/.test(panel));
-  /* Các đường của tab, đúng danh sách, và mọi đường chạy tại máy — `ai.sinh` / `ai.erase`, và từ
-     24/09 (HM-AI-18) `ai.clip` «Clip động»: nhóm này chỉ GIAO ảnh cho MiniMax H3 (`h3-metal` trên
-     máy này, không endpoint ngoài) — lời hứa ĐÃ được đọc lại và đổi «cả hai đường» → «mọi đường».
-     Nhóm thư viện `ai.library` từng đứng thứ ba (kho trên đĩa, không phải một đường AI) và đã GỠ
-     HẲN 04/09 theo lệnh Đại ca — mục 6 canh nó không quay lại. Một id `ai.*` thứ tư xuất hiện phải
-     có người đọc lại lời hứa ở trên trước khi thêm nó. */
+
   const idNhom = [...panel.matchAll(/\bid:\s*'(ai\.[a-z]+)'/g)].map((m) => m[1]).sort();
-  check('tab chỉ có ĐÚNG ba nhóm: ai.sinh · ai.erase · ai.clip',
-    idNhom.join(' ') === 'ai.clip ai.erase ai.sinh',
+  check('tab chỉ có ĐÚNG hai nhóm: ai.sinh · ai.erase',
+    idNhom.join(' ') === 'ai.erase ai.sinh',
     `thấy: ${idNhom.join(' ') || '(không nhóm nào)'} ⇒ đọc lại lời hứa «chạy tại máy»`);
-  check('nhóm «Clip động» nói rõ chạy tại máy (EN)', /info: 'Runs on this Mac: turns this edited photo/.test(panel));
   check('lời hứa ở header nói «mọi đường», không còn «cả hai» (VI)', /'Mọi đường trong tab này xử lý ảnh ngay trên máy/.test(manh));
 }
 

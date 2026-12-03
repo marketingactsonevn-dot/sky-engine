@@ -1,47 +1,5 @@
 # Retouch engine rules — image pipeline, caches, Design and gallery
 
-> **Last updated:** 2026-10-06.
-> **Scope:** invariants of the image engine (§A-1…§A-10), traps (§B, except child processes), Retouch conventions (part of §C), thresholds with a basis (§D), tried and made worse (§E), frozen decisions (§G), contract zones (§H), Retouch UI invariants (§I), measuring tools (§J), cache and cache-key rules (§K1–§K11, §K13) and standing product decisions (§M).
-> **Read it:** before changing `engine/`, the Retouch panels, Design, gallery or album code, and before changing any numeric constant.
-> **Not here:** shared rules → `BAY-CHUNG.md` · Fast Cut → `BAY-FAST-CUT.md` · installed build and processes → `BAY-NATIVE.md` · behaviour and contracts → `WS-RETOUCH*.md` · UI styling → `LUAT-GIAO-DIEN.md`.
-> **IDs** never change and are unique across the four rule files; cite path plus ID, e.g. `docs/BAY-RETOUCH.md` §A-8.
-
-<!-- muc-luc: generated from the ## / ### headings — rebuild with `node app/scripts/check-so.mjs --mucluc`, do not edit by hand -->
-**Contents** — read the section you need, not the whole file. Line numbers: `grep -n '^## \|^### ' docs/BAY-RETOUCH.md`
-
-- A · Invariants — break one and the user sees it
-- B · Traps that have fired once
-- C · Mandatory conventions
-- D · Thresholds with a basis — re-measure before changing, never guess
-- E · Tried and made worse — do not repeat
-- G · Frozen decisions — do not "fix" them
-- H · Contract zones — architecture may change only with proof
-  - H.1 · Additional Retouch invariants
-- I · UI invariants — the easiest part of the app to break
-- J · Measuring tools — in engine/bench/
-  - Four traps for the person measuring
-- K · Buffer and cache-key rules — drawn from six bugs of one class in one week
-  - K1 · Keys must be generated from a declaration, never typed by hand
-  - K2 · The tier (size tier) must be in the key; a process-wide K=1 memo is a trap
-  - K3 · A "not finished" state must not block the whole frame
-  - K4 · Expensive work runs in the background; the export path waits for it
-  - K5 · Cache eviction that slows the app is a bug, not a feature
-  - K6 · RAM ledger: only what is counted can be claimed
-  - K7 · Segment cutting inside the face loop — mandatory safety gate
-  - K8 · _GPU_LOCK — a life-or-death lock, never remove it
-  - K9 · Do not "optimise" what does not change
-  - K10 · RAM budget is counted in bytes, and the cost of one cache miss
-  - K11 · Prefix cache: what it saves, and the groups it can never save *(2026-08-04, K10 con…
-  - K13 · GPU on the export path — three flags, three different contracts
-- M · Standing product decisions and early survey findings
-  - M1 · Binding decisions — do not reverse them, do not add "safety" on Boss's behalf
-  - M2 · Baseline measurements (M1 Pro) — conclusions still in force
-  - M3 · Survey invariants
-  - M4 · Hair-edge ceiling of the fixed 1024² matte
-<!-- /muc-luc -->
-
----
-
 ## A · Invariants — break one and the user sees it
 
 *Other §A items live in `BAY-CHUNG.md` (lookup: `BAY-VA-BAT-BIEN.md`).*
@@ -59,151 +17,49 @@
 | 9 | **The protection field depends only on image + face** (`protect.field()`). Slider values enter the mask only via three continuous paths: the non-zero slider set (`reshape._protect_weights`); `feathers(disp_ipd)` = clamp(2.2 × amplitude; floor 0.06/0.10; cap `FEATHER_MAX` 0.26 IPD); Face Size's `_pullback_keep` (enlarge only, continuous at 0). No discrete thresholds, no value-toggled layers | The protected zone jumps while dragging |
 | 10 | **EDIT ↔ GENERATE boundary.** Slider results are local, offline, pixel-reproducible and recipe-driven, even when a network only heals or restores existing content (LaMa, RestoreFormer). New content (text-to-image, object removal) belongs to the **AI tab**, also on this machine (`sd-cli` · LaMa; no external endpoint, `check:ai:noimay`), and is a **separate image** the user keeps or discards | The user cannot tell their edit from machine painting |
 
----
+## B · Image processing contracts
 
-## B · Traps that have fired once
-
-*Other §B items live in `BAY-NATIVE.md` (lookup: `BAY-VA-BAT-BIEN.md`).*
-
-**Cache and memory**
-1. **A cache on an object rebuilt every frame never hits** (cost: 460 ms/frame). Caches live at module
-   level or per session (`Session.reshape_caches`), keyed by content (face coordinates + size + stroke
-   number), never by object identity.
-2. **A cache key includes the whole tuning table, not a hand-picked list** — §K1 (`khoa_doan`).
-3. **A one-slot memo misses every frame on a two-face image** (7.3× slower). Slot caps follow image size;
-   every new memo goes through `reshape._Slots` + `_memo_slots` (several slots at ≤ 4 MP, one at full size).
-4. **LRU cliff:** a working set larger than the session cap makes each request evict exactly what the next
-   one needs (9 images on 6 slots: 67× slower). Cap: 6 sessions (> 16 GiB RAM) or 4 (≤ 16 GiB) via `ramtran`; the cure is pinning the working
-   set plus a byte budget (§K10). `evictions` rising every frame in `X-Retouch-Meta` is the cliff.
-
-**Measured constants and model outputs**
-
-5. **A measured constant expires silently.** A 300 ms `maxWaitFloor` from a pre-draft full-size table held
-   drags at 3.3 fps whatever the engine speed (reshape floor now 90 in `usePreviewScheduler.ts`). Record the
-   date and conditions (size · machine · load · code path) next to every measured constant and re-measure
-   when they change. Detector: simulate pacing with two engine timings; if the frame count does not
-   change, the wait rule is the culprit.
-6. **MediaPipe `pts3.z` is a regression output, not depth**; rotating it turns z noise into x,y noise (a
-   swollen face). Head Pose (`headpose.render_inverse`): 3D rotation + perspective, Taubin-smoothed z on 468
-   vertices, destination-triangle rasterisation, cap 2.5°/axis (`MESH_MAX_*_DEG`); pin
-   `test_headpose_bat_bien.py`. Check geometric invariants (yaw must shrink IPD by the cosine; now within
-   ±1 %), ask how a model axis was trained, and render parts alone to isolate a cause.
-
-**Resolution — preview must equal export**
-
-7. **Face detection differs by image size** (0.7° → 51 px export shift). Detect once at a reference size
-   and scale: 1024 px for geometry anchors (`geometry._ANCHOR_PX`), 1600 px for landmarks
-   (`pipeline.FACE_DETECT_PX`, `faces_at`). Every new path goes through `faces_at`.
-8. **Fold counts depend on resolution.** Decide shrinkage on `reshape.GUARD_PX` = 900. A real-size
-   recheck (`protect.quad_flips`) may only divert to the flow path, never lower λ (it once gave preview
-   λ 0.60 against export λ 0.15). Pin: `test_reshape_lambda_bat_bien_kho.py` (`run_all` only).
-9. **Downscaling rounds the axes independently**, so no single scale makes preview match export exactly.
-   Reduced, not solved: `Session` drafts use `core.proxy_size` (`_load(true_aspect=True)`; pin
-   `test_export_perf.py`, `run_all` only); `faces_at` keeps one long-edge factor on purpose, because a new
-   detection size changes landmarks.
-10. **More control points = more preview/export mismatch** — a quality cost that grows with the count.
-11. **ROI crops or bands change every radius-based operation at every pixel.** `color._radius` reads
-    `max(shape)` of its input; any colour-chain ROI passes the full-frame size (a 3r margin was still
-    11.15/255 off).
-
-**Units, scales, sides**
-
-12. **Left/right asymmetry is a percent, not pixels.**
-13. **Images are float 0..1**; comparing via `.astype(int)` hides real changes (186/255 read as 1/255).
-14. **Suffix `_l` is the subject's left** (right half of the frame); EasyPortrait names sides the other way.
-15. **EXIF orientation:** OpenCV rotates, Pillow does not, and `IMREAD_UNCHANGED` does not either — alpha is
-    rotated by hand (`_ap_orient`, pin `test_png_alpha_nguon.py`). A double or missing rotation raises no error.
-16. **Never call `cv2.imread`/`cv2.imwrite` in product code; use `core.imread`/`core.imwrite`.** Raw cv2
-    fails silently on Vietnamese paths on Windows and breaks HEIC and Display-P3 on macOS. Locked by
-    `engine/tests/test_tab_ai_doc_anh.py` (`check:engine:nhanh`): static ban over `retouch/`, `server/`,
-    `tools/`, `bootstrap.py`, plus AI-tab entry points checked on NFC/NFD/HEIC/P3.
-17. **Blur functions take a kernel size, not sigma** (sigma ≈ 0.15 × kernel).
-18. **Blurring a constant 1 does not return exactly 1** (78 of 200 kernel sizes give 0.99999982); do not
-    assume 1.0 outside a blurred mask.
-19. **PNG alpha is not premultiplied**; a wrong formula shows only at semi-transparent edges.
-20. **A slider goes mute when a field name is one letter off.** The loader drops unknown keys silently, so
-    names match exactly across engine ↔ UI table ↔ types. Guard: `check:daynum` (`test_param_wiring.py`:
-    every group and leaf field of `RetouchParams` is in `TEMPLATE` of `types.ts`; `tsc` checks
-    `TEMPLATE`). Open hole: hand-written dicts in tests, benches and presets — `from_dict` swallows unknown
-    keys on purpose (old presets must open); see `BAY-FAST-CUT.md` §N-nonies-5.
-21. **A pure power curve has zero slope at 0**, so the first notches do nothing. Add a linear floor sized
-    by dead notches measured at 1600 px (the drag size).
-22. **`_load` `max_size` is the long edge, not the width.** EXIF-rotated images swap axes, and
-    `cv2.resize(img, (L, h))` takes the width first.
-
-**Geometry of warp fields**
-
-23. **A mirrored arc that keeps index order runs backwards, so its normals flip** (1062 fold pixels on
-    `jaw_r`). Locked by structure: dense points PCHIP-interpolate the authoritative `field()` vectors
-    (`anatomy._dense_contrib`); `anatomy.oval_normals` flips outward. Smoothing does not fix a reversed arc;
-    smooth vectors, never angles.
-24. **Upscale the displacement, never absolute coordinates.** `cv2.resize` is half-pixel, so an
-    `align_corners` grid is off by `w/(2g)` (29.76 px at 8192 px), and bicubic extrapolates at edges.
-    Applies to every field.
-25. **Count flipped cells with relative edge vectors, not shoelace on absolute `float32`.** One counter:
-    `protect.quad_flips` (both triangles checked; `dem_topo` built on it; pins `test_protect_dem_topo.py`,
-    `test_reshape_all.py`).
-26. **A protection layer multiplied into the weights can kill a slider on its own region; the symptom is a
-    jagged, dented contour, not uniform weakness.** Detect by sampling `protect.weights` along the contour.
-    A new layer that overlaps a slider's region must prove no steps along the contour before acceptance
-    (whole-mask averages cannot see it). The hair layer was removed for this (`protect.py`, «LỚP TÓC ĐÃ
-    GỠ»); `hair_leak_pct` now counts only far hair (`owned_hair`), gate 30.0 (`bench/corpus/metrics.py`).
-
-**Measurement**
-
-27. **`area / length` over connected components misreads touching strands** (169‰ against 8–15‰ IPD; the
-    resulting over-strength erased a product from a cosmetics shot). Use `2 × distanceTransform` per
-    pixel. Before trusting an aggregate, ask whether it merges several objects into one.
-28. **Raising detection resolution does not fix a threshold problem** (×15 cost, same findings). Trace the
-    reference through each gate: the real culprits were polarity (blond hair is bright) and the density gate.
-
-**App ↔ engine data path** (items 30–32 have no gate yet)
-
-29. **`render_file` reads `photo["params"]`, not `settings["params"]`**; params in `settings` export the
-    originals with no error. Gate: `engine/tests/test_params_theo_anh.py` (`check:engine:nhanh`).
-    `POST /jobs` rejects `settings.params` with 400 pointing to `photos[i].params` (`TAY-A19`;
-    `test_post_jobs_tu_choi_settings_params`).
-30. **The 202 from `POST /jobs` may already say `running`.** Clients read only `id`; everything else comes
-    from the event stream.
-31. **Revoke a preview `objectURL` after assigning the new image**, not before; skipping it leaks memory
-    (~44 MB per 30 s drag).
-32. **`blob:` URLs die with the page.** Upload assets to the engine and reference them by id.
-
-**Design layer rendering**
-
-33. **Never concatenate user text or CSS into SVG/XML.** Design text is drawn with Fabric/canvas2d; the only
-    SVG left is the grain texture (`designGrainCuaSo.taiLieuGrainCuaSo`: numbers and app-made paths only,
-    still through `scrubXmlMarkup`). If user text ever returns to XML: build a real DOM, `serializeToString`
-    once, `setProperty` for CSS variables, `textContent` for `<style>`, no CDATA.
-34. **`XMLSerializer` does not escape control characters** (Word's Shift+Enter is U+000B). `lib/xmlSafe.ts`
-    cleans input (`sanitizeForXml`) and scrubs output (`scrubXmlMarkup`).
-35. **`img.onerror` gives no reason.** Parse with `DOMParser` (`image/svg+xml`) and read `<parsererror>`
-    instead of guessing.
-36. **Classify an error before retrying.** The band count is chosen before drawing, from the canvas limit
-    (`components/design/xuat.ts` `BAND_COUNTS`); a broken SVG throws `DesignSvgInvalidError` and
-    `designRender` stops the batch, naming the image.
-
-**Files**
-
-42. **Export writes are atomic:** `.part` in the same directory, then `os.replace` (`core.imwrite`, both
-    `pipeline.py` branches). The final name is reserved first with a 0-byte file (`_dat_cho_xuat`,
-    `O_CREAT|O_EXCL`), so a crash never leaves a truncated file under the final name.
-43. **The import store identifies files by sha256** (`service.py` `/import`): same name and different hash
-    ⇒ `-2`, `-3`…; same hash ⇒ reuse.
-44. **Transparent PNG alpha is `max(subject_alpha, design_alpha)`**, computed only by `design.alpha_union`
-    right after `design.over` (pin: `test_design_export.py` gate 7).
-45. **EXIF privacy follows the file's destination.** `exifOut` has three levels (`engine/retouch/exif.py`,
-    `test_exif_out.py`): `copy` (default for the original export path; keeps A-1 bit identity) · `sach`
-    (drops MakerNote, body and lens serials, GPS; default for gallery and social channels) · `strip` (ICC +
-    orientation only). Values are exactly `exif.MUC_EXIF`; `service.py` returns 400 otherwise. Every new
-    export path must choose its level; unasked, it defaults to `copy`.
-46. **"Same file" means same `st_dev`/`st_ino`, never the same path string.** Through an APFS firmlink,
-    `/Users/Shared/…` and `/System/Volumes/Data/Users/Shared/…` are one folder with two names; a string compare
-    once copied a model onto itself and then deleted it, with size and sha256 matching all the way. Every
-    model-store move asks `minimax::models::cung_thuc_the` first, and `doi_file` asks again per file before
-    `remove_file`. Pin: cargo test `cung_thuc_the_nhan_ra_thu_muc_qua_symlink`.
-
----
+1. Reuse caches per session or module. Key by content and image dimensions.
+2. Generate keys from the full tuning declaration (`khoa_doan`, §K1).
+3. Size `reshape._Slots` for multiple faces at preview scale and one slot at full resolution.
+4. Apply the session byte budget before admitting a working set. Repeated evictions indicate thrashing (§K10).
+5. Measure drag and settle at the actual preview tier before changing scheduling constants.
+6. MediaPipe `pts3.z` is regressed. Rotating it mixes depth noise into screen coordinates.
+7. Detect at the reference scale and reuse landmarks in preview and export.
+8. Evaluate topology at `reshape.GUARD_PX`. Full-size fold counts alone cannot determine shrinkage.
+9. Downscaling rounds width and height independently. Convert each axis using its actual dimensions.
+10. Additional control points can increase preview/export disagreement. Compare both sizes.
+11. ROI and band operations use the full frame as their radius reference and need a margin for spatial filters.
+12. Left/right asymmetry is measured in percent.
+13. Keep float imagery in 0..1. Scale before integer comparisons.
+14. `_l` is the subject's left. Map dataset labels to that convention explicitly.
+15. Apply EXIF orientation once to both colour and alpha. `IMREAD_UNCHANGED` requires explicit orientation.
+16. Use `core.imread` and `core.imwrite` for Unicode paths, HEIC and Display P3.
+17. Blur helpers take kernel size. Sigma is a different unit.
+18. A blurred constant mask can differ from 1 by floating-point rounding.
+19. PNG stores unassociated alpha. Check compositing on partially transparent edges.
+20. A slider goes mute when a field name is one letter off. Match parameter names across the engine, UI and types. Unknown fields are tolerated when opening old presets.
+21. Calibrate the low end of power curves on preview pixels so that the first notches have an effect.
+22. `_load(max_size)` sets the long edge after orientation.
+23. Keep mirrored arc normals outward. Interpolate field vectors in `anatomy._dense_contrib`.
+24. Upscale displacement vectors rather than absolute coordinates; respect the half-pixel resize convention.
+25. Count inverted quads with `protect.quad_flips` using relative edge vectors and both triangles.
+26. Sample protection weights along the contour when a slider shares its region. Check far-hair motion separately.
+27. Measure touching strands with twice the per-pixel distance transform; pooled component area/length combines strands.
+28. Check detector polarity and density thresholds before changing resolution.
+29. `render_file` takes each photo's parameters from `photo["params"]`.
+30. Read the job ID from `POST /jobs` and subsequent state from the event stream.
+31. Assign the replacement preview image before revoking its old object URL.
+32. Persist uploaded assets by engine ID. Page-local blob URLs expire.
+33. Render user text through Fabric/canvas. When serialising SVG, use XML DOM nodes and `scrubXmlMarkup`.
+34. Filter invalid XML control characters via `sanitizeForXml` and scrub the serialised result.
+35. Read SVG parser errors via `DOMParser`; image load errors have no diagnostic text.
+36. Retry by failure class. Respect canvas area limits before drawing. Report `DesignSvgInvalidError` with the image name.
+42. Reserve output names exclusively; write a sibling temporary file and atomically replace at completion.
+43. Subject imports reuse the file for identical SHA-256 and choose a suffixed filename on a name collision.
+44. Transparent export combines subject and design alpha in `design.alpha_union` after compositing.
+45. Export metadata policy is destination-specific. Original export defaults to `copy`, gallery/social to `sach`; `strip` retains ICC and orientation. Accepted values live in `exif.MUC_EXIF`.
+46. Before moving model files compare device/inode using `model_files::cung_thuc_the`. APFS aliases can name the same file.
 
 ## C · Mandatory conventions
 
@@ -211,50 +67,50 @@
 
 Numbered 1–84. Code cites them as `§C-N` or `bẫy #N §C`. Never renumber; add new items at the end. Each item gives the rule, the reason, and the gate that enforces it. "Enforced by: none" means only review protects the rule.
 
-2. **Brush strokes (heal, liquify, background spots, protect, local brushes) are sized by the LONG EDGE of the untransformed image, not by IPD.** Users brush necks, clothes and backgrounds, and a photo may have no face. Coordinates are 0..1 of the uncropped, unrotated, unflipped frame; geometry runs LAST in `pipeline.apply`, so cropping or rotating after drawing does not shift strokes. The overlay maps both ways through `lib/khungNet.ts` (`chieuNet`, `heSoBanKinh`). Fallback: for `eye_alignment`/`subject_locate`, `chieuNet` returns `null`; the app drops geometry for that view and says so on the frame. Detail: `WS-RETOUCH-ANH.md` §7. Enforced by: `check:retouch:cove` CV-20…28 (CV-23: radius in source-image units) · `check:retouch:crop:toan` (TS matrix vs `geometry.point_matrix`; > 1e-6 px fails).
+2. **Brush strokes (heal, liquify, background spots, protect, local brushes) are sized by the LONG EDGE of the untransformed image, not by IPD.** Users brush necks, clothes and backgrounds, and a photo may have no face. Coordinates are 0..1 of the uncropped, unrotated, unflipped frame; geometry runs LAST in `pipeline.apply`, so cropping or rotating after drawing does not shift strokes. The overlay maps both ways through `lib/khungNet.ts` (`chieuNet`, `heSoBanKinh`). Fallback: for `eye_alignment`/`subject_locate`, `chieuNet` returns `null`; the app drops geometry for that view and says so on the frame. Detail: `WS-RETOUCH-ANH.md` §7.
 3. **Strokes follow the PHOTO, not the preset.** A preset applied to another photo must drop per-photo coordinates; carried over, they silently edit the wrong place. `SECTION_SCOPE` (`app/src/lib/types.ts`) excludes five keys from tab presets: `heal.strokes` · `liquify.strokes` · `background.spots` · `makeup.faces` · `blemish.spots_off`.
    - The reverse is worst: a preset saved from an unhealed photo carries EMPTY `strokes` and would erase the strokes of a healed photo.
    - `makeup.faces`: face index 1 of another photo is another person; batch apply copies only the all-faces defaults.
    - All local-brush strokes (the nine `MASKABLE_GROUPS` plus `protect`) live in `local.strokes`, and `local` is deliberately absent from `SECTION_SCOPE`. If a tab ever needs it, add it per `local.<group>`; never `{ group: 'local' }` without `except: ['strokes']`.
    - Enforced by: `check:retouch` (copy/paste over five photos keeps heal strokes) · `check:retouch:chondom` CD-05e (`spots_off`) · `check:retouch:baove` BV-04h, BV-06 (`local` without `except: ['strokes']` fails). `liquify.strokes`, `background.spots` and `makeup.faces` have no dedicated test.
-4. **One stroke = ONE undo step.** Draw a continuous path, not overlapping discs. Enforced by: `check:design:cove:that`, `check:design:covedom` (a real pointer drag = one undo step) · `check:retouch:baove` BV-04b, TC-09.
-5. **Store STROKES, not rasterised FIELDS.** A 252 KB field × 80 undo steps is 20 MB per photo; a vector stroke is about 8 KB and stays editable. Enforced by: `check:retouch:bang` LB-40 (strokes survive `toPlainParams` → JSON).
-6. **"Where is region X on this face?" is answered in ONE place: `retouch/faceregions.py`.** Two modules with different sources for one name cause region drift. Known exception: `anatomy.SLIDER_LANDMARKS` is still mostly hand-typed, and no test cross-checks it against `SPEC`. Enforced by: `test_faceregions.py` (`check:engine:nhanh`), source side only.
-7. **Displayed and measured face outlines use the projection onto the real boundary, never the raw oval.** On a turned face the raw oval sits behind the silhouette. Enforced by: `test_faceregions.py::test_face_oval_projects_onto_measured_boundary` (`check:engine:nhanh`).
-9. **A missing auxiliary model DEGRADES, never crashes — and says so.** Fall back instead of throwing a traceback; a feature that silently goes dead (slider at 100, no pixel changes) violates this rule. Open violations: without faceparse, teeth whitening is silent; without `selfie_multiclass`, eye shadow paints over hair (table in `PHAT-HANH.md` §2). Enforced by: none; checks only verify the models ship, and no test simulates a missing one.
-11. **The holdout set is used only at the acceptance gate, never for tuning.** Synthetic images belong to their source image's split, or the holdout has already seen that face. `bench/corpus/metrics.run(allow_holdout=False)` excludes holdout by default; only `run.py gate` opens it and never writes a baseline; `manifest.assign_splits` copies the source's split (untraceable source ⇒ calibration). Tuning against `run.py gate` output is a violation no machine blocks. Enforced by: none (no test pins these functions).
+4. **One stroke = ONE undo step.** Draw a continuous path, not overlapping discs.
+5. **Store STROKES, not rasterised FIELDS.** A 252 KB field × 80 undo steps is 20 MB per photo; a vector stroke is about 8 KB and stays editable.
+6. **"Where is region X on this face?" is answered in ONE place: `retouch/faceregions.py`.** Two modules with different sources for one name cause region drift. Known exception: `anatomy.SLIDER_LANDMARKS` is still mostly hand-typed, and no test cross-checks it against `SPEC`.
+7. **Displayed and measured face outlines use the projection onto the real boundary, never the raw oval.** On a turned face the raw oval sits behind the silhouette.
+9. **A missing auxiliary model DEGRADES, never crashes — and says so.** Fall back instead of throwing a traceback; a feature that silently goes dead (slider at 100, no pixel changes) violates this rule. Open violations: without faceparse, teeth whitening is silent; without `selfie_multiclass`, eye shadow paints over hair (table in `PHAT-HANH.md` §2).
+11. **The holdout set is used only at the acceptance gate, never for tuning.** Synthetic images belong to their source image's split, or the holdout has already seen that face. `bench/corpus/metrics.run(allow_holdout=False)` excludes holdout by default; only `run.py gate` opens it and never writes a baseline; `manifest.assign_splits` copies the source's split (untraceable source ⇒ calibration). Tuning against `run.py gate` output is a violation no machine blocks.
 12. **An "optimisation that does not change the image" must pass a 0-pixel-difference gate**: bit-exact before/after on the photo set, using the §A-1 measure. Default acceptance level (gates for the touched area; `check:tatca` and a full `run_all` only on Boss's order): `README.md` "Choosing checks".
-13. **Six coordinate systems — name the system when writing and reading.** `full` (source after EXIF, before geometry) · `level` (working size) · `crop` (patch around ONE face) · `canonical` (origin at the eye midpoint, IPD units) · `output` (after crop/rotate/flip) · `ui` (0..1 on the drawn image). New names state the system (`…_canonical`, `…_full`, `…_ui`, as in `to_canonical`, `outline_full`). Saved fields (`crop.rect`, `strokes[].points`, `background.spots`, `spots_off`) keep bare names because the schema is frozen; their system (0..1 of the untransformed frame) is documented in `types.ts`/`params.py`. This is the repo's top source of silent bugs (crop offsets of hundreds of pixels, half-pixel warp error, double EXIF rotation, mirrored strokes on flip). Enforced by: none for naming.
+13. **Six coordinate systems — name the system when writing and reading.** `full` (source after EXIF, before geometry) · `level` (working size) · `crop` (patch around ONE face) · `canonical` (origin at the eye midpoint, IPD units) · `output` (after crop/rotate/flip) · `ui` (0..1 on the drawn image). New names state the system (`…_canonical`, `…_full`, `…_ui`, as in `to_canonical`, `outline_full`). Saved fields (`crop.rect`, `strokes[].points`, `background.spots`, `spots_off`) keep bare names because the schema is frozen; their system (0..1 of the untransformed frame) is documented in `types.ts`/`params.py`. This is the repo's top source of silent bugs (crop offsets of hundreds of pixels, half-pixel warp error, double EXIF rotation, mirrored strokes on flip).
 14. **Storage system ≠ measurement system.** Position-bound data (strokes, heal and background spots, local strokes, spots switched off by hand) is stored per §C-2, so a stroke drawn on a 1600 px draft replays exactly at 45 MP. `canonical` (IPD units) is an internal measurement system, never storage. Face-bound data (`makeup.faces`) is keyed by face index and does not travel with presets (§C-3).
-15. **Slider polarity follows the operation's meaning, not the tab.** Two real directions (widen/narrow, warm/cool, glossy/matte, light left/right) ⇒ bipolar (`polarity: 'bipolar'`, knob centred). "Remove/reduce/balance X" ⇒ unipolar (`'unipolar'`, knob left). Reshape is bipolar except `Symmetrize`/`Eye Symmetry`; Portrait is unipolar except `skin.glossiness` · `skin.texture` · `tone.temperature` · `tone.tint` · `tone.rosy` · `light.light_yaw` · `light.light_pitch`. Enforced by: none.
+15. **Slider polarity follows the operation's meaning, not the tab.** Two real directions (widen/narrow, warm/cool, glossy/matte, light left/right) ⇒ bipolar (`polarity: 'bipolar'`, knob centred). "Remove/reduce/balance X" ⇒ unipolar (`'unipolar'`, knob left). Reshape is bipolar except `Symmetrize`/`Eye Symmetry`; Portrait is unipolar except `skin.glossiness` · `skin.texture` · `tone.temperature` · `tone.tint` · `tone.rosy` · `light.light_yaw` · `light.light_pitch`.
 16. **Makeup colour shifts in Lab; L\* is never replaced wholesale.** Groups that change lightness only ADD a smooth low-frequency field; high-frequency L\* texture (lip lines, gloss, sclera vessels, enamel) passes at full amplitude — the difference between lipstick and a decal. Amount 0 ⇒ bit-identical output. Shadows get deeper colour, highlights lighter.
     - Lipstick follows L\* only in the low band: `makeup_lum_follow` (default 0.5) ports GPUPixel's multiply so dark shades read dark; `0` is the old L\*-preserving path, kept for A/B.
     - Contour/highlight (`dodgeburn`), brows, lens rim, `teeth` (MK-02, `_TEETH_L_TOP = 99.0`) and `eye` (MK-03) deliberately shift L\*; the last two MUST brighten.
     - Gamut (MK-01): float `cv2.cvtColor(Lab2BGR)` clips in LINEAR RGB, which raises L\* and pulls hue to red. `makeup._gamut_limit` keeps L\* and hue and shrinks only chroma, right BEFORE `Lab2BGR` and AFTER every finish; 9-step bisection (≤ ~0.2 % chroma error), soft knee, per-pixel floor so `amount → 0` stays continuous.
     - A knob must not clamp itself inside its declared range (a `[0.5, 1.0]` clamp on 0–1 is dead steps). Help text fixes the defect, never describes it.
     - Enforced by: `test_makeup_port.py` (amount 0 bit-identical · brightness tracks swatch · lip-core L\* gradient correlation ≥ 0.95) and `test_makeup_gates.py` gate 4 — ONLY `run_all.py`; `check:rang` · `check:mat` (median ΔL\* > 0 and ≤ cap).
-17. **Lipstick never touches teeth.** Subtract the mouth cavity, subtract the face-parser teeth layer, and assert lipstick-on-teeth = 0. Enforced by: `test_makeup_gates.py` gate 2 + `test_makeup_port.py` test 5 (teeth Δ = 0) — ONLY `run_all.py`.
-18. **The Design layer composites AFTER ALL filters, on the CROPPED frame**, so logos and text are immune to image effects. Enforced by: `test_design_export.py` gate 4 — ONLY `run_all.py`.
+17. **Lipstick never touches teeth.** Subtract the mouth cavity, subtract the face-parser teeth layer, and assert lipstick-on-teeth = 0.
+18. **The Design layer composites AFTER ALL filters, on the CROPPED frame**, so logos and text are immune to image effects.
 19. **ONE renderer for the Design layer, shared by screen and file.** Two renderers at one size diverged more than one renderer at two sizes 5× apart (IoU 0.949 vs 0.986). "100 % match" means same draw function, model and geometry, not bit-equal pixels. Locked by architecture: the view is a Fabric canvas; export (`components/design/xuat.ts`, entry `designRaster.renderDesignLayerRaster`) rebuilds THE SAME objects into a `StaticCanvas` and only changes the CTM. The G1–G7 screen↔file test (`test_g1g7_man_hinh_khop_file.py` + `engine/tests/g1g7_browser.js`) is run by hand.
-20. **Every export file is written atomically and durably through ONE door, `engine/retouch/ghi_ben.py`:** `.part` in the same directory → flush (`F_FULLFSYNC` on macOS) → `os.replace` → flush the directory. No direct writes, no renames outside the door; `rename` alone can leave a correctly named empty file after a power cut. Reason: §B (file writing). Enforced by: `check:xuat:ben` (flush count on the real JPEG/PNG/TIFF, album PDF and watermark-removal mp4 paths; 0 renames outside the door) · `check:album:pdf` gate 6 (no leftover `.part-*`). Real power loss is not simulated.
-22. **A page opened via `file://` is a DIFFERENT runtime** (client gallery; verified on Chrome and WKWebView). Break a rule and the page is blank at the client's: `fetch('data.json')` fails ⇒ data is a `.js` file assigning `window.__GALLERY__` · no `<script type="module">` (CORS) · `<img src>` works · `localStorage` works but needs try/catch (Safari private mode throws). Enforced by: `check:gallery` (no `fetch(`, no `type="module"`; loads the real `file://` page in jsdom, which also exercises the throwing-`localStorage` branch). Real engines are not gated.
-23. **Clients return results by SEQUENCE NUMBER, not by path.** A path leaks the client's name and the studio's folders, and renamed files break path keys. Keep all THREE return routes (download `.json` · short code `SKY1:` · clipboard): `<a download>` + blob on `file://` is unproven, and phone users need the other two. Enforced by: `check:gallery`.
-26. **Work that builds tens of megapixels runs in the ENGINE, not the webview, and reads files LAZILY** (print album). A 30-page album of 19.5 MP pages hits the WKWebView canvas cap (268.4 MP measured) and eats the user's window RAM. `albumpdf.py` opens files lazily with `append=True` ⇒ peak RAM is one page instead of 1.7 GB with `append_images`. Accepted cost: incremental updates keep old page trees, so size grows linearly (~1.85 MB/page). Enforced by: none.
-27. **`quality=95, subsampling=0` is mandatory for album pages**; Pillow's default bands skin gradients. `dpi=(x, y)` takes two separate axes because `albumPx` rounds each side. Enforced by: `check:album:pdf` gates 3–4.
-28. **Measure in the environment the client runs, not in dev.** The §C-22 rules show only on `file://`. Frames, audio and hit-testing are settled only on the installed WKWebView build (`BAY-NATIVE.md` §L-10, `BAY-NATIVE.md` §L-12). Enforced by: none.
-29. **The SVG filter region has its own area cap (~17 MP), 16× below the canvas cap; above it WebKit silently drops the FILTERED GROUP.** The file keeps text and images but loses the rough brush, with no error. The cap counts the size DECLARED in markup, not the viewport. Fix: filter region = core + pad (3σ + scale/2), cores tiled at ≤ 12 MP; measurements in `app/src/lib/designGrainCuaSo.ts`. Read pixels back to know they exist (see §C-26). Enforced by: `check:grain`.
-37. **Never round a cache key per pixel.** `cellPreviewSize` rounds UP to a multiple of 64; rounding down requests a smaller image and upscales it (the blur the 1.6 factor avoids). Enforced by: `check:album` item 8 (cell edge 150 → 1100 px gives exactly 21 steps, each a multiple of 64, ≥ raw size and ≤ 1600; controls: `Math.round` ⇒ 801 steps, rounding down ⇒ "smaller than raw").
+20. **Every export file is written atomically and durably through ONE door, `engine/retouch/ghi_ben.py`:** `.part` in the same directory → flush (`F_FULLFSYNC` on macOS) → `os.replace` → flush the directory. No direct writes, no renames outside the door; `rename` alone can leave a correctly named empty file after a power cut. Reason: §B (file writing).
+22. **A page opened via `file://` is a DIFFERENT runtime** (client gallery; verified on Chrome and WKWebView). Break a rule and the page is blank at the client's: `fetch('data.json')` fails ⇒ data is a `.js` file assigning `window.__GALLERY__` · no `<script type="module">` (CORS) · `<img src>` works · `localStorage` works but needs try/catch (Safari private mode throws).
+23. **Clients return results by SEQUENCE NUMBER, not by path.** A path leaks the client's name and the studio's folders, and renamed files break path keys. Keep all THREE return routes (download `.json` · short code `SKY1:` · clipboard): `<a download>` + blob on `file://` is unproven, and phone users need the other two.
+26. **Work that builds tens of megapixels runs in the ENGINE, not the webview, and reads files LAZILY** (print album). A 30-page album of 19.5 MP pages hits the WKWebView canvas cap (268.4 MP measured) and eats the user's window RAM. `albumpdf.py` opens files lazily with `append=True` ⇒ peak RAM is one page instead of 1.7 GB with `append_images`. Accepted cost: incremental updates keep old page trees, so size grows linearly (~1.85 MB/page).
+27. **`quality=95, subsampling=0` is mandatory for album pages**; Pillow's default bands skin gradients. `dpi=(x, y)` takes two separate axes because `albumPx` rounds each side.
+28. **Measure in the environment the client runs, not in dev.** The §C-22 rules show only on `file://`. Frames, audio and hit-testing are settled only on the installed WKWebView build (`BAY-NATIVE.md` §L-10, `BAY-NATIVE.md` §L-12).
+29. **The SVG filter region has its own area cap (~17 MP), 16× below the canvas cap; above it WebKit silently drops the FILTERED GROUP.** The file keeps text and images but loses the rough brush, with no error. The cap counts the size DECLARED in markup, not the viewport. Fix: filter region = core + pad (3σ + scale/2), cores tiled at ≤ 12 MP; measurements in `app/src/lib/designGrainCuaSo.ts`. Read pixels back to know they exist (see §C-26).
+37. **Never round a cache key per pixel.** `cellPreviewSize` rounds UP to a multiple of 64; rounding down requests a smaller image and upscales it (the blur the 1.6 factor avoids).
 43. **Measure how many distinguishable steps an engine parameter has before drawing a slider for it.** `sd-cli --strength` (0…1) is quantised to `⌈s × steps⌉`; at the default 4 steps several values give pixel-identical images, so a 0–100 slider is a fake knob (forbidden by `LUAT-GIAO-DIEN.md`). The «Mức thay đổi» control (key `'Amount of change'`, `AiPanel.tsx`) is a four-step `SegmentedControl` 0.25/0.5/0.75/1.
     - Integer rounding also corrupts sweeps (RT-02, `strayhair.py`: `_odd(160 × w)` maps five reach values to two kernels). Sweep by the POST-ROUNDING value and note the real step count.
     - The sd-cli mask does NOT preserve the outside region (whole image re-decoded through the VAE); the app MUST composite back through the mask. Enforced by: `check:sdcpp:day`.
     - Success depends on object type, not size; the button promises only "replace this area with something".
     - Judging "good vs garbage" is for human eyes; a machine threshold that failed on a new case is removed, not loosened.
     - Enforced by: none for the step-count rule.
-55. **A model cache keys on exact pixels and session.** Colour applied before Restore changes the model input; the exact-pixel cache has a cap, key and reset, and never reuses an old tensor. Cache-hit numbers do not cover colour-changed or cold-load cases. Enforced by: `check:restore:cache`.
-56. **Preview and export detect masks on the SAME image — for recipe ≥ 2; deliberately not for recipe 1.** Under recipe (`pipeline_version`) 1 export rebuilds masks from the frame after colour + denoise + restore, so every mask-consuming stage differs between the doors (up to 63.67/255 on a real recipe). From recipe 2 the doors are bit-identical at the same size. The recipe-1 gap survives only in saved photos not upgraded («Nâng cấp», "Upgrade") — the promise that an old recipe exports as before (§C-57). A gap no gate watches can grow unseen. Enforced by: `check:motcua` (`test_duyet_sao_xuat_vay.py`: `Session.render` ↔ `_render_full`, threshold 0.002 mean / 2.0 max for `fast`↔`exact`) · `check:vamun` (`test_cong_tac_va_mun.py`).
-57. **The recipe version is data.** `pipeline_version` enters every policy-dependent cache (GeomCache, PortraitCache, skin memo, warp, clamp ledger). Missing field = recipe 1; new photos use `PIPELINE_VERSION_CURRENT`; old photos change only through an explicit Upgrade with Undo/Redo. Any intentional pixel change needs a new version, not only reordering (recipe 5 changed Face Size background support, recipe 6 the Head Pose branch choice). Proven pixel-identical optimisations need none. Contract bug fixes still need an old/new control. The recipe version is independent of the app version. Detail: `WS-RETOUCH-ANH.md` §4. Enforced by: `check:phienban`.
-58. **A metric added to the summary table is classified in the same change.** The corpus loop compares only keys in `baseline.WORSE_HIGH` or `WORSE_LOW`; any other key is collected and printed but never compared. Enforced by: `check:corpus:dieukien` (pins `iris/teeth_follow_px_med` only). Open: `bench/corpus/baseline.py` still skips unclassified keys silently.
-59. **A memo key carries EVERY constant that shapes the field.** Otherwise A/B tests of a constant return the memoised field and "prove" it has no effect. Enforced by: `test_headpose_hop_dong.py` (`check:engine:nhanh`) flips `SKIRT_REACH_MARGIN` mid-process and requires a change. Other memos have no such test.
+55. **A model cache keys on exact pixels and session.** Colour applied before Restore changes the model input; the exact-pixel cache has a cap, key and reset, and never reuses an old tensor. Cache-hit numbers do not cover colour-changed or cold-load cases.
+56. **Preview and export detect masks on the SAME image — for recipe ≥ 2; deliberately not for recipe 1.** Under recipe (`pipeline_version`) 1 export rebuilds masks from the frame after colour + denoise + restore, so every mask-consuming stage differs between the doors (up to 63.67/255 on a real recipe). From recipe 2 the doors are bit-identical at the same size. The recipe-1 gap survives only in saved photos not upgraded («Nâng cấp», "Upgrade") — the promise that an old recipe exports as before (§C-57). A gap no gate watches can grow unseen.
+57. **The recipe version is data.** `pipeline_version` enters every policy-dependent cache (GeomCache, PortraitCache, skin memo, warp, clamp ledger). Missing field = recipe 1; new photos use `PIPELINE_VERSION_CURRENT`; old photos change only through an explicit Upgrade with Undo/Redo. Any intentional pixel change needs a new version, not only reordering (recipe 5 changed Face Size background support, recipe 6 the Head Pose branch choice). Proven pixel-identical optimisations need none. Contract bug fixes still need an old/new control. The recipe version is independent of the app version. Detail: `WS-RETOUCH-ANH.md` §4.
+58. **A metric added to the summary table is classified in the same change.** The corpus loop compares only keys in `baseline.WORSE_HIGH` or `WORSE_LOW`; any other key is collected and printed but never compared.
+59. **A memo key carries EVERY constant that shapes the field.** Otherwise A/B tests of a constant return the memoised field and "prove" it has no effect.
 60. **Every negative test case carries an OBSERVABLE reason** ("mouth closed", "dark gap, no teeth"), not just a 0. A broken tool and an empty photo print the same 0, and a guard can freeze a bug into "expected" (MK-02: `teeth_mask()` used a full-frame area threshold on a face crop, and `tests/test_makeup_teeth.py` listed the failing photo as "mouth closed"). Fixed: `demo_train_25` is a positive case (`check:rang`); crop-based threshold in §D.
 61. **"Allowed" tables do not imply "meaning" tables** (HAIR-01, `app/src/lib/types.ts`). Four independent tables:
     - `MASKABLE_GROUPS`: effect groups that grow a brush button (nine). It does NOT mean "has a brush": Protect has a standalone `BrushBar` and is not listed.
@@ -263,11 +119,9 @@ Numbered 1–84. Code cites them as `§C-N` or `bẫy #N §C`. Never renumber; a
     - `localmask.PROTECT_SCOPE` (Python): groups the Protect brush multiplies by `(1 − P)` (five).
     - On an effect brush, "erase" means "no effect here"; on `cleanup` it means "not stray hair, keep it". Mask-edit vs effect is decided by ID: `MASK_BRUSH_LABELS[id]` (`panels/Group.tsx`), `ORDERED_MASK_GROUPS.has(group)`, `CLEANUP_GROUP`/`PROTECT_GROUP`. A second mask-edit group updates all three: label, overlay guidance, `ORDERED_MASK_GROUPS`.
     - Detail: `WS-RETOUCH-ANH.md` §7. Enforced by: `check:retouch:baove` BV-01a (every brush group plus Protect has a tab) · BV-01e (`ORDERED_MASK_GROUPS` is exactly `{protect, cleanup}`).
-62. **A relative gate answers "where is brightest?", never "is it here?".** Add an ABSOLUTE gate anchored to a physical reference in the same photo. MK-03 sclera: the percentile gate lit the slit of a squinting eye; the second gate `Lref ≥ san · L*(face skin)` asks whether the spot is as bright as a white reflector under that face's light. Gate 1 picks the place; gate 2 decides if it deserves the name. Enforced by: `check:mat` test_9 (a real squinting eye).
+62. **A relative gate answers "where is brightest?", never "is it here?".** Add an ABSOLUTE gate anchored to a physical reference in the same photo. MK-03 sclera: the percentile gate lit the slit of a squinting eye; the second gate `Lref ≥ san · L*(face skin)` asks whether the spot is as bright as a white reflector under that face's light. Gate 1 picks the place; gate 2 decides if it deserves the name.
 
-69. **Slider tables are generated; declare sliders only in forms the generator resolves** (HM-RT-15, `app/scripts/retouch/sinh-thanh-cong.ts` → `app/src/lib/thanhCong.sinh.ts`). Additive paste needs each slider path and clamp, analysed from panel code without running it. Allowed forms: literals, file-level constants, and `.map()` over file-level object arrays, string-literal arrays, or panel constants imported from `lib/types` (e.g. ``BW_CHANNELS.map((ch) => ({ path: `bw.${ch}`, … }))``). Anything else lands in `KHONG_GIAI` (not additive) or makes the script refuse. After changing a slider, and after every merge, run `npm run sinh:retouch:thanh-cong` and commit the output in the same change; never hand-edit it or add a second table. Enforced by: `check:retouch:dan-tuong-doi` (`--kiem`: disk file ≠ panel code ⇒ fail).
-
----
+69. **Slider tables are generated; declare sliders only in forms the generator resolves** (HM-RT-15, `app/scripts/retouch/sinh-thanh-cong.ts` → `app/src/lib/thanhCong.sinh.ts`). Additive paste needs each slider path and clamp, analysed from panel code without running it. Allowed forms: literals, file-level constants, and `.map()` over file-level object arrays, string-literal arrays, or panel constants imported from `lib/types` (e.g. ``BW_CHANNELS.map((ch) => ({ path: `bw.${ch}`, … }))``). Anything else lands in `KHONG_GIAI` (not additive) or makes the script refuse. After changing a slider, and after every merge, run `npm run sinh:retouch:thanh-cong` and commit the output in the same change; never hand-edit it or add a second table.
 
 ## D · Thresholds with a basis — re-measure before changing, never guess
 
@@ -298,8 +152,6 @@ Numbered 1–84. Code cites them as `§C-N` or `bẫy #N §C`. Never renumber; a
 | **`makeup_eye_sclera_floor` 0.45, the absolute sclera gate** (MK-03) | Ratio `Lref / L*(face skin)`, robust to exposure. Real sclera 0.615–1.893, squint slit 0.237–0.284 (15 faces). Never use it to replace the relative gate: sclera and iris L\* bands overlap (§C-62). Gate: `check:mat` (test_9 · test_10) |
 | **`PROTECT_FEATHER` 0.5 × stroke radius, feathered outward** (MASK-01) | A hard edge leaves a one-pixel step (+0.41 → +1.72/255) and a grain-free disc; feathered, it spreads +0.07 → +0.98 over ~11 px. Outward, because a symmetric blur shrinks the core and half-protects a mole's edge. Gate: `engine/tests/test_protect_brush.py` |
 | **`ADD_DENSITY_ZERO` 0.60, the `strand_gate` of the stray-hair mask brush** (HAIR-01) | The knee of the keep-strand curve: 0.80 → 65 % · 0.60 → 57 % (chosen) · 0.40 → 11 %. Without the gate a default stroke along the hairline changes 46 008 px (peak 232.3/255); with it 8 763 px (113.8/255). Gate: `engine/tests/test_hair_mask_edit.py` |
-
----
 
 ## E · Tried and made worse — do not repeat
 
@@ -337,8 +189,6 @@ Numbered 1–84. Code cites them as `§C-N` or `bẫy #N §C`. Never renumber; a
 
 > GPU/CoreML candidates measured and rejected on M5 Max (LaMa on CoreML, GaussianBlur on mlx, `topology_guard`, remap): §K13.
 
----
-
 ## G · Frozen decisions — do not "fix" them
 
 **Glasses frames are treated as a held object — deliberately.** Boss: glasses must not bend; a bent frame is obvious and
@@ -361,8 +211,6 @@ Four decisions of one batch — only item 4 lives here:
 4. **Acceptance: at half the cap the result must be perfectly clean (held object 0.00 px); at the cap, clamping + reporting
    is allowed.** At half cap the closed loop needs 1 round and keeps 86–100 % of the amplitude; at the cap the worst case
    needs 3 rounds and loses 61 %, and the cap is an aesthetic limit, not daily use.
-
----
 
 ## H · Contract zones — architecture may change only with proof
 
@@ -390,8 +238,6 @@ Four decisions of one batch — only item 4 lives here:
 > path, runs only when `background.replaces(p)`. `lama_fp32.onnx` (Carve/LaMa-ONNX) 208 MB, Apache-2.0, shared by blemish +
 > wrinkle via `engine/retouch/inpaint_lama.py`: `CPUExecutionProvider` only (§E-9); a first real preview ~13.2 s, later
 > drags on the memo 41 ms.
-
----
 
 ### H.1 · Additional Retouch invariants
 
@@ -425,8 +271,6 @@ Four decisions of one batch — only item 4 lives here:
   the URL slash (`lib/designSession.ts`). One undecodable embedded image ⇒ `.retouchdesign` does not open and the error names
   the layer. Gates: `check:design:layerpro:that` P10 · P11 · `check:design:gopben:app`.
 
----
-
 ## I · UI invariants — the easiest part of the app to break
 
 *Other §I items live in `BAY-CHUNG.md` · `BAY-FAST-CUT.md` (lookup: `BAY-VA-BAT-BIEN.md`).*
@@ -438,7 +282,7 @@ Four decisions of one batch — only item 4 lives here:
 5. **Warm at most one neighbouring image.** Warming 3 evicts the open image's session.
 6. **After saving the Control Center, read values back from the engine and drop live preview sessions.** The engine clamps and rounds (`ControlCenter` shows `result.values` and names clamped knobs); `Session.__init__` snapshots tuning once, so `invalidateSessions()` + a new preview are required (`App.tsx` `onSaved`).
 9. **A broken engine and an unreachable engine are different screens.** If it answers but lacks components, list exactly what it reports missing, with the exact fix command. If it does not answer, list nothing — guessing is lying. An engine ↔ UI version mismatch blocks entirely. Gates: `check:engineupdate` · `check:gallery`.
-10. **The frame must not jump.** With no image selected the panel stays, greyed, with one explanatory line; a vanishing panel shifts the frame 360 px. Same reason as "the brush button dims, never hides". Gates: `check:download:row` · `check:minimax:layout`.
+10. **The frame must not jump.** With no image selected the panel stays, greyed, with one explanatory line; a vanishing panel shifts the frame 360 px. Same reason as "the brush button dims, never hides". Gates: `check:download:row`.
 11. **Evoto-style slider policy (Boss decision): four groups, four behaviours — do not unify them.** Boss: keep the image sharp
     while dragging and adapt on release, except colour, which is realtime.
     - **Wrinkle · Blemish · Heal · Tone (+ Liquify) = adapt on release** (`ADAPT_ON_RELEASE_GROUPS`): no request while
@@ -457,61 +301,13 @@ Four decisions of one batch — only item 4 lives here:
     > variants must be caught). A browser pane throttles timers, so there only the order is checkable: the last request of
     > every chain must be a sharp frame.
 
----
-
----
-
 ## J · Measuring tools — in `engine/bench/`
 
-| Tool | Measures |
-|---|---|
-| `px_capture.py` | the 0-differing-pixels invariant: capture and compare two runs |
-| `time_drag.py` | drag time on a two-face image; build NEW params every frame or the cache hits falsely (§E-11) |
-| `profile_drag.py` | per-slider time split — the ruler for GPU decisions. Its header block «BA PHÁT HIỆN» (near line 64) is stale: `reshape.displacement` no longer reruns at 232–272 ms per slider. Trust the run, not the header (debt: fix the docstring) |
-| `ma_tran_nhanh.py` | acceptance matrix for the «Xuất nhanh» (Fast export) button |
-| `do_bien_matte.py` | person-matte edge; defines "no visible staircase" (`w10_90_ipd`) for `matting.refine` |
-| `compare_quality.py` | preview ↔ downscaled original between two sizes (same size: `check:motcua`) |
-| `vien_lop6.py` | layer-6 edge judge; `--doi-chieu-kho` measures drift between two sizes |
-| `corpus/run.py measure --bo104` | everyday 104-image set (~618 s) |
-
-> The project's Python is `engine/.venv/bin/python`. System `python3` has no `cv2` and fails somewhere
-> unrelated.
+Use the matching program in `engine/bench/`. The benchmark, its fixtures and its command-line help own the current procedure.
 
 ### Four traps for the person measuring
 
-1. A mistyped field in a probe (`p.reshape.v_shape = 50`; real names `v_shape_l`/`v_shape_r`) silently
-   creates an attribute that `hasattr` confirms and the cache key (built from `dataclasses.fields`)
-   ignores. Look names up with `dataclasses.fields`.
-2. `2>/dev/null` hides `Operation not permitted`, so "empty" and "denied" look the same. Missing macOS Full
-   Disk Access blocks LISTING a root folder while reading files by exact path and listing subfolders still
-   work. Check with one `ls` without `2>/dev/null`.
-3. `ps` cannot tell which Python runs (dev `.venv` symlinks to a base Python 3.12; the payload is an `sh`
-   shim that `exec`s framework Python 3.12, with no `pyvenv.cfg`). Check with
-   `engine/.venv/bin/python -c 'import sys, cv2; print(sys.executable, cv2.__file__)'` (`cv2` from
-   `engine/.venv/lib/…`). A dev `.venv` without `pyvenv.cfg` was overwritten into payload shape; `lib.rs`
-   uses that marker to detect the installed payload.
-4. A long job started with `run_in_background` by an agent that then closes loses its result: run in the
-   foreground with a large timeout, batches under ~550 s per command. `.filter(Boolean)` after
-   `parallel()` turns a dead agent into a missing one: count and log the `null`s.
-
-State coverage in DISTINCT samples (content hash), never printed rows: an 18-row sweep once covered 5
-distinct images (two files shared an md5), and only 2 reacted to the swept parameter. Report separately
-how many samples actually react; a silent sample proves nothing.
-
-Parallel-lane infrastructure:
-- `ln -s TARGET LINK`, when LINK is already a symlink to a directory, creates the link inside the target
-  (once `engine/models/models → engine/models`). Always `ln -sfn`; after each lane batch run
-  `find . -type l` in the main checkout — `dong-goi-engine.sh` copies `models/` with `cp -R`.
-- The repo path has spaces: never pass it unquoted through `bash -c` (a split path once fed a script
-  garbage and left a junk file `/Users/nguyenle/Documents/Code`). Write multi-step measurements as a
-  script with quoted variables; a suspiciously fast run or empty receipt folder is a failure sign.
-
-Per-campaign read-only harnesses monkeypatch at run time, never touch a running server, and can be rerun.
-A harness cited by code or by this doc must live in `engine/bench/` or `app/scripts/`. Some code and test
-comments still cite scripts in deletable campaign folders; open debt in `TRANG-THAI.md` §4.6 (move the
-harness, or reword the citation as "measured once on <date>, harness not kept").
-
----
+Compare identical sources, recipes, cache warmth and displayed sizes. Distinguish end-to-end presented latency from engine execution time.
 
 ## K · Buffer and cache-key rules — drawn from six bugs of one class in one week
 
@@ -523,207 +319,51 @@ harness, or reword the citation as "measured once on <date>, harness not kept").
 
 ### K1 · Keys must be generated from a declaration, never typed by hand
 
-Six bugs of one class in a week, each a hand-built key missing an input:
-- `GeomCache._key_of` used a shallow `dataclasses.replace`, so in-place params edits gave false hits
-  (hence `_freeze`).
-- strayhair memo ignored the effective prior; the wrinkle Q-layer memo ignored the stray-hair mask: stale
-  masks.
-- `_lop_key` lacked the `lama` flag: a draft tuple served a full frame, LaMa silently lost.
-- `_DoanMemo` lacked the GPU label: the export sha changed with the GPU flag.
-- `wrinkle._ridge_cached` had no content component although ridge runs after colour/blemish: a colour drag
-  hit 8/9 frames with another frame's ridge (22.5/255 error; the effect itself is 26–35/255).
-
-RULE: every segment declares what it READS (`DoanSpec.doc` / `mang_ngoai`), and one helper builds keys
-(`khoa_doan`). An undeclared field counts as read by the first segment (everything misses) plus
-`_LOG.error`: forgetting is slow and noisy, never fast and wrong. Groups carry a schema fingerprint
-(`_schema_digest`); CI runs `doan_key_audit()`; a generated grid tests every field of every group. Gate:
-`check:engine:nhanh` (`test_doan_khai.py`, `test_cache_key_fields.py`).
-- The key covers the whole tuning table, not a hand-picked list; a missing knob silently renders with old
-  values.
-- A cache never returns a writable cell's insides: return `writeable=False` arrays (locked before the
-  segment runs), or a writable copy when the caller blends in place (`color.apply`,
-  `test_color_memo::test_dau_ra_ghi_duoc_va_khong_bi_danh`).
-- Never key on `id(ndarray)`; addresses are reused. Hash content or tag the object.
+Build cache keys from the declared parameters that affect the stage. Exercise a changed key and a genuine cache hit.
 
 ### K2 · The tier (size tier) must be in the key; a process-wide K=1 memo is a trap
 
-`tier = (actual long edge, draft flag)` + label `export`/`tile`. Without it, draft and sharp tiers (and
-1600 ↔ 1601, the app's nonce parity bit) evict each other; interleaved draft frames pushed a sharp frame
-from 702 to 2 701 ms. Process-wide K=1 memos add up: glancing at image B and back made A cost 5.4–7.3 s
-per frame instead of 0.8–1.0 s. Memo cells live per session (same lifetime as its `MaskCache`); memos
-independent of image content (grain field, gauss) stay process-wide with K=2 (one sharp, one draft).
+Include size tier in the key. Keep sharp and draft sessions distinct when switching size or photo.
 
 ### K3 · A "not finished" state must not block the whole frame
 
-`lama_pending` once refused `put` for both GeomCache and PortraitCache: right rule, wrong scope (0 hits in
-68 renders; reshape 421.5 instead of 184.5 ms). Fix with a generation number, not a flag in the key (the
-flag is unknowable at `get` time). A pending frame still enters the cache under a generation; when the
-background result lands, the generation increments and the next pass misses one segment. Order: the memo
-settles first, the generation increments after. Gates: `check:lamawait` (`test_lama_wait.py`) ·
-`check:preview:memo`.
+Represent pending work explicitly. A pending stage can yield an intermediate preview and must request a final frame when it completes.
 
 ### K4 · Expensive work runs in the background; the export path waits for it
 
-LaMa (blemish + wrinkle) goes through one background dispatcher: drag frames use Telea, LaMa cells are
-applied on poll (~400 ms, cap 30 s), and export/`/tile` wait for completion so the export sha is stable. A
-1.5 s quiet period keeps the worker off the CPU while frames render. A transient poll failure stays
-silent (no `phase:error`, no error mark, no healthcheck count). Basis: colour drags on a heavy preset went
-from 5 472 ms/frame with a 72–78 MB leak per 17-frame drag to 190 ms with no leak. Gates:
-`check:lamawait` · `check:motcua` (export waits for LaMa).
+Preview may continue while expensive work runs. Export waits for the final result at the requested quality.
 
 ### K5 · Cache eviction that slows the app is a bug, not a feature
 
-The first cap-based eviction was 13.9× slower because it evicted the cell the next frame needed. Rules:
-- Tier 1 evicts LaMa cells by LRU on a shared clock and keeps the 2 newest.
-- Tier 2 touches only non-owner sessions (owner = the draft↔sharp pair of the current drag); evicting owner
-  cells recreates the cliff `_CACHE_OWNER_LIMIT = 2` prevents (1 145 ms per mouse release).
-- Over the cap with nothing left to evict ⇒ one `_LOG.warning` with the breakdown; never evict the
-  dragged session.
-- A 1-second valve bounds bookkeeping: `meta_ram()` costs 0.004 ms with the valve closed; a 17-frame drag
-  pays at most 2 real sweeps.
-
-Acceptance test for any cache change: render → clear every cell → render → `max|Δ| = 0.0`, on a 1-face and
-a 2-face image, plus export sha256 before/after a forced cap sweep. Gates: `test_khung_tuong_tac.py`
-(`check:engine:nhanh`) · `test_unify_cache.py` (`run_all` only).
+Keep the active photo and its sharp/draft sessions resident. Evaluate evictions with a real switch-away-and-back sequence.
 
 ### K6 · RAM ledger: only what is counted can be claimed
 
-- The per-cell ledger total equals `bytesHeld` to the byte, re-asserted on every measuring run.
-- Never reuse a name in use: `bytesHeld` means the two frame caches; the new ledgers are `bytesHeldAll`
-  and `bytesDem`.
-- Only cells under `_SESSIONS` are counted. Four out-of-session cells are reported separately as
-  `ngoaiSession` in `so_ram()`/`meta_ram()` (`pipeline.ngoai_session_bytes`: `_TILE_FRAME` 134 MB u8
-  @44.8 MP · `_SUBJECT` · `grading._CUBE_CACHE` · `background._DEPTH_CACHE`), not added to
-  `bytesHeld`/`bytesDem`. Still uncounted: `_FACES` and the grain-field memo (`core`, cap 2 cells).
-- Session numbers: §K10. "Both ledgers match to 0 bytes" is asserted only by
-  `engine/bench/do_bytes_phien.py`; no test yet (debt).
+Count actual resident arrays once. Compare the per-session byte ledger and the independent benchmark; report out-of-session caches separately.
 
 ### K7 · Segment cutting inside the face loop — mandatory safety gate
 
-Not built yet: the portrait chain still runs each face through the whole chain (`pipeline.apply`,
-`for i, face in enumerate(faces)`). Condition for whoever builds it: running each segment over all faces
-is bit-identical for one face, but overlapping face crops change the operation order on the overlap. Enable
-the segment path only when `len(faces) == 1` or the `_crop_for` boxes are pairwise disjoint; otherwise
-take the old path verbatim (allow-list, as for the GPU gate, §G). The interactive frame's "before skin"
-anchor already does this (`pipeline.py` block «HỘP MẶT CHỒNG NHAU ⇒ KHÔNG NEO»;
-`test_khung_tuong_tac::test_neo_truoc_da_bo_khi_hop_mat_chong_nhau`). The before-colour stations of recipe
-versions 2–4 are outside this rule: they change pixels on purpose and follow the recipe version (§A-7).
+Reordering the portrait stages across faces is safe only for one face or pairwise-disjoint `_crop_for` boxes. For overlapping boxes preserve the original per-face order. The interactive before-skin anchor follows the same rule. Exercise the overlapping-box case when changing it.
 
 ### K8 · `_GPU_LOCK` — a life-or-death lock, never remove it
 
-Two threads inside Metal crash the process (SIGABRT 134 / SIGKILL 137, «Completed handler provided after
-commit call»); `try/except` cannot catch it and nothing is logged. The app can reach it:
-`ThreadingHTTPServer` in `service.py`, and `Session._lock` serialises only within one session. With the
-lock 5/5 runs survive; without it 3/3 die. The test runs in a subprocess because the crash kills the
-interpreter: `test_gpu_xuat.py::test_bon_luong_khong_sap_tien_trinh` (`run_all` only). The lock is a
-re-entrant `threading.RLock` (§K13 trap 3); two threads still never enter Metal together.
+Serialize access to the shared GPU runtime with `_GPU_LOCK`, including cleanup. Concurrent requests may use the same device context.
 
 ### K9 · Do not "optimise" what does not change
 
-The Portrait/Geom cut points, R1/R2/R3, reshape's per-size `_Slots` and heal's `_AI_MEMO` (its source is
-before colour) are correct as they are. A memo that is bit-exact by construction, when moved into the
-backbone, changes only its place and key, never its math.
+Verify pixel identity and measure the affected stage before adding caching work.
 
 ### K10 · RAM budget is counted in bytes, and the cost of one cache miss
 
-> Quote every K10–K11 number with its conditions (§B): `demo_train_36.JPG` (44.8 MP), 1 face, real server
-> path (`RetouchParams.from_dict` per frame, `Session.render`, `GeomCache` on), full 8-group preset with
-> crop 2.5°, vignette, sharpen 30, grain 20, denoise 20, a different value every frame (same values hit
-> `GeomCache`, §E-11). Timings dated 2026-08-04 are min over 7 frames (lower bounds), M1 Pro 16 GiB, load
-> 3.4–7.8 on 10 cores.
+Budget by bytes. Large exact/export frames must not enter the interactive cache. Evict inactive nodes before the active photo and refresh LRU order on each hit.
 
-- One f32 BGR frame is 20.44 MB @1600, 6.45 MB @900 and 537.0 MB at 45 MP. Hard rule: no node caching when
-  `w×h > 4 000 000` (`reshape.MEMO_PREVIEW_PX`); block such entries at the door.
-- Re-measured 2026-09-08 on M5 Max 128 GiB, steady state after 7 frames: one 1600 session = 353.3 MB, one
-  900 session = 160.7 MB (@1600: masks 188.24, `_omemo` 94.63, segment cells 135.5, portrait/geom/source
-  20.44 each). Positive control (required, `BAY-NATIVE.md` §C-39): a second session adds 335.0 MB @1600; the empty ledger
-  reads 0. So two sharp sessions (688.3 MB) already exceed the 480 MB cap. `npm run check:hub:soram`
-  blocks re-quoting stale numbers (221.58 MB, and the old "67.6 MB per session").
-- Budget in bytes, not cells: counting cells caused the LRU cliff (§B), and one cell ranges 160.7–353.3
-  MB. Sum real `nbytes`, de-duplicated by base buffer (`_reshape_caches` shares `bgr`'s buffer).
-- Pin the working set: the open image's sharp and draft sessions are never evicted. Eviction order: nodes
-  → `_geom` → `_reshape_caches` → draft session → sharp session → never the pinned one.
-- One miss costs 3 403–4 664 ms sharp @1600 and 2 982–3 355 ms draft @900 (2026-08-04) — the reason §K5
-  keeps the 2 newest cells.
-- `_SESSIONS` was FIFO: a hit did not move the entry, so A → B → A evicted A. `move_to_end` on every hit
-  (`pipeline.py`) fixes it; keep it.
+### K11 · Prefix cache: what it saves, and the groups it can never save
 
-### K11 · Prefix cache: what it saves, and the groups it can never save *(2026-08-04, K10 conditions)*
-
-- Cutting at the dirty node is bit-exact (`max|Δ| = 0.0000`, 8/8 cases, end to end). It saves 41.8–198.1
-  ms @900 and 122.7–529.1 ms @1600; the best cut is after `makeup.apply` (Reshape drag 275.9 → 77.8 ms
-  @900). Measure end to end: summing suffixes under-reports by 5–14 ms.
-- It cannot help colour groups (Camera Raw, Levels, Curve, HSL, Selective, Grading, Calibration): they
-  dirty the second node (Exposure still pays 193.7 ms @900), and `heal` sits before colour. What remains
-  is cutting work inside the colour node, where colour-space conversion is ≥ 22 % (lower bound);
-  re-measure before promising a number. Recipe versions 2–4 added three before-colour stations
-  (`pipeline.py` «… TRƯỚC MÀU» blocks), so re-measure this group list before relying on it (§B).
-- Hashing the image loses: `blake2b` costs 22.0 ms/node @1600 and 610.4 ms at 45 MP, while `==` on the
-  params tree costs 62.2 µs. `hash(dataclasses.astuple(params))` raises `TypeError` (several groups hold
-  lists). Keys use version numbers generated from `fields()` (§K1). Also from §K1: memos that run after
-  colour/blemish need a content component, and keys hold deep copies.
+Reuse a stage prefix only when its input, size tier and upstream parameters match. Preserve output pixel identity.
 
 ### K13 · GPU on the export path — three flags, three different contracts
 
-> Conditions: M5 Max (18 CPU / 40 GPU cores, 128 GB), macOS 27.0, OpenCV 5.0.0, numpy 2.0.2, mlx
-> 0.29.3, a 44.76 MP photo, heavy preset (denoise, sharpen 30, grain 20, vignette −25, crop 2.5°), one clean
-> process per run (a warm second run is falsely 37 % cheaper). Seconds are noisy; sha and max|Δ| are not.
-> Do not mix with `engine/bench/GPU-PLAN.md` (M1 Pro).
-
-The flags differ in bit-exactness, not speed (read in `reshape.py` on every call):
-
-| flag | path | GPU bit-exact with CPU? | default |
-|---|---|---|---|
-| `RETOUCH_GPU` | preview only — `mls_rigid`, colour chain | no (9.8e-4 px · 0.74/255) | off |
-| `RETOUCH_GPU_XUAT` | every path incl. export — `masks._ellipse` | yes, max\|Δ\| = 0 | on |
-| `RETOUCH_GPU_MAU` | every path — colour chain | no — node 0.74/255, export file up to 168/255 | off |
-
-Rule: a GPU node may touch export only if it gives the same bits as its own CPU fallback. Then preview
-equals export, a machine without mlx gives the same image, and the GPU label needs no memo key (§K1).
-Anything else, however small, breaks "same image + same preset ⇒ same file on every machine", which only
-Boss may waive.
-
-A node's margin is not the file's margin: thresholded detectors downstream (blemish, strayhair, ridge
-p95) can flip on a 0.7/255 input shift. With `RETOUCH_GPU_MAU=1` one delivered file differed by 168/255
-in a single 35×23 px cluster (a bright strand kept on one machine, removed on the other). Every flag
-touching export needs a max|Δ| table on the file plus the largest connected cluster. Known amplifiers:
-`np.maximum(G(3σ)−G(σ), 0)`, the `ref >= 0.02` branch on `ref = p95(band)`, `/(ref − floor)`; node
-numbers only pick candidates.
-
-Accepted trade-off: the default-on patches (`_ellipse` f32, `_gblur` pyramid) change export pixels by at
-most 2/255 on isolated pixels (largest cluster 1–2 px) for 10–49 % faster export.
-
-Traps paid:
-1. `masks._ellipse` ran in float64: `np.radians` returns an `np.float64` scalar that promotes f32 math
-   (NEP 50). Casting to `np.float32` gave 2.11–2.15× with no GPU. Grep hot paths for `np.radians`,
-   `np.cos(`, `np.percentile`. Locked by `test_gpu_xuat` (f32 clause).
-2. Downscale-blur-upscale without edge padding drifts 172/255 at the edge. Pad 4σ with `BORDER_REPLICATE`
-   to a multiple of k before downscaling (≤ 0.0773/255). Locked by the `_gblur` part of `test_gpu_xuat`.
-3. A non-reentrant `_GPU_LOCK` hung a measuring script for 20 minutes; it is now `threading.RLock()`, and
-   the lock-removed mutant still dies 3/3 (134 SIGABRT · 139 SIGSEGV).
-
-Gate: `engine/tests/test_gpu_xuat.py` (bit-exact GPU≡CPU · f32 · flags off change nothing · silent CPU
-fallback · four threads in a subprocess; `run_all` only).
-
-Dragging during export: one `_ellipse_gpu` call on a 33 MP face box holds the lock 65–103 ms. Masks use
-the GPU only above a 4 MP grid, and preview size is clamped to `PREVIEW_PX_MIN 1600 … PREVIEW_PX_MAX 2600`
-(`clampPreviewPx`), so a large screen and a close-up face can put the settle frame in the lock. Harmless
-while `_ellipse` is bit-exact and `RETOUCH_GPU` is off. Before enabling `RETOUCH_GPU` for preview, raising
-`PREVIEW_PX_MAX` or lowering the 4 MP threshold, re-measure drag latency at 2600.
-
-RAM: nothing stays resident on the GPU; every mlx function calls `mx.clear_cache()` in `finally` (a miss in
-`color_gpu.doan_camera_raw` once left 6.21 GB cached after one 45 MP pass). RSS does not show Metal
-buffers: report `get_active_memory`, `get_cache_memory` and `get_peak_memory`. Debt: `reshape._mls_gpu`
-(`RETOUCH_GPU` path, off by default) lacks `mx.clear_cache()` in `finally`; no test reads
-`get_cache_memory`.
-
-Promise users ~22–55 s per heavy export (a 90.8 %-face image went 107.4 → 55.2 s).
-
-Not candidates on this machine, do not retry: LaMa ONNX on CoreML (0.80×, 32.1/255 drift; on M1 Pro
-3.4× slower, so `inpaint_lama.py` keeps `CPUExecutionProvider` only) · `cv2.GaussianBlur` → mlx conv2d
-(0.30×–1.91×) · `topology_guard`, `_occlusion_keep` (sequential loops) · `cv2.remap` (36 ms at 45 MP).
-
----
+`RETOUCH_GPU` enables approximate preview operations and defaults off. `RETOUCH_GPU_XUAT` enables the CPU-bit-identical ellipse path and defaults on. `RETOUCH_GPU_MAU` enables approximate colour on all paths and defaults off. An export optimisation must match its CPU fallback on the delivered file. Test threshold-sensitive downstream steps and access Metal under the re-entrant `_GPU_LOCK`.
 
 ## M · Standing product decisions and early survey findings
 

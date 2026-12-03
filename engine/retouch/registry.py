@@ -5343,21 +5343,21 @@ REGISTRY: tuple[EngineGroup, ...] = (
                "memory for longer even when nothing uses it (measured 24/09, 800×600 frame: "
                "~11.7 GB after a LaMa + BiRefNet session).",
                "Model rời RAM sớm hơn sau mỗi quãng nghỉ: engine trả lại hàng GB (cùng lượt đo: "
-               "~11,7 → ~0,2 GB) cho MiniMax, sd.cpp và máy 16 GB; đổi lại lượt AI đầu tiên sau "
+               "~11,7 → ~0,2 GB) cho sd.cpp và máy 16 GB; đổi lại lượt AI đầu tiên sau "
                "mỗi lần nhả phải nạp lại model — LaMa ~2,3 → ~4,0 s, BiRefNet ~4,4 → ~5,7 s — ảnh "
                "ra vẫn trùng từng bit. Riêng 0 là TẮT: engine không bao giờ tự nhả — model đã nạp "
                "ở lại RAM tới khi tắt engine hoặc tự tay dọn RAM.",
                "Models leave RAM sooner after each pause: the engine hands back gigabytes (same "
-               "measurement: ~11.7 → ~0.2 GB) to MiniMax, sd.cpp and 16 GB machines; in exchange "
+               "measurement: ~11.7 → ~0.2 GB) to sd.cpp and 16 GB machines; in exchange "
                "the first AI run after each release reloads the model — LaMa ~2.3 → ~4.0 s, "
                "BiRefNet ~4.4 → ~5.7 s — and the image is still bit-identical. 0 alone means OFF: "
                "the engine never releases on its own — a loaded model stays in RAM until the engine "
                "quits or you free RAM by hand.",
                _W("gt", "warn",
                   "Trên 60 phút: gần như không bao giờ nhả trong một buổi làm việc — nếu cần RAM "
-                  "cho MiniMax, đặt 5–15 phút.",
+                  "cho tác vụ khác, đặt 5–15 phút.",
                   "Above 60 minutes: almost never releases within a working session — if "
-                  "MiniMax needs the RAM, use 5–15 minutes.", 60),
+                  "other tasks need RAM, use 5–15 minutes.", 60),
                ),
         ),
         subgroups=("Hiệu năng",),
@@ -6293,7 +6293,7 @@ REGISTRY: tuple[EngineGroup, ...] = (
                                    "18,3 s trọn lượt, trong đó nạp 7 GB mất 15,2 s và bốn nhịp "
                                    "vẽ 0,82–0,84 s; huỷ lúc đang nạp ⇒ sạch tiến trình trong 2 s "
                                    "(số 31/08 «5,86 s» là thời gian VẼ, không tính nạp). Trọng số "
-                                   "6,97 GB (3 file, Apache-2.0), mặc định cạnh MiniMax-H3; đổi "
+                                   "6,97 GB (3 file, Apache-2.0), mặc định trong kho model chung; đổi "
                                    "thư mục ở khối AI IMAGE ENGINE.",
                            note_en="Generates on this machine; images never leave it. Re-measured "
                                    "05/09 (`do:sdcpp:sinh`, real engine + weights): 256×256, 4 "
@@ -6301,7 +6301,7 @@ REGISTRY: tuple[EngineGroup, ...] = (
                                    "and the four drawing steps 0.82–0.84 s; cancelling during the "
                                    "load leaves no process within 2 s (the 31/08 \"5.86 s\" was "
                                    "drawing time only). Weights 6.97 GB (3 files, Apache-2.0), by "
-                                   "default next to MiniMax-H3; the folder can be changed in the "
+                                   "default in the shared model store; the folder can be changed in the "
                                    "AI IMAGE ENGINE block."),
                  # Hai mục phục hồi dưới chạy bằng MỘT model và MỘT lượt suy diễn (`face_restore.py`);
                  # khác nhau ở MẶT NẠ và ở hệ số pha, không phải ở mạng.

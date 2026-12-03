@@ -13,8 +13,7 @@
  *     Alt đảo một nét, Esc cất cọ) · đảo · tắt tạm · xoá. Ảnh mẫu mặt nạ ở đây và ở hàng layer
  *     (`MatNaThumb`) vẽ bằng ĐÚNG hàm dựng kênh mặt nạ của bộ vẽ (`veKenhMatNa`).
  *
- * Lớp VẼ và watermark lưới không có hai khối này (`nhanLopPro`) — chưa làm (nợ «Thiết kế — mặt nạ lớp,
- * hiệu ứng theo hình, biến đổi» ở `docs/TRANG-THAI.md`).
+ * Watermark lưới không có hai khối này (`nhanLopPro`) — mỗi ô lặp phủ toàn khung.
  */
 import { Brush, Contrast, Eye, EyeOff, Layers2, SquareDashed, Trash2 } from 'lucide-react';
 import React from 'react';

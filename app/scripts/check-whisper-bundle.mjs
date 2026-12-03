@@ -1,23 +1,7 @@
-/**
+/*
  * GATE `check:whisper:bundle` — binary nghe-ra-chữ đã đóng gói ĐÚNG chưa.
- *
- * Ba câu hỏi, và cả ba đều là loại «máy dev không bao giờ thấy sai»:
- *
- *   1. **whisper-cli có mặt trong `binaries/` không** — thiếu là bản cài ra đời không nghe được
- *      gì, mà app vẫn dựng xong bình thường.
- *   2. **Shader Metal có NHÚNG trong binary không.** Không nhúng thì ggml đi tìm file
- *      `ggml-metal.metal` CẠNH binary lúc chạy: máy dev có file ấy trong cây build nên thấy mọi
- *      thứ nhanh và đúng; trong `.app` đã ký thì không có, và Metal IM LẶNG rơi về CPU. Không một
- *      thông báo nào — chỉ là băng 40 phút nghe mất 20 phút thay vì 4.
- *      ĐO THẬT 31/08, hai bản dựng cạnh nhau, cùng tag v1.9.3:
- *          EMBED=ON  → chuỗi `kernel void kernel_add` xuất hiện 1 lần (binary 3 331 464 byte)
- *          EMBED=OFF → 0 lần (binary 2 662 056 byte, kèm một file ggml-metal.metal rời)
- *      Đó là phép nghịch của gate này, và nó đã chạy thật chứ không phải kể lại.
- *   3. **KHÔNG file model `.bin` nào đi vào bản cài.** Model `large-v3-turbo-q5_0` nặng 547 MiB (31/08 đổi từ PhoWhisper-medium 1,43 GiB) —
- *      gấp 55 lần ffmpeg. Lệ MiniMax đã chốt: weights KHÔNG BAO GIỜ vào `.app`; chúng tải về
- *      appDataDir lần dùng đầu. Gate này canh cả hai nửa của lệ ấy: không có file `.bin` trong
- *      `binaries/`, và không dòng mã nào trỏ model vào trong bó cài.
- */
+
+ * Ba câu hỏi, và cả ba đều là loại «máy dev không bao giờ thấy sai»: */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
@@ -69,7 +53,7 @@ if (co) {
   );
 }
 
-console.log('\n─── Model KHÔNG được đi theo bản cài (lệ MiniMax: weights sống ngoài .app)');
+console.log('\n─── Model KHÔNG được đi theo bản cài');
 {
   const binFiles = existsSync(BINARIES) ? readdirSync(BINARIES).filter((f) => f.endsWith('.bin')) : [];
   check(
