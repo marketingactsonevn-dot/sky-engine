@@ -90,69 +90,126 @@ def apply(bgr: np.ndarray, p: Any, faces: Any = None,
     r_ref = radius_of(p)
     r_px = max(1.2, r_ref * (float(max(h, w)) / REF_EDGE_PX))
 
-    src = np.clip(bgr.astype(np.float32, copy=False), 0.0, 1.0)
-    lab = core.to_lab(src)
+    f32 = bgr if bgr.dtype == np.float32 else bgr.astype(np.float32)
+    lab = core.to_lab(np.clip(f32, 0.0, 1.0))
     L = np.ascontiguousarray(lab[:, :, 0])
     a = np.ascontiguousarray(lab[:, :, 1])
     b = np.ascontiguousarray(lab[:, :, 2])
+    del lab
 
     # 1. Cổng cạnh sáng: viền quang sai chỉ xuất hiện sát ranh tương phản sáng/tối.
-    L_blur = cv2.GaussianBlur(L, (0, 0), max(1.2, r_px * 1.2), borderType=cv2.BORDER_REFLECT_101)
-    edge = np.abs(L - L_blur)
-    del L_blur
-    edge_band = cv2.GaussianBlur(edge, (0, 0), max(1.2, r_px * 1.2), borderType=cv2.BORDER_REFLECT_101)
-    del edge
-    # Mép tương phản ≥ 2.5 đơn vị L bắt đầu mở cổng, đạt đầy ở ~11 đơn vị L.
-    w_edge = np.clip((edge_band - np.float32(2.0)) / np.float32(9.0), 0.0, 1.0)
-    del edge_band
+    sig_edge = max(1.2, r_px * 1.2)
+    tmp = cv2.GaussianBlur(L, (0, 0), sig_edge, borderType=cv2.BORDER_REFLECT_101)
+    np.subtract(L, tmp, out=tmp)
+    np.abs(tmp, out=tmp)
+    w_edge = cv2.GaussianBlur(tmp, (0, 0), sig_edge, borderType=cv2.BORDER_REFLECT_101)
+    del tmp
+    # Mép tương phản ≥ 2.0 đơn vị L bắt đầu mở cổng, đạt đầy ở ~11 đơn vị L.
+    w_edge -= np.float32(2.0)
+    w_edge *= np.float32(1.0 / 9.0)
+    np.clip(w_edge, 0.0, 1.0, out=w_edge)
     if float(w_edge.max()) < 1e-4:
         return bgr
 
     # 2. Nền sắc độ đủ rộng (≥ 4.5 px, 3.5× bán kính viền) để tách vệt quang sai hẹp khỏi nền trung tính
     #    hoặc mảng màu đồng nhất rộng (trong mảng màu rộng, a ≈ a_ref ⇒ da ≈ 0 ⇒ không bị mất màu).
+    #    Khi σ ≥ 8 px (ảnh 12–45 MP), nền thấp tần rất mượt nên lọc ở 1/2 khổ rồi nội suy lại nhanh ~4×
+    #    mà sai số phổ không đáng kể (< 0,05 đơn vị Lab).
     sig_ref = max(4.5, r_px * 3.5)
-    a_ref = cv2.GaussianBlur(a, (0, 0), sig_ref, borderType=cv2.BORDER_REFLECT_101)
-    b_ref = cv2.GaussianBlur(b, (0, 0), sig_ref, borderType=cv2.BORDER_REFLECT_101)
+    if sig_ref >= 8.0 and h >= 64 and w >= 64:
+        hw, hh = max(1, w // 2), max(1, h // 2)
+        a_ref = cv2.resize(
+            cv2.GaussianBlur(cv2.resize(a, (hw, hh), interpolation=cv2.INTER_AREA),
+                             (0, 0), sig_ref * 0.5, borderType=cv2.BORDER_REFLECT_101),
+            (w, h), interpolation=cv2.INTER_LINEAR)
+        b_ref = cv2.resize(
+            cv2.GaussianBlur(cv2.resize(b, (hw, hh), interpolation=cv2.INTER_AREA),
+                             (0, 0), sig_ref * 0.5, borderType=cv2.BORDER_REFLECT_101),
+            (w, h), interpolation=cv2.INTER_LINEAR)
+    else:
+        a_ref = cv2.GaussianBlur(a, (0, 0), sig_ref, borderType=cv2.BORDER_REFLECT_101)
+        b_ref = cv2.GaussianBlur(b, (0, 0), sig_ref, borderType=cv2.BORDER_REFLECT_101)
     da = a - a_ref
     db = b - b_ref
 
-    # Quang sai dọc trục tím/magenta (+a, −b) và xanh lục/cyan (−a, +b):
-    # chỉ ăn nơi độ lệch sắc độ cục bộ dương ở đúng góc phần tư của quang sai.
-    purple = np.maximum(da, 0.0) * 0.65 + np.maximum(-db, 0.0) * 0.85
+    # Quang sai dọc trục tím/magenta (+a, −b) và xanh lục/cyan (−a, +b): tính tuần tự tại chỗ để
+    # tránh giữ 7 mảng float32 toàn khung đồng thời trên ảnh 24–45 MP.
+    score = np.maximum(da, np.float32(0.0))
+    score *= np.float32(0.65)
+    tmp = np.minimum(db, np.float32(0.0))
+    tmp *= np.float32(-0.85)
+    score += tmp
     # Đòi hỏi màu tuyệt đối thật sự nghiêng tím/magenta (không ăn vùng vàng/nâu ấm).
-    purple_hue = np.clip((a - b * np.float32(0.5) - np.float32(4.0)) / np.float32(18.0), 0.0, 1.0)
-    green = np.maximum(-da, 0.0) * 0.85 + np.maximum(db, 0.0) * 0.45
-    green_hue = np.clip((-a + b * np.float32(0.35) - np.float32(4.0)) / np.float32(18.0), 0.0, 1.0)
+    np.multiply(b, np.float32(-0.5), out=tmp)
+    tmp += a
+    tmp -= np.float32(4.0)
+    tmp *= np.float32(1.0 / 18.0)
+    np.clip(tmp, 0.0, 1.0, out=tmp)
+    score *= tmp
 
-    score = np.maximum(purple * purple_hue, green * green_hue)
-    del da, db, purple, purple_hue, green, green_hue
-    w_chroma = np.clip((score - np.float32(3.0)) / np.float32(18.0), 0.0, 1.0)
+    green = np.minimum(da, np.float32(0.0))
+    del da
+    green *= np.float32(-0.85)
+    np.maximum(db, np.float32(0.0), out=tmp)
+    del db
+    tmp *= np.float32(0.45)
+    green += tmp
+    np.multiply(b, np.float32(0.35), out=tmp)
+    tmp -= a
+    tmp -= np.float32(4.0)
+    tmp *= np.float32(1.0 / 18.0)
+    np.clip(tmp, 0.0, 1.0, out=tmp)
+    green *= tmp
+    np.maximum(score, green, out=score)
+    del green
+
+    score -= np.float32(3.0)
+    score *= np.float32(1.0 / 18.0)
+    np.clip(score, 0.0, 1.0, out=score)
+
+    w_fringe = w_edge
+    w_fringe *= score
+    w_fringe *= np.float32(amt)
     del score
 
-    w_fringe = w_edge * w_chroma * np.float32(amt)
-    del w_edge, w_chroma
-
-    # 3. Bảo vệ da & môi: vùng mặt + cổng màu da ấm/môi tự nhiên (a ∈ [4..36], b ∈ [4..36]).
-    skin_warm = (
-        np.clip((a - np.float32(2.0)) / np.float32(8.0), 0.0, 1.0)
-        * np.clip((b - np.float32(3.0)) / np.float32(8.0), 0.0, 1.0)
-        * np.clip((np.float32(42.0) - a) / np.float32(12.0), 0.0, 1.0)
-    )
-    w_fringe *= (np.float32(1.0) - skin_warm * np.float32(0.85))
+    # 3. Bảo vệ da & môi: vùng mặt + cổng màu da ấm/môi tự nhiên (a ∈ [2..42], b > 3).
+    np.subtract(a, np.float32(2.0), out=tmp)
+    tmp *= np.float32(1.0 / 8.0)
+    np.clip(tmp, 0.0, 1.0, out=tmp)
+    skin_warm = tmp.copy()
+    np.subtract(b, np.float32(3.0), out=tmp)
+    tmp *= np.float32(1.0 / 8.0)
+    np.clip(tmp, 0.0, 1.0, out=tmp)
+    skin_warm *= tmp
+    np.subtract(np.float32(42.0), a, out=tmp)
+    tmp *= np.float32(1.0 / 12.0)
+    np.clip(tmp, 0.0, 1.0, out=tmp)
+    skin_warm *= tmp
+    del tmp
+    skin_warm *= np.float32(-0.85)
+    skin_warm += np.float32(1.0)
+    w_fringe *= skin_warm
     del skin_warm
 
     prot = protect if protect is not None else _build_protect((h, w), faces)
     if prot is not None and prot.shape[:2] == (h, w):
         w_fringe *= (np.float32(1.0) - np.clip(prot.astype(np.float32, copy=False), 0.0, 1.0))
 
-    if float(w_fringe.max()) < 1e-4:
+    mask = w_fringe > np.float32(1e-4)
+    if not mask.any():
         return bgr
 
-    # Chuyển trực tiếp trong Lab (giữ nguyên L, chỉ kéo a/b về nền sắc độ), nhưng CHỈ ghi lên các
-    # pixel thật sự có viền (`w_fringe > 1e-4`) để mọi pixel sạch hoặc vùng bảo vệ da/môi giữ
-    # TRÙNG BIT ảnh gốc (không nhiễu khứ hồi BGR↔Lab).
-    a_new = a + (a_ref - a) * w_fringe
-    b_new = b + (b_ref - b) * w_fringe
-    del a_ref, b_ref
-    bgr_new = np.clip(core.from_lab(np.stack([L, a_new, b_new], axis=-1)), 0.0, 1.0).astype(np.float32)
-    return np.where((w_fringe > np.float32(1e-4))[..., None], bgr_new, src)
+    # Chỉ chạy `from_lab` trên đúng các pixel thật sự mang viền quang sai (thường 0,5–5% khung) để:
+    #   (1) tránh cấp 4 mảng BGR 3 kênh (~1,1 GB ở 24 MP / ~2,1 GB ở 45 MP),
+    #   (2) giữ TRÙNG BIT mọi pixel sạch — kể cả vùng vượt sáng `> 1.0` giữa chuỗi màu (không clip oan).
+    w_m = w_fringe[mask]
+    lab_m = np.empty((1, int(w_m.size), 3), dtype=np.float32)
+    lab_m[0, :, 0] = L[mask]
+    lab_m[0, :, 1] = a[mask] + (a_ref[mask] - a[mask]) * w_m
+    lab_m[0, :, 2] = b[mask] + (b_ref[mask] - b[mask]) * w_m
+    del L, a, b, a_ref, b_ref, w_fringe, w_m
+    bgr_m = np.clip(core.from_lab(lab_m)[0], 0.0, 1.0)
+    del lab_m
+    out = f32.copy()
+    out[mask] = bgr_m
+    return out

@@ -65,22 +65,21 @@ matching script from the repo, then rebuild the `.app` (`PHAT-HANH.md` §3) — 
 
 - `CHI_THU_LAYOUT=1 bash app/scripts/make-dmg.sh` stops with the read-write volume mounted, for layout work; detach it
   with `hdiutil detach "/Volumes/SKY Engine <X.Y>"`.
-- `app/scripts/ve-nen-dmg.py` redraws `app/src-tauri/dmg-background.png` from `assets/dmg-sky-backdrop.png` on every
-  run, printing the version from `tauri.conf.json`. Icon positions live in `make-dmg.sh` and in the approved `DS_Store`
-  (refreshed by every run that has Finder permission) — change the script and `ve-nen-dmg.py` together and check a real
-  Finder window.
+- `app/scripts/ve-nen-dmg.py` redraws `app/src-tauri/dmg-background.png` procedurally (4× supersampled Terminal Studio
+  branding matching `studio.css`/`console.css`) on every run, printing the version from `tauri.conf.json`. Icon
+  positions live in `make-dmg.sh` and in the approved `DS_Store` (refreshed by every run that has Finder permission,
+  snapshotted before detach and restored via `-nobrowse` so macOS 26/27 Finder cannot reset `icvp` on unmount) — change
+  `make-dmg.sh` and `ve-nen-dmg.py` together and verify with `kiem-bocuc-dmg.py` plus a real Finder window.
 
 ## 6.4 · Update-feed host: the configured constant and its test
 
-- `UPDATE_MANIFEST_URL` (`app/src-tauri/src/vongdoi.rs`) holds the Drive folder link of `PHAT-HANH.md` §6.2 and
-  `UPDATE_MANIFEST_NAME` is `"updates.json"`. A share link returns HTML, so `giai_url_manifest` lists the folder
-  (`embeddedfolderview?id=<FOLDER_ID>`), finds `updates.json` and downloads it from `drive.usercontent.google.com`.
-  If Google changes that listing page, `check_update` errors and automatic checks stay silent; the parsers have
-  `cargo test`s (`boc_id_thu_muc_drive`, `tim_updates_json_trong_trang_liet_ke`, `url_drive_dung_khuon`).
-- The code also accepts a direct JSON URL on any `https://` host (e.g. GitHub Pages); Dropbox/OneDrive plain links
-  return HTML and do not work.
-- The test `dia_chi_hoi_ban_moi_dung_cho_dai_ca_cap` accepts only an empty constant or an `https://` Drive folder link
-  with a readable folder ID. Moving host is Boss's decision: change the constant and that test together, with the
+- `UPDATE_MANIFEST_URL` (`app/src-tauri/src/vongdoi.rs`) points to the public GitHub Releases latest manifest
+  `https://github.com/marketingactsonevn-dot/sky-engine/releases/latest/download/updates.json` (switched from Google
+  Drive on 06/12/2026 per Boss's request for open-source distribution and direct DMG downloads without virus-scan
+  interstitials). `giai_url_manifest` fetches direct HTTPS JSON URLs straight through `curl -fsSL --max-redirs 3`
+  (2 redirects on GitHub Releases); the legacy Drive folder parser remains tested for backwards compatibility.
+- The test `dia_chi_hoi_ban_moi_dung_cho_dai_ca_cap` pins `UPDATE_MANIFEST_URL` to either empty or the configured
+  GitHub Releases manifest URL. Moving host is Boss's decision: change the constant and that test together, with the
   written reason in this section — never loosen the test to pass.
 
 ## 6.5 · Test the update check locally

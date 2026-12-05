@@ -201,32 +201,32 @@ The app fetches one static JSON file and, if it is newer, shows a banner with «
 - The request: one `GET` via `/usr/bin/curl`, `https://` only, 5 s, ≤ 64 KB, user agent `SKY-Engine/<running version>`,
   `Cache-Control: no-cache`. No cookies, machine ID, file names or statistics.
 
-### 6.2 · Where the file lives — Boss's Drive folder
+### 6.2 · Where the file lives — GitHub Releases
 
-The public Drive folder «SKY Engine Update» `https://drive.google.com/drive/folders/1zN6QhGfisS1BQ65xvxG3t83mnEXaCPB5`,
-owned by `nguyenle.8607@gmail.com` (not the marketing account). `UPDATE_MANIFEST_URL` holds this folder link; the app
-lists the folder and downloads `updates.json` from it. Publishing — dragging the new `.dmg` and `updates.json` into the
-folder — is Boss's step (`TAY-B4` in `USER-CAN-KIEM-TRA-BANG-TAY.md`). Changing host: `PHAT-HANH-SU-CO.md` §6.4.
+Releases live in the public GitHub repository `https://github.com/marketingactsonevn-dot/sky-engine/releases`.
+`UPDATE_MANIFEST_URL` points directly at `https://github.com/marketingactsonevn-dot/sky-engine/releases/latest/download/updates.json`
+(served over HTTPS with 2 redirects, within `curl --max-redirs 3`). Every GitHub Release carries both the `.dmg` installer
+asset and `updates.json`, so publishing a release immediately notifies installed apps and updates the GitHub Pages download page
+(`https://marketingactsonevn-dot.github.io/sky-engine/`). Changing host: `PHAT-HANH-SU-CO.md` §6.4.
 
-### 6.3 · The JSON — generated, then restore the committed `url`
+### 6.3 · Generating and publishing `updates.json`
 
 `make-dmg.sh` ends by running `app/scripts/sinh-updates-json.mjs`, which writes `releases/updates.json` next to
 the DMG: `version` from `tauri.conf.json`, `seq` from the formula (§5-bis), `build` read from the binary inside the DMG,
-`minMacos` from `tauri.conf.json`, `sha256` of the DMG. It always writes the placeholder `<DÁN LINK CHIA SẺ .DMG Ở ĐÂY>`
-into `url`; the committed file carries Boss's Drive folder link. Restore it and keep the four new values:
+`url` pointing to the GitHub Release asset (`.../releases/download/v<X.Y.Z>/SKY.Engine.<X.Y>.dmg`), `notes` pointing to
+the release tag page, `minMacos` from `tauri.conf.json`, and `sha256` of the DMG.
 
 ```bash
-"$GIT" -C "$REPO" show HEAD:releases/updates.json > /tmp/updates.committed.json
-node -e 'const [f,c]=process.argv.slice(1),fs=require("fs");const m=JSON.parse(fs.readFileSync(f,"utf8"));m.url=JSON.parse(fs.readFileSync(c,"utf8")).url;fs.writeFileSync(f,JSON.stringify(m,null,2)+"\n")' \
-  "$REPO/releases/updates.json" /tmp/updates.committed.json
-"$GIT" -C "$REPO" diff -- releases/updates.json   # only version · seq · build · sha256 changed
-shasum -a 256 "$DMG"                                       # = "sha256"
+shasum -a 256 "$DMG"                                       # = "sha256" in releases/updates.json
+gh release create "v$VER_DAY" "$DMG" "$REPO/releases/updates.json" \
+  --title "SKY Engine $VER_DAY" --generate-notes
+curl -fsSL "https://github.com/marketingactsonevn-dot/sky-engine/releases/latest/download/updates.json"
 ```
 
-- **Done:** `version` = `$VER_DAY`, `seq` per §5-bis, `build` = the stamp of §3, `url` unchanged, `sha256` = the DMG.
-- `version` and `url` are required; `seq` and `build` are always generated. Optional `notes` (an `https://` URL) adds
-  «Xem ghi chú». A non-`https://` `url` or `notes` makes Rust reject the manifest; a `build` without a date keeps the app
-  silent on equal versions.
+- **Done:** `version` = `$VER_DAY`, `seq` per §5-bis, `build` = the stamp of §3, `sha256` = the DMG, and `curl` returns
+  the published `updates.json` with HTTP 200.
+- `version` and `url` are required; `seq`, `build`, and `notes` are always generated. A non-`https://` `url` or `notes`
+  makes Rust reject the manifest; a `build` without a date keeps the app silent on equal versions.
 
 ## 7 · Release record
 

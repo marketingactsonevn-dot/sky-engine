@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SKY Engine: Tải bản cài macOS Apple Silicon</title>
+  <meta name="description" content="SKY Engine: ứng dụng mã nguồn mở chỉnh ảnh Retouch, cắt video Fast Cut và tải media cục bộ trên macOS Apple Silicon.">
+  <link rel="icon" type="image/svg+xml" href="./assets/sky.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand-link" href="./">
+        <img class="brand-mark" src="./assets/sky.svg" alt="SKY Engine" width="28" height="19">
+        <span>SKY Engine</span>
+      </a>
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a href="#workspaces">Khu làm việc</a>
+        <a href="#install">Cài đặt</a>
+        <a href="#updates">Cập nhật</a>
+        <a href="https://github.com/marketingactsonevn-dot/sky-engine">GitHub</a>
+        <a class="nav-cta" data-download-link href="https://github.com/marketingactsonevn-dot/sky-engine/releases/latest/download/SKY.Engine.1.4.dmg">
+          Tải <span data-release-short>v1.4</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1>Xử lý media cục bộ trên Mac.</h1>
+          <p class="hero-lede">
+            Retouch chân dung, Fast Cut và Download mã nguồn mở. Không cloud.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" data-download-link href="https://github.com/marketingactsonevn-dot/sky-engine/releases/latest/download/SKY.Engine.1.4.dmg">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 2.25V10.5M8 10.5L4.75 7.25M8 10.5L11.25 7.25M2.75 13.25H13.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Tải bản <span data-release-short>1.4</span> (.dmg)</span>
+            </a>
+            <a class="link-quiet" data-notes-link href="https://github.com/marketingactsonevn-dot/sky-engine/releases/latest">
+              Ghi chú phát hành
+            </a>
+          </div>
+          <dl class="release-specs">
+            <div class="spec-cell">
+              <dt class="spec-key">Phiên bản</dt>
+              <dd class="spec-val spec-val-ok" data-release-version>1.4.0</dd>
+            </div>
+            <div class="spec-cell">
+              <dt class="spec-key">Dung lượng</dt>
+              <dd class="spec-val" data-release-size>970 MB</dd>
+            </div>
+            <div class="spec-cell">
+              <dt class="spec-key">Hệ thống</dt>
+              <dd class="spec-val">macOS 13.3+ ARM64</dd>
+            </div>
+          </dl>
+        </div>
+
+        <figure class="hero-stage">
+          <img
+            src="./assets/dmg-preview.webp"
+            alt="Cửa sổ bộ cài SKY Engine 1.4.dmg trên macOS với giao diện kéo thả vào Applications"
+            width="1400"
+            height="1096"
+            loading="eager"
+            decoding="async"
+          >
+          <figcaption>
+            <span data-release-asset>SKY Engine 1.4.dmg</span>
+            <span data-release-date>GitHub Releases</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band" id="workspaces">
+      <div class="wrap">
+        <div class="band-head">
+          <h2 class="band-title">Ba khu làm việc cục bộ</h2>
+          <p class="band-note">Mọi tệp ảnh và video ở lại trên ổ đĩa của bạn.</p>
+        </div>
+        <ol class="ledger">
+          <li class="ledger-row">
+            <span class="ledger-idx">[01]</span>
+            <h3 class="ledger-name">Retouch</h3>
+            <p class="ledger-desc">Chỉnh ảnh chân dung theo lô, mịn da, 319 LUT và AI cục bộ.</p>
+            <span class="ledger-stack">Python 3.12 / Metal</span>
+          </li>
+          <li class="ledger-row">
+            <span class="ledger-idx">[02]</span>
+            <h3 class="ledger-name">Fast Cut</h3>
+            <p class="ledger-desc">Cắt clip từ CSV hoặc timeline, Keyframe Fast, ProRes và phụ đề.</p>
+            <span class="ledger-stack">FFmpeg 8 / Whisper</span>
+          </li>
+          <li class="ledger-row">
+            <span class="ledger-idx">[03]</span>
+            <h3 class="ledger-name">Download</h3>
+            <p class="ledger-desc">Tải video và âm thanh MP3, M4A, WAV hàng loạt, mở QuickTime.</p>
+            <span class="ledger-stack">yt-dlp / Deno</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band" id="install">
+      <div class="wrap">
+        <div class="band-head">
+          <h2 class="band-title">Cài đặt và mở lần đầu</h2>
+          <p class="band-note">Ký ad-hoc, cấp quyền mở một lần.</p>
+        </div>
+        <div class="install-grid">
+          <ol class="step-list">
+            <li class="step-item">
+              <h3>1. Kéo vào Applications</h3>
+              <p>Mở <span class="code-inline">.dmg</span> và kéo <span class="code-inline">SKY Engine.app</span> sang phải.</p>
+            </li>
+            <li class="step-item">
+              <h3>2. Cài Python 3.12</h3>
+              <p>Chạy <span class="code-inline">CAI PYTHON 3.12.pkg</span> một lần cho Retouch.</p>
+            </li>
+            <li class="step-item">
+              <h3>3. Mở qua Privacy &amp; Security</h3>
+              <p>Bấm Done, vào Privacy &amp; Security → Open Anyway.</p>
+            </li>
+          </ol>
+
+          <aside class="verify-panel" aria-label="Lệnh Terminal hỗ trợ cài đặt">
+            <h3>Xác minh Terminal</h3>
+
+            <div class="cmd-row">
+              <div class="cmd-label">
+                <span>Gỡ cờ quarantine</span>
+                <button class="copy-btn" type="button" data-copy-target="cmd-xattr">Sao chép</button>
+              </div>
+              <pre class="cmd-box" id="cmd-xattr">xattr -cr "/Applications/SKY Engine.app"</pre>
+            </div>
+
+            <div class="cmd-row">
+              <div class="cmd-label">
+                <span>Kiểm tra SHA-256</span>
+                <button class="copy-btn" type="button" data-copy-target="cmd-sha">Sao chép</button>
+              </div>
+              <pre class="cmd-box" id="cmd-sha">shasum -a 256 ~/Downloads/SKY.Engine.1.4.dmg</pre>
+            </div>
+
+            <div class="sha-block">
+              <span>SHA-256 (<span data-release-build>6f9e6e1</span>)</span>
+              <span class="sha-value" data-release-sha>0922f08a6c91582a7629fffa301e7ef234b7d2e9ea5232eb1b925c0a6639dbf0</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="updates">
+      <div class="wrap">
+        <div class="band-head">
+          <h2 class="band-title">Cập nhật từ GitHub</h2>
+          <p class="band-note">Đọc JSON công khai, không thu thập dữ liệu.</p>
+        </div>
+        <div class="update-grid">
+          <div class="manifest-card">
+            <p>
+              App đối chiếu <span class="code-inline">updates.json</span> từ GitHub Releases để báo phiên bản mới.
+            </p>
+            <pre class="manifest-pre" data-manifest-preview>{
+  "version": "1.4.0",
+  "seq": 4010400,
+  "minMacos": "13.3",
+  "url": "https://github.com/marketingactsonevn-dot/sky-engine/releases/download/v1.4.0/SKY.Engine.1.4.dmg"
+}</pre>
+          </div>
+          <div class="update-links">
+            <a class="manifest-link" href="https://github.com/marketingactsonevn-dot/sky-engine/releases/latest/download/updates.json">
+              <span class="manifest-link-label">releases/latest/download/updates.json</span>
+              <span class="manifest-link-kind">JSON</span>
+            </a>
+            <a class="manifest-link" href="https://github.com/marketingactsonevn-dot/sky-engine/releases">
+              <span class="manifest-link-label">Lịch sử bản phát hành macOS</span>
+              <span class="manifest-link-kind">Releases</span>
+            </a>
+            <a class="manifest-link" href="https://github.com/marketingactsonevn-dot/sky-engine">
+              <span class="manifest-link-label">marketingactsonevn-dot/sky-engine</span>
+              <span class="manifest-link-kind">Source</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="status-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-left">
+        <span class="sky-tag">SKY</span>
+        <span>~/sky/releases</span>
+        <span data-release-version>1.4.0</span>
+        <span>local-first</span>
+      </div>
+      <nav class="footer-nav" aria-label="Liên kết chân trang">
+        <a href="https://github.com/marketingactsonevn-dot/sky-engine">Mã nguồn</a>
+        <a href="https://github.com/marketingactsonevn-dot/sky-engine/releases">Releases</a>
+        <a href="https://github.com/marketingactsonevn-dot/sky-engine/releases/latest/download/updates.json">updates.json</a>
+        <a href="https://github.com/marketingactsonevn-dot/sky-engine/issues">Báo lỗi</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

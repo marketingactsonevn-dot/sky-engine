@@ -117,11 +117,12 @@ hdiutil attach "$RW" -readwrite -noverify -noautoopen >/dev/null
 CO_QUYEN_FINDER=1
 osascript -e 'tell application "Finder" to get name of home' >/dev/null 2>&1 || CO_QUYEN_FINDER=0
 
+DS_SNAPSHOT="$RW_DIR/DS_Store.fresh"
 if [ "$CO_QUYEN_FINDER" = "0" ]; then
   if [ -f "$LAYOUT_MAU" ]; then
     echo "  ⚠ không xin được quyền điều khiển Finder — dùng bản dàn trang đã duyệt trong repo."
     echo "    (muốn dàn trang tươi: System Settings → Privacy & Security → Automation → cho phép Finder)"
-    cp "$LAYOUT_MAU" "/Volumes/$VOL/.DS_Store"
+    cp "$LAYOUT_MAU" "$DS_SNAPSHOT"
   else
     echo "  ✗ không có quyền Finder và cũng không có bản dàn trang mẫu — DMG sẽ không có bố cục." >&2
   fi
@@ -130,6 +131,7 @@ osascript <<OSA
 tell application "Finder"
   tell disk "$VOL"
     open
+    delay 0.5
     set current view of container window to icon view
     set toolbar visible of container window to false
     set statusbar visible of container window to false
@@ -147,50 +149,62 @@ tell application "Finder"
     set icon size of vo to 80
     set text size of vo to 11
     set shows icon preview of vo to false
-    set background picture of vo to file ".background:nen.png"
-    set position of item "SKY Engine.app" of container window to {180, 242}
-    set position of item "Applications" of container window to {510, 242}
-    set position of item "CAI PYTHON 3.12.pkg" of container window to {100, 420}
-    set position of item "HUONG DAN.rtfd" of container window to {435, 420}
-    close
-    open
-    -- Finder có thể khôi phục bounds cũ lúc mở lại; chốt SAU open mới giữ đúng nền.
-    set the bounds of container window to {200, 100, 900, 648}
+    set background color of vo to {3598, 3598, 3598}
+    set background picture of vo to (POSIX file "/Volumes/$VOL/.background/nen.png" as alias)
+    set position of item "SKY Engine.app" of container window to {185, 224}
+    set position of item "Applications" of container window to {515, 224}
+    set position of item "CAI PYTHON 3.12.pkg" of container window to {102, 408}
+    set position of item "HUONG DAN.rtfd" of container window to {432, 408}
     update without registering applications
     delay 2
+    close
   end tell
 end tell
 OSA
-  # Dàn trang tươi vừa xong: cất lại làm bản mẫu cho những lượt không xin được quyền.
+  sync
+  sleep 1
+  # Chụp lại .DS_Store NGAY SAU khi Finder ghi xong, TRƯỚC KHI hdiutil detach: trên macOS 26/27,
+  # quá trình detach kích Finder ghi đè lại icvp mặc định (iconSize=48, backgroundType=0, mất nền).
   if [ -f "/Volumes/$VOL/.DS_Store" ]; then
-    mkdir -p "$(dirname "$LAYOUT_MAU")"
-    cp "/Volumes/$VOL/.DS_Store" "$LAYOUT_MAU"
+    cp "/Volumes/$VOL/.DS_Store" "$DS_SNAPSHOT"
   fi
 fi
 
 sync
+hdiutil detach "/Volumes/$VOL" >/dev/null
 
-# CHI_THU_LAYOUT=1: dừng ở đây, để volume MOUNT SẴN cho người kiểm nhìn/chụp cửa sổ. Nén UDZO
-# 930MB mất vài phút — sửa một con số toạ độ rồi đợi ngần ấy để xem kết quả là cách chắc chắn
-# nhất khiến không ai thèm kiểm lại layout.
+# Gắn lại chỉ ở mức hệ thống (-nobrowse, Finder không đụng tới) để nạp .DS_Store sạch đã chụp,
+# chặn dứt điểm lỗi Finder ghi đè mất ảnh nền lúc detach; đồng thời lưu làm bản mẫu trong repo.
+if [ -f "$DS_SNAPSHOT" ]; then
+  MNT_FIX="$RW_DIR/mnt-fix"
+  mkdir -p "$MNT_FIX"
+  hdiutil attach "$RW" -readwrite -nobrowse -noautoopen -noverify -mountpoint "$MNT_FIX" >/dev/null
+  cp "$DS_SNAPSHOT" "$MNT_FIX/.DS_Store"
+  sync
+  hdiutil detach "$MNT_FIX" >/dev/null
+  if [ "$CO_QUYEN_FINDER" = "1" ]; then
+    mkdir -p "$(dirname "$LAYOUT_MAU")"
+    cp "$DS_SNAPSHOT" "$LAYOUT_MAU"
+  fi
+fi
+
+# CHI_THU_LAYOUT=1: gắn lại RW để người kiểm nhìn/chụp cửa sổ Finder mà không cần nén UDZO.
 if [ "${CHI_THU_LAYOUT:-0}" = "1" ]; then
-  echo "✓ Đã dàn trang xong, volume còn mount tại /Volumes/$VOL (RW: $RW)"
+  hdiutil attach "$RW" -readonly -noverify -noautoopen >/dev/null
+  echo "✓ Đã dàn trang xong, volume mount chỉ đọc tại /Volumes/$VOL (RW: $RW)"
   echo "  Kiểm xong thì:  hdiutil detach \"/Volumes/$VOL\""
   exit 0
 fi
-
-hdiutil detach "/Volumes/$VOL" >/dev/null
 
 echo "▸ Nén UDZO…"
 rm -f "$OUT"
 hdiutil convert "$RW" -format UDZO -imagekey zlib-level=9 -o "$OUT" >/dev/null
 swift -target arm64-apple-macosx13.3 "$GOC/scripts/gan-icon-dmg.swift" "$OUT" "$GOC/../assets/dmg-installer.icns"
+python3 "$GOC/scripts/tukiem/kiem-bocuc-dmg.py" --dmg "$OUT"
 echo "✓ $OUT ($(du -h "$OUT" | cut -f1 | tr -d ' '))"
 # Dấu build của binary vừa đóng — in ra để ghi vào sổ cạnh tên DMG.
-# BƯỚC ⑦ TỰ ĐỘNG (22/08): sinh `updates.json` cạnh .dmg — version + dấu build + sha256 đều lấy
-# từ chính bản vừa dựng, người chỉ còn dán link chia sẻ Drive vào trường `url`. Gõ tay ba số này
-# là ba cơ hội sai im lặng: sai `build` thì app không bao giờ báo bản mới và không ai biết vì sao.
-# 04/09: thiếu `build`/`seq` trong manifest là app không bao giờ báo bản mới — đây là LỖI dừng lô, không phải cảnh báo.
+# BƯỚC ⑦ TỰ ĐỘNG: sinh `updates.json` cạnh .dmg — version + seq + build + url + notes + sha256 đều lấy
+# trực tiếp từ bản vừa dựng và repo GitHub Releases. Thiếu `build`/`seq` là LỖI dừng lô.
 node "$GOC/scripts/sinh-updates-json.mjs" "$OUT" || { echo "✗ không sinh được updates.json — DMG đã có nhưng manifest hỏng; chạy tay: node app/scripts/sinh-updates-json.mjs \"$OUT\""; exit 2; }
 
 DAU_BUILD="$(strings "$STAGE/SKY Engine.app/Contents/MacOS/retouch-engine" 2>/dev/null | grep -oE '[0-9a-f]{7,12}\+? 20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}' | head -1 || true)"

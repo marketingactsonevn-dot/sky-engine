@@ -9,7 +9,7 @@ photos, footage and prompts stay on this Mac.
 | File | What it is |
 |---|---|
 | `SKY Engine <X.Y>.dmg` | the installer. The folder keeps only the newest one; installers are not in git |
-| `updates.json` | the update manifest for the newest installer, uploaded to the Drive folder the app checks |
+| `updates.json` | the update manifest for the newest installer, attached to each GitHub Release alongside the `.dmg` |
 | `README.md` | this file |
 
 The build procedure is `docs/PHAT-HANH.md`; the current release (version, `seq`, build stamp, sha256) is recorded in
@@ -68,15 +68,15 @@ the app inside the DMG: launching the installed app lets the engine write cache 
 
 ## Updates
 
-- The app reads `updates.json` from Boss's public Drive folder «SKY Engine Update» at most once per ~20 hours, and on
-  demand with «Kiểm tra bản mới» (Check for updates) in Control Center. A newer build shows a banner with Release
-  notes · Download · Skip this version.
-- It never downloads or installs by itself: install the new DMG by hand as above. Settings and models are kept. If a new
-  feature seems missing after an update, restart the engine from Control Center.
-- `updates.json` fields: `version`, `seq` (order across numbering resets), `build`, `url` (the Drive folder link),
-  `minMacos`, `sha256`. `make-dmg.sh` regenerates the file next to each new DMG and resets `url` to a placeholder;
-  restore the committed `url` (`docs/PHAT-HANH.md` §6.3).
-- Publishing means uploading the new `.dmg` and `updates.json` to the Drive folder; that is Boss's step.
+- The app reads `updates.json` from GitHub Releases (`https://github.com/marketingactsonevn-dot/sky-engine/releases/latest/download/updates.json`)
+  at most once per ~20 hours, and on demand with «Kiểm tra bản mới» (Check for updates) in Control Center. A newer build
+  shows a banner with Release notes · Download · Skip this version.
+- It never downloads or installs by itself: download the new DMG from GitHub Releases and install by hand as above.
+  Settings and models are kept. If a new feature seems missing after an update, restart the engine from Control Center.
+- `updates.json` fields: `version`, `seq` (order across numbering resets), `build`, `url` (direct GitHub Release `.dmg`
+  download link), `notes` (GitHub Release tag URL), `minMacos`, `sha256`. `make-dmg.sh` regenerates the file next to each
+  new DMG automatically.
+- Publishing means uploading the new `.dmg` and `updates.json` to a GitHub Release (`gh release create v<X.Y.Z> ...`).
 
 ## Reporting a problem
 

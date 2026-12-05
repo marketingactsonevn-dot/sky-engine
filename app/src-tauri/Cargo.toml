@@ -1,6 +1,6 @@
 [package]
 name = "retouch-engine"
-version = "1.3.0"
+version = "1.4.0"
 description = "Portrait retouching for a studio's whole shoot"
 edition = "2021"
 rust-version = "1.77"

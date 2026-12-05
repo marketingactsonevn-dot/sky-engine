@@ -1,8 +1,9 @@
 {
-  "version": "1.3.0",
-  "seq": 4010300,
-  "build": "9d62305+ 2026-12-02T06:32",
-  "url": "https://drive.google.com/drive/folders/1zN6QhGfisS1BQ65xvxG3t83mnEXaCPB5?usp=drive_link",
+  "version": "1.4.0",
+  "seq": 4010400,
+  "build": "6f9e6e1 2026-12-06T02:57",
+  "url": "https://github.com/marketingactsonevn-dot/sky-engine/releases/download/v1.4.0/SKY.Engine.1.4.dmg",
+  "notes": "https://github.com/marketingactsonevn-dot/sky-engine/releases/tag/v1.4.0",
   "minMacos": "13.3",
-  "sha256": "df033a8daa3bf52a9762a706e04a26fffb952946b1223bff67ad65503cfd298a"
+  "sha256": "0922f08a6c91582a7629fffa301e7ef234b7d2e9ea5232eb1b925c0a6639dbf0"
 }

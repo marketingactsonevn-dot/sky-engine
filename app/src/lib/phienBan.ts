@@ -18,7 +18,7 @@
  */
 
 /** Số đầy đủ `X.Y.Z`, khớp Info.plist và `updates.json` của bản cài. */
-export const APP_VERSION = '1.3.0';
+export const APP_VERSION = '1.4.0';
 
 /** Dạng ngắn `V2.1` cho chip cạnh wordmark — hai phần là đủ để người dùng đọc ra. */
 export const APP_VERSION_SHORT = `V${APP_VERSION.split('.').slice(0, 2).join('.')}`;

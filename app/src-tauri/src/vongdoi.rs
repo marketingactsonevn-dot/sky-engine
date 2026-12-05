@@ -445,13 +445,16 @@ pub fn app_build_info(app: AppHandle) -> BuildInfo {
 ///   · link FILE trực tiếp trả JSON (host bất kỳ) — dùng thẳng;
 ///   · link THƯ MỤC Drive `…/drive/folders/<ID>` — app tự liệt kê thư mục rồi tìm `updates.json`.
 ///
-/// VÌ SAO CHỌN DẠNG THƯ MỤC: Đại ca phát hành bằng cách KÉO FILE VÀO DRIVE. Nếu chốt theo id của
-/// một file thì mỗi lần xoá-và-tải-lại `updates.json` là id đổi và app mù cho tới khi có người
-/// sửa hằng này rồi build lại. Trỏ vào THƯ MỤC thì id thư mục không bao giờ đổi.
+/// Địa chỉ hỏi bản mới — trỏ thẳng `updates.json` của GitHub Releases mới nhất.
+///
+/// Chấp nhận HAI dạng:
+///   · link FILE trực tiếp trả JSON (GitHub Releases `.../releases/latest/download/updates.json`
+///     hoặc bất kỳ host `https://` nào) — dùng thẳng;
+///   · link THƯ MỤC Drive `…/drive/folders/<ID>` — app tự liệt kê thư mục rồi tìm `updates.json` (tương thích ngược).
 ///
 /// Phải là `https://` — `kiem_url_https` từ chối mọi thứ khác, kể cả `http://` và `file://`.
 pub const UPDATE_MANIFEST_URL: &str =
-    "https://drive.google.com/drive/folders/1zN6QhGfisS1BQ65xvxG3t83mnEXaCPB5";
+    "https://github.com/marketingactsonevn-dot/sky-engine/releases/latest/download/updates.json";
 
 /// Tên file manifest phải tìm trong thư mục Drive.
 pub const UPDATE_MANIFEST_NAME: &str = "updates.json";
@@ -1680,11 +1683,11 @@ mod tests {
             return; // Trống là hợp lệ: app không hỏi mạng.
         }
         assert!(kiem_url_https(u), "UPDATE_MANIFEST_URL phải là https:// hợp lệ, đang là: {u}");
-        assert!(
-            u.starts_with("https://drive.google.com/drive/folders/"),
-            "Chỗ host Đại ca cấp 22/08 là thư mục Drive «SKY Engine Update»; đổi chỗ khác thì sửa cả phép thử này kèm lý do: {u}"
+        assert_eq!(
+            u,
+            "https://github.com/marketingactsonevn-dot/sky-engine/releases/latest/download/updates.json",
+            "Chỗ host phát hành là GitHub Releases của marketingactsonevn-dot/sky-engine (chuyển từ Drive 06/12/2026); đổi host phải sửa phép thử này kèm lý do ở PHAT-HANH-SU-CO.md §6.4: {u}"
         );
-        assert!(id_thu_muc_drive(u).is_some(), "Không bóc được id thư mục từ URL đang cắm: {u}");
     }
 
     /// curl của hệ phải có thật và nói được https — hệ nào bỏ nó đi thì tính năng kiểm bản mới

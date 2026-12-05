@@ -206,6 +206,46 @@ def test_wb_pick_pixel_centre_symmetry():
     assert np.allclose(a["lin"], b["lin"], atol=1e-6)
 
 
+def test_defringe_giu_nguyen_pixel_vuot_sang_ngoai_vien() -> None:
+    """Pixel sạch vượt sáng > 1.0 giữa chuỗi màu KHÔNG bị cắt cụt khi bật defringe."""
+    sw = np.full((128, 128, 3), 0.12, dtype=np.float32)
+    sw[:, 64:, :] = np.float32(1.35)
+    sw[:, 63:66, 0] = 0.78
+    sw[:, 63:66, 1] = 0.18
+    sw[:, 63:66, 2] = 0.80
+    out = defringe.apply(sw, NoiseParams(defringe=80.0, defringe_radius=2.0))
+    assert out[10, 110, 0] == np.float32(1.35)
+
+
+def test_vignette_chia_dai_trung_bit_toan_khung(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Đường chia dải tiết kiệm RAM của `vignette.apply` khớp tuyệt đối công thức gốc (≤ 1 ULP cv2.pow)."""
+    from retouch import vignette
+    from retouch.params import VignetteParams
+
+    rng = np.random.default_rng(7)
+    img = rng.uniform(0.0, 1.1, (600, 800, 3)).astype(np.float32)
+    for vp in (VignetteParams(amount=-55.0, midpoint=45.0, roundness=-20.0, feather=60.0, highlights=0.0),
+               VignetteParams(amount=-55.0, midpoint=45.0, roundness=30.0, feather=40.0, highlights=65.0)):
+        # Trường chia dải trùng bit từng float với field() toàn khung
+        f_full = vignette.field(img.shape[:2], vp)
+        assert np.array_equal(f_full[256:512], vignette._field_rows(600, 800, 256, 512, vp))
+
+        # Tham chiếu toàn khung (theo đúng công thức gốc)
+        g = f_full[..., None]
+        hp = core.norm(vp.highlights)
+        if hp > 0.0:
+            lum = np.tensordot(img, vignette._LUMA_BGR, axes=([2], [0])).astype(np.float32)
+            k = np.clip((lum - 0.55) / 0.45, 0.0, 1.0)
+            g = 1.0 + (g - 1.0) * (1.0 - (hp * k * k)[..., None])
+        ref = core.gamma(core.linear(np.clip(img, 0.0, 1.0)) * g)
+
+        # Đường chia dải khổ lớn (ép hạ ngưỡng _FIELD_MEMO_MAX_PX): ≤ 1 ULP float32 (0 lệch ở 16-bit) & tất định
+        monkeypatch.setattr(vignette, "_FIELD_MEMO_MAX_PX", 100_000)
+        got = vignette.apply(img, vp)
+        assert float(np.max(np.abs(got - ref))) <= 2e-7
+        assert np.array_equal(got, vignette.apply(img, vp))
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
 

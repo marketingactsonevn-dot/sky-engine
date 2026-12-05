@@ -151,7 +151,7 @@ _TILE_NGUONG_PX = 4_000_000
 
 
 def _chroma_wavelet_mot_luot(f32: np.ndarray, tang: int, t2: float, k_l: float,
-                             buoc: int) -> np.ndarray:
+                             buoc: int, dst: "np.ndarray | None" = None) -> np.ndarray:
     """Đường một lượt tối ưu tái dùng bộ đệm (cho ảnh ≤ 4 MP — khung xem trước)."""
     h, w = int(f32.shape[0]), int(f32.shape[1])
     g_l = np.ascontiguousarray(f32[:, :, 0])
@@ -186,14 +186,14 @@ def _chroma_wavelet_mot_luot(f32: np.ndarray, tang: int, t2: float, k_l: float,
     g_ab[0] += acc[0]
     g_ab[1] += acc[1]
     del acc
-    out = np.empty((h, w, 2), dtype=np.float32)
+    out = dst if dst is not None else np.empty((h, w, 2), dtype=np.float32)
     out[:, :, 0] = g_ab[0]
     out[:, :, 1] = g_ab[1]
     return out
 
 
 def _chroma_wavelet_theo_dai(f32: np.ndarray, tang: int, t2: float, k_l: float,
-                             buoc: int) -> np.ndarray:
+                             buoc: int, dst: "np.ndarray | None" = None) -> np.ndarray:
     """
     Đường chia dải ngang cho ảnh lớn (> 4 MP, đặc biệt 45 MP 8192×5464).
 
@@ -204,7 +204,9 @@ def _chroma_wavelet_theo_dai(f32: np.ndarray, tang: int, t2: float, k_l: float,
     h, w = int(f32.shape[0]), int(f32.shape[1])
     pad = 2 * ((1 << tang) - 1)
     dai_h = max(512, pad * 2)
-    out = np.empty((h, w, 2), dtype=np.float32)
+    # Ghi trực tiếp vào `dst` (khi `noise.reduce` cung cấp `out_lab[:, :, 1:3]` KHÔNG trùng bộ nhớ `f32`)
+    # để tránh cấp thêm 192–358 MB bản sao (h, w, 2) ở ảnh 24–45 MP.
+    out = dst if (dst is not None and not np.shares_memory(dst, f32)) else np.empty((h, w, 2), dtype=np.float32)
 
     # Lượt 1: thu đúng tập mẫu thưa `[::buoc, ::buoc]` toàn cục cho MAD từng tầng, giải phóng dải ngay.
     mau_l: list[list[np.ndarray]] = [[] for _ in range(tang)]
@@ -277,16 +279,20 @@ def _chroma_wavelet_theo_dai(f32: np.ndarray, tang: int, t2: float, k_l: float,
         out[y0:y1, :, 0] = g_ab[0][dy0:dy1] + acc[0][dy0:dy1]
         out[y0:y1, :, 1] = g_ab[1][dy0:dy1] + acc[1][dy0:dy1]
         del g_l, g_ab, acc, tmp
+    if dst is not None and out is not dst:
+        dst[...] = out
+        return dst
     return out
 
 
-def chroma_wavelet(lab: np.ndarray, strength: float, detail: float) -> np.ndarray:
+def chroma_wavelet(lab: np.ndarray, strength: float, detail: float,
+                   *, dst: "np.ndarray | None" = None) -> np.ndarray:
     """
     Khử nhiễu kênh a*/b* bằng à trous + co ngót theo MAD từng tầng, bảo vệ theo cạnh luma.
 
     `lab` float32 (h, w, 3) theo thang `core.to_lab` (L 0..100, a/b quanh ±128). `strength`, `detail` đã
-    chuẩn hoá 0..1 (`core.norm`). Trả mảng MỚI (h, w, 2) — a/b đã khử, cùng thang Lab. KHÔNG đọc/ghi gì
-    ngoài hai mảng vào/ra; `noise.reduce` lo phần ghép vào ảnh (cùng lối `bgr + Δ` của nhánh guided).
+    chuẩn hoá 0..1 (`core.norm`). Trả mảng MỚI (h, w, 2) — hoặc ghi thẳng vào `dst` nếu truyền vào —
+    cùng thang Lab. `noise.reduce` lo phần ghép vào ảnh (cùng lối `bgr + Δ` của nhánh guided).
     """
     h, w = int(lab.shape[0]), int(lab.shape[1])
     tang = so_tang(lab.shape)
@@ -295,8 +301,8 @@ def chroma_wavelet(lab: np.ndarray, strength: float, detail: float) -> np.ndarra
     buoc = max(1, min(h, w) // 128)
     f32 = lab if lab.dtype == np.float32 else lab.astype(np.float32)
     if h * w > _TILE_NGUONG_PX:
-        return _chroma_wavelet_theo_dai(f32, tang, t2, k_l, buoc)
-    return _chroma_wavelet_mot_luot(f32, tang, t2, k_l, buoc)
+        return _chroma_wavelet_theo_dai(f32, tang, t2, k_l, buoc, dst=dst)
+    return _chroma_wavelet_mot_luot(f32, tang, t2, k_l, buoc, dst=dst)
 
 
 # =================================================================================================

@@ -87,7 +87,7 @@ import ap_luc_ram  # noqa: E402 — TAY-A12: bậc áp lực bộ nhớ của m�
 
 API_VERSION = "1"
 APP = "retouch-engine"
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 
 
 # =================================================================================================

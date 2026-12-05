@@ -93,28 +93,15 @@ def touched(p: VignetteParams | None) -> bool:
     return bool(np.isfinite(a) and a != 0.0)
 
 
-def field(shape: tuple[int, int], p: VignetteParams) -> np.ndarray:
-    """
-    Trường hệ số độ sáng, H×W float32. 1.0 ở giữa, khác 1.0 về phía góc.
-
-    Tách khỏi `apply()` để bộ kiểm đo được TRỰC TIẾP hình dạng của trường — nếu chỉ đo qua ảnh
-    thì mọi phép đo đều bị nội dung ảnh làm nhiễu, và không phân biệt nổi "đường bao tròn" với
-    "đường bao chữ nhật".
-    """
-    h, w = int(shape[0]), int(shape[1])
-
-    # Toạ độ chuẩn hoá theo CẠNH DÀI, không theo từng trục riêng. Chuẩn hoá từng trục sẽ biến
-    # mọi vignette thành hình tròn trong hệ toạ độ đó, tức là một ê-líp bị kéo méo theo đúng tỉ
-    # lệ khung — trên ảnh 16:9 nó thành một dải ngang, không phải một vùng tối ở góc.
+def _field_rows(h: int, w: int, y0: int, y1: int, p: VignetteParams) -> np.ndarray:
+    """Trường vignette đúng cho dải hàng `[y0, y1)` — trùng bit từng float với `field((h, w), p)[y0:y1]`."""
     long_edge = float(max(h, w))
-    ys = (np.arange(h, dtype=np.float32) - (h - 1) * 0.5) * (2.0 / long_edge)
+    ys = (np.arange(y0, y1, dtype=np.float32) - (h - 1) * 0.5) * (2.0 / long_edge)
     xs = (np.arange(w, dtype=np.float32) - (w - 1) * 0.5) * (2.0 / long_edge)
 
     n = _exponent(p.roundness)
     d = (np.abs(xs)[None, :] ** n + np.abs(ys)[:, None] ** n) ** (1.0 / n)
 
-    # `midpoint` dịch bán kính mà tại đó hiệu ứng đạt một nửa. Bán kính tham chiếu là nửa đường
-    # chéo chuẩn hoá, để `midpoint = 100` đẩy hiệu ứng ra ngoài hẳn bốn góc.
     half_diag = float(np.hypot(w, h) / long_edge)
     mid = half_diag * (0.15 + 0.85 * core.norm(p.midpoint))
 
@@ -125,6 +112,18 @@ def field(shape: tuple[int, int], p: VignetteParams) -> np.ndarray:
     a = core.bipolar(p.amount)
     span = VIG_MAX_DARK if a < 0 else VIG_MAX_LIGHT
     return (1.0 + a * span * w_edge).astype(np.float32)
+
+
+def field(shape: tuple[int, int], p: VignetteParams) -> np.ndarray:
+    """
+    Trường hệ số độ sáng, H×W float32. 1.0 ở giữa, khác 1.0 về phía góc.
+
+    Tách khỏi `apply()` để bộ kiểm đo được TRỰC TIẾP hình dạng của trường — nếu chỉ đo qua ảnh
+    thì mọi phép đo đều bị nội dung ảnh làm nhiễu, và không phân biệt nổi "đường bao tròn" với
+    "đường bao chữ nhật".
+    """
+    h, w = int(shape[0]), int(shape[1])
+    return _field_rows(h, w, 0, h, p)
 
 
 def _exponent(roundness: float) -> float:
@@ -217,19 +216,49 @@ def apply(bgr: np.ndarray, p: VignetteParams | None) -> np.ndarray:
     if not touched(p):
         return bgr
     try:
-        # Field qua MEMO (R1) — có thể là mảng chỉ-đọc, và `[..., None]` chỉ là KHUNG NHÌN của
-        # nó; mọi phép dưới đây đều sinh mảng mới, không ghi vào g.
-        g = _field_memo(bgr.shape[:2], p)[..., None]
-
+        h, w = int(bgr.shape[0]), int(bgr.shape[1])
         hp = core.norm(p.highlights)
-        if hp > 0.0:
-            lum = np.tensordot(bgr, _LUMA_BGR, axes=([2], [0])).astype(np.float32)
-            # Chỉ bảo vệ vùng THẬT SỰ sáng. Ngưỡng 0.55 và bình phương để đuôi mảnh: bảo vệ tràn
-            # xuống tông da là vignette biến mất đúng chỗ khuôn mặt, tức mất hẳn tác dụng dẫn mắt.
-            k = np.clip((lum - 0.55) / 0.45, 0.0, 1.0)
-            g = 1.0 + (g - 1.0) * (1.0 - (hp * k * k)[..., None])
+        # Gộp `clip → linear → (bảo vệ vùng sáng) → * g → gamma` vào MỘT lượt chia dải `pbands`:
+        # tránh cấp 3–5 mảng 3 kênh toàn khung đồng thời (ở 24 MP giảm đỉnh RAM ~2,5 GB → ~450 MB,
+        # trùng bit từng float với công thức toàn khung). Khổ nhỏ vẫn qua `_field_memo` để giữ tốc
+        # độ kéo thanh trượt và hợp đồng chỉ-đọc trong `test_roi_brush.py`.
+        g_full = _field_memo((h, w), p) if (not _FIELD_MEMO_OFF) and h * w <= _FIELD_MEMO_MAX_PX else None
+        out = np.empty((h, w, bgr.shape[2]), dtype=np.float32)
 
-        # TUYẾN TÍNH — xem đầu file. Nhân trên gamma làm vặn đường cong thay vì làm tối.
-        return core.gamma(core.linear(np.clip(bgr, 0.0, 1.0)) * g)
+        def _ap_dai(y0: int, y1: int) -> None:
+            band = bgr[y0:y1]
+            g = (g_full[y0:y1] if g_full is not None else _field_rows(h, w, y0, y1, p))[..., None]
+            if hp > 0.0:
+                lum = np.tensordot(band, _LUMA_BGR, axes=([2], [0])).astype(np.float32)
+                # Chỉ bảo vệ vùng THẬT SỰ sáng. Ngưỡng 0.55 và bình phương để đuôi mảnh: bảo vệ tràn
+                # xuống tông da là vignette biến mất đúng chỗ khuôn mặt, tức mất hẳn tác dụng dẫn mắt.
+                k = np.clip((lum - 0.55) / 0.45, 0.0, 1.0)
+                g = 1.0 + (g - 1.0) * (1.0 - (hp * k * k)[..., None])
+            # TUYẾN TÍNH — xem đầu file. Nhân trên gamma làm vặn đường cong thay vì làm tối.
+            lin = core._linear_band(np.clip(band.astype(np.float32, copy=False), 0.0, 1.0))
+            lin *= g
+            out[y0:y1] = core._gamma_band(lin)
+
+        # Khổ xuất lớn (> 2,3 MP) chia lát 256 hàng và chạy song song theo lô nhỏ (≤ 4 lát/lượt)
+        # để vừa tận dụng đa nhân (~4× nhanh hơn đơn luồng) vừa khóa chặt đỉnh RAM (~450 MB thay vì 2,5 GB).
+        if h * w > _FIELD_MEMO_MAX_PX:
+            buoc = 256
+            lats = [(y0, min(h, y0 + buoc)) for y0 in range(0, h, buoc)]
+            if getattr(core._IN_BAND, "on", False) or len(lats) <= 1:
+                for y0, y1 in lats:
+                    _ap_dai(y0, y1)
+            else:
+                def _chay(cap: tuple[int, int]) -> None:
+                    core._IN_BAND.on = True
+                    try:
+                        _ap_dai(cap[0], cap[1])
+                    finally:
+                        core._IN_BAND.on = False
+                lo = max(1, min(4, core.POOL._max_workers))
+                for i in range(0, len(lats), lo):
+                    list(core.POOL.map(_chay, lats[i:i + lo]))
+        else:
+            core.pbands(_ap_dai, h)
+        return out
     except Exception:
         return bgr

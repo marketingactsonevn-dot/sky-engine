@@ -349,7 +349,12 @@ def reduce(bgr: np.ndarray, p: NoiseParams | None) -> np.ndarray:
 
         cs = core.norm(p.color)
         if cs > 0.0 and chroma_method(p) == "wavelet":
-            out_lab[:, :, 1:3] = noise_wavelet.chroma_wavelet(nguon, cs, core.norm(p.color_detail))
+            # Khi `out_lab` khác bộ nhớ với `nguon`, ghi thẳng từng dải wavelet vào `out_lab[:, :, 1:3]`
+            # để tránh thêm một bản sao 192–358 MB trên ảnh 24–45 MP.
+            if out_lab is not nguon:
+                noise_wavelet.chroma_wavelet(nguon, cs, core.norm(p.color_detail), dst=out_lab[:, :, 1:3])
+            else:
+                out_lab[:, :, 1:3] = noise_wavelet.chroma_wavelet(nguon, cs, core.norm(p.color_detail))
         elif cs > 0.0:
             r = _radius(img.shape, CHROMA_RADIUS_FRAC, 2)
             # `eps` của guided filter là ngưỡng PHƯƠNG SAI, nên phải bình phương biên độ cạnh.
@@ -367,9 +372,20 @@ def reduce(bgr: np.ndarray, p: NoiseParams | None) -> np.ndarray:
             out_lab[:, :, 0] = _denoise_luma(
                 lum, ls, core.norm(p.luminance_detail), img.shape) * _L_SCALE
 
+        # Giải phóng lần lượt `lab`/`nguon` → `out_lab` → `ref` và cộng dồn tại chỗ trên `out`:
+        # giữ đúng thứ tự float32 `(out - ref) + img` (trùng bit từng float) mà cắt đỉnh RAM gần một nửa.
+        if nguon is not lab and nguon is not out_lab:
+            del nguon
+        else:
+            nguon = None
         ref = core.from_lab(lab)
+        del lab
         out = core.from_lab(out_lab)
-        return (img + (out - ref)).astype(np.float32)
+        del out_lab
+        out -= ref
+        del ref
+        out += img
+        return out
     except Exception:
         # Hợp đồng của engine: hỏng thì trả ảnh vào, không ném. Một bức trong lô 400 tấm có
         # kênh lạ hay kích thước 1 px không được phép làm chết cả lượt xuất.

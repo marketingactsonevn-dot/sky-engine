@@ -1,6 +1,9 @@
 # SKY Engine
 
-Ứng dụng desktop xử lý media cục bộ bằng React, Tauri/Rust và Python 3.12.
+Ứng dụng desktop mã nguồn mở xử lý media cục bộ cho macOS Apple Silicon bằng React, Tauri/Rust và Python 3.12.
+
+- **Trang tải chính thức (GitHub Pages):** https://marketingactsonevn-dot.github.io/sky-engine/
+- **Bản cài macOS & lịch sử phát hành:** https://github.com/marketingactsonevn-dot/sky-engine/releases/latest
 
 | Workspace | Điểm vào | Chức năng |
 |---|---|---|

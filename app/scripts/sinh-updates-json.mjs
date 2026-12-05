@@ -1,17 +1,11 @@
 /**
  * SINH `updates.json` CHO BẢN VỪA DỰNG — bước ⑦ của `docs/PHAT-HANH.md`.
  *
- * VÌ SAO CÓ FILE NÀY: manifest có sáu trường, ba trong số đó (version · dấu build · sha256) đã
- * nằm sẵn trong bản vừa dựng và việc gõ tay chúng chỉ tạo cơ hội sai. Sai `build` thì hậu quả im
- * lặng đúng kiểu tệ nhất: app so NGÀY trong dấu build để quyết định có báo bản mới không, gõ
- * nhầm một chữ số là cả studio không bao giờ thấy dải báo — và không ai biết để mà sửa.
+ * VÌ SAO CÓ FILE NÀY: manifest có bảy trường (version · seq · build · url · notes · minMacos · sha256)
+ * đều suy ra trực tiếp từ bản vừa dựng và repo GitHub Releases — không gõ tay để tránh sai im lặng.
  *
  * CHẠY: `node app/scripts/sinh-updates-json.mjs "<đường dẫn .dmg>"`
  * (make-dmg.sh gọi sẵn ở cuối; chạy tay khi muốn sinh lại cho một file .dmg cũ.)
- *
- * ĐỂ LẠI GÌ CHO NGƯỜI: đúng một trường `url` — link chia sẻ của file .dmg trên Drive, thứ chỉ có
- * sau khi Đại ca kéo file lên. Script điền `"<DÁN LINK CHIA SẺ .DMG Ở ĐÂY>"` và **nói ra** ở
- * dòng cuối, thay vì để trống lặng lẽ rồi người dùng bấm «Tải về» ra một dải báo chết.
  */
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -95,11 +89,19 @@ const seqCua = (v) => {
 };
 const seq = seqCua(version);
 
+const GITHUB_REPO = process.env.SKY_GITHUB_REPO || 'marketingactsonevn-dot/sky-engine';
+const tag = `v${version}`;
+// GitHub Releases chuẩn hoá khoảng trắng trong tên asset thành dấu chấm («SKY Engine 1.4.dmg» → «SKY.Engine.1.4.dmg»).
+const assetName = basename(dmg).replace(/\s+/g, '.');
+const url = `https://github.com/${GITHUB_REPO}/releases/download/${tag}/${assetName}`;
+const notes = `https://github.com/${GITHUB_REPO}/releases/tag/${tag}`;
+
 const manifest = {
   version,
   seq,
   ...(build ? { build } : {}),
-  url: '<DÁN LINK CHIA SẺ .DMG Ở ĐÂY>',
+  url,
+  notes,
   minMacos,
   sha256,
 };
@@ -109,10 +111,10 @@ writeFileSync(out, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
 
 const mb = (statSync(dmg).size / 1024 / 1024).toFixed(0);
 console.log(`✓ ${out}`);
-console.log(`  version ${version} · build ${build ?? '(KHÔNG ĐỌC ĐƯỢC — app sẽ không báo bản mới khi trùng version!)'}`);
+console.log(`  version ${version} · seq ${seq} · build ${build ?? '(KHÔNG ĐỌC ĐƯỢC — app sẽ không báo bản mới khi trùng version!)'}`);
 console.log(`  dmg ${basename(dmg)} (${mb} MB) · sha256 ${sha256.slice(0, 16)}…`);
+console.log(`  url ${url}`);
 console.log('');
-console.log('  CÒN MỘT VIỆC TAY: kéo .dmg lên thư mục Drive «SKY Engine Update», chuột phải →');
-console.log('  Chia sẻ → Sao chép liên kết, dán vào trường "url" của updates.json, rồi kéo nốt');
-console.log('  updates.json lên (ghi đè bản cũ). Không dán link thì dải báo mới không tải được gì.');
+console.log(`  Phát hành GitHub Release:`);
+console.log(`    gh release create ${tag} "${dmg}" "${out}" --title "SKY Engine ${version}" --generate-notes`);
 if (!build) process.exitCode = 2;
